@@ -3765,8 +3765,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               {deciding
                 ? <span role="timer" className="absolute left-1/2 top-[22%] -translate-x-1/2 text-[7cqmin] font-bold tabular-nums leading-none text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.75)]"><Countdown deadline={deadline} /></span>
                 : <Heart className="absolute left-1/2 top-[24%] h-[7cqmin] w-[7cqmin] -translate-x-1/2" fill={phase === "kissed" ? "#FF4D6A" : "none"} stroke="#FFFFFF" strokeWidth={1.8} />}
-              {arrowLayer(true, answers.spinner, spinnerLeft)}
-              {arrowLayer(false, answers.target, !spinnerLeft)}
+              {/* While the pair is still choosing, the two of them do not see each other's green / red answer (only their own); the onlookers see both at once. */}
+              {arrowLayer(true, deciding && myRole === "target" ? null : answers.spinner, spinnerLeft)}
+              {arrowLayer(false, deciding && myRole === "spinner" ? null : answers.target, !spinnerLeft)}
             </div>
             {boostOffer ? (
               <div className="absolute z-[31] -translate-x-1/2" style={{ left: `${CENTER_X}%`, top: `calc(${STAGE_Y}% + 24cqmin)` }}>
