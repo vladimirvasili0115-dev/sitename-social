@@ -1802,6 +1802,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const spinnerLeft = leftOne === turn;
   const myRole: "spinner" | "target" | null = staged ? (turn === meIndex ? "spinner" : target === meIndex ? "target" : null) : null;
   const canAnswer = deciding && myRole !== null && answers[myRole] === null;
+  // The "No" / "Kiss" buttons wait until both photos have reached the middle (their move takes 1100 ms), they do not show up while the photos still fly.
+  const [onStage, setOnStage] = useState(false);
+  useEffect(() => {
+    if (!staged) { setOnStage(false); return; }
+    const timer = window.setTimeout(() => setOnStage(true), 1100);
+    return () => window.clearTimeout(timer);
+  }, [staged]);
   const myTurn = phase === "waiting" && turn === meIndex;
 
   // Live tables: pick another table, sit next to a friend, or wait in line for a full one.
@@ -3769,7 +3776,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 </button>
               </div>
             ) : null}
-            {canAnswer && myRole ? (
+            {canAnswer && myRole && onStage ? (
               <div className="absolute z-30 flex -translate-x-1/2 gap-[2.5cqmin]" style={{ left: `${CENTER_X}%`, top: `calc(${STAGE_Y}% + 14.5cqmin)` }}>
                 <button onClick={() => { bumpStat("refusals"); setAnswers((value) => ({ ...value, [myRole]: false })); if (online) void bottleAnswer(false).then(pullRef.current); offerBoost("refuse_slap"); }} className="h-[7.5cqmin] w-[20cqmin] rounded-[1.8cqmin] bg-[#E2401F] text-[3cqmin] font-bold text-white shadow-lg hover:brightness-110">{t("bottle.no")}</button>
                 <button data-hint="kiss-button" onClick={() => { bumpStat("kissesGiven"); setAnswers((value) => ({ ...value, [myRole]: true })); if (online) void bottleAnswer(true).then(pullRef.current); offerBoost("kiss_fire"); }} className="h-[7.5cqmin] w-[20cqmin] rounded-[1.8cqmin] bg-[#8CC63F] text-[3cqmin] font-bold text-white shadow-lg hover:brightness-110">{t("bottle.yes")}</button>
