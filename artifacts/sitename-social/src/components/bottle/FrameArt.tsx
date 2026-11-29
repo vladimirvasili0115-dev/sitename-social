@@ -55,6 +55,26 @@ export const originalFrame = (id: number) => (id >= FIRST_ORIGINAL ? ORIGINAL_FR
 // The small stone shown next to the name in the chat for a player wearing an original frame.
 export const frameStone = (id: number) => { const type = originalFrame(id); return type ? `/custom/stones/${type}.webp` : null; };
 
+// The small mark of a frame shown on both sides of the player's name on the table: the original frame's own stone,
+// or for the drawn frames (1-25) their corner ornament in the frame's own colours.
+export function FrameMark({ id, className }: { id: number; className?: string }) {
+  const stone = frameStone(id);
+  if (stone) return <img src={stone} alt="" aria-hidden="true" draggable={false} className={`inline-block object-contain ${className ?? ""}`} />;
+  const look = frameLooks[id - 1];
+  if (!look) return null;
+  const key = `fm${id}`;
+  const { metal, gem } = look;
+  return (
+    <svg viewBox="0 0 18 18" aria-hidden="true" className={`inline-block ${className ?? ""}`}>
+      <defs>
+        <linearGradient id={`${key}-metal`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={metal[0]} /><stop offset="0.45" stopColor={metal[1]} /><stop offset="0.8" stopColor={metal[2]} /><stop offset="1" stopColor={metal[1]} /></linearGradient>
+        <radialGradient id={`${key}-gem`} cx="0.35" cy="0.3" r="0.8"><stop offset="0" stopColor="#FFFFFF" /><stop offset="0.35" stopColor={gem} /><stop offset="1" stopColor={gem} stopOpacity="0.75" /></radialGradient>
+      </defs>
+      <Ornament kind={look.corner} gem={gem} metal={metal} x={9} y={9} id={key} />
+    </svg>
+  );
+}
+
 export function FrameArt({ id, className, still }: { id: number; className?: string; still?: boolean }) {
   const type = originalFrame(id);
   if (type) return <img src={`/custom/frames/${still || STILL_ONLY.has(type) ? "" : "anim/"}${type}.webp`} alt="" aria-hidden="true" draggable={false} className={`max-w-none select-none object-contain ${className ?? ""}`} />;
