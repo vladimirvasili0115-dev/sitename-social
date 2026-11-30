@@ -8,6 +8,7 @@ import { Header, MobileSearch } from "./Header";
 import { Sidebar } from "./Sidebar";
 import { MobileNav } from "./MobileNav";
 import { Footer } from "./Footer";
+import { wideLayout } from "./wide";
 import { FlashNotice } from "./FlashNotice";
 import { SiteNotice } from "./SiteNotice";
 import { BannedScreen } from "./BannedScreen";
@@ -29,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const publicRoute = isPublicRoute(pathname);
   // On a phone the site footer (SAYT / ƏYLƏNCƏ / HESAB / MƏLUMAT) is shown on the feed (Lent) page only; on a computer it stays everywhere.
   const onFeed = pathname.replace(/\/+$/, "") === "/feed";
+  const wide = wideLayout(pathname);
   const { settings } = useSettings();
   const ban = useSyncExternalStore(banStore.subscribe, banStore.get, banStore.getServer);
   // Calls: listen for incoming calls on every page while signed in.
@@ -59,8 +61,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (ban) return <BannedScreen ban={ban} />;
 
   return <div className="isolate min-h-[100dvh] bg-bg text-text">
-    {/* Wide computer screens, home page only: soft coloured lights on the empty sides. */}
-    {onFeed ? <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden min-[1680px]:block">
+    {/* Wide computer screens (every page but the games): soft coloured lights on the empty sides. */}
+    {wide ? <div aria-hidden="true" className="pointer-events-none fixed inset-0 -z-10 hidden overflow-hidden min-[1680px]:block">
       <span className="absolute -left-40 top-32 h-[520px] w-[520px] rounded-full bg-[#ff3b5c] opacity-[0.22] blur-[110px]" />
       <span className="absolute -right-44 -top-20 h-[560px] w-[560px] rounded-full bg-[#14B8A6] opacity-[0.22] blur-[110px]" />
       <span className="absolute -bottom-32 -right-32 h-[420px] w-[420px] rounded-full bg-[#8b5cf6] opacity-[0.22] blur-[110px]" />
@@ -69,7 +71,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <Header />
     <MobileSearch />
     <SiteNotice />
-    <div className={`mx-auto flex min-h-[calc(100dvh-72px)] max-w-[1160px] items-start gap-6 px-4 pt-6 md:px-6${onFeed ? " min-[1680px]:max-w-[1640px]" : " pb-24 lg:pb-0"}`}>
+    <div className={`mx-auto flex min-h-[calc(100dvh-72px)] max-w-[1160px] items-start gap-6 px-4 pt-6 md:px-6${onFeed ? "" : " pb-24 lg:pb-0"}${wide ? " min-[1680px]:max-w-[1640px]" : ""}`}>
       <Sidebar />
       <main className="min-w-0 flex-1">{children}</main>
     </div>

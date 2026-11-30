@@ -18,7 +18,7 @@ export function Footer() {
   const { t } = useTranslation();
   return (
     <footer className="mt-10 border-t border-border bg-surface">
-      <div className="mx-auto max-w-[1160px] px-4 pb-24 pt-8 md:px-6 lg:pb-8">
+      <div className="mx-auto max-w-[1160px] px-4 pb-24 pt-8 md:px-6 lg:pb-8 min-[1680px]:max-w-[1640px]">
         <div className="grid gap-8 md:grid-cols-[1.3fr_2fr]">
           <div>
             <Link href="/feed" className="inline-block"><Logo /></Link>

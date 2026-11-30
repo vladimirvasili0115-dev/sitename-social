@@ -5,6 +5,7 @@ import { navigation } from "@/config/navigation";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Card } from "@/components/ui/Card";
 import { cn } from "@/lib/utils";
+import { wideLayout } from "./wide";
 import { useNavBadges } from "./useNavBadges";
 import { useInvisible } from "@/components/invisible/useInvisible";
 import { ShieldAlert } from "lucide-react";
@@ -29,7 +30,7 @@ export function Sidebar() {
   return (
     // The menu card starts at the very top of the page, beside the search row (it is pulled up over the empty left part of the top bar);
     // when the screen is lower than the menu, the menu scrolls inside itself, so the last items can still be reached.
-    <aside className={cn("sticky top-4 z-50 hidden max-h-[calc(100dvh-32px)] w-[220px] shrink-0 overflow-y-auto rounded-3xl [scrollbar-width:none] lg:-mt-[80px] lg:block [&::-webkit-scrollbar]:hidden", pathname === "/feed" && "min-[1680px]:w-[250px] min-[1680px]:[&_nav_a]:text-[15px]" /* home page on a wide computer screen: a wider menu with bigger words */)}>
+    <aside className={cn("sticky top-4 z-50 hidden max-h-[calc(100dvh-32px)] w-[220px] shrink-0 overflow-y-auto rounded-3xl [scrollbar-width:none] lg:-mt-[80px] lg:block [&::-webkit-scrollbar]:hidden", wideLayout(pathname) && "min-[1680px]:w-[250px] min-[1680px]:[&_nav_a]:text-[15px]" /* wide computer screen: a wider menu with bigger words */)}>
       <Card className="overflow-hidden rounded-3xl p-2.5">
         {/* On a computer the site logo sits at the top of the menu card (the top bar shows it on phones only). */}
         <Link href="/feed" className="mb-2 flex items-center gap-2.5 px-2.5 pb-2 pt-2">

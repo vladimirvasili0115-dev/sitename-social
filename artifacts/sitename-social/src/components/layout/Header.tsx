@@ -13,6 +13,7 @@ import { useProfile } from "@/components/profile/useProfile";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useNavBadges } from "./useNavBadges";
+import { wideLayout } from "./wide";
 import { newestUnreadChat, openChatFromBadge } from "@/lib/messagesSync";
 import { SiteMusicPill, useSiteMusic } from "@/components/music/siteMusic";
 
@@ -20,8 +21,8 @@ export function Header() {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const router = useRouter();
-  // Home page on a wide computer screen: the page is wider (1640 px), so the top bar follows it.
-  const onFeed = usePathname().replace(/\/+$/, "") === "/feed";
+  // Wide computer screens: the page is wider (1640 px), so the top bar follows it.
+  const onFeed = wideLayout(usePathname());
   const [query, setQuery] = useState("");
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
