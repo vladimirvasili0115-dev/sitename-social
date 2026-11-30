@@ -1,7 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { LogOut, Mail, Search } from "lucide-react";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { Wordmark } from "@/components/ui/Logo";
@@ -20,6 +20,8 @@ export function Header() {
   const { t } = useTranslation();
   const { signOut } = useAuth();
   const router = useRouter();
+  // Home page on a wide computer screen: the page is wider (1640 px), so the top bar follows it.
+  const onFeed = usePathname().replace(/\/+$/, "") === "/feed";
   const [query, setQuery] = useState("");
   function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,14 +32,14 @@ export function Header() {
   const musicOn = Boolean(useSiteMusic().now);
   return (
     <header className="sticky top-0 z-40 bg-bg/95 pt-[env(safe-area-inset-top)] backdrop-blur">
-      <div className="relative mx-auto flex h-[72px] max-w-[1160px] items-center gap-2 px-4 sm:gap-5 md:px-6">
+      <div className={`relative mx-auto flex h-[72px] max-w-[1160px] items-center gap-2 px-4 sm:gap-5 md:px-6${onFeed ? " min-[1680px]:max-w-[1640px]" : ""}`}>
         {/* The logo: on a computer it stands at the top of the left menu card instead, so here it is shown on phones / narrow screens only. */}
         <Link href="/feed" className="flex min-w-0 items-center gap-2.5 lg:hidden">
           <LogoMark className="h-9 w-9 shrink-0 drop-shadow-[0_2px_6px_rgba(255,77,141,0.35)]" />
           <Wordmark className={musicOn ? "max-sm:hidden" : ""} />
         </Link>
         {/* Search: its own framed box; on a computer it starts above the page content, not above the left menu (menu 220 px + 24 px gap). */}
-        <form onSubmit={handleSearch} role="search" className="hidden h-11 max-w-[420px] flex-1 items-center gap-2.5 rounded-2xl border border-border bg-surface px-4 text-muted shadow-sm focus-within:border-accent md:flex lg:ml-[244px]">
+        <form onSubmit={handleSearch} role="search" className={`hidden h-11 max-w-[420px] flex-1 items-center gap-2.5 rounded-2xl border border-border bg-surface px-4 text-muted shadow-sm focus-within:border-accent md:flex lg:ml-[244px]${onFeed ? " min-[1680px]:ml-[274px] min-[1680px]:max-w-[560px]" : ""}`}>
           <Search size={16} />
           <input type="search" value={query} onChange={(event) => setQuery(event.target.value)} aria-label={t("header.search")} className="w-full bg-transparent text-sm text-text outline-none placeholder:text-muted" placeholder={t("header.search")} />
         </form>

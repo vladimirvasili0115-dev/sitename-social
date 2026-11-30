@@ -96,18 +96,18 @@ export function NeonHome({ name }: { name: string }) {
     } catch { setCanInstall(false); }
   }, []);
   return <>
-    <section className="relative mb-3 overflow-hidden rounded-3xl p-5 text-white sm:p-8" style={{ background: "linear-gradient(120deg,#3b1236 0%,#9d2b5b 48%,#f0643c 100%)", boxShadow: "0 0 0 1px rgba(255,255,255,.12) inset, 0 16px 44px -14px rgba(240,100,60,.55)" }}>
+    <section className="relative mb-3 overflow-hidden rounded-3xl p-5 text-white sm:p-8 min-[1680px]:min-h-[340px] min-[1680px]:px-10 min-[1680px]:py-9" style={{ background: "linear-gradient(120deg,#3b1236 0%,#9d2b5b 48%,#f0643c 100%)", boxShadow: "0 0 0 1px rgba(255,255,255,.12) inset, 0 16px 44px -14px rgba(240,100,60,.55)" }}>
       {hearts.map((heart, index) => (
         <span key={index} aria-hidden="true" className="home-anim pointer-events-none absolute text-[#ffd1dc]"
           style={{ [heart.side]: `${heart.x}%`, bottom: `${heart.bottom}%`, fontSize: heart.size, animation: `home-heart ${heart.dur}s ease-in ${heart.delay}s infinite both`, filter: "drop-shadow(0 2px 4px rgba(0,0,0,.25))" } as CSSProperties}>♥</span>
       ))}
       <span aria-hidden="true" className="pointer-events-none absolute right-[6px] top-[14px] rotate-[8deg] sm:right-[40px] sm:top-[22px]">
-        <img src="/bottle-hero.png" alt="" className="h-[120px] w-[120px] sm:h-[180px] sm:w-[180px]" style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,.45))" }} />
+        <img src="/bottle-hero.png" alt="" className="h-[120px] w-[120px] sm:h-[180px] sm:w-[180px] min-[1680px]:h-[270px] min-[1680px]:w-[270px]" style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,.45))" }} />
         <svg viewBox="0 0 90 56" className="absolute -left-3 top-1 h-[26px] w-[42px] -rotate-[10deg] rounded-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.6),0_4px_8px_rgba(0,0,0,.45)] sm:h-[32px] sm:w-[52px]"><rect width="90" height="56" fill="#509E2F"/><rect width="90" height="37.3" fill="#EF3340"/><rect width="90" height="18.7" fill="#00B5E2"/><circle cx="41" cy="28" r="10.5" fill="#fff"/><circle cx="44.2" cy="28" r="8.4" fill="#EF3340"/><polygon points="63.00,21.50 63.99,25.60 67.60,23.40 65.40,27.01 69.50,28.00 65.40,28.99 67.60,32.60 63.99,30.40 63.00,34.50 62.01,30.40 58.40,32.60 60.60,28.99 56.50,28.00 60.60,27.01 58.40,23.40 62.01,25.60" fill="#fff"/></svg>
       </span>
       <span className="relative inline-block rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider sm:text-[11px]">{w.badge}</span>
-      <h1 className="relative mt-3 max-w-[68%] text-[26px] font-black leading-[1.1] sm:max-w-[62%] sm:text-[42px]">{w.title}{name ? `, ${name}` : ""}?</h1>
-      <p className="relative mt-2 max-w-[68%] text-xs text-white/85 sm:text-sm">{w.sub}</p>
+      <h1 className="relative mt-3 max-w-[68%] text-[26px] font-black leading-[1.1] sm:max-w-[62%] sm:text-[42px] min-[1680px]:text-[54px]">{w.title}{name ? `, ${name}` : ""}?</h1>
+      <p className="relative mt-2 max-w-[68%] text-xs text-white/85 sm:text-sm min-[1680px]:text-base">{w.sub}</p>
       <div className="relative mt-4 flex flex-wrap gap-2 sm:mt-6">
         <Link href="/bottle" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white px-5 py-2.5 text-center text-sm font-bold text-[#7a1d45] shadow-[0_6px_16px_-6px_rgba(0,0,0,.4)]"><span aria-hidden="true">🍾</span><span>{w.play}</span></Link>
         {canInstall
@@ -120,7 +120,7 @@ export function NeonHome({ name }: { name: string }) {
       <span className="flex min-w-0 items-center gap-2 font-semibold text-text">
         <span className="home-anim h-2.5 w-2.5 shrink-0 rounded-full bg-[#34d399]" style={{ animation: "home-live 2s ease-in-out infinite" }} />
         {w.online} {num(counts?.online)} {w.people}
-        {counts?.faces.length ? <span className="ml-1 flex -space-x-2">{counts.faces.map((face) => <img key={face.id} src={face.avatar} alt={face.name} title={face.name} className="h-6 w-6 rounded-full border-2 border-bg object-cover" />)}</span> : null}
+        {counts?.faces.length ? <span className="ml-1 flex -space-x-2">{counts.faces.slice(0, 3).map((face) => <img key={face.id} src={face.avatar} alt={face.name} title={face.name} className="h-6 w-6 rounded-full border-2 border-bg object-cover" />)}</span> : null}
       </span>
       <span className="shrink-0 text-muted">{w.registered} {num(counts?.total)} {w.people}</span>
     </div>

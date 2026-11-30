@@ -11,6 +11,7 @@ import { PostCard } from "@/components/feed/PostCard";
 import { Card } from "@/components/ui/Card";
 import { NeonHome } from "@/components/feed/NeonHome";
 import { SiteStats } from "@/components/feed/SiteStats";
+import { FeedExtra } from "@/components/feed/FeedExtra";
 import { HomeSideCards } from "@/components/feed/HomeSideCards";
 import { BirthdayReminder } from "@/components/feed/BirthdayReminder";
 
@@ -22,7 +23,7 @@ export default function FeedPage() {
   const [tab, setTab] = useState<"forYou" | "following">("forYou");
   const posts = tab === "following" ? feed.filter((post) => post.mine || friends.some((item) => item.user.id === post.author.id)) : feed;
   const tabClass = (active: boolean) => cn("relative px-3 py-3 text-xs", active ? "font-semibold text-accent" : "font-medium text-muted hover:text-text");
-  const body = <div className="mx-auto min-w-0 max-w-[620px] flex-1 xl:mx-0">
+  const body = <div className="mx-auto min-w-0 max-w-[620px] flex-1 xl:mx-0 min-[1680px]:max-w-none">
     {/* Stories first (right under the search), then the banner and the games. */}
     <StoriesBar />
     <NeonHome name={user.name ? user.name.split(" ")[0] : ""} />
@@ -36,5 +37,5 @@ export default function FeedPage() {
     </div>
     {posts.length ? posts.map((post) => <PostCard key={post.id} post={post} />) : <Card className="p-8 text-center text-sm text-muted">{t("profile.noPosts")}</Card>}
   </div>;
-  return <div className="flex items-start gap-5">{body}<SiteStats /></div>;
+  return <div className="flex items-start gap-5 min-[1680px]:gap-6">{body}<SiteStats /><FeedExtra /></div>;
 }

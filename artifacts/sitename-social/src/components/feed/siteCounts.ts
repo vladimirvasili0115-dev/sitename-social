@@ -19,7 +19,7 @@ async function load() {
   const [all, now, faces] = await Promise.all([
     db.from("profiles").select("id", { count: "exact", head: true }),
     db.from("profiles").select("id", { count: "exact", head: true }).gte("last_seen", since),
-    db.from("profiles").select("id,name,avatar_url").gte("last_seen", since).not("avatar_url", "is", null).order("last_seen", { ascending: false }).limit(3),
+    db.from("profiles").select("id,name,avatar_url").gte("last_seen", since).not("avatar_url", "is", null).order("last_seen", { ascending: false }).limit(8),
   ]);
   if (all.count === null || now.count === null) return;
   const list = ((faces.data ?? []) as { id: string; name: string | null; avatar_url: string | null }[]).filter((row) => row.avatar_url).map((row) => ({ id: row.id, name: row.name ?? "", avatar: row.avatar_url ?? "" }));
