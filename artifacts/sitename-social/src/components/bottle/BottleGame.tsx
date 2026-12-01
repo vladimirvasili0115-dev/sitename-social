@@ -4662,8 +4662,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
                 const rankOf = (id: string, index: number) => GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index);
                 const byShop = (list: [string, number, number][]) => list.map((item, index) => ({ item, index })).sort((x, y) => rankOf(x.item[0], x.index) - rankOf(y.item[0], y.index)).map(({ item }) => item);
-                const open = byShop(all.filter(([, , need]) => !isLocked(need)));
-                const locked = byShop(all.filter(([, , need]) => isLocked(need)).sort((x, y) => (x[2] === -2 ? 2e12 : x[2] === -1 ? 1e12 : x[2]) - (y[2] === -2 ? 2e12 : y[2] === -1 ? 1e12 : y[2])));
+                // The "+" at a table where I sit alone: only the two songs (there is nobody to give a gift to).
+                const alone = dedicate && online && seated.length === 1 && seated[0].me;
+                const shown = alone ? all.filter(([gift]) => gift.startsWith("song:")) : all;
+                const open = byShop(shown.filter(([, , need]) => !isLocked(need)));
+                const locked = byShop(shown.filter(([, , need]) => isLocked(need)).sort((x, y) => (x[2] === -2 ? 2e12 : x[2] === -1 ? 1e12 : x[2]) - (y[2] === -2 ? 2e12 : y[2] === -1 ? 1e12 : y[2])));
                 const tile = ([gift, price, need]: [string, number, number], order: number) => {
                   const shut = isLocked(need);
                   const note = shut ? (need === -2 ? t("bottle.plusOnly") : need === -1 ? t("bottle.vipOnly") : lockNote("kisses", need)) : undefined;
