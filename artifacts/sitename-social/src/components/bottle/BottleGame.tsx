@@ -1355,6 +1355,16 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
 
   // Live table: sit down, then ask the server for the table once a second (this is also the "I am here" signal).
   const lastChat = useRef(0);
+  // Players whose chat lines I must not see (they may not message me, or I may not message them: paket-NA). Asked now and every 5 minutes.
+  const chatHidden = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!online || !supabase) return;
+    const client = supabase;
+    const load = () => void Promise.resolve(client.rpc("bottle_chat_hidden")).then((res) => { if (Array.isArray(res?.data)) chatHidden.current = new Set((res.data as unknown[]).map(String)); }).catch(() => undefined);
+    load();
+    const timer = window.setInterval(load, 5 * 60_000);
+    return () => window.clearInterval(timer);
+  }, [online]);
   const backCancel = useRef(0);
   const backWait = useRef(false);
   // The first answer from the server only fills the chat; later ones also play the events (gifts, compliments, kicks).
@@ -1443,7 +1453,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         lastPullAt.current = Date.now();
         // Only a real entry clears the photos; a short connection drop or pause keeps the gifts until a new one comes.
         if (entered) { setSpots({}); setStickers({}); setLines([]); } // another table (also one the server moved me to): the old table's chat goes too
-        const all = data.chat.filter((item) => item.id > lastChat.current && item.kind !== "wheel");
+        const all = data.chat.filter((item) => item.id > lastChat.current && item.kind !== "wheel" && !(item.kind === "text" && item.from && chatHidden.current.has(item.from)));
         const who = (id: string | null) => (id === data!.me ? "me" : id ?? "");
         // Gifts from other players fly across the table on every screen; my own gifts were already shown when I sent them.
         const gifts = all.filter((item) => item.kind === "gift" && item.from !== data!.me && !(item.seed && seenSeeds.current.has(item.seed)));
@@ -1508,7 +1518,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               if (!alive || syncTable.current !== tableAtEntry) return;
             }
             const asMe = (id: string | null) => (id === meAtEntry ? "me" : id ?? "");
-            const raw: Line[] = rows.filter((item) => item.kind !== "kiss").map((item) => (item.kind === "song" ? { id: item.id, from: asMe(item.from), to: item.to ? asMe(item.to) : undefined, song: item.body || "♪" } : item.kind === "gift" && item.to ? { id: item.id, from: asMe(item.from), to: asMe(item.to), gift: item.body ?? "" } : item.kind === "kiss" && item.to ? { id: item.id, from: asMe(item.from), to: asMe(item.to) } : { id: item.id, from: asMe(item.from), text: item.body ?? "", ...(item.to ? { mention: asMe(item.to) } : {}) }));
+            const raw: Line[] = rows.filter((item) => item.kind !== "kiss" && !(item.kind === "text" && item.from && chatHidden.current.has(item.from))).map((item) => (item.kind === "song" ? { id: item.id, from: asMe(item.from), to: item.to ? asMe(item.to) : undefined, song: item.body || "♪" } : item.kind === "gift" && item.to ? { id: item.id, from: asMe(item.from), to: asMe(item.to), gift: item.body ?? "" } : item.kind === "kiss" && item.to ? { id: item.id, from: asMe(item.from), to: asMe(item.to) } : { id: item.id, from: asMe(item.from), text: item.body ?? "", ...(item.to ? { mention: asMe(item.to) } : {}) }));
             // A gift storm is one row with a count, so the last 20 rows after merging still reach back to the earlier talk.
             const older = mergeLines([], raw).slice(-20);
             setLines((list) => { const have = new Set(list.map((line) => line.id)); const fresh = older.filter((line) => !have.has(line.id)); return fresh.length ? mergeLines(fresh, list) : list; });
