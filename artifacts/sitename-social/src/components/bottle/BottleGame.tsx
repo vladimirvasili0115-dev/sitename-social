@@ -1175,6 +1175,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const seen = heartsSeen.current;
     heartsSeen.current = { value: hearts, at: seen?.at ?? Date.now() };
     if (!seen || hearts <= seen.value || Date.now() - seen.at < 4000) return;
+    // The lovespark hearts fly from my photo instead (heartFromSeat): only what is left over flies from the table.
+    if (sparkCredit.current > 0) { const used = Math.min(sparkCredit.current, hearts - seen.value); sparkCredit.current -= used; if (hearts - seen.value - used <= 0) return; }
     const button = balanceRef.current;
     const table = button?.parentElement?.parentElement;
     if (!button || !table) return;
@@ -1188,6 +1190,20 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     window.setTimeout(() => setBalancePulse(base), 1300);
     window.setTimeout(() => setHeartFlights((current) => current.filter((item) => item.key < base || item.key >= base + count)), 2200);
   }, [hearts]);
+  // lovespark (paket-NH): the +1 heart I got flies from my photo into the balance when the glass lands (only on my screen).
+  const sparkCredit = useRef(0);
+  const sparkFlyId = useRef(0);
+  const heartFromSeat = (seatId: string) => {
+    const button = balanceRef.current;
+    const seat = document.querySelector(`[data-seat="${CSS.escape(seatId)}"]`);
+    if (!button || !seat) return;
+    const from = seat.getBoundingClientRect(), to = button.getBoundingClientRect();
+    const x = from.left + from.width / 2, y = from.top + from.height / 2;
+    const key = -(++sparkFlyId.current); // negative keys never meet the keys of the flights above
+    setHeartFlights((current) => [...current.slice(-24), { key, x, y, dx: to.left + to.width / 2 - x, dy: to.top + to.height / 2 - y, delay: 0 }]);
+    window.setTimeout(() => setBalancePulse(Date.now()), 1300);
+    window.setTimeout(() => setHeartFlights((current) => current.filter((item) => item.key !== key)), 1600);
+  };
   const [video, setVideo] = useState<string | null>(null);
   // The site's own music player pauses while the game is open, so two songs do not play at once.
   useEffect(() => siteMusic.pause(), []);
@@ -1470,6 +1486,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         // Gifts from other players fly across the table on every screen; my own gifts were already shown when I sent them.
         const gifts = all.filter((item) => item.kind === "gift" && item.from !== data!.me && !(item.seed && seenSeeds.current.has(item.seed)));
         for (const item of gifts) if (item.seed) seenSeeds.current.add(item.seed);
+        // lovespark (paket-NH): each +1 heart it gives me flies from my photo when the glass lands, so the balance must not fly it again from the table.
+        if (!first) sparkCredit.current += gifts.filter((item) => item.body === "c:lovespark" && item.to === data!.me).length;
         const giftTable = data.table; // a delayed gift of this table is dropped if I have moved on meanwhile (it would land on my photo at the new table)
         if (!first) gifts.forEach((item, order) => window.setTimeout(() => { if (syncTable.current !== giftTable) return; remoteGift.current(who(item.from), who(item.to), item.body ?? "", gifts.length > 1 ? 1800 : 3600, item.seed ?? item.id); }, order * Math.min(150, 900 / gifts.length))); // a big batch still starts within a second
         for (const seat of data.seats) names.current[seat.id] = { name: gameName(seat.name) || "?", avatar: seat.avatar ?? "" };
@@ -3166,6 +3184,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       giftSound(gift, "land");
       // (paket-IN) a cocktail no longer gives the receiver a heart: no "+1" burst any more
       if (BONUS[gift]) heartBurst(key + 0.5, toAt, BONUS[gift]);
+      if (gift === "c:lovespark" && playersRef.current[toAt]?.me) heartFromSeat(toId); // my +1 heart flies into the balance
       fireworks(key, toAt, priceOf(gift), fromAt, gift);
       landGift(key, toId, plan);
     }, ms + 100);
