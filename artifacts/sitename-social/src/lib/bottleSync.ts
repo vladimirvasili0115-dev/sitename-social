@@ -55,6 +55,8 @@ export const bottleCocktail = (to: string) => call<number>("bottle_cocktail", { 
 export const bottleBuyChances = (pack: number) => call<{ hearts: number; chances: number }>("bottle_buy_chances", { p_pack: pack });
 // Restricted gifts (the cherry cocktail) that the admin allowed for this account.
 export const bottleGiftAllow = () => call<string[]>("bottle_my_gift_allow");
+// "lovespark" cocktail (paket-NH): how many I may still send; -1 = no limit (owner / moderators), 0 = the gift is hidden.
+export const bottleLovesparkLeft = () => call<number>("bottle_lovespark_left");
 // A bank pack bought with the site balance (see the market page); the price is taken from the server's own table.
 export const bottleBuyHearts = (hearts: number) => call<{ hearts?: number; balance?: number; bought?: number; error?: "bad" | "balance"; need?: number }>("bottle_buy_hearts_pack", { p_hearts: hearts });
 // "Ayın son şansı" (until 30.11.2026): the lucky ticket and its discount on heart packs (paket-ME.sql). Null when the campaign is over.

@@ -259,7 +259,7 @@ export function playSfx(name: string) {
   playClip(`sfx/${name}`, () => {});
 }
 function sfxOf(gift: string): [string[], string[]] | null {
-  const name = gift.replace(/^[ec]:/, "");
+  const name = gift.replace(/^[ec]:/, "").replace(/^lovespark$/, "love"); // the new cocktail plays the sounds of "love"
   if (giftSfx[name]) return giftSfx[name];
   const key = soundOf.find(([, members]) => members.split(" ").includes(name))?.[0] ?? (/kiss/.test(name) ? "kiss" : "pop");
   return kindSfx[key] ?? null;

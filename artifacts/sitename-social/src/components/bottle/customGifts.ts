@@ -109,5 +109,5 @@ export function landedName(name: string, rand: () => number = Math.random) {
 }
 export const isListed = (name: string) => !hidden.test(name) && !grouped.has(name);
 // The cocktails ("love" — pink glass — and "cherry") cost 2 hearts and gives the receiver 1 heart (the server pays it, see bottle_is_drink).
-const drinkNames = /^(cherry|love)$/;
-export const isDrink = (gift: string) => gift === "c:cherry" || gift === "c:love";
+const drinkNames = /^(cherry|love|lovespark)$/;
+export const isDrink = (gift: string) => gift === "c:cherry" || gift === "c:love" || gift === "c:lovespark"; // lovespark: the pour and "+1 heart" of love (paket-NH)

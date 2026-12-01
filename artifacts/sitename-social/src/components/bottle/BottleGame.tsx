@@ -48,7 +48,7 @@ import { useSettings } from "@/components/settings/useSettings";
 import { ensureMessagesLoaded, openRemoteChat, remoteChats, sendRemoteMessage } from "@/lib/messagesSync";
 import { uploadBlob } from "@/lib/media";
 import { refreshGifts } from "@/lib/giftsSync";
-import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleBuySmiles, bottleProgress, bottleGesturesOpen, bottleSkin, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleUnmuteSelf, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottleSync";
+import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpen, bottleSkin, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleUnmuteSelf, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottleSync";
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { BonusMarket, EnigmaEffect, arrivalLabel, marketLabel } from "./BonusMarket";
@@ -190,7 +190,7 @@ const LEAVE_MS = 5000;
 const LEAVE_FADE = 900;
 const RANDOM_SPOT = /^(air_kiss\d|gem\d|flower\d+|loveis\d|iloveyou|bear\d+|egg\d|strawberry\d|valentine\d|pants\d|bra\d|furhandcuffs|leatherbra|leathergag\d|autumnleaf\d|whip1)$/;
 // The panties, the bras, the fur handcuffs and the leather set stand at the very end of the gift list, in this order.
-const GIFT_LAST = new Map<string, number>(["c:pants2", "c:bra1", "c:furhandcuffs", "c:leathermousehat", "c:leathershoes", "c:leathercathat", "c:leatherbra", "c:leatherzipmask", "c:leathergag1", "c:autumnleaf1", "c:whip1"].map((id, index) => [id, 9e6 + index]));
+const GIFT_LAST = new Map<string, number>(["c:pants2", "c:bra1", "c:furhandcuffs", "c:leathermousehat", "c:leathershoes", "c:leathercathat", "c:leatherbra", "c:leatherzipmask", "c:leathergag1", "c:autumnleaf1", "c:whip1", "c:lovespark"].map((id, index) => [id, 9e6 + index])); // lovespark (paket-NH) is the very last gift
 // Caps and hats sit on the top-left or the top-right corner of the photo, tilted towards it.
 const HAT_SPOT = /^(\w*cap|cappy|cowboy|cylinderw?|indianhat|napoleon|musketeer|nurse|bezkoz|monomachhat|noteshat\w|partyhat\d|clown|carnivalmask\d|horseheadhat2|baseballa\w|leathermousehat|leathercathat|leatherzipmask)$/;
 // These spin a full turn on the way; kisses and gems fly a little smaller.
@@ -921,7 +921,19 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     void bottleGiftAllow().then((list) => { if (alive && Array.isArray(list)) setGiftAllow(list); });
     return () => { alive = false; };
   }, [online, net?.me]);
-  const giftHidden = (name: string) => name === "cherry" && !iAmAdmin && online && !giftAllow.includes("c:cherry");
+  // The "lovespark" cocktail (paket-NH): my own count (-1 = no limit for the owner / moderators). Grows when I buy hearts in the market,
+  // each send uses one; at 0 the gift leaves my list. Asked on entry, every minute and when the gift list opens.
+  const [sparkLeft, setSparkLeft] = useState<number | null>(null);
+  const sparkRef = useRef<number | null>(null);
+  const loadSpark = useCallback(() => { if (online) void bottleLovesparkLeft().then((value) => { if (typeof value === "number") { sparkRef.current = value; setSparkLeft(value); } }); }, [online]);
+  useEffect(() => {
+    if (!online || !net?.me) return;
+    loadSpark();
+    const timer = window.setInterval(loadSpark, 60_000);
+    return () => window.clearInterval(timer);
+  }, [online, net?.me, loadSpark]);
+  const sparkOpen = () => iAmAdmin || sparkRef.current === -1 || (sparkRef.current ?? 0) > 0;
+  const giftHidden = (name: string) => (name === "cherry" && !iAmAdmin && online && !giftAllow.includes("c:cherry")) || (name === "lovespark" && !(iAmAdmin || sparkLeft === -1 || (sparkLeft ?? 0) > 0));
 
   const [adminIds, setAdminIds] = useState<string[]>([]);
   useEffect(() => { if (online) void bottleAdminIds().then((ids) => { if (Array.isArray(ids)) setAdminIds(ids); }); }, [online]);
@@ -3267,12 +3279,14 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   };
   function giveGift(index: number, gift: string, price: number, need?: number) {
     if (gift === "c:cherry" && giftHidden("cherry")) return false;
+    if (gift === "c:lovespark" && !sparkOpen()) return false; // the limit is used up (the server refuses it too)
     if (gift.startsWith("song:")) { openSong(index); if (gift === "song:mp3") { setSongTab("mp3"); if (!tracks.length) void loadTracks(""); } return false; }
     if (need === -1 && !vip) { openLock("vip", 1, { gift }); return false; }
     if (need === -2) { openLock("plus", 1, { gift }); return false; }
     if (need && need > 0) { const rule = GIFT_RULES[gift] ?? ["kisses", lockedGifts.find(([id]) => id === gift)?.[2] ?? need]; openLock(rule[0], rule[1], { gift }); return false; }
     setGiftNote(null);
     if (!sendGift(index, gift, price)) { setGiftNote(t("bottle.noHearts")); return false; }
+    if (gift === "c:lovespark" && sparkRef.current !== null && sparkRef.current > 0) { sparkRef.current -= 1; setSparkLeft(sparkRef.current); }
     return true;
   }
   function giveMany(targets: number[], gift: string, price: number, need?: number) {
@@ -4674,6 +4688,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     <button key={`${gift}-${order}`} role="menuitem" aria-disabled={shut} onPointerDown={(event) => pressGift(giftTargets, gift, price, need, event.clientX, event.clientY)} onPointerMove={(event) => { const state = pressed.current; if (state && !state.started && Math.hypot(event.clientX - state.x, event.clientY - state.y) > 8) cancelPress(); }} onPointerUp={() => releaseGift(giftTargets, gift, price, need)} onPointerLeave={cancelPress} onPointerCancel={cancelPress} onContextMenu={(event) => event.preventDefault()} onKeyDown={(event) => { if (event.key === "Enter" && !event.repeat) giveMany(giftTargets, gift, price, need); }} aria-label={note ?? `${t("gifts.send")} ${price}`} title={note} className={cn("group flex [content-visibility:auto] [contain-intrinsic-size:auto_92px] touch-pan-y select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1]", wide ? "h-[95px]" : "h-[84px]")}>
                       <span className={cn("relative flex items-center", wide ? "h-[60px]" : "h-[52px]")}>
                         <Gift lazy id={gift} className={cn("transition-transform duration-150 group-hover:scale-110", wide ? "h-[60px] w-[60px]" : "h-[50px] w-[50px]", shut && "grayscale")} />
+                        {/* lovespark: how many are left (999+ from 1000 up); no badge when there is no limit (owner / moderators) */}
+                        {gift === "c:lovespark" && sparkLeft !== null && sparkLeft > 0 ? <span className="pointer-events-none absolute -right-2 -top-1 z-[1] rounded-full border-2 border-white bg-[#5CC93B] px-1 text-[10px] font-extrabold leading-[14px] tabular-nums text-white shadow-[0_1px_2px_rgba(0,0,0,0.3)]">{sparkLeft >= 1000 ? "999+" : sparkLeft}</span> : null}
                       </span>
                       {shut
                         ? <span aria-hidden="true" className={cn("bg-contain bg-center bg-no-repeat", need < 0 ? "h-[18px] w-[39px]" : "h-[18px] w-[15px]", need === -2 && "[filter:hue-rotate(225deg)]")} style={{ backgroundImage: `url(/custom/orig/${need < 0 ? "store_lock_vip" : "store_lock"}.svg)` }} />
