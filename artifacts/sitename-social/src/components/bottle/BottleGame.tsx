@@ -104,7 +104,7 @@ const layouts: Record<"wide" | "tall", { seats: Seats; cx: number; cy: number }>
   // Old: [[24, 17.8], [44, 17.8], [64.2, 17.8], [84.3, 17.8], [85.5, 39.8], [85.5, 61.3], [84.3, 83.2], [64.2, 88.5], [44, 88.5], [24, 83.2], [20.2, 61.3], [20.2, 39.8]] with 18.5 cqmin photos.
   // Measured one to one from putulka.com full screen (table 1164 x 1080): the middle two of the top row stand higher, the side columns a little outside the corners.
   // 955 had the middle four at 12.4 / 88.3 (one to one): crowns and hats went over the top edge, so the top row came down and the bottom row up (956), the arc stays.
-  // 956: photos 15 cqmin; the columns came closer (18.6% apart) so the gaps across are about the same as the gaps up and down (~6% of the table height).
+  // 956: photos 16 cqmin (15 was too small); the columns came closer (18.6% apart) so the gaps across are about the same as the gaps up and down (~6% of the table height).
   wide: { seats: [[26.2, 20.5], [44.8, 17], [63.4, 17], [82, 20.5], [85.6, 41.5], [85.6, 62], [82, 82.5], [63.4, 86.5], [44.8, 86.5], [26.2, 82.5], [22.6, 62], [22.6, 41.5]], cx: 54.1, cy: 48.7 },
   tall: { seats: [[17, 26], [39, 21], [61, 21], [83, 26], [85, 46], [85, 65.5], [83, 85], [61, 89.5], [39, 89.5], [17, 85], [13, 65.5], [13, 46]], cx: 50, cy: 55 },
 };
@@ -2139,7 +2139,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Test (owner and moderators): names as in our own earlier look (white, normal weight 400, 2.1 cqmin, soft shadow) and
   // no thick white ring on the player whose turn it is. The photos keep their size (17.5 / 18.5 cqmin). Everybody else keeps the current look.
   const oldLook = true; // the tested look (plain names, no white ring, no arrival effects, no slide) is now for everybody
-  const seatSize = wide ? 15 : 17.5; // computer: 15 (was 18.5)
+  const seatSize = wide ? 16 : 17.5; // computer: 16 (was 18.5)
   // Test (owner, moderators): a player who changes seat jumps to the new place (no 1.1 s slide across the table).
   // The slide to the middle for the kiss and back stays. lastSeat holds each player's seat number as last drawn.
   const lastSeat = useRef<Record<string, number>>({});
@@ -2153,7 +2153,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (lastSeat.current[id] !== undefined && lastSeat.current[id] !== index) jumpUntil.current[id] = now + 400;
     return (jumpUntil.current[id] ?? 0) > now;
   };
-  const seatW = wide ? "w-[15cqmin]" : "w-[17.5cqmin]";
+  const seatW = wide ? "w-[16cqmin]" : "w-[17.5cqmin]";
   const canvasSeats = pixiOn;
   // Test switch: open the game as /bottle/?nochat=1 to run it without the chat list (to see how much the chat costs).
   const [noChat, setNoChat] = useState(false);
@@ -3797,7 +3797,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               <div className="aspect-square w-full" />
               <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: player.name }, setDraft((value) => (value.startsWith(`${player.name}, `) ? value : `${player.name}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", oldLook ? (wide
                 // computer (like putulka.com): Arial, normal weight, 12.5% of the photo, a thin dark outline instead of a drop shadow
-                ? "text-[1.88cqmin] font-normal leading-snug [font-family:Arial,Helvetica,sans-serif] [text-shadow:0_0_1px_rgba(0,0,0,0.6),0_0_1px_rgba(0,0,0,0.6)]"
+                ? "text-[2cqmin] font-normal leading-snug [font-family:Arial,Helvetica,sans-serif] [text-shadow:0_0_1px_rgba(0,0,0,0.6),0_0_1px_rgba(0,0,0,0.6)]"
                 : cn("text-[2.1cqmin] font-normal leading-snug [text-shadow:0_1px_1px_rgba(0,0,0,0.5)]", ownerTest && "[font-family:Arial,Helvetica,sans-serif]")) : "text-[2.4cqmin] font-semibold leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]", !player.me && "pointer-events-auto cursor-pointer hover:underline", !framed ? "mt-0" : frameOf(player) >= FIRST_ORIGINAL ? "mt-[1.2cqmin]" : "mt-[0.9cqmin]", !oldLook && isAdminPlayer(player) ? "text-[#FFD54A]" : "text-white")}><span className={oldLook ? undefined : vipName(player)}>{/* test (owner, moderators): every name on the table plain white and thin; colours only in the chat */}{framed ? <FrameMark id={frameOf(player)} className="mr-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}{isAdminPlayer(player) ? "👑 " : ""}{player.name}{!player.me && nameSuffix(player) ? ` [${nameSuffix(player)}]` : ""}{player.age ? `, ${player.age}` : ""}{(player.me ? net?.me : player.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-[0.7cqmin] inline h-[2.8cqmin] w-auto align-[-0.5cqmin] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))]" /> : null}{framed ? <FrameMark id={frameOf(player)} className="ml-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}</span></p>
             </div>
           );
