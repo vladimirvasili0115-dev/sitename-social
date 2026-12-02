@@ -107,7 +107,8 @@ const layouts: Record<"wide" | "tall", { seats: Seats; cx: number; cy: number }>
   // 956: photos 16 cqmin (15 was too small); the columns came closer (18.6% apart) so the gaps across are about the same as the gaps up and down (~6% of the table height).
   // 958: top middle two up (17 -> 15: a crown sticks out ~40% of the 16 cqmin photo = 6.4%, so ~1 mm stays to the edge), bottom middle two down (86.5 -> 88),
   // the side columns 1% further out (85.6 -> 86.6, 22.6 -> 21.6). Corners unchanged. 956/957 were: [[26.2, 20.5], [44.8, 17], [63.4, 17], [82, 20.5], [85.6, 41.5], [85.6, 62], [82, 82.5], [63.4, 86.5], [44.8, 86.5], [26.2, 82.5], [22.6, 62], [22.6, 41.5]].
-  wide: { seats: [[26.2, 20.5], [44.8, 15], [63.4, 15], [82, 20.5], [86.6, 41.5], [86.6, 62], [82, 82.5], [63.4, 88], [44.8, 88], [26.2, 82.5], [21.6, 62], [21.6, 41.5]], cx: 54.1, cy: 48.7 },
+  // 959: one to one from azevip.com (03.12.2026, table 973 x 889, photos 16.9% of the height). 958 was: [[26.2, 20.5], [44.8, 15], [63.4, 15], [82, 20.5], [86.6, 41.5], [86.6, 62], [82, 82.5], [63.4, 88], [44.8, 88], [26.2, 82.5], [21.6, 62], [21.6, 41.5]] with 16 cqmin photos.
+  wide: { seats: [[24.5, 17.8], [44.3, 12.5], [64.3, 12.5], [84.3, 17.8], [88, 39.7], [88, 61.4], [84.3, 82.9], [64.3, 88.2], [44.3, 88.2], [24.5, 82.9], [20.8, 61.4], [20.8, 39.7]], cx: 54.1, cy: 48.7 },
   tall: { seats: [[17, 26], [39, 21], [61, 21], [83, 26], [85, 46], [85, 65.5], [83, 85], [61, 89.5], [39, 89.5], [17, 85], [13, 65.5], [13, 46]], cx: 50, cy: 55 },
 };
 const bots: Omit<Player, "avatar">[] = [
@@ -224,6 +225,8 @@ function artBox(name: string, pinned: boolean) {
 // Hats sit on the top-left corner of the frame: the middle of the hat is on the corner itself, the hat turned -45°.
 const HAT_SCALE = 1.4; // every gift on the top-left corner is 1.4x bigger; the middle of the art stays on the corner itself (hatSpot works from the size)
 const HAT_SIZE = 48 * HAT_SCALE;
+// Set by the game on every draw: true on the computer layout (wide), where hats are smaller and lower (see planLanding).
+let HAT_SMALL = false;
 const HAT_BIGGER: Record<string, number> = { spaghetti: (1.7 * 1.4) / 1.5, clown: 1.2, cowboy: 1.3 / 1.2 / 1.1, ushanka: (1.3 * 1.2) / 1.1, crown1: 1 / 1.2, crown4: 1 / 1.2, bowidle: 1 / 1.3, taxi: 1 / 1.3, pharaoh2: 1 / 1.2 }; // cowboy is 1.3x/1.2 = 1.083x bigger (was 1.3x, made 1.2x smaller); the star fur hat is another 1.3x bigger (on top of HAT_SCALE; the fur hat 1.2x more, then 1.1x smaller again); two crowns (hearts, blue stone) are 1.2x smaller
 // The pharaoh headdress is drawn already tilted about 30° clockwise, so it is turned 30° more the other way to sit symmetric on the corner diagonal, its opening facing the middle of the photo.
 const HAT_TURN: Record<string, number> = { pharaoh2: -30 };
@@ -331,7 +334,12 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
   const at = (s: number, x: number, y: number, kind: Spot["kind"]): Omit<Spot, "key"> => ({ gift: land, s, x, y, kind });
   let spot: Omit<Spot, "key"> | null;
   const rnd = seeded(seed);
-  if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) { const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0; spot = at(hat.s, hat.x + near, hat.y + near, "hatL"); } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
+  if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) {
+    const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0;
+    // Computer (like azevip.com): hats and crowns 1.25x smaller and 10% lower, so they stick out ~22% above the photo instead of ~40% (the top row is high).
+    if (HAT_SMALL && HAT_SPOT.test(name)) { const s = hat.s / 1.25, keep = (hat.s - s) / 2; spot = at(s, hat.x + keep, hat.y + keep + 10, "hatL"); }
+    else spot = at(hat.s, hat.x + near, hat.y + near, "hatL");
+  } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
   else if (name && (RANDOM_SPOT.test(name) || onPhoto(name) || name === "fairy")) {
     // The original "ava": a random point anywhere on the photo and a random angle (0–360°), the same on every screen.
     const size = name === "handcuffs" || name === "furhandcuffs" ? 80 : name === "blackrose" ? 56 : name === "voodoo" ? 68 * 1.4 : /^valentine\d$/.test(name) ? 40 * 1.6 : name === "frog" ? 40 * 1.3 : /^valenok\d*$/.test(name) ? 40 * 2 : /^notes\d$/.test(name) ? 40 * 1.9 : /^sponge_(green|violet)$/.test(name) ? 40 * 1.8 : /^gem[1-4]$/.test(name) ? 40 / 1.4 : name === "gem5" ? 40 / 1.3 : 40; // gems 1-4 are 1.4x and gem5 (the ruby heart) 1.3x smaller, in flight and on the photo (a random gift flies at the size it lands at) // handcuffs: twice as big; the black rose 1.4x, the voodoo doll 1.7x then 1.4x more, the winged love letters (valentine2-5) 1.6x, the frog 1.3x, the felt boots (valenok*) 2x, the music notes (notes1-4) 1.9x, the green and violet sponges 1.8x (the centre stays at the same random point; it flies at this same size)
@@ -571,6 +579,7 @@ function youtubeId(value: string) {
 
 export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedicate, header }: { wide: boolean; full: boolean; onToggleFull: () => void; onLeave: () => void; dedicate: boolean; onDedicate: (value: boolean) => void; header?: ReactNode }) {
   const { t, locale } = useTranslation();
+  HAT_SMALL = wide; // computer layout: smaller, lower hats (planLanding)
   const lang = locale === "ka" ? "ka" : locale;
   const { user, details } = useProfile();
   // With the database connected the table is live: real players, and the server decides everything. Without it, the demo with bots runs.
@@ -2141,7 +2150,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Test (owner and moderators): names as in our own earlier look (white, normal weight 400, 2.1 cqmin, soft shadow) and
   // no thick white ring on the player whose turn it is. The photos keep their size (17.5 / 18.5 cqmin). Everybody else keeps the current look.
   const oldLook = true; // the tested look (plain names, no white ring, no arrival effects, no slide) is now for everybody
-  const seatSize = wide ? 16 : 17.5; // computer: 16 (was 18.5)
+  const seatSize = wide ? 16.9 : 17.5; // computer: 16.9 like azevip.com (was 18.5)
   // Test (owner, moderators): a player who changes seat jumps to the new place (no 1.1 s slide across the table).
   // The slide to the middle for the kiss and back stays. lastSeat holds each player's seat number as last drawn.
   const lastSeat = useRef<Record<string, number>>({});
@@ -2155,7 +2164,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (lastSeat.current[id] !== undefined && lastSeat.current[id] !== index) jumpUntil.current[id] = now + 400;
     return (jumpUntil.current[id] ?? 0) > now;
   };
-  const seatW = wide ? "w-[16cqmin]" : "w-[17.5cqmin]";
+  const seatW = wide ? "w-[16.9cqmin]" : "w-[17.5cqmin]";
   const canvasSeats = pixiOn;
   // Test switch: open the game as /bottle/?nochat=1 to run it without the chat list (to see how much the chat costs).
   const [noChat, setNoChat] = useState(false);
@@ -3799,7 +3808,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               <div className="aspect-square w-full" />
               <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: player.name }, setDraft((value) => (value.startsWith(`${player.name}, `) ? value : `${player.name}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", oldLook ? (wide
                 // computer (like putulka.com): Arial, normal weight, 12.5% of the photo, a thin dark outline instead of a drop shadow
-                ? "text-[2cqmin] font-normal leading-snug [font-family:Arial,Helvetica,sans-serif] [text-shadow:0_0_1px_rgba(0,0,0,0.6),0_0_1px_rgba(0,0,0,0.6)]"
+                ? "text-[2.11cqmin] font-normal leading-snug [font-family:Arial,Helvetica,sans-serif] [text-shadow:0_0_1px_rgba(0,0,0,0.6),0_0_1px_rgba(0,0,0,0.6)]"
                 : cn("text-[2.1cqmin] font-normal leading-snug [text-shadow:0_1px_1px_rgba(0,0,0,0.5)]", ownerTest && "[font-family:Arial,Helvetica,sans-serif]")) : "text-[2.4cqmin] font-semibold leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]", !player.me && "pointer-events-auto cursor-pointer hover:underline", !framed ? "mt-0" : frameOf(player) >= FIRST_ORIGINAL ? "mt-[1.2cqmin]" : "mt-[0.9cqmin]", !oldLook && isAdminPlayer(player) ? "text-[#FFD54A]" : "text-white")}><span className={oldLook ? undefined : vipName(player)}>{/* test (owner, moderators): every name on the table plain white and thin; colours only in the chat */}{framed ? <FrameMark id={frameOf(player)} className="mr-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}{isAdminPlayer(player) ? "👑 " : ""}{player.name}{!player.me && nameSuffix(player) ? ` [${nameSuffix(player)}]` : ""}{player.age ? `, ${player.age}` : ""}{(player.me ? net?.me : player.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-[0.7cqmin] inline h-[2.8cqmin] w-auto align-[-0.5cqmin] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))]" /> : null}{framed ? <FrameMark id={frameOf(player)} className="ml-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}</span></p>
             </div>
           );
