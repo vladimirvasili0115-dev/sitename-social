@@ -227,6 +227,13 @@ const HAT_SCALE = 1.4; // every gift on the top-left corner is 1.4x bigger; the 
 const HAT_SIZE = 48 * HAT_SCALE;
 // Set by the game on every draw: true on the computer layout (wide), where hats are smaller and lower (see planLanding).
 let HAT_SMALL = false;
+// Computer layout: hats and crowns 1.45x smaller (was 1.25x in 959/960), kept on the same middle, then moved towards the middle of the photo
+// (6% right, 12% down) so they do not lie over the neighbour's photo or over the edge of the table.
+const HAT_SMALL_BY = 1.45, HAT_SMALL_RIGHT = 6, HAT_SMALL_DOWN = 12;
+const smallHat = <T extends { x: number; y: number; s: number }>(hat: T): T => {
+  const s = hat.s / HAT_SMALL_BY, keep = (hat.s - s) / 2;
+  return { ...hat, s, x: hat.x + keep + HAT_SMALL_RIGHT, y: hat.y + keep + HAT_SMALL_DOWN };
+};
 const HAT_BIGGER: Record<string, number> = { spaghetti: (1.7 * 1.4) / 1.5, clown: 1.2, cowboy: 1.3 / 1.2 / 1.1, ushanka: (1.3 * 1.2) / 1.1, crown1: 1 / 1.2, crown4: 1 / 1.2, bowidle: 1 / 1.3, taxi: 1 / 1.3, pharaoh2: 1 / 1.2 }; // cowboy is 1.3x/1.2 = 1.083x bigger (was 1.3x, made 1.2x smaller); the star fur hat is another 1.3x bigger (on top of HAT_SCALE; the fur hat 1.2x more, then 1.1x smaller again); two crowns (hearts, blue stone) are 1.2x smaller
 // The pharaoh headdress is drawn already tilted about 30° clockwise, so it is turned 30° more the other way to sit symmetric on the corner diagonal, its opening facing the middle of the photo.
 const HAT_TURN: Record<string, number> = { pharaoh2: -30 };
@@ -337,7 +344,7 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
   if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) {
     const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0;
     // Computer (like azevip.com): hats and crowns 1.25x smaller and 10% lower, so they stick out ~22% above the photo instead of ~40% (the top row is high).
-    if (HAT_SMALL && HAT_SPOT.test(name)) { const s = hat.s / 1.25, keep = (hat.s - s) / 2; spot = at(s, hat.x + keep, hat.y + keep + 10, "hatL"); }
+    if (HAT_SMALL && HAT_SPOT.test(name)) { const small = smallHat(hat); spot = at(small.s, small.x, small.y, "hatL"); }
     else spot = at(hat.s, hat.x + near, hat.y + near, "hatL");
   } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
   else if (name && (RANDOM_SPOT.test(name) || onPhoto(name) || name === "fairy")) {
@@ -3758,7 +3765,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   const face = mine.length && placeOf(mine[mine.length - 1]) === "face" ? mine[mine.length - 1] : null;
                   const head = [...mine].reverse().find((gift) => placeOf(gift) === "head");
                   const rest = mine.filter((gift) => placeOf(gift) === "body").slice(-1);
-                  const hat = head ? hatSpot(head.startsWith("c:") ? head.slice(2) : giftFileName(head)) : null;
+                  const full = head ? hatSpot(head.startsWith("c:") ? head.slice(2) : giftFileName(head)) : null;
+                  // Computer (like azevip.com): crowns and other worn head gifts 1.25x smaller and 10% lower, the same as the hats in planLanding.
+                  const hat = full && wide ? smallHat(full) : full;
                   return <>
                     {(piles[player.id] ?? []).filter((item) => !canvasUrl(item.gift)).map((item) => <span key={item.key} className="pointer-events-none absolute z-[2] animate-[gift-drop_0.35s_ease-out] transition-opacity duration-[2000ms]" style={{ left: `${item.x}%`, top: `${item.y}%`, width: `${item.s}%`, height: `${item.s}%`, transform: `rotate(${item.r}deg)`, opacity: pileNow - item.at > PILE_MS - 3000 ? 0 : 1 }}><Gift anim id={item.gift} className="h-full w-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)]" /></span>)}
                     {face ? <Gift id={face} className="absolute left-[8%] top-[10%] z-[2] h-[84%] w-[84%] animate-[gift-drop_0.35s_ease-out]" /> : null}
