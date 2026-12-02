@@ -105,7 +105,9 @@ const layouts: Record<"wide" | "tall", { seats: Seats; cx: number; cy: number }>
   // Measured one to one from putulka.com full screen (table 1164 x 1080): the middle two of the top row stand higher, the side columns a little outside the corners.
   // 955 had the middle four at 12.4 / 88.3 (one to one): crowns and hats went over the top edge, so the top row came down and the bottom row up (956), the arc stays.
   // 956: photos 16 cqmin (15 was too small); the columns came closer (18.6% apart) so the gaps across are about the same as the gaps up and down (~6% of the table height).
-  wide: { seats: [[26.2, 20.5], [44.8, 17], [63.4, 17], [82, 20.5], [85.6, 41.5], [85.6, 62], [82, 82.5], [63.4, 86.5], [44.8, 86.5], [26.2, 82.5], [22.6, 62], [22.6, 41.5]], cx: 54.1, cy: 48.7 },
+  // 958: top middle two up (17 -> 15: a crown sticks out ~40% of the 16 cqmin photo = 6.4%, so ~1 mm stays to the edge), bottom middle two down (86.5 -> 88),
+  // the side columns 1% further out (85.6 -> 86.6, 22.6 -> 21.6). Corners unchanged. 956/957 were: [[26.2, 20.5], [44.8, 17], [63.4, 17], [82, 20.5], [85.6, 41.5], [85.6, 62], [82, 82.5], [63.4, 86.5], [44.8, 86.5], [26.2, 82.5], [22.6, 62], [22.6, 41.5]].
+  wide: { seats: [[26.2, 20.5], [44.8, 15], [63.4, 15], [82, 20.5], [86.6, 41.5], [86.6, 62], [82, 82.5], [63.4, 88], [44.8, 88], [26.2, 82.5], [21.6, 62], [21.6, 41.5]], cx: 54.1, cy: 48.7 },
   tall: { seats: [[17, 26], [39, 21], [61, 21], [83, 26], [85, 46], [85, 65.5], [83, 85], [61, 89.5], [39, 89.5], [17, 85], [13, 65.5], [13, 46]], cx: 50, cy: 55 },
 };
 const bots: Omit<Player, "avatar">[] = [
