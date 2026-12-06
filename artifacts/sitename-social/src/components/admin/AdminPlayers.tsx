@@ -158,7 +158,7 @@ export function AdminPlayers({ owner }: { owner: boolean }) {
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button disabled={locked} onClick={() => { setOpen(isOpen ? null : row.id); setPanel(null); setNote(null); }} aria-expanded={isOpen} className={cn(action, isOpen ? "border-accent text-accent" : "")}><Gamepad2 size={14} />İdarə et</button>
-                    <button disabled={locked} onClick={() => void run(row.id, async () => (await gameGrant(row.id, "vip", flag?.vip ? 0 : 3650)) !== null)} className={cn(action, flag?.vip ? "border-[#D97706] text-[#D97706]" : "")}><Crown size={14} />{t(flag?.vip ? "admin.vipOff" : "admin.vipOn")}</button>
+                    <button disabled={locked} onClick={() => void run(row.id, async () => (await gameGrant(row.id, "vip", flag?.vip ? 0 : 30)) !== null)} className={cn(action, flag?.vip ? "border-[#D97706] text-[#D97706]" : "")}><Crown size={14} />{t(flag?.vip ? "admin.vipOff" : "admin.vipOn")}</button>
                   </div>
                   {isOpen ? (
                     <div className="mt-3 border-t border-border pt-3">

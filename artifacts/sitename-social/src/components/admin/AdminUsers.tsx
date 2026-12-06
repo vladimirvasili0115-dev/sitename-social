@@ -121,9 +121,9 @@ export function AdminUsers({ owner }: { owner: boolean }) {
     if (ok) setBonus((cur) => ({ ...cur, [id]: { hearts: "", kisses: "", songs: "", smiles: "", price: "", influence: "" } }));
     loadFlags([id]);
   }
-  // VIP and TOP stay until they are taken back (about ten years).
+  // VIP is given for 30 days; TOP stays until it is taken back (about ten years).
   async function toggleGame(id: string, kind: "vip" | "top", on: boolean) {
-    await run(id, async () => (await gameGrant(id, kind, on ? 0 : 3650)) !== null);
+    await run(id, async () => (await gameGrant(id, kind, on ? 0 : kind === "vip" ? 30 : 3650)) !== null);
     loadFlags([id]);
   }
   async function toggleAllow(id: string, gift: string, on: boolean) {
