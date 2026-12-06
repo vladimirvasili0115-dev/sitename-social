@@ -41,7 +41,7 @@ export async function fetchIsOwner(): Promise<boolean> {
 }
 // One player's game state and grants (owner and moderators): hearts, VIP and TOP days, DJ score, chances, boosters.
 export type GameState = { plus_until?: string | null; hearts: number; kisses?: number; smiles?: number; dj: number; chances: number; vip_until: string | null; top_until: string | null; kiss_fire: number; refuse_slap: number };
-export type GameFlags = { vip: boolean; top: boolean; block?: boolean; price?: number; influence?: number; hearts?: number; kisses?: number; songs?: number; smiles?: number };
+export type GameFlags = { vip: boolean; top: boolean; block?: boolean; ges?: boolean; price?: number; influence?: number; hearts?: number; kisses?: number; songs?: number; smiles?: number };
 export const gameFlags = (ids: string[]) => call<Record<string, GameFlags>>("admin_game_flags", { ids });
 export type StatKind = "songs" | "kisses" | "smiles" | "admire";
 export type StatFreeze = Record<string, Partial<Record<StatKind, boolean>>>;
@@ -57,6 +57,8 @@ export const vipAll = (days: number) => call<number>("admin_vip_all", { p_days: 
 // All smileys unlocked for everyone (on) or back to the normal unlock rules (off).
 export const gesturesOpenGet = () => call<boolean>("bottle_gestures_open");
 export const gesturesOpenSet = (on: boolean) => call<boolean>("admin_gestures_open_set", { p_on: on });
+// Smileys unlocked for one player (on) or back to the normal kiss rules for that player (off).
+export const gesturesUserSet = (id: string, on: boolean) => call<boolean>("admin_gestures_user_set", { target: id, p_on: on });
 export const setNameColor = (id: string, color: string) => call<boolean>("admin_name_color_set", { target: id, p_color: color });
 export const vipCount = () => call<{ vip: number; plus?: number; total: number }>("admin_vip_count");
 // Private (VIP) bottle rooms: the old password cannot be read (only a hash is stored); the admin sets a new one, or an empty one to open the room. Needs paket-FF.sql.

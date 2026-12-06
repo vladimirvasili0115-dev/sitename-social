@@ -7,7 +7,7 @@ import { Palette, Eye, EyeOff, KeyRound, HeartOff, Lock, LockOpen, Wine, FileTex
 import { useSyncExternalStore } from "react";
 import { refreshVerified, verifiedStore } from "@/lib/verifiedSync";
 import { DeviceList } from "./DeviceList";
-import { setUserPassword, setUserLogin, banUser, deleteUser, fetchAdminUsers, fetchUserDetail, grantCoins, grantHearts, setModerator, setVerified, vipAll, vipCount, gesturesOpenGet, gesturesOpenSet, setNameColor, gameState, gameGrant, gameFlags, statFreezeGet, statFreezeSet, pageAllowGet, pageAllowSet, type PageAllow, giftAllowGet, giftAllowSet, type GiftAllow, type StatKind, type StatFreeze, type GameFlags, type GameState, type AdminUser, type UserDetail } from "@/lib/adminSync";
+import { setUserPassword, setUserLogin, banUser, deleteUser, fetchAdminUsers, fetchUserDetail, grantCoins, grantHearts, setModerator, setVerified, vipAll, vipCount, gesturesOpenGet, gesturesOpenSet, gesturesUserSet, setNameColor, gameState, gameGrant, gameFlags, statFreezeGet, statFreezeSet, pageAllowGet, pageAllowSet, type PageAllow, giftAllowGet, giftAllowSet, type GiftAllow, type StatKind, type StatFreeze, type GameFlags, type GameState, type AdminUser, type UserDetail } from "@/lib/adminSync";
 import { adminBannedList, adminDeletedList, adminRoomPass, adminRooms, adminSpendOverview, adminSpendUser, broadcastCount, broadcastSend, type AdminRoom, type BannedAccount, type DeletedAccount, type SpendDetail, type SpendRow } from "@/lib/adminSync";
 import type { TranslationKey } from "@/i18n/LanguageProvider";
 import { initialsAvatar } from "@/lib/avatar";
@@ -138,6 +138,11 @@ export function AdminUsers({ owner }: { owner: boolean }) {
     await run(id, async () => (await statFreezeSet(id, kind, !on)) !== null);
     loadFlags([id]);
   }
+  // All smileys open for this one player, or back to the normal kiss rules.
+  async function toggleGestures(id: string, on: boolean) {
+    await run(id, async () => (await gesturesUserSet(id, !on)) !== null);
+    loadFlags([id]);
+  }
   // Search as the moderator types, with a short pause.
   useEffect(() => {
     const timer = window.setTimeout(() => load(query), 300);
@@ -210,6 +215,7 @@ export function AdminUsers({ owner }: { owner: boolean }) {
                     {owner ? <button disabled={locked} onClick={() => { setGrantKind("coins"); setCoinsFor(coinsFor === user.id && grantKind === "coins" ? null : user.id); setAmount("1"); }} className={action}><Coins size={14} />{t("admin.coins")}</button> : null}
                     <button disabled={locked} onClick={() => void toggleGame(user.id, "vip", Boolean(flags[user.id]?.vip))} className={cn(action, flags[user.id]?.vip ? "border-[#D97706] text-[#D97706]" : "")}><Crown size={14} />{t(flags[user.id]?.vip ? "admin.vipOff" : "admin.vipOn")}</button>
                     <button disabled={locked} onClick={() => void run(user.id, async () => (await gameGrant(user.id, "admire_block", flags[user.id]?.block ? 0 : 1)) !== null)} className={cn(action, flags[user.id]?.block ? "border-danger text-danger" : "")}><HeartOff size={14} />{t(flags[user.id]?.block ? "admin.admireUnblock" : "admin.admireBlock")}</button>
+                    <button disabled={locked} onClick={() => void toggleGestures(user.id, Boolean(flags[user.id]?.ges))} className={cn(action, flags[user.id]?.ges ? "border-[#D97706] text-[#D97706]" : "")}>{flags[user.id]?.ges ? <LockOpen size={14} /> : <Lock size={14} />}{flags[user.id]?.ges ? "Smayllar açıq (bağla)" : "Smayllar: aç"}</button>
                     {([["kisses", "Öpüş"], ["songs", "Musiqi"], ["smiles", "Smayl"], ["admire", "Uxaj"]] as [StatKind, string][]).map(([kind, label]) => { const on = Boolean(frozen[user.id]?.[kind]); return <button key={kind} disabled={locked} onClick={() => void toggleFreeze(user.id, kind, on)} className={cn(action, on ? "border-danger text-danger" : "")}>{on ? <LockOpen size={14} /> : <Lock size={14} />}{`${label} ${on ? "dondurulub (aç)" : "dondur"}`}</button>; })}
                     {(() => { const on = Boolean(pageOk[user.id]); return <button disabled={locked} onClick={() => void togglePage(user.id, on)} className={cn(action, on ? "border-accent text-accent" : "")}><FileText size={14} />{on ? "Səhifə icazəli (al)" : "Səhifə açmağa icazə ver"}</button>; })()}
                     {(() => { const on = Boolean(allowed[user.id]?.["c:cherry"]); return <button disabled={locked} onClick={() => void toggleAllow(user.id, "c:cherry", on)} className={cn(action, on ? "border-accent text-accent" : "")}><Wine size={14} />{on ? "Kokteyl icazəli (al)" : "Kokteyl icazə ver"}</button>; })()}
