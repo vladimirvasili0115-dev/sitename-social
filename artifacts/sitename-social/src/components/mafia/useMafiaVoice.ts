@@ -21,7 +21,7 @@ type Peer = {
   pending: RTCIceCandidateInit[];
 };
 
-type Options = { active: boolean; roomKey: string | null; myId: string; canSend: boolean; hear: (id: string) => boolean };
+type Options = { active: boolean; roomKey: string | null; myId: string; canSend: boolean; hear: (id: string) => boolean; ice?: RTCIceServer[] | null };
 
 const ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
 
@@ -33,14 +33,14 @@ function level(analyser: AnalyserNode): number {
   return peak / 128;
 }
 
-export function useMafiaVoice({ active, roomKey, myId, canSend, hear }: Options) {
+export function useMafiaVoice({ active, roomKey, myId, canSend, hear, ice }: Options) {
   const [micOn, setMicOn] = useState(false);
   const [speaking, setSpeaking] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [supported, setSupported] = useState(false);
 
-  const live = useRef({ canSend, hear, micOn });
-  live.current = { canSend, hear, micOn };
+  const live = useRef({ canSend, hear, micOn, ice });
+  live.current = { canSend, hear, micOn, ice };
   const peers = useRef(new Map<string, Peer>());
   const early = useRef(new Map<string, RTCIceCandidateInit[]>());
   const mic = useRef<MediaStreamTrack | null>(null);
@@ -106,7 +106,8 @@ export function useMafiaVoice({ active, roomKey, myId, canSend, hear }: Options)
     };
 
     const create = (id: string, offerer: boolean): Peer => {
-      const pc = new RTCPeerConnection({ iceServers: ICE });
+      // Extra relay (TURN) servers, when given, help players behind strict mobile networks; without them only STUN is used.
+      const pc = new RTCPeerConnection({ iceServers: live.current.ice?.length ? [...ICE, ...live.current.ice] : ICE });
       const audio = new Audio();
       audio.autoplay = true;
       const peer: Peer = { pc, audio, sender: null, analyser: null, pending: early.current.get(id) ?? [] };
@@ -228,5 +229,14 @@ export function useMafiaVoice({ active, roomKey, myId, canSend, hear }: Options)
     ctx.current = null;
   }, []);
 
-  return { micOn, toggle, speaking, error, supported };
+  // Turn the microphone fully off (the phone's mic light goes out). Used by the bottle game when a player leaves a private room.
+  const release = useCallback(() => {
+    setMicOn(false);
+    try { micStream.current?.getTracks().forEach((track) => track.stop()); } catch { /* already stopped */ }
+    mic.current = null;
+    micStream.current = null;
+    micAnalyser.current = null;
+  }, []);
+
+  return { micOn, toggle, speaking, error, supported, release };
 }

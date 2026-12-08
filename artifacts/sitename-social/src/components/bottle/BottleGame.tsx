@@ -2,7 +2,7 @@
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Phone, AtSign, ChevronDown, ChevronLeft, LifeBuoy, Pause, Play, Clock, Flame, Search, Star, Ban, Flag, Mail, Gift as GiftIcon, Drama as DramaIcon, Heart, Home, Maximize, ArrowUpRight, BadgeCheck, Crown, DoorOpen, Eye, EyeOff, KeyRound, Lock, Mars, Trash2, Venus, BookOpen, MessageSquare, Check, Menu, UserRound, Minimize, Music, Plus, UserCheck, Music2, RefreshCw, SendHorizontal, Settings, Trophy, UserPlus, UserRoundCog, Users, Volume2, X } from "lucide-react";
+import { Phone, Mic, MicOff, AtSign,ChevronDown, ChevronLeft, LifeBuoy, Pause, Play, Clock, Flame, Search, Star, Ban, Flag, Mail, Gift as GiftIcon, Drama as DramaIcon, Heart, Home, Maximize, ArrowUpRight, BadgeCheck, Crown, DoorOpen, Eye, EyeOff, KeyRound, Lock, Mars, Trash2, Venus, BookOpen, MessageSquare, Check, Menu, UserRound, Minimize, Music, Plus, UserCheck, Music2, RefreshCw, SendHorizontal, Settings, Trophy, UserPlus, UserRoundCog, Users, Volume2, X } from "lucide-react";
 import type { GiftId } from "@/types";
 import { cartoonAvatar } from "./avatarArt";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -52,6 +52,7 @@ import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp,
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { BonusMarket, EnigmaEffect, arrivalLabel, marketLabel } from "./BonusMarket";
+import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
 
 type Player = { id: string; name: string; age: number; female: boolean; avatar: string; me?: boolean; empty?: boolean; zodiac?: number | null };
 type Phase = "waiting" | "spinning" | "choice" | "kissed" | "declined";
@@ -1741,13 +1742,35 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Decided once per song, so getting the sound later does not reload (restart) the video.
   const startMuted = useMemo(() => !touchedRef.current, [video]); // eslint-disable-line react-hooks/exhaustive-deps
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Live voice in private rooms only (same engine as the voice Mafia table): one tap turns the microphone on, another turns it off.
+  // Everyone in the room hears whoever has the microphone on. A muted player cannot speak. Nothing is recorded.
+  const voiceRoom = online && net?.room && net.table ? `bottle-room-${net.table}` : null;
+  const voiceMuted = Boolean(online && (net?.muted || (net?.chat_ban ? net.chat_ban - net.now > 0 : false)));
+  // Relay (TURN) servers from our own Edge Function (Cloudflare keys stay on the server). Voice starts once they are asked for;
+  // if the function fails or is not set up, voice still works with direct connections only.
+  const [voiceIce, setVoiceIce] = useState<RTCIceServer[] | null | undefined>(undefined);
+  useEffect(() => {
+    if (!voiceRoom || voiceIce !== undefined || !supabase) return;
+    let gone = false;
+    void supabase.functions.invoke("turn-credentials", { method: "POST" })
+      .then(({ data }) => { if (!gone) setVoiceIce(Array.isArray(data?.iceServers) ? (data.iceServers as RTCIceServer[]) : null); })
+      .catch(() => { if (!gone) setVoiceIce(null); });
+    return () => { gone = true; };
+  }, [voiceRoom, voiceIce]);
+  useEffect(() => { if (!voiceRoom) setVoiceIce(undefined); }, [voiceRoom]); // fresh credentials (they expire after an hour) for the next room
+  const voice = useMafiaVoice({ active: Boolean(voiceRoom) && voiceIce !== undefined, roomKey: voiceRoom, myId: net?.me ?? "", canSend: !voiceMuted, hear: () => true, ice: voiceIce });
+  const voiceRelease = voice.release;
+  useEffect(() => { if (!voiceRoom) voiceRelease(); }, [voiceRoom, voiceRelease]); // left the room: the microphone goes fully off
+  // While my microphone is on or someone is speaking, the song plays at a quarter of its volume.
+  const voiceDuck = Boolean(voiceRoom) && ((voice.micOn && !voiceMuted) || voice.speaking.length > 0);
+  const musicOut = voiceDuck ? Math.round(music / 4) : music;
   const ytCall = useCallback((func: string, args: unknown[] = []) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"), []);
   const pushMusic = useCallback(() => {
-    ytCall("setVolume", [music]);
+    ytCall("setVolume", [musicOut]);
     if (queued) { ytCall("mute"); return; } // muted, not paused: the song keeps its place and is in time again when the queue ends
     if (music > 0 && touched) { ytCall("unMute"); ytCall("playVideo"); }
     if (music === 0) ytCall("mute");
-  }, [music, touched, ytCall, queued]);
+  }, [music, musicOut, touched, ytCall, queued]);
   useEffect(pushMusic, [pushMusic, video]);
   useEffect(() => {
     if (typeof navigator !== "undefined" && (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive) setTouched(true);
@@ -4613,7 +4636,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           // PC: a bar above the chat. Phone: a small square window like the video one, which can be moved and resized.
           <div ref={wide ? undefined : miniRef} style={wide ? undefined : mini.x === null ? { right: 4, top: mini.y, width: MINI_MUSIC_W } : { left: mini.x, top: mini.y, width: MINI_MUSIC_W }} className={cn("overflow-hidden bg-[linear-gradient(120deg,#1E1B3A,#4C1D95_60%,#BE185D)] text-white", wide ? "relative shrink-0 p-2.5" : "absolute z-20 rounded-2xl border border-white/15 p-1.5 pt-6 shadow-xl", miniBusy && !wide && "select-none")}>
             {track ? <SongRing frac={songFrac} className={cn("pointer-events-none absolute z-[1]", wide ? "bottom-1.5 left-1.5" : "left-1.5 top-1.5")}><img src={songByAvatar} alt="" title={t("bottle.musicNow")} className="h-6 w-6 select-none rounded-full border-2 border-white/70 object-cover shadow" draggable={false} /></SongRing> : null}
-            {audio ? <audio src={audio.url} muted={queued} autoPlay playsInline ref={(node) => { audioRef.current = node; if (node) node.volume = music / 100; }} onPlay={() => setTune((v) => ({ ...v, playing: true }))} onPause={() => setTune((v) => ({ ...v, playing: false }))} onEnded={() => setAudio(null)} onLoadedMetadata={(event) => { const node = event.currentTarget; const dur = node.duration || 0; const at = songNow(); if (at > 2 && at < dur) node.currentTime = at; setTune((v) => ({ ...v, dur })); }} onTimeUpdate={(event) => { const cur = event.currentTarget.currentTime; setTune((v) => ({ ...v, cur })); }} className="hidden" /> : null}
+            {audio ? <audio src={audio.url} muted={queued} autoPlay playsInline ref={(node) => { audioRef.current = node; if (node) node.volume = musicOut / 100; }} onPlay={() => setTune((v) => ({ ...v, playing: true }))} onPause={() => setTune((v) => ({ ...v, playing: false }))} onEnded={() => setAudio(null)} onLoadedMetadata={(event) => { const node = event.currentTarget; const dur = node.duration || 0; const at = songNow(); if (at > 2 && at < dur) node.currentTime = at; setTune((v) => ({ ...v, dur })); }} onTimeUpdate={(event) => { const cur = event.currentTarget.currentTime; setTune((v) => ({ ...v, cur })); }} className="hidden" /> : null}
             {/* Songs from the MP3 tab: the YouTube player plays behind the card, only the music player is seen. */}
             {!audio && video ? <iframe ref={frameRef} onLoad={() => { window.setTimeout(pushMusic, 800); frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); }} src={ytSrc(video)} title="YouTube" referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media" tabIndex={-1} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 h-[200px] w-[200px] opacity-0" /> : null}
             {wide ? (
@@ -4873,6 +4896,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         <form onSubmit={handleChat} className={cn("relative flex h-[39px] shrink-0 items-center bg-white shadow-[0_0_4px_rgba(0,0,0,0.07)]", picked !== null && "hidden")}>
           {iMuted && !staffBanLeft && net?.is_plus ? <button type="button" onClick={() => void bottleUnmuteSelf().then((result) => { if (result === "hearts") flashRefusal(t("bottle.noHearts")); pullRef.current(); })} className="ml-2 h-[27px] shrink-0 rounded-full bg-[#7C3AED] px-3 text-[12px] font-bold text-white">{t("bottle.plusRestore")}</button> : null}
           <input ref={chatRef} data-hint="chat-input" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} aria-label={t("messages.placeholder")} placeholder={staffBanText || (iMuted ? t("bottle.plusMuted") : t("messages.placeholder"))} disabled={iMuted} autoComplete="off" className={cn(tour === 5 && "ring-4 ring-[#FFD84D]", "ml-[13px] h-full min-w-[100px] flex-1 border-0 bg-transparent text-[14px] text-black outline-none placeholder:text-[#CFCFCF]")} />
+          {voiceRoom && voice.supported ? <button type="button" onClick={() => void voice.toggle()} disabled={voiceMuted} aria-pressed={voice.micOn} aria-label="Mikrofon" title={voice.error === "mic" ? "Mikrofona icazə verilmədi" : voice.micOn ? "Mikrofon açıqdır (bağla)" : "Mikrofonu aç"} className={cn("ml-1 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40", voice.micOn && !voiceMuted ? "bg-[#22C55E] shadow-[0_0_0_3px_rgba(34,197,94,0.3)]" : voice.error === "mic" ? "bg-[#E5484D]" : "bg-[#9CA3AF]", voice.micOn && voice.speaking.includes(net?.me ?? "") && "animate-pulse")}>{voice.micOn && !voiceMuted ? <Mic size={15} strokeWidth={2.5} /> : <MicOff size={15} strokeWidth={2.5} />}</button> : null}
           <button type="button" onClick={() => setEmojiOpen((value) => !value)} aria-expanded={emojiOpen} aria-label={t("messages.placeholder")} title="😊" className="ml-1 mr-1.5 h-[26px] w-[26px] shrink-0 rounded-full bg-contain bg-center bg-no-repeat active:brightness-75" style={{ backgroundImage: "url(/custom/orig/chat_btn_emoji.svg)" }} />
           {emojiOpen ? (
             <>
