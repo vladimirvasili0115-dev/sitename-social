@@ -13,7 +13,7 @@ export type BottleState = {
   seats: BottleSeat[]; chat: BottleChat[];
   chat_ban?: number | null; // (paket-KG) muted in the chat by the owner / a moderator until this time (ms)
   hidden?: boolean; // (paket-KC) I sit at this table hidden (owner / moderator): no seat, nobody sees me
-  wheel?: boolean; skin?: number; track?: BottleTrack | null; vip?: boolean; frames?: number[]; active?: { secs: number; claimed: number } | null; compliments?: number; room?: { name: string; capacity: number; owner: string }; plus?: { owner: string; color: string | null; locked: boolean } | null; is_plus?: boolean; muted?: boolean | null;
+  wheel?: boolean; skin?: number; track?: BottleTrack | null; vip?: boolean; frames?: number[]; active?: { secs: number; claimed: number } | null; compliments?: number; room?: { name: string; capacity: number; owner: string; id?: number }; plus?: { owner: string; color: string | null; locked: boolean } | null; is_plus?: boolean; muted?: boolean | null;
 };
 export type BottleTrack = { kind: "youtube" | "mp3"; ref: string; title: string | null; by: string | null; to: string | null; at: number };
 async function call<T>(name: string, args?: Record<string, unknown>): Promise<T | null> {
