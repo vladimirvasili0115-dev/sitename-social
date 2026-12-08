@@ -50,7 +50,21 @@ function iceServers(): RTCIceServer[] {
   const list: RTCIceServer[] = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
   const url = process.env.NEXT_PUBLIC_TURN_URL;
   if (url) list.push({ urls: url.split(",").map((item) => item.trim()), username: process.env.NEXT_PUBLIC_TURN_USER, credential: process.env.NEXT_PUBLIC_TURN_PASS });
+  if (turn) list.push(...turn.ice);
   return list;
+}
+// Cloudflare TURN through our own Edge Function (the keys stay on the server). Credentials last 6 hours; asked again after 5.
+// Asked only when a call starts or is answered, not on every page. If it fails, calls work as before (direct only).
+let turn: { ice: RTCIceServer[]; at: number } | null = null;
+let turnLoading: Promise<void> | null = null;
+function loadTurn(): Promise<void> {
+  if (!supabase || (turn && Date.now() - turn.at < 5 * 3600 * 1000)) return Promise.resolve();
+  if (turnLoading) return turnLoading;
+  turnLoading = supabase.functions.invoke("turn-credentials", { method: "POST" })
+    .then(({ data }) => { if (Array.isArray(data?.iceServers) && data.iceServers.length) turn = { ice: data.iceServers as RTCIceServer[], at: Date.now() }; })
+    .catch(() => undefined)
+    .finally(() => { turnLoading = null; });
+  return turnLoading;
 }
 
 type Link = { peer: CallPeer; pc: RTCPeerConnection; remote: MediaStream; status: CallMember["status"]; waitingIce: RTCIceCandidateInit[]; timer: number; invitedByMe: boolean; again: boolean; sentIce: RTCIceCandidateInit[] };
@@ -285,6 +299,7 @@ async function handle(signal: Signal) {
 }
 
 async function media(video: boolean) {
+  await Promise.race([loadTurn(), new Promise((resolve) => setTimeout(resolve, 2500))]); // never hold a call longer than 2.5 s for it
   try {
     return await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true }, video: video ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } } : false });
   } catch {
