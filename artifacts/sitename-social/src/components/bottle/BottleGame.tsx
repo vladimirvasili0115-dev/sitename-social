@@ -2,7 +2,7 @@
 import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { Phone, Mic, MicOff, AtSign,ChevronDown, ChevronLeft, LifeBuoy, Pause, Play, Clock, Flame, Search, Star, Ban, Flag, Mail, Gift as GiftIcon, Drama as DramaIcon, Heart, Home, Maximize, ArrowUpRight, BadgeCheck, Crown, DoorOpen, Eye, EyeOff, KeyRound, Lock, Mars, Trash2, Venus, BookOpen, MessageSquare, Check, Menu, UserRound, Minimize, Music, Plus, UserCheck, Music2, RefreshCw, SendHorizontal, Settings, Trophy, UserPlus, UserRoundCog, Users, Volume2, X } from "lucide-react";
+import { Phone, Mic, MicOff, Bell, BellOff, AtSign,ChevronDown, ChevronLeft, LifeBuoy, Pause, Play, Clock, Flame, Search, Star, Ban, Flag, Mail, Gift as GiftIcon, Drama as DramaIcon, Heart, Home, Maximize, ArrowUpRight, BadgeCheck, Crown, DoorOpen, Eye, EyeOff, KeyRound, Lock, Mars, Trash2, Venus, BookOpen, MessageSquare, Check, Menu, UserRound, Minimize, Music, Plus, UserCheck, Music2, RefreshCw, SendHorizontal, Settings, Trophy, UserPlus, UserRoundCog, Users, Volume2, X } from "lucide-react";
 import type { GiftId } from "@/types";
 import { cartoonAvatar } from "./avatarArt";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -1716,7 +1716,14 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (phase === "kissed") playSound("kiss");
     if (phase === "declined") playSound("decline");
   }, [online, phase]);
-  useEffect(() => { if (myTurnLive) playSound("turn"); }, [myTurnLive]);
+  // Private rooms: the player can switch off the "your turn" ding (Settings → "Butulka səsi"). Kept on this device.
+  const [turnDingOff, setTurnDingOff] = useState(false);
+  useEffect(() => { try { setTurnDingOff(window.localStorage.getItem("bottle-turn-ding-off") === "1"); } catch { /* storage is blocked */ } }, []);
+  const toggleTurnDing = () => setTurnDingOff((value) => { try { window.localStorage.setItem("bottle-turn-ding-off", value ? "0" : "1"); } catch { /* storage is blocked */ } return !value; });
+  const turnDingMuted = Boolean(net?.room) && turnDingOff;
+  const turnDingMutedRef = useRef(turnDingMuted);
+  turnDingMutedRef.current = turnDingMuted;
+  useEffect(() => { if (myTurnLive && !turnDingMutedRef.current) playSound("turn"); }, [myTurnLive]);
   // New lines keep the chat at the bottom, unless the person has scrolled up to read (then it is left alone).
   const stickRef = useRef(true);
   const userScrollAt = useRef(0);
@@ -4246,6 +4253,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <button onClick={onLeave} className={row}><Home size={20} className="w-6 text-[#3B82F6]" />{t("bottle.backLobby")}</button>
                   <label className={row}><Volume2 size={20} className="w-6 shrink-0 text-[#8CC63F]" /><span className="flex-1">{t("bottle.sounds")}</span><input type="range" min={0} max={100} value={volume} onChange={(event) => setVolumeLevel(Number(event.target.value))} className="w-24 accent-[#8CC63F]" /></label>
                   <label className={row}><Music size={20} className="w-6 shrink-0 text-[#EC4899]" /><span className="flex-1">{t("bottle.music")}</span><input type="range" min={0} max={100} value={music} onChange={(event) => setMusic(Number(event.target.value))} className="w-24 accent-[#8CC63F]" /></label>
+                  {net?.room ? <button onClick={toggleTurnDing} aria-pressed={turnDingOff} className={row}>{turnDingOff ? <BellOff size={20} className="w-6 text-[#E5484D]" /> : <Bell size={20} className="w-6 text-[#8CC63F]" />}<span className="flex-1 text-left">{turnDingOff ? "Butulka səsi bağlıdır (aç)" : "Butulka səsini bağla"}</span></button> : null}
                   <button onClick={invite} className={row}><UserPlus size={20} className="w-6 text-[#8CC63F]" />{copied ? t("bottle.copied") : t("bottle.invite")}</button>
                   <Link href="/friends" className={row}><Users size={20} className="w-6 text-[#3B82F6]" />{t("bottle.myFriends")}</Link>
                   {TELEGRAM_URL ? <a href={TELEGRAM_URL} target="_blank" rel="noopener noreferrer" className={row}><SendHorizontal size={20} className="w-6 text-[#229ED9]" />{t("bottle.telegram")}</a> : <button onClick={() => setCopied(false)} disabled className={cn(row, "opacity-60")}><SendHorizontal size={20} className="w-6 text-[#229ED9]" /><span>{t("bottle.telegram")}<span className="block text-[11px] text-[#6B7280]">{t("bottle.telegramSoon")}</span></span></button>}
