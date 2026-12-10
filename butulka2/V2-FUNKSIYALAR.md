@@ -153,3 +153,26 @@ v2 üçün hər qrup `bottle2_` kimi yenidən yazılacaq. `_backup`, `_bak`, `fn
 | Admin (sayt üçün ortaq) | admin_* (~55) | bans, admin_* | ortaq qalır, v2 üçün yalnız lazım olanlar |
 
 Cron işləri: chat-clean (30 san), track-clean (30 san), seat-gifts-clean (1 dəq), ban-avatar-sync (1 dəq), mention-log-clean (gündə), bottle-last-table-clean (gündə).
+
+## putulka.com/game-v2 ilə müqayisə (2026-12-10)
+
+Ümumi görünüş bizim köhnə Butulka (indi v2-nin əsası) ilə eyni quruluşdadır: taxta masa, solda düymə sütunu, sağda chat.
+
+| Bölmə | putulka.com/game-v2 | Bizim v2 (köhnə oyunun surəti) |
+|---|---|---|
+| Sol sütun | Bilet (13 gün), çarx, kubok, menyu, ayarlar, tam ekran, masanı dəyiş | eynisi var |
+| Menyu | Nailiyyətlər, Reytinqlər, Butulka, Dəvət et, **Masa fonu**, Tərz, Busterlər | Masa fonu ❌ ➕ |
+| Ayarlar: Səslər, Musiqi | ✅ | ✅ |
+| Ayarlar: Hədiyyə səsləri (ayrıca) | ✅ | ❌ ➕ |
+| Ayarlar: Çat mesajı səsi (ayrıca) | ✅ | ❌ ➕ |
+| Ayarlar: Çat fonu | ✅ | ❌ ➕ |
+| Ayarlar: Çat şrifti | ✅ | ❌ ➕ |
+| Ayarlar: Premium hədiyyə effektləri aç/bağla | ✅ | ❌ ➕ |
+| Ayarlar: Çatda smayliklər aç/bağla | ✅ | ❌ ➕ |
+| Ayarlar: Dostları dəvət et | ✅ | ✅ |
+| Ayarlar: Bloklanmış oyunçular | ✅ | ❌ ➕ |
+| Ayarlar: Adminlə əlaqə / Adminə mesaj yaz | ✅ | ❌ ➕ |
+| Ayarlar: Başqa cihazlardan çıx | ✅ | ❌ ➕ |
+| Şəkil üstündə "Sürpriz öpüş" / "Sürpriz sevgi" yazısı | ✅ (nə etdiyi bəlli deyil) | ❌ ? |
+| Chatda eyni hədiyyələrin sayğacı ("x398 »") | ✅ | yoxlanmalı |
+| Video pleyer (tam ekran, səs düyməsi) | ✅ | ✅ (YouTube) |

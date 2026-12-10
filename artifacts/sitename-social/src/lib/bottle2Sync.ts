@@ -120,6 +120,10 @@ export const bottleRoomCreate = (name: string, password: string, capacity: numbe
 export const bottleRoomDelete = () => call<BottleMove & { error?: string }>("bottle2_room_delete");
 export const bottleFrame = (frame: number) => call<{ hearts?: number; frame?: number; frames?: number[]; error?: "hearts" | "vip" | "bad" }>("bottle2_frame", { p_frame: frame });
 export const bottleSkin = (skin: number) => call<boolean>("bottle2_skin", { p_skin: skin });
+// Table backgrounds (paket-OZ): each player buys them for themselves; only that player sees the chosen one.
+export type BottleBgs = { bg: number; bgs: number[]; hearts?: number; error?: "hearts" | "bad" };
+export const bottleBgInfo = () => call<BottleBgs>("bottle2_bg_info");
+export const bottleBg = (bg: number) => call<BottleBgs>("bottle2_bg", { p_bg: bg });
 export const bottleGesturesOpen = () => call<boolean>("bottle2_gestures_open");
 // Smileys open for me: open for everyone, or opened for me alone by an admin.
 export const bottleGesturesOpenMe = () => call<boolean>("bottle2_gestures_open_me");

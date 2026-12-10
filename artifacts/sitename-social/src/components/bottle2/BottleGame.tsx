@@ -43,12 +43,13 @@ import { BottleSvg, WaterBottleSvg, WoodTable } from "./BottleArt";
 import { ScrambledPic } from "./scrambled";
 import { playGiftSound, playPing, playSfx, playSound, setVolume, warmPing } from "./sound";
 import { supabase } from "@/lib/supabase";
+import { BlockedSection } from "@/components/settings/BlockedSection";
 import { refreshFriends } from "@/lib/friendsSync";
 import { useSettings } from "@/components/settings/useSettings";
 import { ensureMessagesLoaded, openRemoteChat, remoteChats, sendRemoteMessage } from "@/lib/messagesSync";
 import { uploadBlob } from "@/lib/media";
 import { refreshGifts } from "@/lib/giftsSync";
-import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
+import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
@@ -112,6 +113,10 @@ const bots: Omit<Player, "avatar">[] = [
   { id: "b10", name: "Elvin", age: 28, female: false }, { id: "b11", name: "Səbinə", age: 27, female: true },
 ];
 const smallTalk = ["Salam hamıya 👋", "Bu gün bəxtim gətirir 😄", "Kim fırladır?", "Çay içən var? ☕", "Hahaha", "Bir də fırlat!", "Bakıdan kim var?", "Gecəniz xeyrə 🌙"];
+// Butulka v2: Premium gifts like the original game (20–3000 hearts), drawn with our own emoji pictures (public/gifts). Prices must match bottle2_gift_prices (paket-PH).
+export const PREMIUM_GIFTS: [string, number][] = [
+  ["e:🐰", 20], ["e:🦄", 20], ["e:🐼", 30], ["e:🐻", 30], ["e:🐯", 50], ["e:🦊", 50], ["e:🐱", 50], ["e:🐧", 50], ["e:🦁", 100], ["e:🦢", 100], ["e:🦚", 200], ["e:🦉", 200], ["e:🐎", 250], ["e:🦌", 250], ["e:🚗", 400], ["e:🚙", 400], ["e:🏍", 500], ["e:🚜", 500], ["e:🛸", 700], ["e:🎠", 700], ["e:🎡", 800], ["e:🎪", 800], ["e:🚁", 900], ["e:✈", 900], ["e:🏰", 1200], ["e:🗼", 1200], ["e:🏠", 1400], ["e:🛍", 1400], ["e:💎", 1500], ["e:💰", 1500], ["e:🪙", 1600], ["e:🧞", 1600], ["e:👸", 1800], ["e:🤴", 1800], ["e:🗿", 2000], ["e:🧜", 2000], ["e:🧝", 2200], ["e:🧙", 2200], ["e:🐍", 2400], ["e:🌌", 2500], ["e:🌠", 2700], ["e:🏆", 3000], ["e:🎖", 3000],
+];
 const giftChoices: [string, number][] = [
   ["song:video", 9], ["song:mp3", 5],
 ];
@@ -144,6 +149,9 @@ const SONG_PRICE = { video: 9, mp3: 5 };
 // The old bottles 11–30 are gone; the server takes 0–15 only (paket-JW).
 const SKIN_COUNT = 16;
 // Game menu rows that are not shown any more (they only took space): messages, premium pass, league (the cup button opens it), style.
+// Table backgrounds drawn in code (public/bottle2/bg/bg1–8.svg); the price must stay the same as bottle2_bg in paket-PG.
+const TABLE_BG_COUNT = 8;
+const TABLE_BG_PRICE = 100;
 const MENU_HIDDEN = new Set(["messages", "pass", "league", "frames"]);
 // Gift list order (matches the original game); gifts not listed keep their old relative order after these.
 const GIFT_SHOP_RANK: Record<string, number> = Object.fromEntries(["c:crown1", "c:crown2", "c:crown3", "c:crown4", "c:baloon1", "c:maroccantea", "c:tarantula", "c:candle", "c:ololosh", "c:kinder2", "c:babycocktail", "c:flower1", "c:christmasball", "c:snowdrops", "c:spacecocktail", "c:firehorse", "c:football", "c:bowidle", "c:camera", "c:chemistry", "c:cherrypie", "c:chinese", "c:colamentos", "c:compass", "c:cooler", "c:cuckooclock", "c:diamond", "c:dinosaur", "c:elephant", "c:faberge", "c:fern", "c:fire", "c:flowersyellow", "c:funnyanimal", "c:globe", "c:groundhog", "c:lionet", "c:lovepotion", "c:magichat", "c:mandarin", "c:meldonium", "c:migalka", "c:orangutan", "c:owl", "c:panda", "c:perfume", "c:petcat", "c:petdog", "c:amurchik", "c:ananas", "c:astronaut", "c:pinguin", "c:pirateparrot", "c:reindeer", "c:rocket", "c:samovar", "c:sponge_yellow", "c:springwreath", "c:squirrel", "c:submarine", "c:taxi", "c:tearssnake", "c:valenok", "c:valentine2", "c:air_kiss1", "c:gem1", "c:strawberry1", "c:tomato1", "c:frog", "c:bear4", "c:bear1", "c:bear6", "c:bear7", "c:bouquet", "c:rose", "c:cactus", "c:icecream", "c:cake", "c:milk", "c:wine", "c:whiskey", "c:tea", "c:vodka", "c:coffee", "c:champagne", "c:beer", "c:vanilla", "c:juice", "c:teddybear", "c:healthdrink", "c:nurse", "c:cowboy", "c:bezkoz", "c:slug_1", "c:ears1_2", "c:ears2_2", "c:ears3_2", "c:ears4_2", "c:ears5_2", "c:ears6_2", "c:ears7_2", "c:ears8", "c:ears9a", "c:bow_1", "c:bow_2", "c:bow_white", "c:bow_4", "c:ushanka", "c:romcola", "c:clown", "c:mineralka", "c:strawhat", "c:bloodymary", "c:weddingring1", "c:weddingring2", "c:weddingring3", "c:weddingring4", "c:glintwein", "c:sombrero", "c:mojito", "c:viking", "c:tarhun", "c:cappy", "c:bluelagoon", "c:pirat", "c:b52", "c:daiquiri", "c:pilotka", "c:sexonthebeach", "c:cylinder", "c:pinacolada", "c:rasta", "c:oscar", "c:nipple1", "c:cocoscocktail", "c:napoleon", "c:poison", "c:musketeer", "c:rassol", "c:sultan", "c:microphone", "c:voodoo", "c:jam", "c:pepper1", "c:colander", "c:genielamp", "c:martini", "c:cherry", "c:sparta", "c:pearl", "c:cylinderw", "c:icecrown", "c:hookah", "c:indianhat", "c:bosscap", "c:cognacglass", "c:dollar", "c:matreshka", "c:universal", "c:easterrabbit", "c:tequilashot", "c:candy1", "c:knight", "c:orchid", "c:lifestyle", "c:honeybarrel", "c:candyheartcup", "c:hamburger", "c:clutch", "c:friedpotatoes", "c:vipring", "c:vipgold", "c:viproses", "c:viplegbox", "c:vipkalash2", "c:vipcock", "c:vipcrown", "c:viphorseshoe", "c:vipchampagne", "c:blackrose", "c:blackcrown", "c:blackring", "c:babecap", "c:boybyecap", "c:classycap", "c:goodenuffcap", "c:goodvibescap", "c:kingcap", "c:mrcoolcap", "c:omgcap", "c:partycap", "c:queencap", "c:rabbitcap", "c:savagecap", "c:shitcap", "c:supermecap", "c:gramophone", "c:noteshatb", "c:grandpiano", "c:harp", "c:kokoshnik", "c:drumkit1", "c:maracas1", "c:djmixer1", "c:ledglasses", "c:goldenmic", "c:iloveyou", "c:loveis1", "c:rubyearrings", "c:rubyheart", "c:rubyshoes", "c:rubyglasses2", "c:rubyrose", "c:heart3", "c:heart1", "c:heart2", "c:leathershoes", "c:plunger", "c:dynamite", "c:carnivalmask1", "c:retrocar", "c:wholeegg", "c:carnivalmask2", "c:fruitbasket1", "c:skull", "c:manygifts1", "c:snakepot", "c:suitcase", "c:kickshoe", "c:trashcan1", "c:ringiy", "c:ringflower", "c:ringwhite", "c:ringblack", "c:starbucks", "c:alarmclock", "c:rolexwhite", "c:rolexblack", "c:pisatower", "c:londonphone", "c:eiffeltower", "c:sphinx", "c:pharaoh2", "c:blackoverlordcap", "c:smoothie", "c:watchman", "c:watchwoman", "c:iwatch", "c:turkishcoffee", "c:heineken", "c:heartangel", "c:brokenheart", "c:heartdevil", "c:joystick", "c:helicopter", "c:tank", "c:cakeforher", "c:cakeforhim", "c:birds", "c:motorcycle", "c:castetmug", "c:lighter", "c:unicorn", "c:flowersviolet", "c:pig", "c:japanesefan", "c:aircraft", "c:manekineko", "c:revolver", "c:horseheadhat2", "c:sheriffstar", "c:milkcoctail", "c:flowerswhitered", "c:corgidog", "c:handcuffs", "c:makarov", "c:hammer", "c:poop", "c:monomachhat", "c:tsarscup", "c:fan", "c:pocketclock", "c:pipe", "c:glassshoe", "c:flamingo", "c:candybox", "c:bed", "c:flowerspink", "c:goldenapple", "c:roseinglass", "c:bugatti", "c:chertovka"].map((id, index) => [id, index]));
@@ -564,6 +572,16 @@ function youtubeId(value: string) {
   return match ? match[1] : null;
 }
 
+// Butulka v2: the player's own settings, kept in this browser (like the original game's settings window).
+type Prefs = { giftSound: boolean; chatSound: boolean; premiumFx: boolean; chatSmiles: boolean; chatBg: number; chatFont: number };
+const PREFS_DEFAULT: Prefs = { giftSound: true, chatSound: true, premiumFx: true, chatSmiles: true, chatBg: 0, chatFont: 1 };
+const PREFS_KEY = "bottle2-prefs";
+// Gifts from this price go to the "Premium" section of the gift list (the PREMIUM_GIFTS list).
+const PREMIUM_FROM = 20;
+// Chat backgrounds: 0 = the usual light grey.
+const CHAT_BGS = ["#F5F5F5", "#FFF7E6", "#EAF6FF", "#F1FBEA", "#FDEDF4", "linear-gradient(180deg,#F3E8FF,#E0F2FE)", "#E5E7EB"];
+const CHAT_FONTS = ["text-[12px] leading-[15px]", "text-[14px] leading-[17px]", "text-[16px] leading-[20px]"];
+
 export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedicate, header }: { wide: boolean; full: boolean; onToggleFull: () => void; onLeave: () => void; dedicate: boolean; onDedicate: (value: boolean) => void; header?: ReactNode }) {
   const { t, locale } = useTranslation();
   const lang = locale === "ka" ? "ka" : locale;
@@ -740,7 +758,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [lines, setLines] = useState<Line[]>([{ id: 1, from: "b3", text: smallTalk[0] }, { id: 2, from: "b6", to: "b1" }]);
   const [draft, setDraft] = useState("");
   // Price of a gift by its id (used by the "send it back" button in the chat).
-  const priceOf = (gift: string) => gift.startsWith("c:") ? GIFT_PRICES[gift.slice(2)] ?? customPrice(gift.slice(2)) : [...giftChoices, ...lockedGifts].find(([id]) => id === gift)?.[1] ?? 0;
+  const priceOf = (gift: string) => gift.startsWith("c:") ? GIFT_PRICES[gift.slice(2)] ?? customPrice(gift.slice(2)) : [...giftChoices, ...PREMIUM_GIFTS, ...lockedGifts].find(([id]) => id === gift)?.[1] ?? 0;
   // A small gem next to the name in the chat for players with a frame or the premium pass.
   const decorOf = (id: string): string | null => { const seat = net?.seats.find((item) => item.id === (id === "me" ? net.me : id)); if (!seat) return null; const frame = seat.frame ?? 0; return frameStone(frame) ?? (frame > 0 || seat.pass ? "💎" : null); };
   // Long press / double click on a chat message opens a small menu (reply, translate, report).
@@ -940,6 +958,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [adminIds, setAdminIds] = useState<string[]>([]);
   useEffect(() => { if (online) void bottleAdminIds().then((ids) => { if (Array.isArray(ids)) setAdminIds(ids); }); }, [online]);
   const [ownerIds, setOwnerIds] = useState<string[]>([]);
+  const [prefs, setPrefs] = useState<Prefs>(PREFS_DEFAULT);
+  const prefsRef = useRef(prefs);
+  prefsRef.current = prefs;
+  useEffect(() => { try { const saved = JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "null") as Partial<Prefs> | null; if (saved) setPrefs({ ...PREFS_DEFAULT, ...saved }); } catch { /* storage is blocked */ } }, []);
+  const setPref = (patch: Partial<Prefs>) => setPrefs((old) => { const next = { ...old, ...patch }; try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch { /* storage is blocked */ } return next; });
+  const [blockedOpen, setBlockedOpen] = useState(false);
+  // Gift list sections like the original game: Standard (cheap), Premium (PREMIUM_FROM hearts and up), New (the newest pictures).
+  const [giftTab, setGiftTab] = useState<"standard" | "premium" | "new">("standard");
+  const [logoutNote, setLogoutNote] = useState<string | null>(null);
   useEffect(() => { if (online) void bottleOwnerIds().then((ids) => { if (Array.isArray(ids)) setOwnerIds(ids); }); }, [online]);
   const [doubleUntil, setDoubleUntil] = useState(0);
   const doubleRef = useRef(0);
@@ -995,7 +1022,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     acceptLoaded.current = true;
     void bottleGetAccept().then((value) => { if (typeof value === "boolean") setAccept(value); });
   }, [online, net]);
-  const [panel, setPanel] = useState<"gestures" | "settings" | "top" | "rules" | "shop" | "menu" | "vip" | "bottles" | "frames" | "achievements" | "boosters" | "wheel" | "chances" | "tables" | "rooms" | "active" | "invite" | "compliments" | "kick" | "pass" | "league" | "market" | "smiles" | "plus" | "plusbuy" | null>(null);
+  const [panel, setPanel] = useState<"gestures" | "settings" | "top" | "rules" | "shop" | "menu" | "vip" | "bottles" | "frames" | "tablebg" | "achievements" | "boosters" | "wheel" | "chances" | "tables" | "rooms" | "active" | "invite" | "compliments" | "kick" | "pass" | "league" | "market" | "smiles" | "plus" | "plusbuy" | null>(null);
   // The home page's "Activity bonus" card opens the game as /bottle?panel=active: the bonus window opens at once (the address is cleaned).
   useEffect(() => { try { const url = new URL(window.location.href); if (url.searchParams.get("panel") === "active") { setPanel("active"); url.searchParams.delete("panel"); window.history.replaceState(window.history.state, "", url.toString()); } } catch { /* no query */ } }, []);
   // Panels drop down from the top like a hanging sign and go back up when closed.
@@ -1129,6 +1156,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [localFrames, setLocalFrames] = useState<number[]>([]);
   const [framePick, setFramePick] = useState<number | null>(null);
   const [frameNote, setFrameNote] = useState<string | null>(null);
+  // Table backgrounds (paket-OZ): bought with hearts, only the buyer sees the chosen one; 0 is the usual wood.
+  const [tableBg, setTableBg] = useState(0);
+  const [ownedBgs, setOwnedBgs] = useState<number[]>([]);
+  const [bgPick, setBgPick] = useState<number | null>(null);
+  const [bgNote, setBgNote] = useState<string | null>(null);
+  const tableSrc = tableBg > 0 && tableBg <= TABLE_BG_COUNT ? `/bottle2/bg/bg${tableBg}.svg` : woodSrc;
   const [payNote, setPayNote] = useState(false);
   // Bank packs are paid from the site balance (topped up on the site's market page).
   const [packNote, setPackNote] = useState<{ kind: "wait" | "ok" | "balance" | "fail"; n?: number; need?: number } | null>(null);
@@ -1507,7 +1540,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const mine = (names.current[data.me]?.name ?? "").toLowerCase();
           const sameName = data.seats.filter((seat) => (gameName(seat.name) || "?").toLowerCase() === mine).length; // a typed name is for me only if nobody else here has it
           const mention = mine ? all.find((item) => item.kind === "text" && item.from !== data!.me && (item.to ? item.to === data!.me : sameName <= 1 && (item.body ?? "").toLowerCase().startsWith(mine))) : undefined;
-          if (mention) { playPing(); setMentionToast(names.current[mention.from ?? ""]?.name ?? "?"); }
+          if (mention) { if (prefsRef.current.chatSound) playPing(); setMentionToast(names.current[mention.from ?? ""]?.name ?? "?"); }
         }
         if (!first) all.filter((item) => item.kind === "gesture" && item.from !== data!.me).forEach((item) => showSeatGesture(who(item.from), item.body ?? ""));
         if (!first) all.filter((item) => item.kind === "booster" && item.from !== data!.me).forEach((item) => showBoostRef.current(item.body === "refuse_slap" ? "refuse_slap" : "kiss_fire", who(item.from)));
@@ -2073,6 +2106,28 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     }
     setFrameNote(t("bottle.frameDone"));
   }
+  useEffect(() => {
+    if (!online) return;
+    let alive = true;
+    void bottleBgInfo().then((data) => { if (alive && data) { setTableBg(data.bg ?? 0); setOwnedBgs(data.bgs ?? []); } });
+    return () => { alive = false; };
+  }, [online]);
+  async function applyBg(id: number) {
+    setBgNote(null);
+    const owned = id === 0 || ownedBgs.includes(id);
+    if (!owned && heartsRef.current < TABLE_BG_PRICE) return setBgNote(t("bottle.noHearts"));
+    if (online) {
+      const result = await bottleBg(id);
+      if (!result || result.error) return setBgNote(t(result?.error === "hearts" ? "bottle.noHearts" : "bottle.frameFail"));
+      if (typeof result.hearts === "number") { heartsRef.current = result.hearts; setHearts(result.hearts); }
+      setOwnedBgs(result.bgs ?? []);
+      setTableBg(result.bg ?? id);
+    } else {
+      if (!owned) { heartsRef.current -= TABLE_BG_PRICE; setHearts(heartsRef.current); setOwnedBgs((list) => [...list, id]); }
+      setTableBg(id);
+    }
+    setBgNote(t("bottle.bgDone"));
+  }
   const liveVip = online ? Boolean(net?.vip) : vip;
   // VIP comes only from the server (a bought VIP) or the admin role; there is no switch to turn it on by hand.
   const serverVip = Boolean(net?.vip);
@@ -2600,6 +2655,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     { key: "bottles", label: t("bottle.menuBottles"), go: () => { setPayNote(false); setPanel("bottles"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_bottle.svg)", backgroundSize: "23px 23px" }} /> },
     { key: "market", label: marketLabel(locale), go: () => { setPayNote(false); setPanel("market"); }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#A855F7,#6D28D9)] text-[13px]" aria-hidden="true">💎</span> },
     { key: "frames", label: t("bottle.menuStyle"), go: () => { setFramePick(null); setFrameNote(null); setPanel("frames"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_decor.svg)", backgroundSize: "20px 20px" }} /> },
+    { key: "tablebg", label: t("bottle.menuTableBg"), go: () => { setBgPick(null); setBgNote(null); setPanel("tablebg"); }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(135deg,#2FA35A,#2B3F8C_55%,#C8283E)]"><span className="h-3 w-4 rounded-[3px] border-2 border-white/90" /></span> },
     { key: "boosters", label: t("bottle.boosters"), go: () => { setPayNote(false); setPanel("boosters"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_boosters.svg)", backgroundSize: "24px 24px" }} /> },
     { key: "rules", label: t("bottle.rules"), go: () => setPanel("rules"), icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#7CD35B,#3FA62B)]"><BookOpen size={15} className="text-white" strokeWidth={2.4} /></span> },
   ];
@@ -2925,7 +2981,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const { min, pct } = giftShare.current;
     if (!BONUS[gift] && to >= 0 && from !== to && pct > 0 && price >= min) heartBurst(key + 0.5, to, Math.max(1, Math.floor((price * pct) / 100)));
     const level = fireworksLevel(price);
-    if (!level || to < 0 || liteRef.current) return;
+    if (!level || to < 0 || liteRef.current || !prefsRef.current.premiumFx) return;
     if (showsRef.current >= 2) return; // at most two shows at once, so a flood of gifts does not freeze the page
     showsRef.current += 1;
     window.setTimeout(() => { showsRef.current -= 1; }, 1300 + [0, 2, 3, 4, 5][level] * 280 + 600);
@@ -3156,7 +3212,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     return true;
   }
   const soundAt = useRef(0);
-  const giftSound = (gift: string, moment: "send" | "land") => { if (silentRef.current) return; const now = performance.now(); if (now - soundAt.current < 70) return; soundAt.current = now; playGiftSound(SOUND_LIKE[gift] ?? gift, moment); };
+  const giftSound = (gift: string, moment: "send" | "land") => { if (silentRef.current || !prefsRef.current.giftSound) return; const now = performance.now(); if (now - soundAt.current < 70) return; soundAt.current = now; playGiftSound(SOUND_LIKE[gift] ?? gift, moment); };
   function sendGift(index: number, gift: string, price: number, ms = 5200) {
     if (!groupPaid.current && !takeGiftTokens(1)) return true; // too fast: skipped without stopping a hold-to-send stream
     const seed = 1 + Math.floor(Math.random() * 2e9); // goes to the server with the gift, so every screen puts it in the same spot
@@ -3695,12 +3751,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       })() : null}
       {/* On a phone-shaped window the title bar sits on the same wood as the table, with no seam between them. */}
       <div className={cn("relative shrink-0", wide ? "h-full w-[54%]" : "mx-auto w-full max-w-[64dvh]")}>
-      {wide ? null : <WoodTable src={woodSrc} className="pointer-events-none absolute inset-0 h-full w-full" />}
+      {wide ? null : <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" />}
       {wide ? null : header}
       <div ref={boardRef} className={cn("relative shrink-0 overflow-hidden [container-type:size]", wide ? "h-full w-full bg-[#E0A04E]" : "aspect-[9/10] w-full")} onClick={() => { setPicked(null); if (dedicate) chooseMode(false); }}>
-        {wide && !pixiOn ? <WoodTable src={woodSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
+        {wide && !pixiOn ? <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
-        {pixiOn ? <PixiTable wood={wide ? woodSrc ?? "/bottle/table2.jpg" : null} onFail={pixiFail} /> : null}
+        {pixiOn ? <PixiTable wood={wide ? tableSrc : null} onFail={pixiFail} /> : null}
         <div className={cn("absolute flex items-center", menuOpen ? "z-[44]" : "z-10", wide ? "inset-y-0 left-0 w-[13%] flex-col gap-[2.2cqmin] py-[2.2cqmin]" : "inset-x-0 top-0 h-[10%] gap-[1.3cqmin] px-[2cqmin]")} onClick={(event) => event.stopPropagation()}>
           <button ref={balanceRef} key={balancePulse} type="button" onClick={() => { setPayNote(false); setPanel("shop"); }} aria-label={`${t("bottle.shop")}: ${hearts}`} className={cn("flex items-center text-white hover:brightness-110", balancePulse > 0 && "motion-safe:animate-[balance-pulse_0.45s_ease-out]", wide ? "flex-col" : "gap-1.5")} title={t("bottle.shop")}>
             {/* The original balance button: an orange heart with a white rim (bottle-html5 btn_gold_add_heart_up). */}
@@ -4002,7 +4058,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
 
         {panel ? panelHost(
           <div style={tablesSplit ? tablesPad : undefined} className={cn(((panel === "top" || panel === "league") && !wide) || tablesSplit ? "fixed inset-0 z-[90]" : "absolute inset-0 z-50", "flex items-center justify-center overflow-hidden bg-black/35 p-3", closing ? "animate-[panel-fade_0.28s_ease-in_reverse_forwards]" : "animate-[panel-fade_0.25s_ease-out]")} onClick={(event) => { event.stopPropagation(); closePanel(); }}>
-            <div role="dialog" aria-modal="true" aria-label={panel === "market" ? marketLabel(locale) : panel === "smiles" ? smileText.title : t(`bottle.${panel}`)} onClick={(event) => event.stopPropagation()} className={cn("relative max-h-full origin-top rounded-2xl shadow-2xl motion-reduce:animate-none", tablesSplit && "flex flex-col", panel !== "top" && panel !== "shop" && panel !== "league" && panel !== "kick" && panel !== "pass" && "p-3", panel === "shop" ? "w-auto" : "w-full", closing ? "animate-[panel-up_0.28s_ease-in_forwards]" : "animate-[panel-drop_0.7s_cubic-bezier(0.22,1,0.36,1)]", panel === "shop" ? "flex max-h-[94%] max-w-[93%] flex-col rounded-[17px] bg-[#FFF0F0]" : panel === "wheel" || panel === "chances" || panel === "smiles" ? "max-w-[380px] bg-[linear-gradient(180deg,#12998C,#7FD8C8)]" : panel === "top" ? "flex h-[93%] max-w-[420px] flex-col rounded-[17px] bg-white p-0" : panel === "league" ? "flex max-h-[90%] max-w-[420px] flex-col rounded-[17px] bg-white" : panel === "kick" ? "max-w-[360px] rounded-[17px] bg-white" : panel === "achievements" ? "max-w-[400px] bg-white" : panel === "frames" ? "max-w-[440px] bg-[#F7F7F8]" : panel === "pass" ? "flex h-[90%] max-w-[420px] flex-col rounded-[17px] bg-white" : panel === "rooms" ? "max-w-[400px] border border-[#F5C451]/30 bg-[linear-gradient(165deg,#2B1D4E,#4E2D7C)]" : "max-w-[340px] bg-white")}>
+            <div role="dialog" aria-modal="true" aria-label={panel === "market" ? marketLabel(locale) : panel === "smiles" ? smileText.title : t(`bottle.${panel}`)} onClick={(event) => event.stopPropagation()} className={cn("relative max-h-full origin-top rounded-2xl shadow-2xl motion-reduce:animate-none", tablesSplit && "flex flex-col", panel !== "top" && panel !== "shop" && panel !== "league" && panel !== "kick" && panel !== "pass" && "p-3", panel === "shop" ? "w-auto" : "w-full", closing ? "animate-[panel-up_0.28s_ease-in_forwards]" : "animate-[panel-drop_0.7s_cubic-bezier(0.22,1,0.36,1)]", panel === "shop" ? "flex max-h-[94%] max-w-[93%] flex-col rounded-[17px] bg-[#FFF0F0]" : panel === "wheel" || panel === "chances" || panel === "smiles" ? "max-w-[380px] bg-[linear-gradient(180deg,#12998C,#7FD8C8)]" : panel === "top" ? "flex h-[93%] max-w-[420px] flex-col rounded-[17px] bg-white p-0" : panel === "league" ? "flex max-h-[90%] max-w-[420px] flex-col rounded-[17px] bg-white" : panel === "kick" ? "max-w-[360px] rounded-[17px] bg-white" : panel === "achievements" ? "max-w-[400px] bg-white" : panel === "frames" || panel === "tablebg" ? "max-w-[440px] bg-[#F7F7F8]" : panel === "pass" ? "flex h-[90%] max-w-[420px] flex-col rounded-[17px] bg-white" : panel === "rooms" ? "max-w-[400px] border border-[#F5C451]/30 bg-[linear-gradient(165deg,#2B1D4E,#4E2D7C)]" : "max-w-[340px] bg-white")}>
               <button onClick={() => closePanel()} aria-label={t("photos.close")} title={t("photos.close")} className={cn("absolute -right-2 -top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full border-2 bg-white shadow", panel === "shop" ? "z-20 h-8 w-8 border-0 bg-[url(/custom/orig/popup_btn_close.svg)] bg-[length:16px_16px] bg-center bg-no-repeat text-transparent shadow-[0_4px_8px_rgba(0,0,0,0.2)] [&>svg]:hidden" : panel === "wheel" || panel === "chances" || panel === "smiles" ? "border-[#0E8478] text-[#0E8478]" : panel === "top" || panel === "pass" || (panel === "league" && leagueHead === "up") ? "border-0 text-transparent [&>svg]:hidden bg-[url(/custom/orig/popup_btn_close_league_up.svg)] bg-[length:16px_16px] bg-center bg-no-repeat" : panel === "league" && leagueHead === "down" ? "border-0 text-transparent [&>svg]:hidden bg-[url(/custom/orig/popup_btn_close_league_down.svg)] bg-[length:16px_16px] bg-center bg-no-repeat" : panel === "league" || panel === "kick" ? "border-0 text-transparent [&>svg]:hidden bg-[url(/custom/orig/popup_btn_close.svg)] bg-[length:16px_16px] bg-center bg-no-repeat" : panel === "rooms" ? "border-[#F5C451] text-[#C08A12]" : "border-[#8CC63F] text-[#8CC63F]")}><X size={18} strokeWidth={3} /></button>
               <p className={cn("mb-1 text-center text-sm font-bold", panel === "wheel" || panel === "chances" || panel === "smiles" || panel === "rooms" ? "mb-2 text-white" : panel === "tables" ? "font-[Arial,Helvetica,sans-serif] text-[#BDBDBD]" : "text-[#9CA3AF]", (panel === "top" || panel === "achievements" || panel === "league" || panel === "shop" || panel === "kick" || panel === "pass") && "sr-only")}>{panel === "market" ? marketLabel(locale) : panel === "smiles" ? smileText.title : t(`bottle.${panel}`)}</p>
               {panel === "rooms" ? (() => {
@@ -4279,6 +4335,38 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <button onClick={onLeave} className={row}><Home size={20} className="w-6 text-[#3B82F6]" />{t("bottle.backLobby")}</button>
                   <label className={row}><Volume2 size={20} className="w-6 shrink-0 text-[#8CC63F]" /><span className="flex-1">{t("bottle.sounds")}</span><input type="range" min={0} max={100} value={volume} onChange={(event) => setVolumeLevel(Number(event.target.value))} className="w-24 accent-[#8CC63F]" /></label>
                   <label className={row}><Music size={20} className="w-6 shrink-0 text-[#EC4899]" /><span className="flex-1">{t("bottle.music")}</span><input type="range" min={0} max={100} value={music} onChange={(event) => setMusic(Number(event.target.value))} className="w-24 accent-[#8CC63F]" /></label>
+                  {(() => {
+                    const az = locale === "az";
+                    const sw = "relative h-7 w-12 shrink-0 rounded-full bg-[#D1D5DB] transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-[#34C759] peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-[#2563EB]";
+                    const toggle = (key: "giftSound" | "chatSound" | "premiumFx" | "chatSmiles", icon: string, label: string) => (
+                      <label key={key} className={cn(row, "cursor-pointer")}>
+                        <span aria-hidden="true" className="w-6 text-center text-lg">{icon}</span><span className="flex-1">{label}</span>
+                        <input type="checkbox" checked={prefs[key]} onChange={(event) => setPref({ [key]: event.target.checked })} className="peer sr-only" />
+                        <span className={sw} />
+                      </label>
+                    );
+                    const owner = ownerIds[0];
+                    return (
+                      <>
+                        {toggle("giftSound", "🎁", az ? "Hədiyyə səsləri" : "Gift sounds")}
+                        {toggle("chatSound", "💬", az ? "Çat mesajı səsi" : "Chat message sound")}
+                        <div className={row}>
+                          <span aria-hidden="true" className="w-6 text-center text-lg">🖼</span><span className="flex-1">{az ? "Çat fonu" : "Chat background"}</span>
+                          <span className="flex gap-1">{CHAT_BGS.map((bg, n) => <button key={n} type="button" onClick={() => setPref({ chatBg: n })} aria-label={`${az ? "Fon" : "Background"} ${n + 1}`} aria-pressed={prefs.chatBg === n} className={cn("h-6 w-6 rounded-full border", prefs.chatBg === n ? "border-2 border-[#34C759]" : "border-black/15")} style={{ background: bg }} />)}</span>
+                        </div>
+                        <div className={row}>
+                          <span aria-hidden="true" className="w-6 text-center text-lg">🔤</span><span className="flex-1">{az ? "Çat şrifti" : "Chat font"}</span>
+                          <span className="flex gap-1">{CHAT_FONTS.map((_, n) => <button key={n} type="button" onClick={() => setPref({ chatFont: n })} aria-pressed={prefs.chatFont === n} className={cn("flex h-7 w-8 items-center justify-center rounded-md border font-bold", prefs.chatFont === n ? "border-[#34C759] bg-[#34C759] text-white" : "border-black/15 text-[#3F3F46]")} style={{ fontSize: 11 + n * 3 }}>A</button>)}</span>
+                        </div>
+                        {toggle("premiumFx", "✨", az ? "Premium hədiyyə effektləri" : "Premium gift effects")}
+                        {toggle("chatSmiles", "😊", az ? "Çatda smayliklər" : "Smileys in the chat")}
+                        <button onClick={() => setBlockedOpen((value) => !value)} aria-expanded={blockedOpen} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">🚫</span><span className="flex-1 text-left">{az ? "Bloklanmış oyunçular" : "Blocked players"}</span></button>
+                        {blockedOpen ? <div className="px-2 pb-2 text-[13px]"><BlockedSection /></div> : null}
+                        {online && owner ? <button onClick={() => { setPanel(null); openDm({ id: owner, name: "Admin", avatar: "" }); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">✉️</span><span className="flex-1 text-left">{az ? "Adminə mesaj yaz" : "Message the admin"}</span></button> : null}
+                        {online ? <button onClick={() => { void supabase?.auth.signOut({ scope: "others" }).then((res) => setLogoutNote(res.error ? (az ? "Alınmadı, bir az sonra yenə yoxla" : "Failed, try again later") : (az ? "Başqa cihazlardan çıxış edildi" : "Signed out of other devices"))); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">📱</span><span className="flex-1 text-left">{logoutNote ?? (az ? "Başqa cihazlardan çıx" : "Sign out of other devices")}</span></button> : null}
+                      </>
+                    );
+                  })()}
                   {net?.room ? <button onClick={toggleTurnDing} aria-pressed={turnDingOff} className={row}>{turnDingOff ? <BellOff size={20} className="w-6 text-[#E5484D]" /> : <Bell size={20} className="w-6 text-[#8CC63F]" />}<span className="flex-1 text-left">{turnDingOff ? "Butulka səsi bağlıdır (aç)" : "Butulka səsini bağla"}</span></button> : null}
                   <button onClick={invite} className={row}><UserPlus size={20} className="w-6 text-[#8CC63F]" />{copied ? t("bottle.copied") : t("bottle.invite")}</button>
                   <Link href="/friends" className={row}><Users size={20} className="w-6 text-[#3B82F6]" />{t("bottle.myFriends")}</Link>
@@ -4574,7 +4662,35 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   ))}
                   {payNote ? <p role="status" className="rounded-lg bg-[#FEF3C7] p-2 text-center text-xs font-semibold text-[#92400E]">{t("bottle.noHearts")}</p> : null}
                 </div>
-              ) : panel === "frames" ? (() => {
+              ) : panel === "tablebg" ? (() => {
+                const pick = bgPick ?? tableBg;
+                const owned = (id: number) => id === 0 || ownedBgs.includes(id);
+                const srcOf = (id: number) => (id ? `/bottle2/bg/bg${id}.svg` : woodSrc);
+                return (
+                  <div className="-mx-3 -mb-3 text-[#1F2937]">
+                    <div className="flex items-center gap-4 border-b border-[#E5E7EB] px-4 pb-3 pt-1">
+                      <WoodTable src={srcOf(pick)} className="h-20 w-28 shrink-0 overflow-hidden rounded-lg shadow-inner" />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm leading-snug">{t(pick ? "bottle.bgHint" : "bottle.bgWood")}</p>
+                        <button onClick={() => void applyBg(pick)} disabled={pick === tableBg} className="mt-2 flex h-9 items-center gap-1.5 rounded-lg bg-[linear-gradient(180deg,#8EDB5A,#5DB13A)] px-4 text-sm font-bold text-white shadow disabled:bg-none disabled:bg-[#D1D5DB] disabled:shadow-none">{owned(pick) ? t("bottle.frameApply") : <><Heart size={14} fill="#FFFFFF" stroke="none" />{TABLE_BG_PRICE} · {t("bottle.frameBuy")}</>}</button>
+                        {bgNote ? <p role="status" className="mt-1.5 text-xs font-semibold text-[#B45309]">{bgNote}</p> : null}
+                      </div>
+                    </div>
+                    <ul className="grid max-h-[440px] grid-cols-3 content-start gap-2 overflow-y-auto p-3 [scrollbar-width:thin]">
+                      {Array.from({ length: TABLE_BG_COUNT + 1 }, (_, id) => id).map((id) => (
+                        <li key={id}>
+                          <button onClick={() => { setBgPick(id); setBgNote(null); }} aria-pressed={pick === id} aria-label={`${t("bottle.tablebg")} ${id}`} className={cn("flex w-full flex-col items-center gap-0.5 rounded-xl border-2 bg-white p-1 shadow-sm transition-transform hover:-translate-y-0.5", pick === id ? "border-[#8CC63F] bg-[#F4FBEA]" : "border-transparent")}>
+                            <WoodTable src={srcOf(id)} className="block aspect-[8/5] w-full overflow-hidden rounded-lg" />
+                            <span className="flex h-4 items-center gap-0.5 text-xs font-bold tabular-nums">
+                              {id === tableBg ? <Check size={14} strokeWidth={3} className="text-[#65A30D]" /> : owned(id) ? <span className="text-[10px] text-[#65A30D]">{t("bottle.frameOwned")}</span> : <><Heart size={12} fill="#E8352B" stroke="none" />{TABLE_BG_PRICE}</>}
+                            </span>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                );
+              })() : panel === "frames" ? (() => {
                 const pick = framePick ?? myFrame;
                 const owned = (id: number) => id === 0 || myFrames.includes(id);
                 const me = players[meIndex];
@@ -4747,7 +4863,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               {(() => {
                 // Like the original gift list: the gifts you can send first, then the ones still locked
                 // (by kisses, from the nearest to the farthest, and the VIP ones last). Locked gifts are grey with a lock.
-                const all = [...(iAmAdmin ? Object.entries(BONUS).map(([id, amount]) => [id, amount, 0] as [string, number, number]) : []), ...giftChoices.slice(0, 2), ...customGiftNames(art).filter((name) => !name.startsWith("ges_") && !BONUS[`c:${name}`] && !giftHidden(name)).map((name) => [`c:${name}`, GIFT_PRICES[name] ?? customPrice(name), missing(GIFT_RULES[`c:${name}`], progress)] as [string, number, number]), ...giftChoices.slice(2), ...lockedGifts.map(([gift, price, need]) => [gift, price, Math.max(0, need - progress.kisses)] as [string, number, number])]
+                const all = [...(iAmAdmin ? Object.entries(BONUS).map(([id, amount]) => [id, amount, 0] as [string, number, number]) : []), ...giftChoices.slice(0, 2), ...PREMIUM_GIFTS, ...customGiftNames(art).filter((name) => !name.startsWith("ges_") && !BONUS[`c:${name}`] && !giftHidden(name)).map((name) => [`c:${name}`, GIFT_PRICES[name] ?? customPrice(name), missing(GIFT_RULES[`c:${name}`], progress)] as [string, number, number]), ...giftChoices.slice(2), ...lockedGifts.map(([gift, price, need]) => [gift, price, Math.max(0, need - progress.kisses)] as [string, number, number])]
                   .map(([gift, price, need]) => [gift, price, need ?? 0] as [string, number, number]);
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
                 const rankOf = (id: string, index: number) => GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index);
@@ -4755,8 +4871,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 // The "+" at a table where I sit alone: only the two songs (there is nobody to give a gift to).
                 const alone = dedicate && online && seated.length === 1 && seated[0].me;
                 const shown = alone ? all.filter(([gift]) => gift.startsWith("song:")) : all;
-                const open = byShop(shown.filter(([, , need]) => !isLocked(need)));
-                const locked = byShop(shown.filter(([, , need]) => isLocked(need)).sort((x, y) => (x[2] === -2 ? 2e12 : x[2] === -1 ? 1e12 : x[2]) - (y[2] === -2 ? 2e12 : y[2] === -1 ? 1e12 : y[2])));
+                // The newest gifts: the pictures that have no place in the shop order yet (added last), at most 16.
+                const newest = new Set(shown.filter(([gift]) => !gift.startsWith("song:") && !BONUS[gift] && GIFT_SHOP_RANK[gift] === undefined && !GIFT_PINNED_RANK.has(gift)).slice(-16).map(([gift]) => gift));
+                const inTab = ([gift, price]: [string, number, number]) => gift.startsWith("song:") || BONUS[gift] ? giftTab === "standard" : giftTab === "new" ? newest.has(gift) : giftTab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM;
+                const tabCount = (tab: typeof giftTab) => shown.filter(([gift, price]) => (gift.startsWith("song:") || BONUS[gift] ? tab === "standard" : tab === "new" ? newest.has(gift) : tab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM)).length;
+                const open = byShop(shown.filter((item) => inTab(item) && !isLocked(item[2])));
+                const locked = byShop(shown.filter((item) => inTab(item) && isLocked(item[2])).sort((x, y) => (x[2] === -2 ? 2e12 : x[2] === -1 ? 1e12 : x[2]) - (y[2] === -2 ? 2e12 : y[2] === -1 ? 1e12 : y[2])));
                 const tile = ([gift, price, need]: [string, number, number], order: number) => {
                   const shut = isLocked(need);
                   const note = shut ? (need === -2 ? t("bottle.plusOnly") : need === -1 ? t("bottle.vipOnly") : lockNote("kisses", need)) : undefined;
@@ -4775,7 +4895,16 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 };
                 const grid = cn("grid content-start gap-x-1", wide ? "grid-cols-[repeat(auto-fill,minmax(72px,1fr))]" : "grid-cols-[repeat(auto-fill,minmax(60px,1fr))]");
                 const head = (text: string, count: number) => <p className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-1.5 py-1.5 text-[12px] font-bold uppercase tracking-wide text-[#6B7280] backdrop-blur-sm"><span>{text}</span><span className="rounded-full bg-[#F3F4F6] px-1.5 text-[11px] tabular-nums">{count}</span><span className="h-px flex-1 bg-[#EEEEEE]" /></p>;
+                const tabLabel = { standard: "Standart", premium: "Premium", new: locale === "az" ? "Yeni" : "New" } as const;
                 return <>
+                  <div role="tablist" className="sticky top-0 z-[2] flex gap-1 bg-white px-1 pb-1 pt-0.5">
+                    {(["standard", "premium", "new"] as const).map((tab) => (
+                      <button key={tab} role="tab" type="button" aria-selected={giftTab === tab} onClick={() => { setGiftTab(tab); giftListRef.current?.scrollTo({ top: 0 }); }}
+                        className={cn("flex-1 rounded-full py-1 text-[12px] font-bold", giftTab === tab ? "bg-[#7C3AED] text-white" : "bg-[#F3F4F6] text-[#6B7280] hover:bg-[#E5E7EB]")}>
+                        {tabLabel[tab]} <span className="font-normal opacity-70">{tabCount(tab)}</span>
+                      </button>
+                    ))}
+                  </div>
                   {head(t("bottle.giftsOpen"), open.length)}
                   <div className={grid}>{open.slice(0, giftLimit).map((item, index) => tile(item, index))}</div>
                   {locked.length && giftLimit > open.length ? <>{head(t("bottle.giftsLocked"), locked.length)}<div className={grid}>{locked.slice(0, giftLimit - open.length).map((item, index) => tile(item, 1000 + index))}</div></> : null}
@@ -4789,7 +4918,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         ) : null}
         {/* The original chat (bottle-html5 ChatContent + chat CSS): light grey list, 30px photos, white bubbles with a tail,
             and one-line info rows "photo → gift/kiss/song → photo" with the original icons. */}
-        <div ref={listRef} onWheel={() => { userScrollAt.current = Date.now(); }} onTouchMove={() => { userScrollAt.current = Date.now(); }} onPointerDown={() => { userScrollAt.current = Date.now(); }} onScroll={(event) => { const el = event.currentTarget; const gap = el.scrollHeight - el.scrollTop - el.clientHeight; if (gap < 80) stickRef.current = true; else if (Date.now() - userScrollAt.current < 1000) stickRef.current = false; }} className={cn("flex min-h-0 flex-1 flex-col gap-[7px] overflow-y-auto bg-[#F5F5F5] py-[7px] text-[15px] text-black [overflow-wrap:break-word] [&>:first-child]:mt-auto [&>*]:[content-visibility:auto] [&>*]:[contain-intrinsic-size:auto_34px]", (picked !== null || (dedicate && !wide)) && "hidden")}>
+        <div ref={listRef} style={prefs.chatBg ? { background: CHAT_BGS[prefs.chatBg] } : undefined} onWheel={() => { userScrollAt.current = Date.now(); }} onTouchMove={() => { userScrollAt.current = Date.now(); }} onPointerDown={() => { userScrollAt.current = Date.now(); }} onScroll={(event) => { const el = event.currentTarget; const gap = el.scrollHeight - el.scrollTop - el.clientHeight; if (gap < 80) stickRef.current = true; else if (Date.now() - userScrollAt.current < 1000) stickRef.current = false; }} className={cn("flex min-h-0 flex-1 flex-col gap-[7px] overflow-y-auto bg-[#F5F5F5] py-[7px] text-[15px] text-black [overflow-wrap:break-word] [&>:first-child]:mt-auto [&>*]:[content-visibility:auto] [&>*]:[contain-intrinsic-size:auto_34px]", (picked !== null || (dedicate && !wide)) && "hidden")}>
           {noChat ? null : (() => {
             const O = "/custom/orig/";
             const ic = (name: string, w: number, h: number, extra = "") => <span aria-hidden="true" className={cn("inline-block shrink-0 bg-contain bg-center bg-no-repeat", extra)} style={{ width: w, height: h, backgroundImage: `url(${O}${name}.svg)` }} />;
@@ -4855,7 +4984,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               </div>
             );
             if (!from) return null;
-            if (line.gesture) return (
+            if (line.gesture) return !prefs.chatSmiles ? null : (
               <div key={line.id} className="flex max-w-full items-start px-[7px]">
                 {photo(from)}
                 <div className="flex min-w-0 flex-1 flex-wrap items-start">
@@ -4882,7 +5011,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               <div key={line.id} className="relative flex max-w-full items-start gap-[9px] px-[7px]">
                 {photo(from)}
                 <div onDoubleClick={() => !from.me && setLineMenu(line.id)} onContextMenu={(event) => { if (from.me) return; event.preventDefault(); setLineMenu(line.id); }} onTouchStart={() => { if (from.me) return; window.clearTimeout(pressTimer.current); pressTimer.current = window.setTimeout(() => setLineMenu(line.id), 500); }} onTouchEnd={() => window.clearTimeout(pressTimer.current)} onTouchMove={() => window.clearTimeout(pressTimer.current)}
-                  className={cn("group relative min-h-[17px] min-w-[100px] rounded-[5px] px-2 pb-1.5 pt-[7px] font-[Arial,Helvetica,sans-serif] text-[14px] leading-[17px] before:absolute before:-left-1.5 before:top-[9px] before:border-y-[6px] before:border-r-[6px] before:border-y-transparent before:content-['']", lineMenu === line.id ? "bg-[#498FE1] text-white before:border-r-[#498FE1]" : line.role ? "bg-[linear-gradient(90deg,#0f172a,#1e3a8a)] text-white before:border-r-[#0f172a]" /* owner / moderator: night-blue bubble */ : !from.me && (line.mention ? line.mention === "me" : myNameLower && players.filter((player) => player.name.toLowerCase() === myNameLower).length <= 1 && (line.text ?? "").toLowerCase().startsWith(myNameLower)) ? "bg-[#A9C9F2] before:border-r-[#A9C9F2]" : "bg-white before:border-r-white")}>
+                  className={cn("group relative min-h-[17px] min-w-[100px] rounded-[5px] px-2 pb-1.5 pt-[7px] font-[Arial,Helvetica,sans-serif] before:absolute before:-left-1.5 before:top-[9px] before:border-y-[6px] before:border-r-[6px] before:border-y-transparent before:content-['']", CHAT_FONTS[prefs.chatFont] ?? CHAT_FONTS[1], lineMenu === line.id ? "bg-[#498FE1] text-white before:border-r-[#498FE1]" : line.role ? "bg-[linear-gradient(90deg,#0f172a,#1e3a8a)] text-white before:border-r-[#0f172a]" /* owner / moderator: night-blue bubble */ : !from.me && (line.mention ? line.mention === "me" : myNameLower && players.filter((player) => player.name.toLowerCase() === myNameLower).length <= 1 && (line.text ?? "").toLowerCase().startsWith(myNameLower)) ? "bg-[#A9C9F2] before:border-r-[#A9C9F2]" : "bg-white before:border-r-white")}>
                   {line.role ? <span className="mr-1 inline-block rounded bg-[#38bdf8] px-1 align-[1px] text-[9px] font-bold leading-[13px] text-[#0f172a]">{line.role === "owner" ? "♛ Sahib" : "Moderator"}</span> : null}<button type="button" onClick={(event) => { event.stopPropagation(); if (from.me) return; window.clearTimeout(pressTimer.current); (mentionRef.current = { id: from.id, name: from.name }, setDraft((value) => (value.startsWith(`${from.name}, `) ? value : `${from.name}, ${value}`))); window.setTimeout(() => { chatRef.current?.focus(); const end = chatRef.current?.value.length ?? 0; chatRef.current?.setSelectionRange(end, end); }, 30); }} onTouchStart={(event) => event.stopPropagation()} className={cn("font-bold", line.role ? "text-white [text-shadow:0_0_8px_#38bdf8]" : topNameClass(from.me ? net?.me ?? "" : from.id) || nameColorClass(nameColors[from.me ? net?.me ?? "" : from.id]) || (isAdminPlayer(from) && "bg-[linear-gradient(rgb(240,208,51),rgb(217,131,0))] bg-clip-text text-transparent"))} style={lineMenu === line.id || isAdminPlayer(from) || topNameClass(from.me ? net?.me ?? "" : from.id) || nameColors[from.me ? net?.me ?? "" : from.id] ? undefined : { color: nameColor(from) }}>{from.name}</button>{(from.me ? net?.me : from.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-1 inline h-[15px] w-auto align-[-3px]" /> : net?.plus?.owner && (from.me ? net.me : from.id) === net.plus.owner ? <TableOwnerMark female={from.female} title={t("bottle.plusOwner")} /> : null}{(() => { const decor = decorOf(line.from); return decor ? decor.startsWith("/") ? <img src={decor} alt="" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /> : <span title="VIP" className="ml-0.5 text-[11px]">💎</span> : null; })()}<span className={cn("font-bold", line.role ? "text-white [text-shadow:0_0_8px_#38bdf8]" : topNameClass(from.me ? net?.me ?? "" : from.id) || nameColorClass(nameColors[from.me ? net?.me ?? "" : from.id]) || (isAdminPlayer(from) && "bg-[linear-gradient(rgb(240,208,51),rgb(217,131,0))] bg-clip-text text-transparent"))} style={lineMenu === line.id || isAdminPlayer(from) || topNameClass(from.me ? net?.me ?? "" : from.id) || nameColors[from.me ? net?.me ?? "" : from.id] ? undefined : { color: nameColor(from) }}>: </span><span className={cn("[word-break:break-word]", line.role && "text-[#f0f9ff] [text-shadow:0_0_6px_rgba(56,189,248,0.8)]")}>{line.text}</span>
                   {!from.me && /[а-яёА-ЯЁ]|[؀-ۿ]|[Ⴀ-ჿ]/.test(line.text) ? <a href={`https://translate.google.com/?sl=auto&tl=${lang}&text=${encodeURIComponent(line.text)}`} target="_blank" rel="noreferrer" className={cn("block text-[12px]", lineMenu === line.id ? "text-white" : "text-[#808080]")}>{t("bottle.translate")}</a> : null}
                   {from.me ? null : <button type="button" onClick={() => setLineMenu(line.id)} aria-label={t("bottle.report")} className="absolute -right-[11px] -top-[11px] z-[1] hidden h-[25px] w-[25px] items-center justify-center group-hover:flex"><span className="h-3.5 w-3.5 rounded-full bg-[#498FE1] bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${O}chat_message_action.svg)` }} /></button>}
