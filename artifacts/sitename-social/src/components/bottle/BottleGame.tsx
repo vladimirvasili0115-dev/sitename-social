@@ -48,7 +48,7 @@ import { useSettings } from "@/components/settings/useSettings";
 import { ensureMessagesLoaded, openRemoteChat, remoteChats, sendRemoteMessage } from "@/lib/messagesSync";
 import { uploadBlob } from "@/lib/media";
 import { refreshGifts } from "@/lib/giftsSync";
-import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleUnmuteSelf, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottleSync";
+import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottleSync";
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
@@ -1754,6 +1754,29 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Everyone in the room hears whoever has the microphone on. A muted player cannot speak. Nothing is recorded.
   // One voice channel per room: its own number (paket-OO, sent the same way to every player, admins too); before paket-OO, owner + name.
   const voiceRoom = online && net?.room ? (net.room.id ? `bottle-room-${net.room.id}` : `bottle-room-${net.room.owner}-${net.room.name}`) : null;
+  // VIP+ table mute (paket-OY): after 15 minutes the muted player can pay 100 crystals to speak again.
+  const tableMuted = Boolean(online && net?.muted);
+  const [muteUntil, setMuteUntil] = useState<number | null>(null);
+  const [, setMuteTick] = useState(0);
+  useEffect(() => {
+    if (!tableMuted) { setMuteUntil(null); return undefined; }
+    let live = true;
+    void bottleMuteInfo().then((info) => { if (live) setMuteUntil(info ? Date.now() + info.left * 1000 : null); });
+    return () => { live = false; };
+  }, [tableMuted, net?.table]);
+  useEffect(() => {
+    if (!muteUntil) return undefined;
+    const timer = window.setInterval(() => { setMuteTick((v) => v + 1); if (Date.now() >= muteUntil) window.clearInterval(timer); }, 1000);
+    return () => window.clearInterval(timer);
+  }, [muteUntil]);
+  const muteLeft = muteUntil ? Math.max(0, Math.ceil((muteUntil - Date.now()) / 1000)) : 0;
+  const payUnmute = () => {
+    void bottleMutePay().then((result) => {
+      if (result?.error === "crystals") flashRefusal("Kristal çatmır (100 💎 lazımdır). Bonus marketdə ürəyi kristala dəyiş.");
+      else if (result?.error === "wait") setMuteUntil(Date.now() + (result.left ?? 0) * 1000);
+      pullRef.current();
+    });
+  };
   const voiceMuted = Boolean(online && (net?.muted || (net?.chat_ban ? net.chat_ban - net.now > 0 : false)));
   // Relay (TURN) servers from our own Edge Function (Cloudflare keys stay on the server). Voice starts once they are asked for;
   // if the function fails or is not set up, voice still works with direct connections only.
@@ -4905,7 +4928,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           })()}
         </div>
         <form onSubmit={handleChat} className={cn("relative flex h-[39px] shrink-0 items-center bg-white shadow-[0_0_4px_rgba(0,0,0,0.07)]", picked !== null && "hidden")}>
-          {iMuted && !staffBanLeft && net?.is_plus ? <button type="button" onClick={() => void bottleUnmuteSelf().then((result) => { if (result === "hearts") flashRefusal(t("bottle.noHearts")); pullRef.current(); })} className="ml-2 h-[27px] shrink-0 rounded-full bg-[#7C3AED] px-3 text-[12px] font-bold text-white">{t("bottle.plusRestore")}</button> : null}
+          {iMuted && !staffBanLeft && tableMuted ? <button type="button" onClick={payUnmute} disabled={muteLeft > 0} title={muteLeft > 0 ? "15 dəqiqə dolandan sonra 100 💎 ilə aça bilərsən" : "100 💎 ödə, səsini aç"} className="ml-2 h-[27px] shrink-0 rounded-full bg-[#7C3AED] px-3 text-[12px] font-bold tabular-nums text-white disabled:opacity-70">{muteLeft > 0 ? `🔇 ${Math.floor(muteLeft / 60)}:${String(muteLeft % 60).padStart(2, "0")}` : "100 💎 ilə səsi aç"}</button> : null}
           <input ref={chatRef} data-hint="chat-input" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} aria-label={t("messages.placeholder")} placeholder={staffBanText || (iMuted ? t("bottle.plusMuted") : t("messages.placeholder"))} disabled={iMuted} autoComplete="off" className={cn(tour === 5 && "ring-4 ring-[#FFD84D]", "ml-[13px] h-full min-w-[100px] flex-1 border-0 bg-transparent text-[14px] text-black outline-none placeholder:text-[#CFCFCF]")} />
           {online && net?.room ? <button type="button" onClick={() => { if (!voiceRoom || !voice.supported) { flashRefusal("Bu brauzerdə səsli danışıq işləmir. Chrome-u yeniləyin və ya saytı Chrome-da açın."); return; } void voice.toggle(); }} disabled={voiceMuted} aria-pressed={voice.micOn} aria-label="Mikrofon" title={voice.error === "mic" ? "Mikrofona icazə verilmədi" : voice.micOn ? "Mikrofon açıqdır (bağla)" : "Mikrofonu aç"} className={cn("ml-1 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40", voice.micOn && !voiceMuted ? "bg-[#22C55E] shadow-[0_0_0_3px_rgba(34,197,94,0.3)]" : voice.error === "mic" ? "bg-[#E5484D]" : "bg-[#9CA3AF]", voice.micOn && voice.speaking.includes(net?.me ?? "") && "animate-pulse")}>{voice.micOn && !voiceMuted ? <Mic size={15} strokeWidth={2.5} /> : <MicOff size={15} strokeWidth={2.5} />}</button> : null}
           <button type="button" onClick={() => setEmojiOpen((value) => !value)} aria-expanded={emojiOpen} aria-label={t("messages.placeholder")} title="😊" className="ml-1 mr-1.5 h-[26px] w-[26px] shrink-0 rounded-full bg-contain bg-center bg-no-repeat active:brightness-75" style={{ backgroundImage: "url(/custom/orig/chat_btn_emoji.svg)" }} />

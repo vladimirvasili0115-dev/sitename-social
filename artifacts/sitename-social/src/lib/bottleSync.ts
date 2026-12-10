@@ -175,3 +175,6 @@ export const bottleWeekClaim = () => call<{ got: number; hearts: number }>("bott
 export type VipWheelState = { plus: boolean; evening: boolean; secs: number; need: number; spun: boolean; prize: number | null };
 export const bottleVipWheelState = () => call<VipWheelState>("bottle_vipwheel_state");
 export const bottleVipWheelSpin = () => call<{ sector?: number; prize?: number; hearts?: number; error?: string; secs?: number }>("bottle_vipwheel_spin");
+// VIP+ table mute (paket-OY): 15 minutes after being muted the player can pay 100 crystals to speak again.
+export const bottleMuteInfo = () => call<{ left: number; price: number } | null>("bottle_mute_info");
+export const bottleMutePay = () => call<{ crystals?: number; error?: "bad" | "none" | "wait" | "crystals"; left?: number }>("bottle_mute_pay");
