@@ -1,32 +1,183 @@
 import { supabase } from "./supabase";
+import { rpcEnd, rpcStart } from "./rpcTiming";
+import { flashRefusal } from "./flash";
 
-// Butulka v2 (paket-PA): a separate game with its own tables, hearts and functions (all named bottle2_*).
-// Nothing here touches the old bottle game.
-export type Bottle2Seat = { seat: number; id: string; name: string | null; avatar: string | null };
-export type Bottle2Chat = { id: number; from: string | null; to: string | null; kind: "text" | "gift" | "kiss" | "join" | "leave"; body: string | null; at: number; from_name: string | null; to_name: string | null };
-export type Bottle2State = {
-  table: number | null; me?: string; now?: number; hearts?: number;
-  phase?: "waiting" | "spinning" | "choice"; phase_at?: number; round?: number;
-  turn?: string | null; target?: string | null; spinner_answer?: boolean | null; target_answer?: boolean | null;
-  seats?: Bottle2Seat[]; chat?: Bottle2Chat[];
+// Live tables of the bottle game. The database owns the game: seats, turns, where the bottle stops, answers and kisses.
+export type BottleSeat = { seat: number; id: string; name: string | null; avatar: string | null; gender: string | null; kisses: number; total?: number; smiles?: number; songs?: number; zodiac?: number | null; age: number | null; status?: string | null; frame?: number; pass?: boolean; top?: boolean; vip_badge?: boolean; kicked?: { by: string; at: number }; muted?: boolean | null; admirer?: { id: string; name: string | null; avatar: string | null; amount: number } | null };
+export type BottleChat = { id: number; from: string | null; to: string | null; kind: "text" | "kiss" | "wheel" | "song" | "gift" | "admire" | "admire_lost" | "kick" | "saved" | "kicked" | "compliment" | "bottle" | "gesture" | "booster" | "muted" | "unmuted" | "fresh" | "staff_bonus" | "staff_mute"; body: string | null; seed?: number | null; role?: "owner" | "mod" | null; fname?: string | null; favatar?: string | null; tname?: string | null };
+export type BottleState = {
+  session?: string | null;
+  table: number; me: string; now: number; hearts: number; chances?: number; winner?: { name: string | null; amount: number } | null;
+  phase: "waiting" | "spinning" | "choice" | "result"; phase_at: number;
+  turn: string | null; target: string | null; spinner_answer: boolean | null; target_answer: boolean | null; round: number;
+  seats: BottleSeat[]; chat: BottleChat[];
+  chat_ban?: number | null; // (paket-KG) muted in the chat by the owner / a moderator until this time (ms)
+  hidden?: boolean; // (paket-KC) I sit at this table hidden (owner / moderator): no seat, nobody sees me
+  wheel?: boolean; skin?: number; track?: BottleTrack | null; vip?: boolean; frames?: number[]; active?: { secs: number; claimed: number } | null; compliments?: number; room?: { name: string; capacity: number; owner: string; id?: number }; plus?: { owner: string; color: string | null; locked: boolean } | null; is_plus?: boolean; muted?: boolean | null;
 };
-
+export type BottleTrack = { kind: "youtube" | "mp3"; ref: string; title: string | null; by: string | null; to: string | null; at: number };
 async function call<T>(name: string, args?: Record<string, unknown>): Promise<T | null> {
   if (!supabase) return null;
+  const timed = name.startsWith("bottle2_gift");
+  const started = timed ? rpcStart() : 0;
   const { data, error } = await supabase.rpc(name, args);
-  if (error) { console.error(`[bottle2] ${name}`, error.message); return null; }
-  return data as T;
+  if (timed) rpcEnd(started, !error);
+  return error ? null : (data as T);
 }
+export const bottleJoin = () => call<number>("bottle2_join");
+// Security log: the server writes down the IP it sees for this request (never an IP sent by the browser). Only admins can read the log.
+export type BottleIpRow = { user_id: string; name: string | null; ip: string; event: string; at: string; ua: string | null };
+export const bottleAdminIpLookup = (user: string | null, ip: string | null) => call<BottleIpRow[]>("bottle2_admin_ip_lookup", { p_user: user, p_ip: ip });
+export const bottleLogIp = (event: "visit" | "login" | "register" | "join" = "visit") => call<null>("bottle2_log_ip", { p_event: event });
+export const bottleNameColors = () => call<Record<string, string>>("bottle2_name_colors");
+export const bottleLeave = () => call<null>("bottle2_leave");
+export const bottleClaim = (token: string) => call<boolean>("bottle2_claim", { p_token: token });
+// The gifts that sit on the photos of the people at my table (kept on the server), so a player who comes (back) to the table sees them again.
+export type BottleSeatGift = { cid: number; from: string | null; to: string; gift: string; seed: number | null; age: number };
+export const bottleTableGifts = (upto: number) => call<BottleSeatGift[]>("bottle2_table_gifts", { p_upto: upto });
+export const bottleSync = (after: number) => call<BottleState>("bottle2_sync", { p_after: after });
+export const bottleSpin = () => call<boolean>("bottle2_spin");
+export const bottleAnswer = (kiss: boolean) => call<null>("bottle2_answer", { p_kiss: kiss });
+// A player of the running round (spinner or chosen) came back after a page reload: the round ends and the turn moves on (paket-ID).
+export const bottleRoundReset = () => call<boolean>("bottle2_round_reset");
+// Moving again at the same table (paket-JJ): my gifts are wiped on the server and the others see a "fresh" row and wipe them too.
+export const bottleFresh = () => call<boolean>("bottle2_fresh");
+// A line in the table chat. A refused line (for example one with a website address) shows the short notice at the bottom.
+// `to`: the player whose name was tapped (paket-LF), so only that player gets the ding, not everybody with the same name.
+export async function bottleSay(text: string, to?: string | null): Promise<null> {
+  if (!supabase) return null;
+  const { error } = await supabase.rpc("bottle2_say", to ? { p_text: text, p_to: to } : { p_text: text });
+  if (error) flashRefusal(error.message);
+  return null;
+}
+export const bottleSpend = (amount: number) => call<number>("bottle2_spend", { p_amount: amount });
+export const bottleCocktail = (to: string) => call<number>("bottle2_cocktail", { p_to: to });
+export const bottleBuyChances = (pack: number) => call<{ hearts: number; chances: number }>("bottle2_buy_chances", { p_pack: pack });
+// Restricted gifts (the cherry cocktail) that the admin allowed for this account.
+export const bottleGiftAllow = () => call<string[]>("bottle2_my_gift_allow");
+// "lovespark" cocktail (paket-NH): how many I may still send; -1 = no limit (owner / moderators), 0 = the gift is hidden.
+export const bottleLovesparkLeft = () => call<number>("bottle2_lovespark_left");
+// A bank pack bought with the site balance (see the market page); the price is taken from the server's own table.
+export const bottleBuyHearts = (hearts: number) => call<{ hearts?: number; balance?: number; bought?: number; error?: "bad" | "balance"; need?: number }>("bottle2_buy_hearts_pack", { p_hearts: hearts });
+// "Ayın son şansı" (until 30.11.2026): the lucky ticket and its discount on heart packs (paket-ME.sql). Null when the campaign is over.
+export type BottlePromo = { end: string; pct: number | null };
+export const bottlePromoState = () => call<BottlePromo>("bottle2_promo_state");
+export const bottlePromoOpen = () => call<BottlePromo>("bottle2_promo_open");
+export const bottleSmiles = () => call<number>("bottle2_smiles");
+export const bottleBuySmiles = (pack: number) => call<{ hearts: number; smiles: number } | null>("bottle2_buy_smiles", { p_pack: pack });
+export const bottleWheel = () => call<{ sector: number; hearts: number; chances: number }>("bottle2_wheel_spin");
+export const bottleSong = (to: string, kind: "video" | "mp3") => call<number>("bottle2_song", { p_to: to, p_kind: kind });
+export type BottleTables = { tables: { id: number; boys: number; girls: number; ban?: number | null; plus?: boolean; color?: string | null; lock?: boolean; skin?: number | null }[]; friends: { id: string; name: string | null; avatar: string | null; table: number; friend?: boolean; mutual?: boolean }[] };
+export type BottleMove = { table?: number; full?: boolean; position?: number; gone?: boolean; banned?: boolean; password?: boolean; wait?: number }; // wait: seconds left before the next table change is allowed (paket-GN.sql)
+export const bottleTables = () => call<BottleTables>("bottle2_tables_list");
+export const bottleMove = (table: number | null, password?: string) => call<BottleMove>("bottle2_move", password ? { p_table: table, p_password: password } : { p_table: table });
+// VIP+: own tables (own number, password, number colour), muting players in own table, own name colour. Needs paket-GC.sql.
+export type PlusCreate = { table?: number; error?: "plus" | "num" | "has" | "taken" };
+export const bottlePlusCreate = (num: number, password: string) => call<PlusCreate>("bottle2_plus_create", { p_num: num, p_password: password });
+export const bottlePlusPass = (password: string) => call<boolean>("bottle2_plus_pass", { p_password: password });
+export const bottlePlusNumColor = (color: string) => call<boolean>("bottle2_plus_numcolor", { p_color: color });
+export const bottlePlusNameColor = (color: string) => call<boolean>("bottle2_plus_name_color", { p_color: color });
+export const bottlePlusMute = (user: string, on: boolean) => call<boolean>("bottle2_plus_mute", { p_user: user, p_on: on });
+export const bottleUnmuteSelf = () => call<"ok" | "bad" | "plus" | "hearts">("bottle2_unmute_self");
+// After a dropped connection: back to the last table (or its queue) for 5 minutes.
+export const bottleRejoin = () => call<BottleMove | null>("bottle2_rejoin");
+// Coming into the game / a table starts the 8-second wait before the next table change; returns the seconds left (0 for admins). Needs paket-GO.sql.
+export const bottleMoveWaitStart = () => call<number>("bottle2_move_wait_start");
+export const bottleQueueLeave = () => call<null>("bottle2_queue_leave");
+export const bottlePlay = (to: string | null, kind: "youtube" | "mp3", ref: string, title: string, music = false) => call<number>("bottle2_play", { p_to: to, p_kind: kind, p_ref: ref, p_title: title.slice(0, 120), ...(music ? { p_music: true } : {}) });
+// VIP room: the room owner (or an admin) moves the YouTube song forward/back for everybody (seconds, negative = back).
+export const bottleSeek = (delta: number) => call<boolean>("bottle2_seek", { p_delta: delta });
+export type BottleTopRow = { id: string; name: string | null; avatar: string | null; count: number; place: number; gender?: string | null; vip?: boolean };
+export type BottleTop = { list: BottleTopRow[]; me: { place: number; count: number } | null };
+export const bottleTop = (kind: "kisses" | "songs" | "cocktails" | "smiles" | "dear" | "influence", period: "all" | "month" | "week" | "day") => call<BottleTop>("bottle2_top", { p_kind: kind, p_period: period });
+export const bottleGift = (to: string, gift: string, price: number, seed?: number) => call<number>("bottle2_gift", seed ? { p_to: to, p_gift: gift, p_price: price, p_seed: seed } : { p_to: to, p_gift: gift, p_price: price });
+export const bottleGiftMany = (items: { to: string; gift: string; price: number; seed: number }[]) => call<number>("bottle2_gift_many", { p_items: items });
+export const bottleGiftShare = () => call<{ min: number; pct: number }>("bottle2_gift_share");
+export const bottleDaily = (take: boolean) => call<{ day: number; hearts: number; premium?: boolean; total?: number } | null>("bottle2_daily", { p_take: take });
+export type BottleProfile = { price: number; price_rank: number | null; harem: number; harem_rank: number | null; kisses: number; kisses_rank: number | null; songs: number; songs_rank: number | null; smiles: number; smiles_rank: number | null; league: number | null;
+  user?: { name: string | null; avatar: string | null; gender: string | null; status: string | null; zodiac: number | null; age: number | null } | null;
+  admirer?: { id: string; name: string | null; avatar: string | null; amount: number } | null };
+export const bottleAchView = (user: string) => call<Record<string, number> | null>("bottle2_ach_view", { p_user: user });
+export const bottleProfile = (user: string) => call<BottleProfile | null>("bottle2_profile", { p_user: user });
+export type BottleLeague = { league: number; ends_ms: number; now_ms: number; limit: number; move: number; today: number; kiss_limit?: number; gift_limit?: number; today_kiss?: number; today_gift?: number; prizes: number[]; users: { id: string; name: string | null; avatar: string | null; score: number; place: number }[] };
+export const bottleLeagueInfo = () => call<BottleLeague>("bottle2_league_info");
+export const bottleLeagueClaim = () => call<{ place: number | null; reward: number; league: number; next: number; score: number; total: number | null } | null>("bottle2_league_claim");
+export type BottleItems = { kiss_fire: number; refuse_slap: number };
+export const bottleItems = () => call<BottleItems>("bottle2_items_get");
+export const bottleItemBuy = (kind: keyof BottleItems) => call<number>("bottle2_item_buy", { p_kind: kind });
+export const bottleBooster = (kind: keyof BottleItems) => call<number>("bottle2_booster", { p_kind: kind });
+export const bottleTutorial = (finish: boolean) => call<{ done?: boolean; bonus?: number; total?: number }>("bottle2_tutorial", { p_finish: finish });
+export const bottleAdminIds = () => call<string[]>("bottle2_admin_ids");
+export const bottleOwnerIds = () => call<string[]>("bottle2_owner_ids"); // paket-KN: which of the admins is the owner (ADMIN ribbon instead of MOD)
+export const bottleAdmire = (to: string) => call<number>("bottle2_admire", { p_to: to });
+export const bottleAdmireLeave = (to: string) => call<number>("bottle2_admire_leave", { p_to: to });
+export type BottleRoom = { id: number; name: string; capacity: number; locked: boolean; mine: boolean; owner: { name: string | null; avatar: string | null } | null; boys: number; girls: number };
+export type BottleRooms = { vip: boolean; rooms: BottleRoom[] };
+export type BottleRoomResult = { table?: number; error?: "password" | "full" | "girls" | "boys" | "gone" | "vip" | "name" | "size" | "banned" };
+export const bottleRoomsList = (search: string) => call<BottleRooms>("bottle2_rooms_list", { p_search: search });
+export const bottleRoomJoin = (room: number, password: string) => call<BottleRoomResult>("bottle2_room_join", { p_room: room, p_password: password });
+export const bottleRoomCreate = (name: string, password: string, capacity: number) => call<BottleRoomResult>("bottle2_room_create", { p_name: name, p_password: password, p_capacity: capacity });
+export const bottleRoomDelete = () => call<BottleMove & { error?: string }>("bottle2_room_delete");
+export const bottleFrame = (frame: number) => call<{ hearts?: number; frame?: number; frames?: number[]; error?: "hearts" | "vip" | "bad" }>("bottle2_frame", { p_frame: frame });
+export const bottleSkin = (skin: number) => call<boolean>("bottle2_skin", { p_skin: skin });
+export const bottleGesturesOpen = () => call<boolean>("bottle2_gestures_open");
+// Smileys open for me: open for everyone, or opened for me alone by an admin.
+export const bottleGesturesOpenMe = () => call<boolean>("bottle2_gestures_open_me");
+export const bottleProgress = () => call<{ kisses: number; friends: number; dj: number; gestures: number; vip: boolean }>("bottle2_progress");
+export const bottleGesture = (id: string) => call<number>("bottle2_gesture", { p_id: id });
+export const bottleAchSync = () => call<{ values: Record<string, number>; gained: number; new: string[]; hearts: number | null }>("bottle2_ach_sync");
+export const bottleStatBump = (metric: string, by: number, max: boolean) => call<null>("bottle2_stat_bump", { p_metric: metric, p_by: by, p_max: max });
+export const bottleStatsMerge = (stats: Record<string, number>) => call<Record<string, number>>("bottle2_stats_merge", { p_stats: stats });
+export const bottleKick = (to: string) => call<"ok" | "vip" | "bad" | "hearts">("bottle2_kick", { p_to: to });
+// The kick price belongs to the player who would be kicked (10 at first, 2x after every kick, back to 10 every Baku day).
+export const bottleKickPrice = (user?: string) => call<number>("bottle2_kick_price", user ? { p_user: user } : undefined);
+// What the kicked player pays to defend himself: the price of the kick that hit him.
+export const bottleKickDefendPrice = (to: string) => call<number>("bottle2_kick_defend_price", { p_to: to });
+export const bottleSave = (to: string) => call<boolean>("bottle2_save", { p_to: to });
+export const bottleComplimentPeople = () => call<{ id: string; name: string | null; avatar: string | null; here: boolean }[]>("bottle2_compliment_people");
+export const bottleCompliment = (to: string, kind: number) => call<{ count?: number; hearts?: number; bonus?: boolean; error?: "bad" | "again" | "wait"; mins?: number }>("bottle2_compliment", { p_to: to, p_kind: kind });
+export const bottleActiveClaim = (level: number) => call<number>("bottle2_active_claim", { p_level: level });
+export const bottleRefSet = (inviter: string) => call<boolean>("bottle2_ref_set", { p_inviter: inviter });
+export const bottleRefStatus = () => call<{ invited: number; done: number; paid: number; hearts: number }>("bottle2_ref_status");
+export const bottlePass = () => call<import("@/components/bottle2/PassPanel").PassData>("bottle2_pass");
+export const bottlePassClaim = (level: number, premium: boolean) => call<{ hearts?: number; prize?: number; frame?: number | null; error?: string }>("bottle2_pass_claim", { p_level: level, p_premium: premium });
+export const bottlePassBuy = () => call<{ hearts?: number; error?: string }>("bottle2_pass_buy");
+export const bottlePassChest = () => call<{ hearts?: number; prize?: number; error?: string }>("bottle2_pass_chest");
 
+// Bonus market: crystals are bought with hearts, an effect (a week) with crystals; others ask who has one when somebody sits down.
+export type BottleFxInfo = { crystals: number; rate: number; effects: { effect: string; expires_at: string }[] };
+export const bottleEffectsInfo = () => call<BottleFxInfo>("bottle2_effects_info");
+export const bottleExchange = (crystals: number) => call<{ hearts?: number; crystals?: number; error?: "bad" | "hearts" }>("bottle2_exchange", { p_crystals: crystals });
+export const bottleBuyEffect = (effect: string) => call<{ crystals?: number; expires_at?: string; error?: "bad" | "crystals" }>("bottle2_buy_effect", { p_effect: effect });
+export const bottleEffectOf = (user: string) => call<string | null>("bottle2_effect_of", { p_user: user });
+
+// YouTube searches are shared between all players through the database, so one search is paid from the daily YouTube limit once, not once per player.
+export type BottleYtTrack = { id: string; title: string; duration?: string };
+export const bottleYtGet = (q: string) => call<BottleYtTrack[]>("bottle2_yt_get", { p_q: q });
+export const bottleYtPut = (q: string, list: BottleYtTrack[]) => call<null>("bottle2_yt_put", { p_q: q, p_list: list });
+
+// "Accept kisses" setting: kept on the server so a player who switches it off really stops receiving kisses.
+export const bottleGetAccept = () => call<boolean>("bottle2_get_accept");
+// Hidden mode for the owner and moderators (paket-KC): watch a table without taking a seat. full: the table has no free seat to show up again.
+export const bottleSetHidden = (on: boolean) => call<{ hidden: boolean; full?: boolean }>("bottle2_set_hidden", { p_on: on });
+// The owner / a moderator mutes a player in the chat of every table (paket-KG): 15, 600 or 1440 minutes; 0 lifts it.
+export const bottleStaffMute = (user: string, minutes: 0 | 15 | 600 | 1440) => call<{ ok?: boolean; error?: string }>("bottle2_staff_mute", { p_user: user, p_minutes: minutes });
+export const bottleSetAccept = (accept: boolean) => call<boolean>("bottle2_set_accept", { p_accept: accept });
+
+// VIP and TOP ribbons of a player who is not at my table (the card of an admirer or of someone from the ratings).
+export const bottleBadges = (user: string) => call<{ vip: boolean; top: boolean }>("bottle2_badges", { p_user: user });
+
+export type BottleWeekTop = { kind: string; prize: number; prizes?: number[]; rows: { id: string; name: string | null; avatar: string | null; score: number }[]; me: { score: number; rank: number } | null; left: number };
+export const bottleWeekTop = (kind: "active" | "spend" | "kisses" | "songs") => call<BottleWeekTop>("bottle2_week_top", { p_kind: kind });
+export const bottleWeekPrizes = () => call<{ week: string; kind: string; amount: number; place?: number }[]>("bottle2_week_prizes");
+export const bottleWeekClaim = () => call<{ got: number; hearts: number }>("bottle2_week_claim");
+// VIP+ daily wheel (paket-OW): after 20:00 (Baku), 2 hours at a table opens one spin a day for 3 000 – 10 000 hearts.
+export type VipWheelState = { plus: boolean; evening: boolean; secs: number; need: number; spun: boolean; prize: number | null };
+export const bottleVipWheelState = () => call<VipWheelState>("bottle2_vipwheel_state");
+export const bottleVipWheelSpin = () => call<{ sector?: number; prize?: number; hearts?: number; error?: string; secs?: number }>("bottle2_vipwheel_spin");
+// VIP+ table mute (paket-OY): 15 minutes after being muted the player can pay 100 crystals to speak again.
+export const bottleMuteInfo = () => call<{ left: number; price: number } | null>("bottle2_mute_info");
+export const bottleMutePay = () => call<{ crystals?: number; error?: "bad" | "none" | "wait" | "crystals"; left?: number }>("bottle2_mute_pay");
+
+// Butulka v2: only the owner and the testers in bottle2_testers may play (paket-PA / PE).
 export const bottle2Can = () => call<boolean>("bottle2_can");
-export const bottle2Join = () => call<number>("bottle2_join");
-export const bottle2Leave = () => call<null>("bottle2_leave");
-export const bottle2Sync = (after: number) => call<Bottle2State>("bottle2_sync", { p_after: after });
-export const bottle2Spin = () => call<boolean>("bottle2_spin");
-export const bottle2Answer = (kiss: boolean) => call<boolean>("bottle2_answer", { p_kiss: kiss });
-export const bottle2Say = (text: string) => call<boolean>("bottle2_say", { p_text: text });
-export const bottle2Gift = (to: string, gift: string) => call<{ hearts?: number; error?: "bad" | "gone" | "hearts" }>("bottle2_gift", { p_to: to, p_gift: gift });
-// One gift to several players at once (paket-PB): the price is paid for every receiver.
-export type Bottle2GiftResult = { hearts?: number; sent?: number; error?: "bad" | "gone" | "hearts" };
-export const bottle2GiftMany = (to: string[], gift: string) => call<Bottle2GiftResult>("bottle2_gift_many", { p_to: to, p_gift: gift });
-export const bottle2TestHearts = () => call<number>("bottle2_test_hearts");
