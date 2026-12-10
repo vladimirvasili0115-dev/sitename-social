@@ -5,7 +5,7 @@
 import { useEffect, useRef } from "react";
 import { SUPER_BY_ID, type Bg, type Emit, type Move, type Scene } from "./superGifts";
 
-export type SuperShow = { key: number; gift: string; from: string; to: string };
+export type SuperShow = { key: number; gift: string; from: string; to: string; toAvatar?: string };
 
 const LENGTH = 5600; // ms
 const FONT = `"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","EmojiOne Color",sans-serif`;
@@ -73,7 +73,7 @@ function heroAt(move: Move, t: number, w: number, h: number, phase = 0): { x: nu
   }
 }
 
-function play(canvas: HTMLCanvasElement, scene: Scene, title: string, from: string, to: string, done: () => void) {
+function play(canvas: HTMLCanvasElement, scene: Scene, title: string, from: string, to: string, toAvatar: string | undefined, done: () => void) {
   const ctx = canvas.getContext("2d");
   if (!ctx) { done(); return () => {}; }
   const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -85,6 +85,8 @@ function play(canvas: HTMLCanvasElement, scene: Scene, title: string, from: stri
   const lite = small < 500; // phones: fewer particles
   const pic = scene.image ? new Image() : null; // the owner's picture (instead of the emoji)
   if (pic && scene.image) { pic.decoding = "async"; pic.src = scene.image.src; }
+  const face = scene.image?.avatar && toAvatar ? new Image() : null; // the receiver's photo, inside the picture's circle
+  if (face && toAvatar) { face.decoding = "async"; face.src = toAvatar; }
   const stars = Array.from({ length: lite ? 70 : 140 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(0.4, 1.8), p: Math.random() * 6 }));
   const parts: Particle[] = [];
   const carry = new Map<Emit, number>();
@@ -225,6 +227,13 @@ function play(canvas: HTMLCanvasElement, scene: Scene, title: string, from: stri
       const iw = scene.image.w * k, ih = scene.image.h * k;
       ctx.save(); ctx.globalAlpha = fade; ctx.translate(hero.x, hero.y); ctx.rotate(hero.r);
       ctx.drawImage(pic, -iw / 2, -ih / 2, iw, ih);
+      const spot = scene.image.avatar;
+      if (spot && face && face.complete && face.naturalWidth) {
+        const cx = (spot.x - scene.image.w / 2) * k, cy = (spot.y - scene.image.h / 2) * k, r = spot.r * k;
+        const side = Math.min(face.naturalWidth, face.naturalHeight); // cover: the middle square of the photo
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+        ctx.drawImage(face, (face.naturalWidth - side) / 2, (face.naturalHeight - side) / 2, side, side, cx - r, cy - r, r * 2, r * 2);
+      }
       ctx.restore();
     }
 
@@ -319,7 +328,7 @@ export function SuperGiftFx({ show, title, onDone, onStart }: { show: SuperShow 
     const item = SUPER_BY_ID.get(show.gift);
     if (!item) { doneRef.current(show.key); return; }
     startRef.current?.(show.gift);
-    return play(ref.current, item.scene, title, show.from, show.to, () => doneRef.current(show.key));
+    return play(ref.current, item.scene, title, show.from, show.to, show.toAvatar, () => doneRef.current(show.key));
   }, [show, title]);
   if (!show) return null;
   return <canvas ref={ref} aria-hidden="true" className="pointer-events-none fixed inset-0 z-[90] h-full w-full" />;

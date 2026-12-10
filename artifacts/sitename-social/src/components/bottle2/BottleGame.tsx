@@ -870,7 +870,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Super gifts (5000 ❤): their full-screen shows wait in a queue and play one by one (at most 6 waiting).
   const [superQ, setSuperQ] = useState<SuperShow[]>([]);
   const superKey = useRef(0);
-  const superShow = (gift: string, from: string, to: string) => { if (isSuper(gift)) setSuperQ((list) => (list.length >= 6 ? list : [...list, { key: superKey.current++, gift, from, to }])); };
+  const superShow = (gift: string, from: string, to: string, toAvatar?: string) => { if (isSuper(gift)) setSuperQ((list) => (list.length >= 6 ? list : [...list, { key: superKey.current++, gift, from, to, toAvatar }])); };
   // When a receiver leaves the table (or moves to another one), the gifts flying to them stop; they never land on an empty seat.
   const playersRef = useRef(players);
   playersRef.current = players;
@@ -3268,7 +3268,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setFlying((list) => list.map((item) => (item.key === key ? { ...item, moved: true } : item))))), 20);
     }
     say({ from: "me", to: player.id, gift }); // the chat line is written when the gift leaves, not when it lands
-    superShow(gift, players[meIndex]?.name ?? "", player.name);
+    superShow(gift, players[meIndex]?.name ?? "", player.name, player.avatar);
     const gen = tableGen.current;
     const startedAt = performance.now();
     window.setTimeout(() => {
@@ -3305,7 +3305,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setFlying((list) => list.map((item) => (item.key === key ? { ...item, moved: true } : item))))), 20);
     }
     say({ from: fromId, to: toId, gift }); // the chat line is written when the gift leaves the sender
-    superShow(gift, players[fromAt]?.name ?? "", players[toAt]?.name ?? "");
+    superShow(gift, players[fromAt]?.name ?? "", players[toAt]?.name ?? "", players[toAt]?.avatar);
     const gen = tableGen.current;
     const startedAt = performance.now();
     window.setTimeout(() => {

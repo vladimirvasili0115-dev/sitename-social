@@ -8,7 +8,7 @@ export type Emit = { glyph?: string[]; kind: "spark" | "glyph" | "petal" | "bubb
 export type Scene = {
   bg: Bg;
   hero: string; // the main picture (an emoji, drawn big with a glow)
-  image?: { src: string; w: number; h: number; crop: [number, number, number, number] }; // a picture instead of the emoji (crop = x, y, w, h of the part shown on the gift tile)
+  image?: { src: string; w: number; h: number; crop: [number, number, number, number]; avatar?: { x: number; y: number; r: number } }; // a picture instead of the emoji (crop = x, y, w, h of the part shown on the gift tile; avatar = circle in picture pixels where the receiver's photo goes)
   fallback?: string; // when the device cannot draw `hero` as one picture
   move: Move;
   size?: number; // hero size as a part of the short screen side (default 0.42)
@@ -42,6 +42,9 @@ export const SUPER_GIFTS: { id: string; az: string; en: string; scene: Scene }[]
   { id: "s:carousel", az: "Karusel", en: "Carousel", scene: { bg: "none", hero: "🎠", image: { src: "/gifts/super/carousel.webp", w: 750, h: 1334, crop: [24, 368, 700, 830] }, move: "spinIn", glow: "#FF9FD0", rings: [0.3],
     emit: [{ kind: "glyph", glyph: ["💖", "⭐", "💜", "✨"], from: "hero", rate: 9, size: [16, 30], speed: [60, 180], gravity: 40, life: [1.4, 2.2] }, { kind: "spark", colors: ["#FF9FD0", "#FFE27A", "#C9B6FF"], from: "hero", rate: 30, size: [2, 5], speed: [80, 260], life: [0.7, 1.4] }],
     sound: ["piano", "chime", "sparkle"] } },
+  { id: "s:wingrocket", az: "Qanadlı Raket", en: "Winged Rocket", scene: { bg: "none", hero: "🚀", image: { src: "/gifts/super/wingrocket.webp", w: 750, h: 1334, crop: [0, 190, 750, 980], avatar: { x: 375, y: 425, r: 101 } }, move: "rise", glow: "#FFD24D", rings: [0.32],
+    emit: [{ kind: "spark", colors: ["#9FE8FF", "#5BC8FF", "#FFFFFF"], from: "bottom", rate: 26, size: [2, 5], speed: [120, 280], life: [0.8, 1.6] }, { kind: "glyph", glyph: ["💎", "✨", "⭐"], from: "everywhere", rate: 6, size: [16, 30], speed: [0, 30], life: [1, 1.8] }, { kind: "star", colors: GOLD, from: "everywhere", rate: 14, size: [2, 4], speed: [0, 10], life: [0.6, 1.4] }],
+    sound: ["fanfare", "sparkle", "chime"] } },
 ];
 
 export const SUPER_BY_ID = new Map(SUPER_GIFTS.map((gift) => [gift.id, gift]));
