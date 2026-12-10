@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Heart, LogOut, Send, X } from "lucide-react";
-import { bottle2Answer, bottle2Gift, bottle2Join, bottle2Leave, bottle2Say, bottle2Spin, bottle2Sync, bottle2TestHearts, type Bottle2Chat, type Bottle2Seat, type Bottle2State } from "@/lib/bottle2Sync";
+import { bottle2Answer, bottle2GiftMany, bottle2Join, bottle2Leave, bottle2Say, bottle2Spin, bottle2Sync, bottle2TestHearts, type Bottle2Chat, type Bottle2Seat, type Bottle2State } from "@/lib/bottle2Sync";
 import { GIFTS2, giftById, giftSrc, type Gift2Tab } from "./gifts2";
 import { demoEngine, type Engine } from "./demoEngine";
 
@@ -16,6 +16,7 @@ const words = {
     chatPlaceholder: "Mesaj yaz…", giftFor: "üçün hədiyyə", standard: "Standart", premium: "Premium", new: "Yeni", noHearts: "Ürəyin çatmır", gone: "Oyunçu masadan gedib",
     fail: "Alınmadı, yenidən yoxla", sent: "Göndərildi!", demo: "Nümunə rejimi: digər oyunçular kompüterdir", test: "+1000 ❤ (sınaq)", tapToGift: "Hədiyyə üçün oyunçunun şəklinə vur",
     loading: "Masaya oturulur…", noSeat: "Masaya oturmaq alınmadı", retry: "Yenidən yoxla",
+    giftMany: "nəfərə hədiyyə", everyone: "Hamısı", pickOne: "Kimə göndərək? Ən azı bir nəfər seç", total: "Cəmi",
   },
   en: {
     title: "Bottle v2", table: "Table", exit: "Exit", spin: "Spin", spins: "is spinning", yourTurn: "Your turn!", waitPlayers: "Waiting for players…",
@@ -23,6 +24,7 @@ const words = {
     chatPlaceholder: "Write a message…", giftFor: "gift for", standard: "Standard", premium: "Premium", new: "New", noHearts: "Not enough hearts", gone: "The player has left",
     fail: "Failed, try again", sent: "Sent!", demo: "Demo mode: the other players are computers", test: "+1000 ❤ (test)", tapToGift: "Tap a player's photo to send a gift",
     loading: "Taking a seat…", noSeat: "Could not take a seat", retry: "Try again",
+    giftMany: "players: gift", everyone: "Everyone", pickOne: "Who gets it? Pick at least one player", total: "Total",
   },
 };
 type Words = typeof words.az;
@@ -84,7 +86,7 @@ function FlyingGift({ flight, onDone }: { flight: Flight; onDone: () => void }) 
 export function Bottle2Game({ locale, demo, onExit }: { locale: string; demo: boolean; onExit: () => void }) {
   const w: Words = locale === "az" ? words.az : words.en;
   const engine = useMemo<Engine>(() => demo ? demoEngine(locale === "az" ? "Sən" : "You") : {
-    sync: bottle2Sync, spin: bottle2Spin, answer: bottle2Answer, say: bottle2Say, gift: bottle2Gift, leave: bottle2Leave, testHearts: bottle2TestHearts,
+    sync: bottle2Sync, spin: bottle2Spin, answer: bottle2Answer, say: bottle2Say, gift: bottle2GiftMany, leave: bottle2Leave, testHearts: bottle2TestHearts,
   }, [demo, locale]);
   const [state, setState] = useState<Bottle2State | null>(null);
   const [chat, setChat] = useState<Bottle2Chat[]>([]);
@@ -94,7 +96,9 @@ export function Bottle2Game({ locale, demo, onExit }: { locale: string; demo: bo
   const clockSkew = useRef(0);
   const [nowTick, setNowTick] = useState(() => Date.now());
   const [draft, setDraft] = useState("");
-  const [giftTo, setGiftTo] = useState<Bottle2Seat | null>(null);
+  // The gift sheet: open with the tapped player chosen; more players can be added (one gift to each, paid for each).
+  const [giftOpen, setGiftOpen] = useState(false);
+  const [giftTo, setGiftTo] = useState<string[]>([]);
   const [giftTab, setGiftTab] = useState<Gift2Tab>("standard");
   const [giftNote, setGiftNote] = useState<string | null>(null);
   const [flights, setFlights] = useState<Flight[]>([]);
@@ -214,11 +218,12 @@ export function Bottle2Game({ locale, demo, onExit }: { locale: string; demo: bo
     if (!ok) setDraft(text);
   }
   async function sendGift(id: string) {
-    if (!giftTo) return;
+    const to = giftTo.filter((who) => seats.some((seat) => seat.id === who));
+    if (!to.length) return setGiftNote(w.pickOne);
     setGiftNote(null);
     const gift = giftById(id);
-    if (gift && (state?.hearts ?? 0) < gift.price) return setGiftNote(w.noHearts);
-    const result = await engine.gift(giftTo.id, id);
+    if (gift && (state?.hearts ?? 0) < gift.price * to.length) return setGiftNote(w.noHearts);
+    const result = await engine.gift(to, id);
     if (!result || result.error) return setGiftNote(result?.error === "hearts" ? w.noHearts : result?.error === "gone" ? w.gone : w.fail);
     if (typeof result.hearts === "number") setState((old) => (old ? { ...old, hearts: result.hearts } : old));
     setGiftNote(w.sent);
@@ -275,7 +280,7 @@ export function Bottle2Game({ locale, demo, onExit }: { locale: string; demo: bo
               const badge = badges[seat.id];
               const answered = phase === "choice" ? (isTurn ? state?.spinner_answer : isTarget ? state?.target_answer : null) : null;
               return (
-                <button key={seat.id} onClick={() => { if (seat.id !== me) { setGiftTo(seat); setGiftNote(null); } }} title={seat.name ?? ""}
+                <button key={seat.id} onClick={() => { if (seat.id !== me) { setGiftTo([seat.id]); setGiftOpen(true); setGiftNote(null); } }} title={seat.name ?? ""}
                   className="absolute z-20 flex w-[16cqmin] -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ left: `${pos.x}%`, top: `${pos.y}%` }}>
                   <span className={`relative block h-[13cqmin] w-[13cqmin] rounded-full p-[0.6cqmin] ${isTurn ? "bg-[#F5C451] shadow-[0_0_18px_#F5C451]" : isTarget ? "bg-[#F472B6] shadow-[0_0_18px_#F472B6]" : "bg-white/25"}`}>
                     <Avatar seat={seat} />
@@ -336,35 +341,58 @@ export function Bottle2Game({ locale, demo, onExit }: { locale: string; demo: bo
       </aside>
 
       {/* Gift sheet */}
-      {giftTo ? (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center" onClick={() => setGiftTo(null)}>
-          <div role="dialog" aria-modal="true" aria-label={`${giftTo.name} ${w.giftFor}`} onClick={(event) => event.stopPropagation()}
-            className="flex max-h-[80%] w-full max-w-[460px] flex-col rounded-t-2xl bg-[#1C1236] shadow-2xl md:rounded-2xl">
-            <div className="flex items-center gap-3 border-b border-white/10 p-3">
-              <span className="block h-10 w-10 shrink-0"><Avatar seat={giftTo} big /></span>
-              <p className="min-w-0 flex-1 truncate font-semibold">{giftTo.name} {w.giftFor}</p>
-              <span className="flex items-center gap-1 text-sm font-bold tabular-nums"><Heart size={14} fill="#F43F5E" stroke="none" />{state?.hearts ?? 0}</span>
-              <button onClick={() => setGiftTo(null)} aria-label="Close" className="rounded-full p-1 hover:bg-white/10"><X size={18} /></button>
+      {giftOpen ? (() => {
+        const others = seats.filter((seat) => seat.id !== me);
+        const chosen = others.filter((seat) => giftTo.includes(seat.id));
+        const one = chosen.length === 1 ? chosen[0] : null;
+        const toggle = (id: string) => { setGiftNote(null); setGiftTo((list) => (list.includes(id) ? list.filter((who) => who !== id) : [...list, id])); };
+        const all = others.length > 0 && chosen.length === others.length;
+        return (
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 md:items-center" onClick={() => setGiftOpen(false)}>
+            <div role="dialog" aria-modal="true" aria-label={one ? `${one.name} ${w.giftFor}` : `${chosen.length} ${w.giftMany}`} onClick={(event) => event.stopPropagation()}
+              className="flex max-h-[85%] w-full max-w-[480px] flex-col rounded-t-2xl bg-[#1C1236] shadow-2xl md:rounded-2xl">
+              <div className="flex items-center gap-3 border-b border-white/10 p-3">
+                {one ? <span className="block h-10 w-10 shrink-0"><Avatar seat={one} big /></span> : null}
+                <p className="min-w-0 flex-1 truncate font-semibold">{one ? `${one.name} ${w.giftFor}` : `${chosen.length} ${w.giftMany}`}</p>
+                <span className="flex items-center gap-1 text-sm font-bold tabular-nums"><Heart size={14} fill="#F43F5E" stroke="none" />{state?.hearts ?? 0}</span>
+                <button onClick={() => setGiftOpen(false)} aria-label="Close" className="rounded-full p-1 hover:bg-white/10"><X size={18} /></button>
+              </div>
+              {/* Receivers: tap to add or remove; "Everyone" picks the whole table */}
+              <div className="flex items-center gap-2 overflow-x-auto overflow-y-hidden border-b border-white/10 px-3 pb-3 pt-2 [scrollbar-width:thin]">
+                <button onClick={() => { setGiftNote(null); setGiftTo(all ? [] : others.map((seat) => seat.id)); }}
+                  className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${all ? "bg-[#7C3AED]" : "bg-white/10 hover:bg-white/20"}`}>{w.everyone}</button>
+                {others.map((seat) => {
+                  const on = giftTo.includes(seat.id);
+                  return (
+                    <button key={seat.id} onClick={() => toggle(seat.id)} title={seat.name ?? ""} aria-pressed={on}
+                      className={`relative block h-9 w-9 shrink-0 rounded-full p-[2px] ${on ? "bg-[#F5C451]" : "bg-white/15 opacity-60"}`}>
+                      <Avatar seat={seat} />
+                      {on ? <span className="absolute -bottom-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-[#22C55E] text-[10px] font-bold">✓</span> : null}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex gap-1 p-2">
+                {(["standard", "premium", "new"] as const).map((tab) => (
+                  <button key={tab} onClick={() => setGiftTab(tab)} className={`flex-1 rounded-lg py-1.5 text-sm font-semibold ${giftTab === tab ? "bg-[#7C3AED]" : "bg-white/5 text-white/70 hover:bg-white/10"}`}>{w[tab]} <span className="text-xs opacity-60">{GIFTS2.filter((gift) => gift.tab === tab).length}</span></button>
+                ))}
+              </div>
+              {giftNote ? <p role="status" className="px-3 text-xs font-semibold text-[#FDE68A]">{giftNote}</p> : null}
+              <ul className="grid min-h-0 flex-1 grid-cols-4 gap-2 overflow-y-auto p-3 [scrollbar-width:thin] sm:grid-cols-5">
+                {GIFTS2.filter((gift) => gift.tab === giftTab).map((gift) => (
+                  <li key={gift.id}>
+                    <button onClick={() => void sendGift(gift.id)} title={chosen.length > 1 ? `${w.total}: ${gift.price * chosen.length}` : undefined}
+                      className="flex w-full flex-col items-center gap-1 rounded-xl bg-white/5 p-2 transition-transform hover:-translate-y-0.5 hover:bg-white/10 active:scale-95">
+                      <img src={giftSrc(gift.id)} alt={gift.emoji} className="h-10 w-10" />
+                      <span className="flex items-center gap-0.5 text-xs font-bold tabular-nums"><Heart size={11} fill="#F43F5E" stroke="none" />{gift.price}{chosen.length > 1 ? <span className="font-normal opacity-60">×{chosen.length}</span> : null}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <div className="flex gap-1 p-2">
-              {(["standard", "premium", "new"] as const).map((tab) => (
-                <button key={tab} onClick={() => setGiftTab(tab)} className={`flex-1 rounded-lg py-1.5 text-sm font-semibold ${giftTab === tab ? "bg-[#7C3AED]" : "bg-white/5 text-white/70 hover:bg-white/10"}`}>{w[tab]}</button>
-              ))}
-            </div>
-            {giftNote ? <p role="status" className="px-3 text-xs font-semibold text-[#FDE68A]">{giftNote}</p> : null}
-            <ul className="grid min-h-0 flex-1 grid-cols-4 gap-2 overflow-y-auto p-3 [scrollbar-width:thin] sm:grid-cols-5">
-              {GIFTS2.filter((gift) => gift.tab === giftTab).map((gift) => (
-                <li key={gift.id}>
-                  <button onClick={() => void sendGift(gift.id)} className="flex w-full flex-col items-center gap-1 rounded-xl bg-white/5 p-2 transition-transform hover:-translate-y-0.5 hover:bg-white/10 active:scale-95">
-                    <img src={giftSrc(gift.id)} alt={gift.emoji} className="h-10 w-10" />
-                    <span className="flex items-center gap-0.5 text-xs font-bold tabular-nums"><Heart size={11} fill="#F43F5E" stroke="none" />{gift.price}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
           </div>
-        </div>
-      ) : null}
+        );
+      })() : null}
     </div>
   );
 }

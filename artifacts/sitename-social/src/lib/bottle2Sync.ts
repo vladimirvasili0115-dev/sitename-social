@@ -26,4 +26,7 @@ export const bottle2Spin = () => call<boolean>("bottle2_spin");
 export const bottle2Answer = (kiss: boolean) => call<boolean>("bottle2_answer", { p_kiss: kiss });
 export const bottle2Say = (text: string) => call<boolean>("bottle2_say", { p_text: text });
 export const bottle2Gift = (to: string, gift: string) => call<{ hearts?: number; error?: "bad" | "gone" | "hearts" }>("bottle2_gift", { p_to: to, p_gift: gift });
+// One gift to several players at once (paket-PB): the price is paid for every receiver.
+export type Bottle2GiftResult = { hearts?: number; sent?: number; error?: "bad" | "gone" | "hearts" };
+export const bottle2GiftMany = (to: string[], gift: string) => call<Bottle2GiftResult>("bottle2_gift_many", { p_to: to, p_gift: gift });
 export const bottle2TestHearts = () => call<number>("bottle2_test_hearts");

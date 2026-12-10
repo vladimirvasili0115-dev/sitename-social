@@ -13,11 +13,26 @@ const list: [string, number, Gift2Tab][] = [
   ["🍺", 2, "standard"], ["🎁", 2, "standard"], ["🎉", 2, "standard"], ["💖", 2, "standard"], ["🦋", 2, "standard"],
   ["🍰", 3, "standard"], ["🥂", 3, "standard"], ["💐", 3, "standard"], ["🧸", 3, "standard"], ["🎸", 3, "standard"],
   ["🍾", 5, "standard"], ["🎂", 5, "standard"], ["👑", 9, "standard"], ["💍", 9, "standard"],
-  // Premium: big gifts, 20–3000 hearts
-  ["🐰", 20, "premium"], ["🦄", 20, "premium"], ["🐼", 30, "premium"], ["🐯", 50, "premium"], ["🦊", 50, "premium"],
-  ["🦁", 100, "premium"], ["🦢", 100, "premium"], ["🦚", 200, "premium"], ["🐎", 250, "premium"], ["🚗", 400, "premium"],
-  ["🏍", 500, "premium"], ["🛸", 700, "premium"], ["🚁", 900, "premium"], ["🏰", 1200, "premium"], ["💎", 1500, "premium"],
-  ["👸", 1800, "premium"], ["🤴", 1800, "premium"], ["🗿", 2000, "premium"], ["🌌", 2500, "premium"], ["🏆", 3000, "premium"],
+  // Standard, added in stage 2 (paket-PB): 80 standard gifts in all
+  ["🌺", 1, "standard"], ["🌙", 1, "standard"], ["🍅", 1, "standard"], ["🍔", 1, "standard"], ["🍟", 1, "standard"],
+  ["🍧", 1, "standard"], ["🍨", 1, "standard"], ["🍮", 1, "standard"], ["🍶", 1, "standard"], ["🧋", 1, "standard"],
+  ["🧃", 1, "standard"], ["🥤", 1, "standard"], ["🎊", 1, "standard"], ["🎲", 1, "standard"], ["🎯", 1, "standard"],
+  ["🃏", 1, "standard"], ["🕶", 1, "standard"], ["👠", 1, "standard"], ["👒", 1, "standard"], ["🧣", 1, "standard"],
+  ["😘", 1, "standard"], ["😍", 1, "standard"], ["🥰", 1, "standard"], ["🤩", 1, "standard"], ["😎", 1, "standard"],
+  ["🐸", 1, "standard"], ["🍯", 2, "standard"], ["🥃", 2, "standard"], ["💕", 2, "standard"], ["💘", 2, "standard"],
+  ["💝", 2, "standard"], ["💞", 2, "standard"], ["💙", 2, "standard"], ["💚", 2, "standard"], ["💛", 2, "standard"],
+  ["💜", 2, "standard"], ["🖤", 2, "standard"], ["🧡", 2, "standard"], ["🎤", 3, "standard"], ["🎧", 3, "standard"],
+  ["🎮", 3, "standard"],
+  // Premium: big gifts, 20–3000 hearts (43 in all)
+  ["🐰", 20, "premium"], ["🦄", 20, "premium"], ["🐼", 30, "premium"], ["🐻", 30, "premium"], ["🐯", 50, "premium"],
+  ["🦊", 50, "premium"], ["🐱", 50, "premium"], ["🐧", 50, "premium"], ["🦁", 100, "premium"], ["🦢", 100, "premium"],
+  ["🦚", 200, "premium"], ["🦉", 200, "premium"], ["🐎", 250, "premium"], ["🦌", 250, "premium"], ["🚗", 400, "premium"],
+  ["🚙", 400, "premium"], ["🏍", 500, "premium"], ["🚜", 500, "premium"], ["🛸", 700, "premium"], ["🎠", 700, "premium"],
+  ["🎡", 800, "premium"], ["🎪", 800, "premium"], ["🚁", 900, "premium"], ["✈", 900, "premium"], ["🏰", 1200, "premium"],
+  ["🗼", 1200, "premium"], ["🏠", 1400, "premium"], ["🛍", 1400, "premium"], ["💎", 1500, "premium"], ["💰", 1500, "premium"],
+  ["🪙", 1600, "premium"], ["🧞", 1600, "premium"], ["👸", 1800, "premium"], ["🤴", 1800, "premium"], ["🗿", 2000, "premium"],
+  ["🧜", 2000, "premium"], ["🧝", 2200, "premium"], ["🧙", 2200, "premium"], ["🐍", 2400, "premium"], ["🌌", 2500, "premium"],
+  ["🌠", 2700, "premium"], ["🏆", 3000, "premium"], ["🎖", 3000, "premium"],
   // New: the latest gifts, 2–3 hearts
   ["🪭", 2, "new"], ["🩷", 2, "new"], ["🩵", 2, "new"], ["🪁", 2, "new"], ["🫖", 3, "new"], ["🪇", 3, "new"], ["🧿", 3, "new"], ["🦜", 3, "new"],
 ];

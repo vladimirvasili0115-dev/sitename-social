@@ -10,7 +10,7 @@ export type Engine = {
   spin: () => Promise<boolean | null>;
   answer: (kiss: boolean) => Promise<boolean | null>;
   say: (text: string) => Promise<boolean | null>;
-  gift: (to: string, gift: string) => Promise<{ hearts?: number; error?: "bad" | "gone" | "hearts" } | null>;
+  gift: (to: string[], gift: string) => Promise<{ hearts?: number; sent?: number; error?: "bad" | "gone" | "hearts" } | null>;
   leave: () => Promise<null>;
   testHearts?: () => Promise<number | null>;
 };
@@ -73,9 +73,13 @@ export function demoEngine(myName: string): Engine {
     say: async (text) => { const body = text.trim(); if (!body || body.length > 300) return false; push(me, null, "text", body); return true; },
     gift: async (to, id) => {
       const gift = giftById(id);
-      if (!gift || to === me) return { error: "bad" };
-      if (hearts < gift.price) return { error: "hearts" };
-      hearts -= gift.price; push(me, to, "gift", id); return { hearts };
+      const list = [...new Set(to)].filter((who) => who !== me && seats.some((seat) => seat.id === who));
+      if (!gift) return { error: "bad" };
+      if (!list.length) return { error: "gone" };
+      if (hearts < gift.price * list.length) return { error: "hearts" };
+      hearts -= gift.price * list.length;
+      list.forEach((who) => push(me, who, "gift", id));
+      return { hearts, sent: list.length };
     },
     leave: async () => null,
     testHearts: async () => { hearts += 1000; return hearts; },
