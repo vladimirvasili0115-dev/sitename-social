@@ -660,7 +660,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [spots, setSpots] = useState<Record<string, Spot[]>>({});
   const [scatters, setScatters] = useState<{ key: number; to: string; names: string[]; dirs: [number, number][] }[]>([]);
   // A gift lands: worn ones go on the head, the rest take their spot; family gifts first burst over the whole photo.
-  const landGift = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => startTransition(() => landGiftNow(key, toId, plan));
+  // A Super gift (5000 ❤) flies to the photo and is gone: it does not stay on the photo (its full-screen show is the gift).
+  const landGift = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => { if (isSuper(plan.land)) return; startTransition(() => landGiftNow(key, toId, plan)); };
   const landGiftNow = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
     // Three places on a photo: the left corner, the right corner and the middle. A new gift replaces only the gift
     // in its own place; the others stay until a new gift comes to their place.
