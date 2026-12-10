@@ -1,4 +1,5 @@
 import { isDrink } from "./customGifts";
+import { EMOJI_SOUND } from "./emojiGifts";
 // Game sounds: recordings from public/sounds (turn, kiss, gift, cocktail) with synthesized sounds as a fallback.
 let context: AudioContext | null = null;
 let level = 1;
@@ -168,6 +169,8 @@ const times = (count: number, each: (index: number) => void) => { for (let i = 0
 
 // Every gift lands with a sound that fits what it is. All of them are synthesized here, no audio files.
 const sounds: Record<string, () => void> = {
+  // Butulka v2: a car / plane gift: a short engine rumble that speeds up.
+  engine: () => { glide(70, 160, 0, 0.7, 0.18, "sawtooth"); glide(140, 320, 0.05, 0.65, 0.08, "square"); noise(0, 0.7, 300, 0.18, 900, 1.5); },
   kiss: () => { glide(500, 1500, 0, 0.09, 0.16); noise(0.07, 0.05, 2800, 0.4, undefined, 3); glide(600, 1700, 0.24, 0.08, 0.14); noise(0.3, 0.05, 3000, 0.35, undefined, 3); },
   splat: () => { glide(190, 55, 0, 0.14, 0.3, "triangle"); noise(0.02, 0.28, 520, 0.45, 140, 1.5); times(4, (i) => glide(260 - i * 40, 120, 0.1 + i * 0.05, 0.05, 0.1, "sawtooth")); },
   frog: () => { times(2, (croak) => times(6, (i) => glide(170 + croak * 60 + i * 22, 150 + croak * 60 + i * 22, croak * 0.34 + i * 0.036, 0.03, 0.2, "sawtooth"))); },
@@ -266,6 +269,16 @@ function sfxOf(gift: string): [string[], string[]] | null {
 }
 export function playGiftSound(gift: string, moment: "send" | "land") {
   if (level === 0 || typeof window === "undefined") return;
+  // Butulka v2: our emoji gifts play our own synthesized sound of their kind (a soft whoosh when sent).
+  const own = gift.startsWith("e:") ? EMOJI_SOUND[gift.slice(2).replace(/\ufe0f/g, "")] : undefined;
+  if (own) {
+    try {
+      if (!audio() || voices >= MAX_VOICES) return;
+      if (moment === "send") return noise(0, 0.35, 500, 0.1, 2400);
+      if (own === "pour") return pourSynth();
+      return (sounds[own] ?? sounds.pop)();
+    } catch { return; }
+  }
   loadGiftSfx();
   try {
     if (!audio()) return;
