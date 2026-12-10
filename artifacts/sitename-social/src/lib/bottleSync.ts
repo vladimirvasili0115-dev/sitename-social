@@ -171,3 +171,7 @@ export type BottleWeekTop = { kind: string; prize: number; prizes?: number[]; ro
 export const bottleWeekTop = (kind: "active" | "spend" | "kisses" | "songs") => call<BottleWeekTop>("bottle_week_top", { p_kind: kind });
 export const bottleWeekPrizes = () => call<{ week: string; kind: string; amount: number; place?: number }[]>("bottle_week_prizes");
 export const bottleWeekClaim = () => call<{ got: number; hearts: number }>("bottle_week_claim");
+// VIP+ daily wheel (paket-OW): after 20:00 (Baku), 2 hours at a table opens one spin a day for 3 000 – 10 000 hearts.
+export type VipWheelState = { plus: boolean; evening: boolean; secs: number; need: number; spun: boolean; prize: number | null };
+export const bottleVipWheelState = () => call<VipWheelState>("bottle_vipwheel_state");
+export const bottleVipWheelSpin = () => call<{ sector?: number; prize?: number; hearts?: number; error?: string; secs?: number }>("bottle_vipwheel_spin");
