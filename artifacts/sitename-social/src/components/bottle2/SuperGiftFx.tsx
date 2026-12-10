@@ -44,6 +44,7 @@ function drawsAsOne(text: string) {
 type Particle = { x: number; y: number; vx: number; vy: number; g: number; life: number; age: number; size: number; color: string; kind: Emit["kind"]; text?: string; spin: number; rot: number };
 
 const BACKGROUNDS: Record<Bg, [string, string, string]> = {
+  none: ["#120A24", "#1E1236", "#000000"],
   gold: ["#2A1600", "#5A3300", "#120800"],
   space: ["#0B0730", "#2A0E5C", "#03020F"],
   fire: ["#3A0800", "#7A1E00", "#120200"],
@@ -59,6 +60,8 @@ const BACKGROUNDS: Record<Bg, [string, string, string]> = {
 function heroAt(move: Move, t: number, w: number, h: number, phase = 0): { x: number; y: number; s: number; r: number } {
   const cx = w / 2, cy = h * 0.48;
   switch (move) {
+    case "float": { const k = back(t / 0.28); return { x: cx, y: cy + Math.sin(t * 8) * h * 0.015 + (1 - ease(t / 0.28)) * h * 0.15, s: Math.max(0.01, k), r: Math.sin(t * 6) * 0.03 }; }
+    case "spinIn": { const k = back(t / 0.3); return { x: cx, y: cy, s: Math.max(0.01, k), r: (1 - ease(t / 0.3)) * -0.6 + Math.sin(t * 7) * 0.025 }; }
     case "rise": { const k = back(t / 0.3); return { x: cx + phase * w * 0.22, y: h * 1.2 + (cy - h * 1.2) * k, s: 0.6 + 0.4 * ease(t / 0.3), r: 0 }; }
     case "drop": { const k = t < 0.34 ? Math.pow(t / 0.34, 2) : 1; return { x: cx, y: -h * 0.3 + (cy + h * 0.3) * k, s: 1, r: 0 }; }
     case "grow": { const k = back(t / 0.32); return { x: cx + phase * w * 0.2, y: cy + phase * h * 0.12, s: Math.max(0.01, k), r: (1 - ease(t / 0.32)) * -0.8 }; }
@@ -80,6 +83,8 @@ function play(canvas: HTMLCanvasElement, scene: Scene, title: string, from: stri
   const small = Math.min(w, h);
   const heroText = scene.fallback && !drawsAsOne(scene.hero) ? scene.fallback : scene.hero;
   const lite = small < 500; // phones: fewer particles
+  const pic = scene.image ? new Image() : null; // the owner's picture (instead of the emoji)
+  if (pic && scene.image) { pic.decoding = "async"; pic.src = scene.image.src; }
   const stars = Array.from({ length: lite ? 70 : 140 }, () => ({ x: Math.random(), y: Math.random(), r: rnd(0.4, 1.8), p: Math.random() * 6 }));
   const parts: Particle[] = [];
   const carry = new Map<Emit, number>();
@@ -131,7 +136,7 @@ function play(canvas: HTMLCanvasElement, scene: Scene, title: string, from: stri
 
     // background
     const [c1, c2, c3] = BACKGROUNDS[scene.bg];
-    ctx.globalAlpha = 0.82 * fade;
+    ctx.globalAlpha = (scene.bg === "none" ? 0.55 : 0.82) * fade;
     const grad = ctx.createRadialGradient(w / 2, h * 0.45, small * 0.05, w / 2, h * 0.5, Math.max(w, h) * 0.75);
     grad.addColorStop(0, c2);
     grad.addColorStop(0.55, c1);
@@ -214,6 +219,15 @@ function play(canvas: HTMLCanvasElement, scene: Scene, title: string, from: stri
       }
     }
 
+    // the picture: drawn before the particles, so stars and hearts fly over it
+    if (pic && scene.image && pic.complete && pic.naturalWidth) {
+      const k = Math.min((w * 0.96) / scene.image.w, (h * 0.96) / scene.image.h) * hero.s;
+      const iw = scene.image.w * k, ih = scene.image.h * k;
+      ctx.save(); ctx.globalAlpha = fade; ctx.translate(hero.x, hero.y); ctx.rotate(hero.r);
+      ctx.drawImage(pic, -iw / 2, -ih / 2, iw, ih);
+      ctx.restore();
+    }
+
     // particles
     for (const e of scene.emit) {
       if (t > (e.until ?? 0.86)) continue;
@@ -257,7 +271,8 @@ function play(canvas: HTMLCanvasElement, scene: Scene, title: string, from: stri
       ctx.restore();
     };
     const flip = scene.move === "fly" || scene.move === "hop"; // emoji animals look left: turn them when they go right
-    if (flip) { ctx.save(); ctx.translate(hero.x, 0); ctx.scale(-1, 1); drawHero(heroText, 0, hero.y, heroSize, -hero.r, 1); ctx.restore(); }
+    if (scene.image) { /* the picture is already drawn */ }
+    else if (flip) { ctx.save(); ctx.translate(hero.x, 0); ctx.scale(-1, 1); drawHero(heroText, 0, hero.y, heroSize, -hero.r, 1); ctx.restore(); }
     else drawHero(heroText, hero.x, hero.y, heroSize, scene.hero === "🗡️" ? hero.r - Math.PI * 0.25 : hero.r, 1);
     if (scene.second) {
       const lag = scene.second.delay ?? 0;

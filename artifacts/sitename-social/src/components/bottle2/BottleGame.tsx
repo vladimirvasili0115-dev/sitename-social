@@ -530,11 +530,13 @@ function Gift({ id, className, anim, once, lazy }: { id: string; className?: str
   if (custom) return <img src={custom} alt="" aria-hidden="true" draggable={false} {...loadHints} className={cn("select-none object-contain", shadow, className)} />;
   if (id.startsWith("song:")) return <img src={`/custom/orig/${id === "song:video" ? "audio_video_icon" : "audio_music_icon"}.svg`} alt="" aria-hidden="true" draggable={false} className={cn("select-none object-contain", className)} />;
   if (giftEmoji[id]) id = `e:${giftEmoji[id]}`;
-  if (id.startsWith("s:")) { const item = SUPER_BY_ID.get(id); return (
+  if (id.startsWith("s:")) { const item = SUPER_BY_ID.get(id); const pic = item?.scene.image; return (
     <svg viewBox="0 0 100 100" aria-hidden="true" className={cn("select-none overflow-visible", className)}>
       <defs><radialGradient id="super-coin" cx="40%" cy="35%" r="70%"><stop offset="0" stopColor="#FFF4C2" /><stop offset="0.55" stopColor="#FFB020" /><stop offset="1" stopColor="#9A5400" /></radialGradient></defs>
-      <circle cx="50" cy="50" r="47" fill="url(#super-coin)" stroke="#FFE27A" strokeWidth="3" style={{ filter: "drop-shadow(0 0 4px rgba(255,190,60,0.9))" }} />
-      <text x="50" y="55" textAnchor="middle" dominantBaseline="middle" fontSize="58">{item?.scene.fallback ?? item?.scene.hero ?? "🎁"}</text>
+      {pic ? null : <circle cx="50" cy="50" r="47" fill="url(#super-coin)" stroke="#FFE27A" strokeWidth="3" style={{ filter: "drop-shadow(0 0 4px rgba(255,190,60,0.9))" }} />}
+      {pic
+        ? <svg x="0" y="0" width="100" height="100" viewBox={pic.crop.join(" ")} preserveAspectRatio="xMidYMid meet"><image href={pic.src} width={pic.w} height={pic.h} /></svg>
+        : <text x="50" y="55" textAnchor="middle" dominantBaseline="middle" fontSize="58">{item?.scene.fallback ?? item?.scene.hero ?? "🎁"}</text>}
     </svg>
   ); }
   if (!id.startsWith("e:")) return <GiftArt id={id as GiftId} className={className} />;
