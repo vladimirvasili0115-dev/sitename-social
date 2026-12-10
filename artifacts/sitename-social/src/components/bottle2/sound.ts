@@ -300,3 +300,12 @@ export function playGiftSound(gift: string, moment: "send" | "land") {
 
 // The recorded game sounds are small: get them ready as soon as the game loads.
 if (typeof window !== "undefined") { ["turn", "sfx/kissing_our", "sfx/kissing2", "sfx/kissing3", "sfx/tick", "sfx/light_tap", "sfx/snow"].forEach(loadClip); loadGiftSfx(); }
+
+// Butulka v2 Super gifts (5000 ❤): their own synth sounds one after another while the full-screen show plays.
+export function playSuperSound(names: string[]) {
+  if (level === 0 || typeof window === "undefined") return;
+  try {
+    if (!audio()) return;
+    names.forEach((name, index) => window.setTimeout(() => { try { (sounds[name] ?? sounds.sparkle ?? sounds.pop)(); } catch { /* audio blocked */ } }, index * 650));
+  } catch { /* audio is unavailable */ }
+}

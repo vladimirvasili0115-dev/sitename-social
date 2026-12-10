@@ -41,7 +41,9 @@ import { ActivePanel, ComplimentPill, ComplimentsPanel, InvitePanel, ShopPanel, 
 import { bumpStat, markVisit, readStats, syncStats } from "./achievements";
 import { BottleSvg, WaterBottleSvg, WoodTable } from "./BottleArt";
 import { ScrambledPic } from "./scrambled";
-import { playGiftSound, playPing, playSfx, playSound, setVolume, warmPing } from "./sound";
+import { playGiftSound, playPing, playSfx, playSound, playSuperSound, setVolume, warmPing } from "./sound";
+import { SuperGiftFx, type SuperShow } from "./SuperGiftFx";
+import { SUPER_BY_ID, SUPER_LIST, isSuper } from "./superGifts";
 import { supabase } from "@/lib/supabase";
 import { EMOJI_NEW, EMOJI_STANDARD } from "./emojiGifts";
 import { BlockedSection } from "@/components/settings/BlockedSection";
@@ -528,6 +530,13 @@ function Gift({ id, className, anim, once, lazy }: { id: string; className?: str
   if (custom) return <img src={custom} alt="" aria-hidden="true" draggable={false} {...loadHints} className={cn("select-none object-contain", shadow, className)} />;
   if (id.startsWith("song:")) return <img src={`/custom/orig/${id === "song:video" ? "audio_video_icon" : "audio_music_icon"}.svg`} alt="" aria-hidden="true" draggable={false} className={cn("select-none object-contain", className)} />;
   if (giftEmoji[id]) id = `e:${giftEmoji[id]}`;
+  if (id.startsWith("s:")) { const item = SUPER_BY_ID.get(id); return (
+    <svg viewBox="0 0 100 100" aria-hidden="true" className={cn("select-none overflow-visible", className)}>
+      <defs><radialGradient id="super-coin" cx="40%" cy="35%" r="70%"><stop offset="0" stopColor="#FFF4C2" /><stop offset="0.55" stopColor="#FFB020" /><stop offset="1" stopColor="#9A5400" /></radialGradient></defs>
+      <circle cx="50" cy="50" r="47" fill="url(#super-coin)" stroke="#FFE27A" strokeWidth="3" style={{ filter: "drop-shadow(0 0 4px rgba(255,190,60,0.9))" }} />
+      <text x="50" y="55" textAnchor="middle" dominantBaseline="middle" fontSize="58">{item?.scene.fallback ?? item?.scene.hero ?? "🎁"}</text>
+    </svg>
+  ); }
   if (!id.startsWith("e:")) return <GiftArt id={id as GiftId} className={className} />;
   return <img src={giftSrc(id.slice(2))} alt="" aria-hidden="true" draggable={false} {...loadHints} className={cn("select-none object-contain", shadow, className)} />;
 }
@@ -759,7 +768,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [lines, setLines] = useState<Line[]>([{ id: 1, from: "b3", text: smallTalk[0] }, { id: 2, from: "b6", to: "b1" }]);
   const [draft, setDraft] = useState("");
   // Price of a gift by its id (used by the "send it back" button in the chat).
-  const priceOf = (gift: string) => gift.startsWith("c:") ? GIFT_PRICES[gift.slice(2)] ?? customPrice(gift.slice(2)) : [...giftChoices, ...PREMIUM_GIFTS, ...EMOJI_STANDARD, ...EMOJI_NEW, ...lockedGifts].find(([id]) => id === gift)?.[1] ?? 0;
+  const priceOf = (gift: string) => gift.startsWith("c:") ? GIFT_PRICES[gift.slice(2)] ?? customPrice(gift.slice(2)) : [...giftChoices, ...SUPER_LIST, ...PREMIUM_GIFTS, ...EMOJI_STANDARD, ...EMOJI_NEW, ...lockedGifts].find(([id]) => id === gift)?.[1] ?? 0;
   // A small gem next to the name in the chat for players with a frame or the premium pass.
   const decorOf = (id: string): string | null => { const seat = net?.seats.find((item) => item.id === (id === "me" ? net.me : id)); if (!seat) return null; const frame = seat.frame ?? 0; return frameStone(frame) ?? (frame > 0 || seat.pass ? "💎" : null); };
   // Long press / double click on a chat message opens a small menu (reply, translate, report).
@@ -855,6 +864,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [songMany, setSongMany] = useState<number[]>([]);
   const nameColors = useNameColors();
   const [flying, setFlying] = useState<{ key: number; gift: string; from: number; to: number; moved: boolean; ms: number; rot?: number; fixed?: boolean; mine?: boolean; still?: boolean; toId?: string; look?: string; t0?: number; tx: number; ty: number; end: number; base: number; steady?: boolean }[]>([]);
+  // Super gifts (5000 ❤): their full-screen shows wait in a queue and play one by one (at most 6 waiting).
+  const [superQ, setSuperQ] = useState<SuperShow[]>([]);
+  const superKey = useRef(0);
+  const superShow = (gift: string, from: string, to: string) => { if (isSuper(gift)) setSuperQ((list) => (list.length >= 6 ? list : [...list, { key: superKey.current++, gift, from, to }])); };
   // When a receiver leaves the table (or moves to another one), the gifts flying to them stop; they never land on an empty seat.
   const playersRef = useRef(players);
   playersRef.current = players;
@@ -3252,6 +3265,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setFlying((list) => list.map((item) => (item.key === key ? { ...item, moved: true } : item))))), 20);
     }
     say({ from: "me", to: player.id, gift }); // the chat line is written when the gift leaves, not when it lands
+    superShow(gift, players[meIndex]?.name ?? "", player.name);
     const gen = tableGen.current;
     const startedAt = performance.now();
     window.setTimeout(() => {
@@ -3288,6 +3302,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setFlying((list) => list.map((item) => (item.key === key ? { ...item, moved: true } : item))))), 20);
     }
     say({ from: fromId, to: toId, gift }); // the chat line is written when the gift leaves the sender
+    superShow(gift, players[fromAt]?.name ?? "", players[toAt]?.name ?? "");
     const gen = tableGen.current;
     const startedAt = performance.now();
     window.setTimeout(() => {
@@ -3909,6 +3924,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
 
         {pixiOn ? null : bursts.map((item) => <HeartBurst key={item.key} at={seats[item.to]} amount={item.amount} />)}
         {pixiOn ? null : shows.map((item) => <Fireworks key={`fw-${item.key}`} at={seats[item.to]} level={item.level} seed={item.key} />)}
+        <SuperGiftFx show={superQ[0] ?? null} title={(() => { const item = superQ[0] ? SUPER_BY_ID.get(superQ[0].gift) : undefined; return item ? (locale === "az" ? item.az : item.en) : ""; })()} onDone={(key) => setSuperQ((list) => list.filter((item) => item.key !== key))} onStart={(gift) => { if (!silentRef.current && prefsRef.current.giftSound) playSuperSound(SUPER_BY_ID.get(gift)?.scene.sound ?? []); }} />
         {tableVfx && !pixiOn ? <TableShower key={tableVfx.key} emoji={tableVfx.emoji} seed={tableVfx.key % 1000} /> : null}
         {boostFx && !pixiOn ? <BoostFx key={boostFx.key} kind={boostFx.kind} fromLeft={boostFx.fromLeft} x={CENTER_X} y={STAGE_Y} /> : null}
         {pixiOn ? <PixiLayer flights={canvasFlights} geometry={flightGeometry} seatData={seatGiftData} fx={pixiFx} onFail={pixiFail} /> : <FlightCanvas flights={canvasFlights} geometry={flightGeometry} />}
@@ -4864,7 +4880,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               {(() => {
                 // Like the original gift list: the gifts you can send first, then the ones still locked
                 // (by kisses, from the nearest to the farthest, and the VIP ones last). Locked gifts are grey with a lock.
-                const all = [...(iAmAdmin ? Object.entries(BONUS).map(([id, amount]) => [id, amount, 0] as [string, number, number]) : []), ...giftChoices.slice(0, 2), ...customGiftNames(art).filter((name) => !name.startsWith("ges_") && !BONUS[`c:${name}`] && !giftHidden(name)).map((name) => [`c:${name}`, GIFT_PRICES[name] ?? customPrice(name), missing(GIFT_RULES[`c:${name}`], progress)] as [string, number, number]), ...giftChoices.slice(2), ...lockedGifts.map(([gift, price, need]) => [gift, price, Math.max(0, need - progress.kisses)] as [string, number, number])]
+                const all = [...(iAmAdmin ? Object.entries(BONUS).map(([id, amount]) => [id, amount, 0] as [string, number, number]) : []), ...giftChoices.slice(0, 2), ...SUPER_LIST, ...customGiftNames(art).filter((name) => !name.startsWith("ges_") && !BONUS[`c:${name}`] && !giftHidden(name)).map((name) => [`c:${name}`, GIFT_PRICES[name] ?? customPrice(name), missing(GIFT_RULES[`c:${name}`], progress)] as [string, number, number]), ...giftChoices.slice(2), ...lockedGifts.map(([gift, price, need]) => [gift, price, Math.max(0, need - progress.kisses)] as [string, number, number])]
                   .map(([gift, price, need]) => [gift, price, need ?? 0] as [string, number, number]);
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
                 const rankOf = (id: string, index: number) => GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index);
@@ -4873,7 +4889,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const alone = dedicate && online && seated.length === 1 && seated[0].me;
                 const shown = alone ? all.filter(([gift]) => gift.startsWith("song:")) : all;
                 // The newest gifts: the pictures that have no place in the shop order yet (added last), at most 16.
-                const newest = new Set(shown.filter(([gift]) => !gift.startsWith("song:") && !BONUS[gift] && GIFT_SHOP_RANK[gift] === undefined && !GIFT_PINNED_RANK.has(gift)).slice(-16).map(([gift]) => gift));
+                const newest = new Set(shown.filter(([gift]) => !gift.startsWith("song:") && !BONUS[gift] && !isSuper(gift) && GIFT_SHOP_RANK[gift] === undefined && !GIFT_PINNED_RANK.has(gift)).slice(-16).map(([gift]) => gift));
                 const inTab = ([gift, price]: [string, number, number]) => gift.startsWith("song:") || BONUS[gift] ? giftTab === "standard" : giftTab === "new" ? newest.has(gift) : giftTab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM && !newest.has(gift);
                 const tabCount = (tab: typeof giftTab) => shown.filter(([gift, price]) => (gift.startsWith("song:") || BONUS[gift] ? tab === "standard" : tab === "new" ? newest.has(gift) : tab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM && !newest.has(gift))).length;
                 const open = byShop(shown.filter((item) => inTab(item) && !isLocked(item[2])));
