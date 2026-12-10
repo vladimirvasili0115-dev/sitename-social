@@ -4864,7 +4864,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               {(() => {
                 // Like the original gift list: the gifts you can send first, then the ones still locked
                 // (by kisses, from the nearest to the farthest, and the VIP ones last). Locked gifts are grey with a lock.
-                const all = [...(iAmAdmin ? Object.entries(BONUS).map(([id, amount]) => [id, amount, 0] as [string, number, number]) : []), ...giftChoices.slice(0, 2), ...EMOJI_STANDARD, ...PREMIUM_GIFTS, ...EMOJI_NEW, ...customGiftNames(art).filter((name) => !name.startsWith("ges_") && !BONUS[`c:${name}`] && !giftHidden(name)).map((name) => [`c:${name}`, GIFT_PRICES[name] ?? customPrice(name), missing(GIFT_RULES[`c:${name}`], progress)] as [string, number, number]), ...giftChoices.slice(2), ...lockedGifts.map(([gift, price, need]) => [gift, price, Math.max(0, need - progress.kisses)] as [string, number, number])]
+                const all = [...(iAmAdmin ? Object.entries(BONUS).map(([id, amount]) => [id, amount, 0] as [string, number, number]) : []), ...giftChoices.slice(0, 2), ...customGiftNames(art).filter((name) => !name.startsWith("ges_") && !BONUS[`c:${name}`] && !giftHidden(name)).map((name) => [`c:${name}`, GIFT_PRICES[name] ?? customPrice(name), missing(GIFT_RULES[`c:${name}`], progress)] as [string, number, number]), ...giftChoices.slice(2), ...lockedGifts.map(([gift, price, need]) => [gift, price, Math.max(0, need - progress.kisses)] as [string, number, number])]
                   .map(([gift, price, need]) => [gift, price, need ?? 0] as [string, number, number]);
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
                 const rankOf = (id: string, index: number) => GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index);
@@ -4873,7 +4873,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const alone = dedicate && online && seated.length === 1 && seated[0].me;
                 const shown = alone ? all.filter(([gift]) => gift.startsWith("song:")) : all;
                 // The newest gifts: the pictures that have no place in the shop order yet (added last), at most 16.
-                const newest = new Set(shown.filter(([gift]) => !gift.startsWith("song:") && !BONUS[gift] && GIFT_SHOP_RANK[gift] === undefined && !GIFT_PINNED_RANK.has(gift)).slice(-16).map(([gift]) => gift).concat(EMOJI_NEW.map(([gift]) => gift)));
+                const newest = new Set(shown.filter(([gift]) => !gift.startsWith("song:") && !BONUS[gift] && GIFT_SHOP_RANK[gift] === undefined && !GIFT_PINNED_RANK.has(gift)).slice(-16).map(([gift]) => gift));
                 const inTab = ([gift, price]: [string, number, number]) => gift.startsWith("song:") || BONUS[gift] ? giftTab === "standard" : giftTab === "new" ? newest.has(gift) : giftTab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM && !newest.has(gift);
                 const tabCount = (tab: typeof giftTab) => shown.filter(([gift, price]) => (gift.startsWith("song:") || BONUS[gift] ? tab === "standard" : tab === "new" ? newest.has(gift) : tab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM && !newest.has(gift))).length;
                 const open = byShop(shown.filter((item) => inTab(item) && !isLocked(item[2])));

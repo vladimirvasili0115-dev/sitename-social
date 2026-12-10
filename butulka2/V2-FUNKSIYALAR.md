@@ -176,3 +176,46 @@ Cron işləri: chat-clean (30 san), track-clean (30 san), seat-gifts-clean (1 d�
 | Şəkil üstündə "Sürpriz öpüş" / "Sürpriz sevgi" yazısı | ✅ (nə etdiyi bəlli deyil) | ❌ ? |
 | Chatda eyni hədiyyələrin sayğacı ("x398 »") | ✅ | yoxlanmalı |
 | Video pleyer (tam ekran, səs düyməsi) | ✅ | ✅ (YouTube) |
+
+## putulka.com/game-v2 hədiyyə, səs, qrafika müqayisəsi (2026-12-10, yalnız baxış, fayl götürülmədi)
+
+| Nə | putulka.com | Bizim v2 | Fərq |
+|---|---|---|---|
+| Hədiyyə sayı | 764 ad | ~630 (Standart 437, Premium 43, Yeni 150) | ➕ ~130 az |
+| Qiymətlər | 11–55 adi, 215–5000 bahalı | 1–10 adi, 20–3000 premium | ➕ 3000-dən yuxarı pillə yoxdur |
+| Bölmə filtrləri | Özəl, Favori, Tüm | Standart, Premium, Yeni | ➕ Favori (sevimli hədiyyələr) |
+| Alıcı seçimi | "Alanları seç", Hamısı | bir neçə nəfərə hədiyyə | 🟢 var |
+| Say seçimi (− 1 +) | ✅ | ❌ (yalnız basıb saxla axını) | ➕ |
+| Avtomatik / Əl ilə göndərmə | ✅ | basıb saxla | ➕ rejim düyməsi |
+| Dəstlər (bir neçə hədiyyə birlikdə): 18 dəst | ✅ (Gəlin, Maşın, Çay süfrəsi, Evlilik təklifi…) | ❌ | ➕ |
+| Sürpriz qutular (pul, öpüş, sevgi, heyvan, bürc 12-si 1-də) | ✅ 9 növ | ❌ | ➕ |
+| Kilidli paketlər "Paketi aç" | ✅ 14 paket | kilidli hədiyyələr (öpüş/VIP şərti) | fərqli qayda |
+| "Hədiyyə səviyyəsi" | ✅ | ❌ | ➕ (nə olduğu bəlli deyil) |
+| Mövsümi (Yeni il, qış): ~46 | ✅ | az (qar effekti var) | ➕ |
+| Salyut / atəşfəşanlıq hədiyyələri: ~29 | ✅ | fişəng effekti (premium) | ➕ çeşid |
+| Papaq, kepka, tac: ~58 | ✅ | var, az | ➕ |
+| Lottie animasiyalar | ✅ (3 json) | ❌ (şəkil + uçuş) | ➕ |
+| Səslər | 11 mp3 (öpüş, zəng, qapı, damcı, tıq, ürək…) | 114 sfx + öz sintez səslərimiz | 🟢 bizdə çoxdur |
+| "100 ürək ödə, masada qal" | ✅ | ❌ | ➕ |
+
+Qeyd: putulka.com-un səs adları (kissing2, kissing3, kissing_our, tick, light_tap) bizim köhnə `public/sounds/sfx` adları ilə eynidir: hər iki saytın səsləri eyni kənar mənbədən gəlir. Onların siyahısında TikTok/Türk tətbiq hədiyyələrinə bənzəyən adlar da var (TopTop, Gol Tekrarı, Labubu): o şəkillər də kənar mənbədəndir.
+
+## kingbutulka.com (CentralDev.az) müqayisəsi (2026-12-10, yalnız baxış, fayl götürülmədi)
+
+Üçüncü butulka oyunu. Quruluş eynidir, amma bəzi funksiyalar putulka.com-dan da zəngindir.
+
+| Nə | kingbutulka | Bizim v2 | Fərq |
+|---|---|---|---|
+| Səslər | 181 mp3 | 114 + öz sintez səslərimiz | ➕ onlarda çox: heyvan, musiqi alətləri, mövsümi, vfx |
+| Hədiyyə səviyyəsi (1–9) | ✅ | ❌ | ➕ (hədiyyə göndərdikcə səviyyə qalxır) |
+| Jackpot / Lotereya (roulette) | ✅ (roulette_spin, jackpot_bell/coins/fanfare, "Lucky bonus") | ❌ | ➕ böyük funksiya |
+| Tam ekran VFX effektləri + səs | ✅ (confetti, balon, çiçək, ürək, qar, yarpaq, ruh) | fişəng/qar var | ➕ çeşidi artırmaq |
+| Hədiyyə dəstləri/paketləri (g_pk) | ✅ (tac, üzük, şerif ulduzu, qəlyan, kepka) | ❌ | ➕ |
+| Masa fon dekoru (lava, venus, saray) | ✅ | 8 fon hazırdır | ➕ animasiyalı dekor |
+| Canlı yayım / klip ("Klipi böyüt") | ✅ (chatda video oynayır) | ❌ | ➕ (sonraya) |
+| Mənim stikerlərim | ✅ | ❌ | ➕ |
+| Musiqi + Video hədiyyə (g_music/g_video) | ✅ | musiqi var | ➕ video hədiyyə |
+| Basıb saxla təkrar göndər (gift-hold-repeat) | ✅ | 🟢 (bizdə də basıb saxla var) | — |
+| Hədiyyə panelini sürətləndirmə (virtualize) | ✅ | ❌ | ➕ (çox hədiyyə olanda lazım) |
+
+Ümumi nəticə (3 sayt): bizdə funksiyaların əsası var. Çatışmayan əsas yeni şeylər: **Say/Favori/Avtomatik düymələri, dəstlər, sürpriz qutular, jackpot/lotereya, hədiyyə səviyyəsi, tam ekran video hədiyyələr, hədiyyə paneli virtualizasiyası**. Hamısı öz kodumuz və qrafikamızla edilə bilər.
