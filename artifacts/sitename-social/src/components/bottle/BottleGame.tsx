@@ -1032,7 +1032,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [roomTab, setRoomTab] = useState<"list" | "create">("list");
   // "Change table" has two tabs: ordinary tables first, VIP+ tables (and "open a new table") on the second. It always opens on the first.
   const [tableTab, setTableTab] = useState<"normal" | "plus">("normal");
-  useEffect(() => { if (panel === "tables") setTableTab("normal"); }, [panel]);
+  const [plusFind, setPlusFind] = useState("");
+  const [plusFindNote, setPlusFindNote] = useState(false);
+  useEffect(() => { if (panel === "tables") { setTableTab("normal"); setPlusFind(""); setPlusFindNote(false); } }, [panel]);
   const [showPass, setShowPass] = useState(false);
   const [rooms, setRooms] = useState<BottleTables | null>(null);
   // Empty tables where I sat at least 3 minutes stay in my table list for 6 hours (table id -> time it expires), kept on this device.
@@ -4104,7 +4106,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                         </button></li>
                       ))}
                     </ul>
-                    </> : net?.is_plus ? <button onClick={() => { setPlusNote(null); setPanel("plus"); }} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#7C3AED] bg-white text-sm font-bold text-[#7C3AED] hover:bg-[#F5F3FF]">👑 {net.plus?.owner === net.me ? t("bottle.plusManage") : t("bottle.plusNew")}</button> : null}
+                    </> : net?.is_plus ? <button onClick={() => { setPlusNote(null); setPanel("plus"); }} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#EE8A2B] bg-[url(/custom/ui/table-btn-bg.svg)] bg-cover bg-center text-sm font-bold text-white hover:brightness-110">👑 {net.plus?.owner === net.me ? t("bottle.plusManage") : t("bottle.plusNew")}</button> : null}
+                    {tableTab === "plus" ? <form onSubmit={(event) => { event.preventDefault(); const n = Number(plusFind.trim().replace(/^#/, "")); const room = Number.isInteger(n) && n > 0 ? list.find((item) => item.plus && shownTable(item.id) === n) : undefined; if (room) { setPlusFindNote(false); void moveTo(room.id); } else setPlusFindNote(true); }} className="mt-2 flex gap-2">
+                      <input type="text" inputMode="numeric" value={plusFind} onChange={(event) => { setPlusFind(event.target.value.replace(/[^0-9#]/g, "")); setPlusFindNote(false); }} maxLength={8} placeholder="Masa nömrəsi" aria-label="Masa nömrəsi" className="h-10 min-w-0 flex-1 rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm text-[#1F2937]" />
+                      <button type="submit" disabled={!plusFind.replace(/#/g, "")} className="h-10 rounded-lg bg-[#7C3AED] px-4 text-sm font-bold text-white hover:brightness-110 disabled:opacity-50">Get</button>
+                    </form> : null}
+                    {tableTab === "plus" && plusFindNote ? <p role="status" className="mt-1.5 rounded-lg bg-[#FEE2E2] p-2 text-center text-xs font-semibold text-[#991B1B]">Belə masa mövcud deyil</p> : null}
                     <p className="mb-1 mt-3 border-t border-[#E5E7EB] pt-2 font-[Arial,Helvetica,sans-serif] text-xs font-normal text-[#A6A6A6]">{tableTab === "plus" ? "VIP+ masalar" : t("bottle.roomList")}</p>
                     {!rooms ? <p className="py-2 text-center text-xs text-[#6B7280]">{t("bottle.songLoading")}</p> : null}
                     <ul>
