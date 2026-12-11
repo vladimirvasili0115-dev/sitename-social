@@ -1809,6 +1809,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (music === 0) ytCall("mute");
   }, [music, musicOut, touched, ytCall, queued]);
   useEffect(pushMusic, [pushMusic, video]);
+  // No subtitles over the song video: some viewers have captions on in their YouTube settings, and the captions module loads a moment after playback starts.
+  useEffect(() => {
+    if (!video) return undefined;
+    const off = () => { ytCall("unloadModule", ["captions"]); ytCall("unloadModule", ["cc"]); };
+    const timers = [1500, 4000, 9000].map((ms) => window.setTimeout(off, ms));
+    return () => timers.forEach((timer) => window.clearTimeout(timer));
+  }, [video, ytCall]);
   useEffect(() => {
     if (typeof navigator !== "undefined" && (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive) setTouched(true);
     const wake = () => {
@@ -1822,7 +1829,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     return () => { window.removeEventListener("pointerdown", wake); window.removeEventListener("keydown", wake); };
   }, []);
   const startAt = useMemo(() => Math.floor(songNow()), [video]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ytSrc = (id: string) => `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&iv_load_policy=3&enablejsapi=1&origin=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}${startAt > 2 ? `&start=${startAt}` : ""}${startMuted ? "&mute=1" : ""}${musicLocked ? "&controls=0&disablekb=1" : ""}`;
+  const ytSrc = (id: string) => `https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}${startAt > 2 ? `&start=${startAt}` : ""}${startMuted ? "&mute=1" : ""}${musicLocked ? "&controls=0&disablekb=1" : ""}`;
   // Ordinary tables: a song that got paused (a tap on the video, the phone) plays on from where it is for everybody.
   useEffect(() => {
     if (!musicLocked || !track || !touched || tune.playing) return;
