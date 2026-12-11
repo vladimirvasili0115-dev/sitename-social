@@ -169,6 +169,7 @@ button { cursor: pointer; }
 @keyframes vipgift-sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
 @keyframes vipgift-shake { 0%, 60%, 100% { transform: rotate(0) scale(1); } 10% { transform: rotate(-12deg) scale(1.08); } 20% { transform: rotate(12deg) scale(1.08); } 30% { transform: rotate(-8deg) scale(1.05); } 40% { transform: rotate(8deg) scale(1.05); } }
 @keyframes vipgift-lid { 0%, 60%, 100% { transform: translateY(0); } 15%, 35% { transform: translateY(-6px) rotate(-3deg); } }
+@keyframes vipwheel-lamp { 0% { opacity: 1; } 50% { opacity: 0.35; } }
 @keyframes vipgift-glow { 0%, 100% { opacity: 0.4; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.1); } }
 @keyframes vipgift-twinkle { 0%, 100% { opacity: 0; transform: scale(0.5); } 50% { opacity: 1; transform: scale(1.2); } }
 @keyframes balance-pulse {
