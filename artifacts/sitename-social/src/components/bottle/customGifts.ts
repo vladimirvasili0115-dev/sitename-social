@@ -25,7 +25,7 @@ export const onPhoto = (name: string) => original.get(name)?.point === "a";
 export const customPrice = (name: string) => (drinkNames.test(name) ? 2 : prices.find(([test]) => test.test(name))?.[1] ?? original.get(name)?.price ?? 2);
 export const customPlace = (name: string): Place =>
   /^(ears|horns)/.test(name) ? "ears"
-    : /^(prankcake_\w+2|tomato[23])$/.test(name) ? "face"
+    : /^(prankcake_\w+2|tomato[23]|snowball[2-6])$/.test(name) ? "face"
     : name === "magichat" || name === "pirateparrot" || name === "pirateswords" ? "body" // the pirate swords stand on the bottom-right corner too // the pirate parrot stands on the bottom-right corner (its name has "pirat" in it, which would put it on the head) // the rabbit-in-a-hat gift stands on the bottom-right corner, not on the head
     : name === "leatherzipmask" ? "head" // the leather zip mask sits on the top-left corner like the hats
     : /(cap|crown|hat|cylinder|cowboy|napoleon|musketeer|nurse|clown|bezkoz|indianhat|carnivalmask|horsehead|knight|bow|pharaoh|pilotka|pirat|rasta|sombrero|sparta|sultan|ushanka|viking|glasses)/.test(name) || original.get(name)?.point === "h" ? "head"
@@ -50,7 +50,7 @@ export function customGiftNames(files: Set<string>) {
   return unique.filter(isListed).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
 }
 // Pictures that are only shown after landing (a thrown cake or tomato splats on the face), not sold on their own.
-const hidden = /^(prankcake_\w+2|tomato[23]|slug_[23]|zucchini|salute\d)$/;
+const hidden = /^(prankcake_\w+2|tomato[23]|snowball[2-6]|slug_[23]|zucchini|salute\d)$/;
 // What lands on the photo when this gift arrives.
 // One tile in the list stands for a whole family; on landing one of them is picked (a rose or jasmine more often).
 export const giftGroups: Record<string, string[]> = {
@@ -105,6 +105,7 @@ export function landedName(name: string, rand: () => number = Math.random) {
   }
   if (/^prankcake_\w+1$/.test(name)) return name.replace(/1$/, "2");
   if (name === "tomato1") return Math.random() < 0.5 ? "tomato2" : "tomato3";
+  if (name === "snowball1") return `snowball${2 + Math.floor(rand() * 5)}`; // a snowball flies whole and leaves one of 5 snow splats
   return name;
 }
 export const isListed = (name: string) => !hidden.test(name) && !grouped.has(name);

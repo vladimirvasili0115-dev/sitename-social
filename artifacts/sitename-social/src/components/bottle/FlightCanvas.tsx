@@ -7,6 +7,7 @@ import { useEffect, useRef, type MutableRefObject } from "react";
 export type CanvasFlight = {
   key: number; url: string; from: number; to: number; t0: number; ms: number;
   tx: number; ty: number; base: number; end: number; rot: number; spin: boolean; fixed?: boolean; steady?: boolean;
+  snow?: boolean; // a snowball: flies in an arc with a shadow on the table and bursts into snow when it hits
 };
 export type FlightGeometry = {
   seats: readonly (readonly [number, number])[]; cx: number; cy: number; staged: boolean; turn: number | null; target: number | null;
@@ -33,6 +34,10 @@ function scaleAt(p: number, end: number) {
   if (p < 0.85) return 1.2;
   return 1.2 + (end - 1.2) * inOut((p - 0.85) / 0.15);
 }
+
+// Snowball hit: a white flash and snow crumbs flying out and falling (drawn for BURST_MS after the ball lands).
+const BURST_MS = 650;
+type Burst = { x: number; y: number; t0: number; r: number; crumbs: [number, number, number][] };
 
 const images = new Map<string, HTMLImageElement>();
 function picture(url: string) {
@@ -67,16 +72,33 @@ export function FlightCanvas({ flights, geometry }: { flights: MutableRefObject<
       return [(seat[0] / 100) * w, (seat[1] / 100) * h] as const;
     };
     let dirty = false;
+    const bursts: Burst[] = [];
+    const burstDone = new Set<number>();
+    const drawBurst = (b: Burst, now: number) => {
+      const t = (now - b.t0) / BURST_MS;
+      const flash = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r * (0.6 + 1.1 * t));
+      flash.addColorStop(0, `rgba(255,255,255,${0.95 * (1 - t)})`);
+      flash.addColorStop(0.5, `rgba(235,245,255,${0.6 * (1 - t)})`);
+      flash.addColorStop(1, "rgba(219,234,254,0)");
+      ctx.fillStyle = flash;
+      ctx.beginPath(); ctx.arc(b.x, b.y, b.r * (0.6 + 1.1 * t), 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = `rgba(255,255,255,${1 - t})`;
+      for (const [angle, reach, size] of b.crumbs) {
+        const d = b.r * reach * (1 - (1 - t) ** 2);
+        ctx.beginPath(); ctx.arc(b.x + Math.cos(angle) * d, b.y + Math.sin(angle) * d + b.r * 0.5 * t * t, size * (1 - 0.5 * t), 0, Math.PI * 2); ctx.fill();
+      }
+    };
     const frame = () => {
       raf = requestAnimationFrame(frame);
       const list = flights.current;
-      if (!list.length && !dirty) return; // nothing in the air: no work at all
+      const now = performance.now();
+      while (bursts.length && now - bursts[0].t0 > BURST_MS) bursts.shift();
+      if (!list.length && !bursts.length && !dirty) return; // nothing in the air: no work at all
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, node.width, node.height);
-      dirty = list.length > 0;
-      if (!list.length) return;
+      dirty = list.length > 0 || bursts.length > 0;
+      if (!list.length && !bursts.length) return;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const now = performance.now();
       const unit = Math.min(w, h) / 100;
       for (const item of list) {
         const raw = Math.min(1, Math.max(0, (now - item.t0) / item.ms));
@@ -84,19 +106,36 @@ export function FlightCanvas({ flights, geometry }: { flights: MutableRefObject<
         const [sx, sy] = seatAt(item.from);
         const [rx, ry] = seatAt(item.to);
         const ex = rx + item.tx * unit, ey = ry + item.ty * unit;
-        const x = sx + (ex - sx) * p, y = sy + (ey - sy) * p;
-        const size = item.base * unit * (item.steady ? 1 : scaleAt(raw, item.end)); // corner gifts: one size the whole way
+        const x = sx + (ex - sx) * p;
+        let y = sy + (ey - sy) * p;
+        let size = item.base * unit * (item.steady ? 1 : scaleAt(raw, item.end)); // corner gifts: one size the whole way
+        if (item.snow) {
+          // Thrown by hand: it rises and falls (higher on a long throw), looks bigger when high (closer to the eye), and its shadow runs over the table.
+          const lift = Math.min(28 * unit, Math.hypot(ex - sx, ey - sy) * 0.3) * 4 * p * (1 - p);
+          const ground = y;
+          y -= lift;
+          size = item.base * unit * (0.75 + 0.55 * Math.sin(Math.PI * p) + (item.end - 0.75) * p * p);
+          const shadow = item.base * unit * (0.55 - 0.25 * Math.sin(Math.PI * p));
+          ctx.fillStyle = `rgba(0,0,0,${0.32 - 0.18 * Math.sin(Math.PI * p)})`;
+          ctx.beginPath(); ctx.ellipse(x, ground + size * 0.35, shadow, shadow * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+          if (raw >= 0.97 && !burstDone.has(item.key)) {
+            burstDone.add(item.key);
+            if (burstDone.size > 500) burstDone.clear();
+            bursts.push({ x: ex, y: ey, t0: now, r: item.base * unit * 0.9, crumbs: Array.from({ length: 12 }, (_, i) => [(i / 12) * Math.PI * 2 + Math.random() * 0.4, 0.8 + Math.random() * 0.7, 1.2 + Math.random() * 2.2]) });
+          }
+        }
         const img = picture(item.url);
         if (!img.complete || !img.naturalWidth) continue;
         const ratio = img.naturalWidth / img.naturalHeight;
         const dw = ratio >= 1 ? size : size * ratio, dh = ratio >= 1 ? size / ratio : size;
-        const angle = ((item.spin ? 360 * raw : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
+        const angle = ((item.spin ? (item.snow ? 720 : 360) * raw : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
         ctx.save();
         ctx.translate(x, y);
         if (angle) ctx.rotate(angle);
         ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh);
         ctx.restore();
       }
+      for (const b of bursts) drawBurst(b, now);
     };
     raf = requestAnimationFrame(frame);
     return () => { cancelAnimationFrame(raf); watch.disconnect(); };

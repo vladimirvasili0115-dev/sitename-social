@@ -151,7 +151,7 @@ const GIFT_SHOP_RANK: Record<string, number> = Object.fromEntries(["c:crown1", "
 // Gifts that are pinned to the front of the gift list, in this order (after the +1000 heart and the video and music tiles).
 const GIFT_PINNED_RANK = new Map<string, number>([
   "c:crown1", "c:crown2", "c:crown3", "c:crown4", "c:flower1", "c:valentine2", "c:air_kiss1", "c:gem1",
-  "c:strawberry1", "c:tomato1", "c:frog", "c:bear4", "c:bear1", "c:bear6", "c:bear7", "c:bouquet",
+  "c:strawberry1", "c:tomato1", "c:snowball1", "c:frog", "c:bear4", "c:bear1", "c:bear6", "c:bear7", "c:bouquet",
   "c:cactus", "c:icecream", "c:milk", "c:vodka", "c:coffee", "c:beer", "c:teddybear", "c:cowboy",
   "c:ushanka", "c:romcola", "c:clown", "c:mineralka", "c:weddingring2", "c:cappy", "c:b52", "c:rasta",
   "c:nipple1", "c:voodoo", "c:colander", "c:viplegbox", "c:vipkalash2", "c:vipcock", "c:iloveyou", "c:loveis1",
@@ -196,13 +196,13 @@ const GIFT_LAST = new Map<string, number>(["c:pants2", "c:bra1", "c:furhandcuffs
 // Caps and hats sit on the top-left or the top-right corner of the photo, tilted towards it.
 const HAT_SPOT = /^(\w*cap|cappy|cowboy|cylinderw?|indianhat|napoleon|musketeer|nurse|bezkoz|monomachhat|noteshat\w|partyhat\d|clown|carnivalmask\d|horseheadhat2|baseballa\w|leathermousehat|leathercathat|leatherzipmask)$/;
 // These spin a full turn on the way; kisses and gems fly a little smaller.
-const SPIN_FLIGHT = /^c:(bear\d+|labubu1|wholeegg)$/;
+const SPIN_FLIGHT = /^c:(bear\d+|labubu1|wholeegg|snowball1)$/;
 // Gifts that sound like another gift (the yellow SUV has the engine sound of the Bugatti).
 const SOUND_LIKE: Record<string, string> = { "c:hummer": "c:bugatti", "c:furhandcuffs": "c:handcuffs" };
 const SMALL_FLIGHT = new Set(["c:air_kiss1", "c:gem1"]);
 const SCATTER = new Set(["c:wholeegg"]);
 // These gifts fly as the whole picture (egg, tomato) and only break when they reach the photo.
-const WHOLE_FLIGHT = new Set(["c:wholeegg", "c:tomato1", "c:prankcake_blue1", "c:prankcake_choko1", "c:prankcake_yellow1"]);
+const WHOLE_FLIGHT = new Set(["c:wholeegg", "c:tomato1", "c:snowball1", "c:prankcake_blue1", "c:prankcake_choko1", "c:prankcake_yellow1"]);
 const SMALL_CORNER = /^(b52|drink[a-z]{2})$/; // the B-52 shot and the country glasses (drinkam, drinkaz ...) stood far too big on the photo: two thirds of the usual corner size
 // The visible part of a gift picture as fractions of its square box on the photo (the picture is centred, or pinned bottom-right for corner gifts).
 // Gifts whose picture is not in giftBounds.ts yet: [left, top, right, bottom, file width, file height] of the visible part.
@@ -2996,7 +2996,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   useEffect(() => {
     canvasFlights.current = flying.flatMap((item) => {
       const url = flightUrl(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift);
-      return url ? [{ key: item.key, url, from: item.from, to: item.to, t0: item.t0 ?? performance.now(), ms: item.ms, tx: item.tx, ty: item.ty, base: item.base, end: item.end, rot: item.rot ?? 0, fixed: item.fixed, spin: SPIN_FLIGHT.test(item.gift), steady: item.steady }] : [];
+      return url ? [{ key: item.key, url, from: item.from, to: item.to, t0: item.t0 ?? performance.now(), ms: item.ms, tx: item.tx, ty: item.ty, base: item.base, end: item.end, rot: item.rot ?? 0, fixed: item.fixed, spin: SPIN_FLIGHT.test(item.gift), steady: item.steady, snow: item.gift === "c:snowball1" }] : [];
     });
   }, [flying, art]); // eslint-disable-line react-hooks/exhaustive-deps
   // Realtime: every gift is also announced on the table's live channel at once, so everybody at the table sees it fly
