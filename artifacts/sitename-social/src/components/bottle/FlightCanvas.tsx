@@ -106,18 +106,22 @@ export function FlightCanvas({ flights, geometry }: { flights: MutableRefObject<
         const [sx, sy] = seatAt(item.from);
         const [rx, ry] = seatAt(item.to);
         const ex = rx + item.tx * unit, ey = ry + item.ty * unit;
-        const x = sx + (ex - sx) * p;
+        let x = sx + (ex - sx) * p;
         let y = sy + (ey - sy) * p;
         let size = item.base * unit * (item.steady ? 1 : scaleAt(raw, item.end)); // corner gifts: one size the whole way
         if (item.snow) {
-          // Thrown by hand: it rises and falls (higher on a long throw), looks bigger when high (closer to the eye), and its shadow runs over the table.
-          const lift = Math.min(28 * unit, Math.hypot(ex - sx, ey - sy) * 0.3) * 4 * p * (1 - p);
-          const ground = y;
-          y -= lift;
-          size = item.base * unit * (0.75 + 0.55 * Math.sin(Math.PI * p) + (item.end - 0.75) * p * p);
-          const shadow = item.base * unit * (0.55 - 0.25 * Math.sin(Math.PI * p));
-          ctx.fillStyle = `rgba(0,0,0,${0.32 - 0.18 * Math.sin(Math.PI * p)})`;
-          ctx.beginPath(); ctx.ellipse(x, ground + size * 0.35, shadow, shadow * 0.32, 0, 0, Math.PI * 2); ctx.fill();
+          // Thrown by hand: it first goes up from the thrower, then bends over and comes down onto the target from above and the side
+          // (a curve through a point straight above the thrower, a little higher than both). It looks bigger when high and its shadow follows it.
+          const lift = Math.max(6 * unit, Math.hypot(ex - sx, ey - sy) * 0.22);
+          const cx = sx, cy = Math.min(sy, ey) - lift;
+          const q = 1 - p;
+          x = q * q * sx + 2 * q * p * cx + p * p * ex;
+          y = q * q * sy + 2 * q * p * cy + p * p * ey;
+          const high = Math.sin(Math.PI * p);
+          size = item.base * unit * (0.75 + 0.55 * high + (item.end - 0.75) * p * p);
+          const shadow = item.base * unit * (0.5 - 0.2 * high);
+          ctx.fillStyle = `rgba(0,0,0,${0.3 - 0.16 * high})`;
+          ctx.beginPath(); ctx.ellipse(x + size * 0.1, y + size * (0.45 + 0.5 * high), shadow, shadow * 0.32, 0, 0, Math.PI * 2); ctx.fill();
           if (raw >= 0.97 && !burstDone.has(item.key)) {
             burstDone.add(item.key);
             if (burstDone.size > 500) burstDone.clear();
