@@ -98,6 +98,14 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
       const flightLayer = new PIXI.Container();
       const fxLayer = new PIXI.Container();
       app.stage.addChild(seatLayer, flightLayer, fxLayer);
+      // Snowball (gift c:snowball1): its shadow under the flying balls, and the white flash with snow crumbs where it hits.
+      const snowShadows = new PIXI.Graphics();
+      flightLayer.addChild(snowShadows);
+      const snowHits = new PIXI.Graphics();
+      fxLayer.addChild(snowHits);
+      const SNOW_BURST_MS = 650;
+      const snowBursts: { x: number; y: number; t0: number; r: number; crumbs: [number, number, number][] }[] = [];
+      const snowDone = new Set<number>();
 
       // Pictures: loaded once as <img>, turned into textures when ready (an animated webp shows its first frame, like the canvas version).
       const textures = new Map<string, import("pixi.js").Texture | null>();
@@ -179,6 +187,9 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
       const drawFlights = (now: number, unit: number) => {
         const list = flights.current;
         const seen = new Set<number>();
+        snowShadows.clear();
+        snowHits.clear();
+        while (snowBursts.length && now - snowBursts[0].t0 > SNOW_BURST_MS) snowBursts.shift();
         for (const item of list) {
           const tex = texture(item.url);
           if (!tex) continue;
@@ -187,18 +198,47 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
           const [sx, sy] = seatAt(item.from, unit);
           const [rx, ry] = seatAt(item.to, unit);
           const ex = rx + item.tx * unit, ey = ry + item.ty * unit;
-          const size = item.base * unit * (item.steady ? 1 : scaleAt(raw, item.end)); // corner gifts: one size the whole way
+          let size = item.base * unit * (item.steady ? 1 : scaleAt(raw, item.end)); // corner gifts: one size the whole way
+          let x = sx + (ex - sx) * p, y = sy + (ey - sy) * p;
+          if (item.snow) {
+            // Thrown by hand: it first goes up from the thrower, then bends over and comes down onto the target from above and the side
+            // (a curve through a point straight above the thrower, a little higher than both). Bigger when high, its shadow follows it.
+            const lift = Math.max(6 * unit, Math.hypot(ex - sx, ey - sy) * 0.22);
+            const cx = sx, cy = Math.min(sy, ey) - lift;
+            const q = 1 - p;
+            x = q * q * sx + 2 * q * p * cx + p * p * ex;
+            y = q * q * sy + 2 * q * p * cy + p * p * ey;
+            const high = Math.sin(Math.PI * p);
+            size = item.base * unit * (0.75 + 0.55 * high + (item.end - 0.75) * p * p);
+            const shadow = item.base * unit * (0.5 - 0.2 * high);
+            snowShadows.ellipse(x + size * 0.1, y + size * (0.45 + 0.5 * high), shadow, shadow * 0.32).fill({ color: 0x000000, alpha: 0.3 - 0.16 * high });
+            if (raw >= 0.97 && !snowDone.has(item.key)) {
+              snowDone.add(item.key);
+              if (snowDone.size > 500) snowDone.clear();
+              snowBursts.push({ x: ex, y: ey, t0: now, r: item.base * unit * 0.9, crumbs: Array.from({ length: 12 }, (_, i) => [(i / 12) * Math.PI * 2 + Math.random() * 0.4, 0.8 + Math.random() * 0.7, 1.2 + Math.random() * 2.2] as [number, number, number]) });
+            }
+          }
           const ratio = tex.width / tex.height;
           const dw = ratio >= 1 ? size : size * ratio, dh = ratio >= 1 ? size / ratio : size;
           const s = sprite(flightSprites as Map<string | number, import("pixi.js").Sprite>, item.key, flightLayer, tex);
           seen.add(item.key);
           s.anchor.set(0.5);
-          s.position.set(sx + (ex - sx) * p, sy + (ey - sy) * p);
+          s.position.set(x, y);
           s.width = dw; s.height = dh;
-          s.rotation = ((item.spin ? 360 * raw : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
+          s.rotation = ((item.spin ? (item.snow ? 720 : 360) * raw : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
         }
         sweep(flightSprites as Map<string | number, import("pixi.js").Sprite>, seen);
-        return list.length > 0;
+        for (const b of snowBursts) {
+          const t = (now - b.t0) / SNOW_BURST_MS;
+          const r = b.r * (0.6 + 1.1 * t);
+          snowHits.circle(b.x, b.y, r).fill({ color: 0xEAF4FF, alpha: 0.45 * (1 - t) });
+          snowHits.circle(b.x, b.y, r * 0.55).fill({ color: 0xFFFFFF, alpha: 0.8 * (1 - t) });
+          for (const [angle, reach, size] of b.crumbs) {
+            const d = b.r * reach * (1 - (1 - t) ** 2);
+            snowHits.circle(b.x + Math.cos(angle) * d, b.y + Math.sin(angle) * d + b.r * 0.5 * t * t, size * (1 - 0.5 * t)).fill({ color: 0xFFFFFF, alpha: 1 - t });
+          }
+        }
+        return list.length > 0 || snowBursts.length > 0;
       };
 
       // Returns true while the gifts on the photos still move (so the next frame must be drawn too).
