@@ -206,9 +206,11 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
             // (a curve through a point straight above the thrower, a little higher than both). Bigger when high, its shadow follows it.
             const lift = Math.max(6 * unit, Math.hypot(ex - sx, ey - sy) * 0.22);
             const cx = sx, cy = Math.min(sy, ey) - lift;
-            const q = 1 - p;
-            x = q * q * sx + 2 * q * p * cx + p * p * ex;
-            y = q * q * sy + 2 * q * p * cy + p * p * ey;
+            // Along the curve faster at the start (the ball leaves the photo at once, no hanging over it), still moving when it lands.
+            const u = p + 0.6 * p * (1 - p);
+            const q = 1 - u;
+            x = q * q * sx + 2 * q * u * cx + u * u * ex;
+            y = q * q * sy + 2 * q * u * cy + u * u * ey;
             const high = Math.sin(Math.PI * p);
             size = item.base * unit * (0.75 + 0.55 * high + (item.end - 0.75) * p * p);
             const shadow = item.base * unit * (0.5 - 0.2 * high);
