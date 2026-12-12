@@ -55,21 +55,33 @@ export function EnigmaEffect({ label }: { label: string }) {
   );
 }
 
-// "Daisy rain" entrance effect: real daisy pictures (flower7) fall onto the lower part of the photo, settle there, then fade. About 4 s, like Enigma.
-const DAISY_FLOWERS = Array.from({ length: 16 }, (_, i) => ({
-  x: 8 + ((i * 37) % 80),
-  yr: 56 + ((i * 11) % 30),
-  y0: -34 - ((i * 17) % 34),
-  size: 20 + ((i * 7) % 12),
-  spin: ((i % 2) ? 1 : -1) * (150 + ((i * 40) % 220)),
-  delay: ((i * 0.12) % 1.5).toFixed(2),
-}));
+// "Daisy rain" entrance effect: real daisy pictures (flower7) fall abundantly over the photo, piling in the lower part and spilling symmetrically past the left and right edges, then fade. About 4 s, like Enigma.
+const DAISY_FLOWERS = (() => {
+  const out: { x: number; yr: number; y0: number; size: number; spin: number; delay: string }[] = [];
+  let i = 0;
+  const col = (center: number) => {
+    for (let r = 0; r < 6; r++) {
+      const size = 17 + ((i * 7) % 10);
+      out.push({
+        x: center - size / 2,            // left edge, so the flower is centred on "center" (overflow is equal on both sides)
+        yr: 36 + r * 8 + ((i * 5) % 4),  // rest height: fills from upper-middle down, bottom stays inside
+        y0: -34 - ((i * 19) % 44),
+        size,
+        spin: (i % 2 ? 1 : -1) * (150 + ((i * 40) % 210)),
+        delay: ((i * 0.08) % 1.7).toFixed(2),
+      });
+      i++;
+    }
+  };
+  for (const d of [52, 38, 24, 10]) { col(50 - d); col(50 + d); }  // symmetric columns; the outer ones spill past the frame
+  return out;
+})();
 export function DaisyEffect() {
   const [over, setOver] = useState(false);
   useEffect(() => { const timer = window.setTimeout(() => setOver(true), 4200); return () => window.clearTimeout(timer); }, []);
   if (over) return null;
   return (
-    <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[8] overflow-hidden rounded-[14%] animate-[daisy-clear_4.2s_linear_forwards] motion-reduce:hidden">
+    <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-[8] overflow-visible animate-[daisy-clear_4.2s_linear_forwards] motion-reduce:hidden">
       {DAISY_FLOWERS.map((fl, i) => (
         <img key={i} src="/custom/gifts/flower7.webp" alt="" draggable={false}
           className="absolute opacity-0 drop-shadow-[0_0.3cqmin_0.4cqmin_rgba(0,0,0,0.3)] motion-reduce:hidden"

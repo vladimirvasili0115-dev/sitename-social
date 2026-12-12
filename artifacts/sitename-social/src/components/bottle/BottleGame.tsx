@@ -866,7 +866,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const playEntrance = (ids: string[]) => {
     if (!online) return;
     for (const id of ids) {
-      if (!/^[0-9a-f-]{36}$/i.test(id)) continue;
+      // My own seat has the id "me" (not a uuid); for the effect lookup I use my real auth id, but the seat key stays "me" so it renders on my own photo.
+      const uid = id === "me" ? net?.me : id;
+      if (!uid || !/^[0-9a-f-]{36}$/i.test(uid)) continue;
       const known = fxCache.current[id];
       // The entrance effect plays once per arrival (not again within 30 s when the seats are shuffled) and is removed from the seat when it is over, so a dark layer never stays on a photo.
       const show = (effect: string | null) => {
@@ -882,7 +884,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         }, 1900);
       };
       if (known && Date.now() - known.at < 60000) { show(known.effect); continue; }
-      void bottleEffectOf(id).then((effect) => { fxCache.current[id] = { effect: effect ?? null, at: Date.now() }; show(effect ?? null); });
+      void bottleEffectOf(uid).then((effect) => { fxCache.current[id] = { effect: effect ?? null, at: Date.now() }; show(effect ?? null); });
     }
   };
   const previewEffect = (fx: string) => {
