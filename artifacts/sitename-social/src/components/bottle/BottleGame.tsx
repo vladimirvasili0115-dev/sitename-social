@@ -52,7 +52,7 @@ import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp,
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
-import { BonusMarket, EnigmaEffect, arrivalLabel, marketLabel } from "./BonusMarket";
+import { BonusMarket, EnigmaEffect, DaisyEffect, arrivalLabel, marketLabel } from "./BonusMarket";
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
 
 type Player = { id: string; name: string; age: number; female: boolean; avatar: string; me?: boolean; empty?: boolean; zodiac?: number | null };
@@ -860,7 +860,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // When I come in myself, only my own photo does it; the people already there do not all pop again.
   const [arrivals, setArrivals] = useState<Record<string, number>>({});
   // Bonus market effect: when somebody sits down, everybody at the table asks the database whether they own the Enigma effect, and plays it over their photo.
-  const [seatFx, setSeatFx] = useState<Record<string, number>>({});
+  const [seatFx, setSeatFx] = useState<Record<string, { at: number; fx: string }>>({});
   const fxCache = useRef<Record<string, { effect: string | null; at: number }>>({});
   const fxPlayed = useRef<Record<string, number>>({});
   const playEntrance = (ids: string[]) => {
@@ -870,24 +870,25 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       const known = fxCache.current[id];
       // The entrance effect plays once per arrival (not again within 30 s when the seats are shuffled) and is removed from the seat when it is over, so a dark layer never stays on a photo.
       const show = (effect: string | null) => {
-        if (effect !== "enigma") return;
+        if (effect !== "enigma" && effect !== "daisy") return;
+        const fx = effect;
         const now = Date.now();
         if (now - (fxPlayed.current[id] ?? 0) < 30000) return;
         fxPlayed.current[id] = now;
         window.setTimeout(() => {
           const at = Date.now();
-          setSeatFx((value) => ({ ...value, [id]: at }));
-          window.setTimeout(() => setSeatFx((value) => { if (value[id] !== at) return value; const rest = { ...value }; delete rest[id]; return rest; }), 4200);
+          setSeatFx((value) => ({ ...value, [id]: { at, fx } }));
+          window.setTimeout(() => setSeatFx((value) => { if (value[id]?.at !== at) return value; const rest = { ...value }; delete rest[id]; return rest; }), 4200);
         }, 1900);
       };
       if (known && Date.now() - known.at < 60000) { show(known.effect); continue; }
       void bottleEffectOf(id).then((effect) => { fxCache.current[id] = { effect: effect ?? null, at: Date.now() }; show(effect ?? null); });
     }
   };
-  const previewEnigma = () => {
+  const previewEffect = (fx: string) => {
     const me = players.find((player) => player.me && !player.empty);
     setPanel(null);
-    if (me) window.setTimeout(() => setSeatFx((value) => ({ ...value, [me.id]: Date.now() })), 400);
+    if (me) window.setTimeout(() => setSeatFx((value) => ({ ...value, [me.id]: { at: Date.now(), fx } })), 400);
   };
   const seatMemory = useRef<{ table: unknown; ids: Set<string> } | null>(null);
   useEffect(() => {
@@ -3788,14 +3789,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const arrivedAt = arrivals[player.id] ?? 0;
           // Test (owner, moderators): no arrival animation and no white ring when a player sits down or changes seat / table.
           const arriving = !oldLook && arrivedAt > 0 && Date.now() - arrivedAt < 1800;
-          const fxAt = seatFx[player.id] ?? 0;
+          const fxAt = seatFx[player.id]?.at ?? 0;
+          const fxKind = seatFx[player.id]?.fx;
           return (
             <div key={player.id} className={cn("absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatW, seatJumped(player.id, index) ? "duration-0" : " duration-[1100ms] ease-in-out motion-reduce:duration-0", staged && active ? "z-30" : index === turn && "z-10", fxAt > 0 && Date.now() - fxAt < 4200 && "z-40")} style={staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` }}>
               <button type="button" onClick={(event) => { event.stopPropagation(); if (dedicate) { if (!player.me) setChosen((list) => (list.includes(player.id) ? list.filter((id) => id !== player.id) : [...list, player.id])); return; } setGiftNote(null); setCardNote(null); setFlagMenu(false); setSignOpen(false); if (player.me) { if (Date.now() - meTap.current > 15000 || picked !== index) { meTap.current = Date.now(); setFrameNote(null); pullProgress.current(); setCard(false); setPicked(index); return; } meTap.current = 0; setCard(true); setPicked(index); return; } setCard(picked === index); setPicked(index); }} aria-label={`${player.name}, ${player.age}`} data-seat={player.id} className={cn("group relative isolate block aspect-square w-full rounded-[14%] bg-surface-2 shadow-[0_4px_10px_rgba(0,0,0,0.4)]", phase === "spinning" && index === turn && "motion-safe:animate-[seat-wobble_0.4s_ease-out]", tour === 3 && !player.me && !player.empty && "ring-4 ring-[#FFD84D] motion-safe:animate-pulse", !player.empty && isAdminPlayer(player) && "shadow-[0_0_0_0.6cqmin_#F5B400,0_0_14px_4px_rgba(245,180,0,0.65)]", active && !oldLook ? "ring-4 ring-white" : picked === index ? "ring-4 ring-[#8CC63F]" : "")}>
                 {/* own photo: the same white outline on a dark veil as the gift on the others (no 😊 bubble any more) */}
                 <img key={arrivedAt || "photo"} data-photo="" src={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} alt="" className={cn("h-full w-full rounded-[14%] object-cover", arriving && "animate-[seat-arrive_0.8s_ease-out] motion-reduce:animate-none")} />
                 {arriving ? <span key={`ring-${arrivedAt}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6] rounded-[14%] animate-[seat-ring_1.1s_ease-out_forwards] motion-reduce:hidden" /> : null}
-                {fxAt > 0 ? <EnigmaEffect key={fxAt} label={arrivalLabel(locale, player.name)} /> : null}
+                {fxAt > 0 ? (fxKind === "daisy" ? <DaisyEffect key={fxAt} /> : <EnigmaEffect key={fxAt} label={arrivalLabel(locale, player.name)} />) : null}
                 {frameOf(player) ? <FrameArt id={frameOf(player)} className={cn("pointer-events-none absolute z-[1]", frameOf(player) >= FIRST_ORIGINAL ? "-inset-[17%] h-[134%] w-[134%]" : "-inset-[9%] h-[118%] w-[118%]")} /> : null}
                 {seatGes[player.me ? "me" : player.id] ? <img key={seatGes[player.me ? "me" : player.id].key} src={`/custom/anim/ges_${seatGes[player.me ? "me" : player.id].id}.webp`} alt="" className="pointer-events-none absolute inset-[12%] z-[4] h-[76%] w-[76%] max-w-none animate-[bottle-pop_0.25s_ease-out] object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]" /> : null}
                 {dedicate ? null : <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[14%] bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">{player.me ? <DramaIcon className="h-[38%] w-[38%] text-white" strokeWidth={1.6} /> : <GiftIcon className="h-[38%] w-[38%] text-white" strokeWidth={1.6} />}</span>}
@@ -4555,7 +4557,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   {payNote ? <p role="status" className="mt-2 rounded-lg bg-[#EDE9FE] p-2 text-center text-xs font-semibold text-[#5B21B6]">{t("bottle.paySoon")}</p> : null}
                 </div>
               ) : panel === "market" ? (
-                <BonusMarket locale={locale} online={online} hearts={hearts} onHearts={(value) => { heartsRef.current = value; setHearts(value); }} onPreview={previewEnigma} />
+                <BonusMarket locale={locale} online={online} hearts={hearts} onHearts={(value) => { heartsRef.current = value; setHearts(value); }} onPreview={previewEffect} />
               ) : panel === "bottles" ? (
                 <div>
                   <ul className="grid max-h-[62cqmin] grid-cols-5 gap-1.5 overflow-y-auto p-0.5">
