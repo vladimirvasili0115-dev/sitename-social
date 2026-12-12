@@ -145,11 +145,13 @@ export const bottlePassBuy = () => call<{ hearts?: number; error?: string }>("bo
 export const bottlePassChest = () => call<{ hearts?: number; prize?: number; error?: string }>("bottle_pass_chest");
 
 // Bonus market: crystals are bought with hearts, an effect (a week) with crystals; others ask who has one when somebody sits down.
-export type BottleFxInfo = { crystals: number; rate: number; effects: { effect: string; expires_at: string }[] };
+export type BottleFxInfo = { crystals: number; rate: number; effects: { effect: string; expires_at: string; chosen?: boolean }[] };
 export const bottleEffectsInfo = () => call<BottleFxInfo>("bottle_effects_info");
 export const bottleExchange = (crystals: number) => call<{ hearts?: number; crystals?: number; error?: "bad" | "hearts" }>("bottle_exchange", { p_crystals: crystals });
 export const bottleBuyEffect = (effect: string) => call<{ crystals?: number; expires_at?: string; error?: "bad" | "crystals" }>("bottle_buy_effect", { p_effect: effect });
 export const bottleEffectOf = (user: string) => call<string | null>("bottle_effect_of", { p_user: user });
+// Bonus market: the player picks which of their owned effects plays on entrance.
+export const bottleSetEffect = (effect: string) => call<{ ok?: boolean; effect?: string; error?: "bad" | "none" }>("bottle_set_effect", { p_effect: effect });
 
 // YouTube searches are shared between all players through the database, so one search is paid from the daily YouTube limit once, not once per player.
 export type BottleYtTrack = { id: string; title: string; duration?: string };
