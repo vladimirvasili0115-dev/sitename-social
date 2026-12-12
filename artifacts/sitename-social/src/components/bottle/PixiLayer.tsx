@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type MutableRefObject } from "react";
 import type { CanvasFlight, FlightGeometry } from "./FlightCanvas";
+import { snowSpin } from "./FlightCanvas";
 import type { SeatGiftData } from "./SeatGiftCanvas";
 
 // Test (owner and moderators only for now): ONE PixiJS (WebGL) layer over the table paints the flying gifts, the gifts lying
@@ -225,7 +226,7 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
           s.anchor.set(0.5);
           s.position.set(x, y);
           s.width = dw; s.height = dh;
-          s.rotation = ((item.spin ? (item.snow ? 720 : 360) * raw : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
+          s.rotation = ((item.spin ? (item.snow ? 720 * snowSpin(now - item.t0, item.ms) : 360 * raw) : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
         }
         sweep(flightSprites as Map<string | number, import("pixi.js").Sprite>, seen);
         for (const b of snowBursts) {

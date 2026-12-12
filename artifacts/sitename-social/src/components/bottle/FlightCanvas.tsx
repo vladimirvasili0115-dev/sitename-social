@@ -9,6 +9,8 @@ export type CanvasFlight = {
   tx: number; ty: number; base: number; end: number; rot: number; spin: boolean; fixed?: boolean; steady?: boolean;
   snow?: boolean; // a snowball: flies in an arc with a shadow on the table and bursts into snow when it hits
 };
+// A snowball does not turn when it leaves the photo: it starts turning 1 s later and makes its turns by the landing.
+export const snowSpin = (elapsed: number, ms: number) => (ms > 1000 ? Math.min(1, Math.max(0, (elapsed - 1000) / (ms - 1000))) : 0);
 export type FlightGeometry = {
   seats: readonly (readonly [number, number])[]; cx: number; cy: number; staged: boolean; turn: number | null; target: number | null;
 };
@@ -132,7 +134,7 @@ export function FlightCanvas({ flights, geometry }: { flights: MutableRefObject<
         if (!img.complete || !img.naturalWidth) continue;
         const ratio = img.naturalWidth / img.naturalHeight;
         const dw = ratio >= 1 ? size : size * ratio, dh = ratio >= 1 ? size / ratio : size;
-        const angle = ((item.spin ? (item.snow ? 720 : 360) * raw : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
+        const angle = ((item.spin ? (item.snow ? 720 * snowSpin(now - item.t0, item.ms) : 360 * raw) : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
         ctx.save();
         ctx.translate(x, y);
         if (angle) ctx.rotate(angle);
