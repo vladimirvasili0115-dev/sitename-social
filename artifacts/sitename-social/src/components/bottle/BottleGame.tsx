@@ -150,8 +150,9 @@ const GIFT_SHOP_RANK: Record<string, number> = Object.fromEntries(["c:crown1", "
 
 // Gifts that are pinned to the front of the gift list, in this order (after the +1000 heart and the video and music tiles).
 const GIFT_PINNED_RANK = new Map<string, number>([
+  "c:snowball1", "c:snowglobe", "c:snowman", "c:winterhat", // winter gifts first (2 hearts each)
   "c:crown1", "c:crown2", "c:crown3", "c:crown4", "c:flower1", "c:valentine2", "c:air_kiss1", "c:gem1",
-  "c:strawberry1", "c:tomato1", "c:snowball1", "c:frog", "c:bear4", "c:bear1", "c:bear6", "c:bear7", "c:bouquet",
+  "c:strawberry1", "c:tomato1", "c:frog", "c:bear4", "c:bear1", "c:bear6", "c:bear7", "c:bouquet",
   "c:cactus", "c:icecream", "c:milk", "c:vodka", "c:coffee", "c:beer", "c:teddybear", "c:cowboy",
   "c:ushanka", "c:romcola", "c:clown", "c:mineralka", "c:weddingring2", "c:cappy", "c:b52", "c:rasta",
   "c:nipple1", "c:voodoo", "c:colander", "c:viplegbox", "c:vipkalash2", "c:vipcock", "c:iloveyou", "c:loveis1",
@@ -159,7 +160,7 @@ const GIFT_PINNED_RANK = new Map<string, number>([
   "c:horseheadhat2", "c:sheriffstar", "c:corgidog", "c:handcuffs", "c:makarov", "c:hammer", "c:poop", "c:pipe",
   "c:flamingo", "c:bed", "c:roseinglass", "c:bugatti", "c:labubu1", "c:redbull", "c:fairy", "c:flagaz",
   "c:eggplant", "c:labubu2", "c:labubu3", "c:peach", "c:pepper2", "c:pepper3", "c:polaroid1",
-].map((id, index) => [id, index - 500] as [string, number]));
+].map((id, index) => [id, index < 4 ? index - 2000 : index - 500] as [string, number])); // the 4 winter gifts come even before the video and music tiles
 const lockedGifts: [string, number, number][] = []; // no locked emoji gifts any more (the bow, flower, hat, moai, fan, eye, peacock, letter, rooster were removed)
 // Gifts that are worn on the head sit tilted on the top corner of the photo; everything else stands at the bottom.
 // Drinks pay the receiver +1 heart (the server does it); the receiver's photo shows a "+1" burst.
