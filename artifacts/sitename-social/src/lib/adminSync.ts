@@ -42,6 +42,9 @@ export async function fetchIsOwner(): Promise<boolean> {
 // One player's game state and grants (owner and moderators): hearts, VIP and TOP days, DJ score, chances, boosters.
 export type GameState = { plus_until?: string | null; hearts: number; kisses?: number; smiles?: number; dj: number; chances: number; vip_until: string | null; top_until: string | null; kiss_fire: number; refuse_slap: number };
 export type GameFlags = { vip: boolean; top: boolean; block?: boolean; ges?: boolean; price?: number; influence?: number; hearts?: number; kisses?: number; songs?: number; smiles?: number };
+export type FlaggedMsg = { id: string; sender_id: string; sender_name: string; handle: string; recipient_id: string; reason: string; body: string; at: string };
+export const adminFlaggedMessages = (days = 30) => call<FlaggedMsg[]>("admin_flagged_messages", { p_days: days });
+export const adminMessageUnflag = (id: string) => call<boolean>("admin_message_unflag", { p_id: id });
 export const gameFlags = (ids: string[]) => call<Record<string, GameFlags>>("admin_game_flags", { ids });
 export type StatKind = "songs" | "kisses" | "smiles" | "admire";
 export type StatFreeze = Record<string, Partial<Record<StatKind, boolean>>>;
