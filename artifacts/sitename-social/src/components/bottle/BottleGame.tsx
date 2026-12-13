@@ -492,6 +492,8 @@ function LeagueBadge({ league, className }: { league: number; className?: string
 }
 // IMPARATOR: this player shows a small yellow SUV after his name in every table chat (instead of the VIP+ owner crown on his own table) and after his name under his photo at the table. The mark follows his account id, so a changed name keeps it.
 const SPECIAL_MARK_USER = "015c0753-f296-4ff9-8483-f10ef997f1d2";
+// Visual only (no moderator rights): this account wears the MOD ribbon with a waving Georgian flag instead of the gem.
+const GE_MOD_USER = "aa0a5cbb-0288-4102-a0fd-db4f5083d54c";
 // The owner of a VIP+ table gets a small crown after the name in that table's chat: pink for girls, blue for boys.
 function TableOwnerMark({ female, title }: { female: boolean; title: string }) {
   return <svg viewBox="0 0 24 24" width="15" height="15" role="img" aria-label={title} className="ml-1 inline align-[-3px]" style={{ filter: female ? "drop-shadow(0 0 1px #8A1D45)" : "drop-shadow(0 0 1px #1D3F8A)" }}><title>{title}</title><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill={female ? "#E0457B" : "#3B82F6"} /></svg>;
@@ -3507,7 +3509,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const outVip = outside && online && outBadges?.id === player.id && outBadges.vip;
           const showTop = topIds.has(player.id) || outTop;
           // The owner and the moderators wear their own ribbon instead of VIP (ADMIN for the owner, MOD for a moderator), also under TOP.
-          const staffLabel = online && isAdminPlayer(player) ? (ownerIds.includes(player.me ? net?.me ?? "" : player.id) ? "label_admin_purple.svg" : "label_mod_purple.svg") : null;
+          const staffLabel = (player.me ? net?.me : player.id) === GE_MOD_USER ? "label_mod_ge.svg" : online && isAdminPlayer(player) ? (ownerIds.includes(player.me ? net?.me ?? "" : player.id) ? "label_admin_purple.svg" : "label_mod_purple.svg") : null;
           const labels = [showTop ? "label_top_gold.svg" : null, staffLabel ?? (!showTop && ((online ? seat?.vip_badge : player.me && vip) || outVip) ? "label_vip.svg" : null)].filter((item): item is string => Boolean(item));
           return (
             <div className={cn("inset-0 flex items-center justify-center p-3", wide ? cn("absolute bg-black/10", panel ? "z-[60]" : "z-[45]") : panel ? "fixed z-[100] bg-black/50" : "fixed z-[90] bg-black/50")} onClick={(event) => { event.stopPropagation(); setCard(false); }}>
