@@ -1,0 +1,40 @@
+s_tequilashot.webp
+size: 127,98
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 36,58
+  orig: 36,58
+  offset: 0,0
+  index: -1
+liguide
+  rotate: false
+  xy: 48,4
+  size: 33,36
+  orig: 33,36
+  offset: 0,0
+  index: -1
+lime
+  rotate: false
+  xy: 4,70
+  size: 36,24
+  orig: 36,24
+  offset: 0,0
+  index: -1
+front
+  rotate: false
+  xy: 89,4
+  size: 34,6
+  orig: 34,6
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 89,18
+  size: 32,13
+  orig: 32,13
+  offset: 0,0
+  index: -1

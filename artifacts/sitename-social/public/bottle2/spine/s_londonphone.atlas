@@ -1,0 +1,33 @@
+s_londonphone.webp
+size: 121,110
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 50,102
+  orig: 50,102
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 62,4
+  size: 33,80
+  orig: 33,80
+  offset: 0,0
+  index: -1
+l
+  rotate: false
+  xy: 103,4
+  size: 14,42
+  orig: 14,42
+  offset: 0,0
+  index: -1
+r
+  rotate: false
+  xy: 103,54
+  size: 8,42
+  orig: 8,42
+  offset: 0,0
+  index: -1

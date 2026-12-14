@@ -1,0 +1,75 @@
+s_maroccantea.webp
+size: 171,143
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 70,63
+  orig: 70,63
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 4,75
+  size: 36,64
+  orig: 36,64
+  offset: 0,0
+  index: -1
+Symbol 3
+  rotate: false
+  xy: 82,4
+  size: 52,55
+  orig: 52,55
+  offset: 0,0
+  index: -1
+steam
+  rotate: false
+  xy: 48,75
+  size: 29,45
+  orig: 29,45
+  offset: 0,0
+  index: -1
+spoondown
+  rotate: false
+  xy: 85,67
+  size: 26,42
+  orig: 26,42
+  offset: 0,0
+  index: -1
+spoondown2
+  rotate: false
+  xy: 142,4
+  size: 25,39
+  orig: 25,39
+  offset: 0,0
+  index: -1
+liquide1
+  rotate: false
+  xy: 85,117
+  size: 35,21
+  orig: 35,21
+  offset: 0,0
+  index: -1
+liquide2
+  rotate: false
+  xy: 128,67
+  size: 35,21
+  orig: 35,21
+  offset: 0,0
+  index: -1
+liquidUP1
+  rotate: false
+  xy: 128,96
+  size: 34,6
+  orig: 34,6
+  offset: 0,0
+  index: -1
+liquidUP2
+  rotate: false
+  xy: 128,110
+  size: 34,6
+  orig: 34,6
+  offset: 0,0
+  index: -1

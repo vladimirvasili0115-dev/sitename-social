@@ -1,0 +1,19 @@
+s_japanesefan.webp
+size: 70,78
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Veer
+  rotate: false
+  xy: 4,4
+  size: 62,55
+  orig: 62,55
+  offset: 0,0
+  index: -1
+Shadow
+  rotate: false
+  xy: 4,67
+  size: 34,7
+  orig: 34,7
+  offset: 0,0
+  index: -1

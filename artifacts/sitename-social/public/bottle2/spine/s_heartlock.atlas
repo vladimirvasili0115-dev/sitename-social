@@ -1,0 +1,61 @@
+s_heartlock.webp
+size: 134,117
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 55,53
+  orig: 55,53
+  offset: 0,0
+  index: -1
+bodyL
+  rotate: false
+  xy: 4,65
+  size: 50,48
+  orig: 50,48
+  offset: 0,0
+  index: -1
+ruchka
+  rotate: false
+  xy: 67,4
+  size: 33,25
+  orig: 33,25
+  offset: 0,0
+  index: -1
+key
+  rotate: false
+  xy: 67,37
+  size: 29,22
+  orig: 29,22
+  offset: 0,0
+  index: -1
+bodyRpng
+  rotate: false
+  xy: 62,67
+  size: 25,28
+  orig: 25,28
+  offset: 0,0
+  index: -1
+star
+  rotate: false
+  xy: 108,4
+  size: 22,25
+  orig: 22,25
+  offset: 0,0
+  index: -1
+shadowruchka
+  rotate: false
+  xy: 62,103
+  size: 7,9
+  orig: 7,9
+  offset: 0,0
+  index: -1
+blikup
+  rotate: false
+  xy: 77,103
+  size: 8,6
+  orig: 8,6
+  offset: 0,0
+  index: -1

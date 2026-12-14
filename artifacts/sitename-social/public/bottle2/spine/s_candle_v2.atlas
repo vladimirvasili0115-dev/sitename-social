@@ -1,0 +1,47 @@
+s_candle_v2.webp
+size: 109,110
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+shadow
+  rotate: false
+  xy: 4,4
+  size: 66,30
+  orig: 66,30
+  offset: 0,0
+  index: -1
+candle
+  rotate: false
+  xy: 4,42
+  size: 60,64
+  orig: 60,64
+  offset: 0,0
+  index: -1
+glow
+  rotate: false
+  xy: 78,4
+  size: 27,27
+  orig: 27,27
+  offset: 0,0
+  index: -1
+fitil
+  rotate: false
+  xy: 78,39
+  size: 3,14
+  orig: 3,14
+  offset: 0,0
+  index: -1
+iskra
+  rotate: false
+  xy: 89,39
+  size: 11,7
+  orig: 11,7
+  offset: 0,0
+  index: -1
+fire1
+  rotate: false
+  xy: 89,54
+  size: 5,9
+  orig: 5,9
+  offset: 0,0
+  index: -1

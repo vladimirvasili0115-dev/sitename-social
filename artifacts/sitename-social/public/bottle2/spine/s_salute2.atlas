@@ -1,0 +1,26 @@
+s_salute2.webp
+size: 134,125
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 64,70
+  orig: 64,70
+  offset: 0,0
+  index: -1
+stars
+  rotate: false
+  xy: 76,4
+  size: 54,53
+  orig: 54,53
+  offset: 0,0
+  index: -1
+S2
+  rotate: false
+  xy: 4,82
+  size: 40,39
+  orig: 40,39
+  offset: 0,0
+  index: -1

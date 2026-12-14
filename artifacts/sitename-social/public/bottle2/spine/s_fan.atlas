@@ -1,0 +1,19 @@
+s_fan.webp
+size: 140,134
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Fan
+  rotate: false
+  xy: 4,4
+  size: 132,108
+  orig: 132,108
+  offset: 0,0
+  index: -1
+Shadow
+  rotate: false
+  xy: 4,120
+  size: 48,10
+  orig: 48,10
+  offset: 0,0
+  index: -1

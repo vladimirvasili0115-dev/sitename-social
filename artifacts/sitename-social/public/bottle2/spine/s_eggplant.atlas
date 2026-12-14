@@ -1,0 +1,47 @@
+s_eggplant.webp
+size: 217,208
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 102,64
+  orig: 102,64
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 4,76
+  size: 100,62
+  orig: 100,62
+  offset: 0,0
+  index: -1
+all
+  rotate: false
+  xy: 114,4
+  size: 99,63
+  orig: 99,63
+  offset: 0,0
+  index: -1
+Vector Smart Object-1
+  rotate: false
+  xy: 112,76
+  size: 85,62
+  orig: 85,62
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 4,146
+  size: 79,19
+  orig: 79,19
+  offset: 0,0
+  index: -1
+Vector Smart Object
+  rotate: false
+  xy: 4,173
+  size: 33,31
+  orig: 33,31
+  offset: 0,0
+  index: -1

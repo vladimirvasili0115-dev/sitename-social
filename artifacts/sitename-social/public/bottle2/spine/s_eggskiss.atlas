@@ -1,0 +1,19 @@
+s_eggskiss.webp
+size: 84,99
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+eggs
+  rotate: false
+  xy: 4,4
+  size: 76,61
+  orig: 76,61
+  offset: 0,0
+  index: -1
+kiss
+  rotate: false
+  xy: 4,73
+  size: 33,22
+  orig: 33,22
+  offset: 0,0
+  index: -1

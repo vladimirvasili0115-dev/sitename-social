@@ -1,0 +1,75 @@
+s_universal.webp
+size: 111,123
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Back
+  rotate: false
+  xy: 4,4
+  size: 30,79
+  orig: 30,79
+  offset: 0,0
+  index: -1
+Glass
+  rotate: false
+  xy: 42,4
+  size: 29,78
+  orig: 29,78
+  offset: 0,0
+  index: -1
+Body1
+  rotate: false
+  xy: 79,4
+  size: 28,33
+  orig: 28,33
+  offset: 0,0
+  index: -1
+Grape
+  rotate: false
+  xy: 4,91
+  size: 33,28
+  orig: 33,28
+  offset: 0,0
+  index: -1
+Shadow2
+  rotate: false
+  xy: 45,90
+  size: 32,11
+  orig: 32,11
+  offset: 0,0
+  index: -1
+Body2
+  rotate: false
+  xy: 85,45
+  size: 21,18
+  orig: 21,18
+  offset: 0,0
+  index: -1
+Symbol 1
+  rotate: false
+  xy: 85,71
+  size: 21,8
+  orig: 21,8
+  offset: 0,0
+  index: -1
+Up1
+  rotate: false
+  xy: 85,87
+  size: 21,8
+  orig: 21,8
+  offset: 0,0
+  index: -1
+Up2
+  rotate: false
+  xy: 45,109
+  size: 20,8
+  orig: 20,8
+  offset: 0,0
+  index: -1
+Shadow
+  rotate: false
+  xy: 85,103
+  size: 18,5
+  orig: 18,5
+  offset: 0,0
+  index: -1

@@ -1,0 +1,75 @@
+s_frog_v2.webp
+size: 105,110
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 53,50
+  orig: 53,50
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 4,62
+  size: 24,44
+  orig: 24,44
+  offset: 0,0
+  index: -1
+hand
+  rotate: false
+  xy: 36,62
+  size: 17,20
+  orig: 17,20
+  offset: 0,0
+  index: -1
+l1
+  rotate: false
+  xy: 65,4
+  size: 20,18
+  orig: 20,18
+  offset: 0,0
+  index: -1
+l2
+  rotate: false
+  xy: 65,30
+  size: 16,19
+  orig: 16,19
+  offset: 0,0
+  index: -1
+leg2
+  rotate: false
+  xy: 65,57
+  size: 16,19
+  orig: 16,19
+  offset: 0,0
+  index: -1
+l3
+  rotate: false
+  xy: 36,90
+  size: 18,13
+  orig: 18,13
+  offset: 0,0
+  index: -1
+l1shadow
+  rotate: false
+  xy: 62,84
+  size: 9,12
+  orig: 9,12
+  offset: 0,0
+  index: -1
+closed
+  rotate: false
+  xy: 93,4
+  size: 8,8
+  orig: 8,8
+  offset: 0,0
+  index: -1
+halfClosed
+  rotate: false
+  xy: 93,20
+  size: 8,8
+  orig: 8,8
+  offset: 0,0
+  index: -1

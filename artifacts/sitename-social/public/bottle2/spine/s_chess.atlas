@@ -1,0 +1,19 @@
+s_chess.webp
+size: 103,89
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 41,81
+  orig: 41,81
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 53,4
+  size: 46,18
+  orig: 46,18
+  offset: 0,0
+  index: -1

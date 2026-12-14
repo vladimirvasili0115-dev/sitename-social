@@ -1,0 +1,264 @@
+s_amurchik.webp
+size: 175,166
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 60,98
+  orig: 60,98
+  offset: 0,0
+  index: -1
+head
+  rotate: false
+  xy: 72,4
+  size: 46,52
+  orig: 46,52
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 72,64
+  size: 44,10
+  orig: 44,10
+  offset: 0,0
+  index: -1
+arrow
+  rotate: false
+  xy: 72,82
+  size: 36,13
+  orig: 36,13
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 4,110
+  size: 26,32
+  orig: 26,32
+  offset: 0,0
+  index: -1
+body_2
+  rotate: false
+  xy: 38,110
+  size: 26,32
+  orig: 26,32
+  offset: 0,0
+  index: -1
+leg_R_all
+  rotate: false
+  xy: 72,103
+  size: 18,31
+  orig: 18,31
+  offset: 0,0
+  index: -1
+arrow_shadow
+  rotate: false
+  xy: 126,4
+  size: 26,8
+  orig: 26,8
+  offset: 0,0
+  index: -1
+Wing_R
+  rotate: false
+  xy: 126,20
+  size: 23,17
+  orig: 23,17
+  offset: 0,0
+  index: -1
+heart
+  rotate: false
+  xy: 126,45
+  size: 23,21
+  orig: 23,21
+  offset: 0,0
+  index: -1
+leg_L
+  rotate: false
+  xy: 124,74
+  size: 13,23
+  orig: 13,23
+  offset: 0,0
+  index: -1
+Wing_L
+  rotate: false
+  xy: 98,105
+  size: 21,11
+  orig: 21,11
+  offset: 0,0
+  index: -1
+shadowL
+  rotate: false
+  xy: 127,105
+  size: 20,6
+  orig: 20,6
+  offset: 0,0
+  index: -1
+handR_shadow
+  rotate: false
+  xy: 127,119
+  size: 13,19
+  orig: 13,19
+  offset: 0,0
+  index: -1
+shadowR
+  rotate: false
+  xy: 98,124
+  size: 19,7
+  orig: 19,7
+  offset: 0,0
+  index: -1
+HL_3
+  rotate: false
+  xy: 4,150
+  size: 16,12
+  orig: 16,12
+  offset: 0,0
+  index: -1
+HL_2
+  rotate: false
+  xy: 28,150
+  size: 14,8
+  orig: 14,8
+  offset: 0,0
+  index: -1
+smile_down
+  rotate: false
+  xy: 50,150
+  size: 13,6
+  orig: 13,6
+  offset: 0,0
+  index: -1
+smile_up
+  rotate: false
+  xy: 71,150
+  size: 13,5
+  orig: 13,5
+  offset: 0,0
+  index: -1
+closed
+  rotate: false
+  xy: 98,139
+  size: 12,3
+  orig: 12,3
+  offset: 0,0
+  index: -1
+lid_down
+  rotate: false
+  xy: 92,150
+  size: 12,7
+  orig: 12,7
+  offset: 0,0
+  index: -1
+lid_up
+  rotate: false
+  xy: 112,150
+  size: 12,7
+  orig: 12,7
+  offset: 0,0
+  index: -1
+HR_2
+  rotate: false
+  xy: 132,146
+  size: 11,7
+  orig: 11,7
+  offset: 0,0
+  index: -1
+HR_22
+  rotate: false
+  xy: 160,4
+  size: 11,6
+  orig: 11,6
+  offset: 0,0
+  index: -1
+HR_3
+  rotate: false
+  xy: 160,18
+  size: 8,11
+  orig: 8,11
+  offset: 0,0
+  index: -1
+mouth_shine
+  rotate: false
+  xy: 157,37
+  size: 11,5
+  orig: 11,5
+  offset: 0,0
+  index: -1
+handL_shadow
+  rotate: false
+  xy: 157,50
+  size: 9,9
+  orig: 9,9
+  offset: 0,0
+  index: -1
+lip_up
+  rotate: false
+  xy: 157,67
+  size: 9,5
+  orig: 9,5
+  offset: 0,0
+  index: -1
+mouth_up
+  rotate: false
+  xy: 155,80
+  size: 9,4
+  orig: 9,4
+  offset: 0,0
+  index: -1
+mouthdown
+  rotate: false
+  xy: 155,92
+  size: 9,7
+  orig: 9,7
+  offset: 0,0
+  index: -1
+HL_1
+  rotate: false
+  xy: 155,107
+  size: 8,7
+  orig: 8,7
+  offset: 0,0
+  index: -1
+HR_1
+  rotate: false
+  xy: 148,122
+  size: 8,6
+  orig: 8,6
+  offset: 0,0
+  index: -1
+lip_down
+  rotate: false
+  xy: 151,136
+  size: 8,4
+  orig: 8,4
+  offset: 0,0
+  index: -1
+brow
+  rotate: false
+  xy: 167,122
+  size: 4,5
+  orig: 4,5
+  offset: 0,0
+  index: -1
+heart_leg
+  rotate: false
+  xy: 151,148
+  size: 5,4
+  orig: 5,4
+  offset: 0,0
+  index: -1
+middle_1
+  rotate: false
+  xy: 132,161
+  size: 5,1
+  orig: 5,1
+  offset: 0,0
+  index: -1
+middle
+  rotate: false
+  xy: 167,135
+  size: 4,3
+  orig: 4,3
+  offset: 0,0
+  index: -1

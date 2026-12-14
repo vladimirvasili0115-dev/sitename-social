@@ -1,0 +1,19 @@
+s_taxi.webp
+size: 89,90
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 81,43
+  orig: 81,43
+  offset: 0,0
+  index: -1
+LightOn
+  rotate: false
+  xy: 4,55
+  size: 68,31
+  orig: 68,31
+  offset: 0,0
+  index: -1

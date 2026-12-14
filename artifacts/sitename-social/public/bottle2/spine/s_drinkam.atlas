@@ -1,0 +1,61 @@
+s_drinkam.webp
+size: 111,100
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Back
+  rotate: false
+  xy: 4,4
+  size: 33,52
+  orig: 33,52
+  offset: 0,0
+  index: -1
+glass
+  rotate: false
+  xy: 45,4
+  size: 31,49
+  orig: 31,49
+  offset: 0,0
+  index: -1
+blue up
+  rotate: false
+  xy: 4,64
+  size: 29,11
+  orig: 29,11
+  offset: 0,0
+  index: -1
+blue part down
+  rotate: false
+  xy: 41,64
+  size: 28,11
+  orig: 28,11
+  offset: 0,0
+  index: -1
+yellow part
+  rotate: false
+  xy: 4,83
+  size: 26,13
+  orig: 26,13
+  offset: 0,0
+  index: -1
+yellow up
+  rotate: false
+  xy: 38,83
+  size: 26,10
+  orig: 26,10
+  offset: 0,0
+  index: -1
+red
+  rotate: false
+  xy: 84,4
+  size: 23,17
+  orig: 23,17
+  offset: 0,0
+  index: -1
+red up
+  rotate: false
+  xy: 84,29
+  size: 23,9
+  orig: 23,9
+  offset: 0,0
+  index: -1

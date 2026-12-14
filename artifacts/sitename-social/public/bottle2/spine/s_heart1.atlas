@@ -1,0 +1,19 @@
+s_heart1.webp
+size: 89,102
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+osn
+  rotate: false
+  xy: 4,4
+  size: 81,78
+  orig: 81,78
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 4,90
+  size: 45,8
+  orig: 45,8
+  offset: 0,0
+  index: -1

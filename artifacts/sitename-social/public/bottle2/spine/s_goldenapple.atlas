@@ -1,0 +1,26 @@
+s_goldenapple.webp
+size: 86,71
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+apple
+  rotate: false
+  xy: 4,4
+  size: 55,63
+  orig: 55,63
+  offset: 0,0
+  index: -1
+Symbol 3
+  rotate: false
+  xy: 67,4
+  size: 15,18
+  orig: 15,18
+  offset: 0,0
+  index: -1
+Symbol 4
+  rotate: false
+  xy: 67,30
+  size: 11,12
+  orig: 11,12
+  offset: 0,0
+  index: -1

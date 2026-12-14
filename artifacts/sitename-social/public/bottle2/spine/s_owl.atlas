@@ -1,0 +1,26 @@
+s_owl.webp
+size: 144,98
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+down
+  rotate: false
+  xy: 4,4
+  size: 67,90
+  orig: 67,90
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 79,4
+  size: 61,43
+  orig: 61,43
+  offset: 0,0
+  index: -1
+Tween 2
+  rotate: false
+  xy: 79,55
+  size: 11,10
+  orig: 11,10
+  offset: 0,0
+  index: -1

@@ -1,0 +1,26 @@
+s_heartdevil.webp
+size: 90,102
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Line
+  rotate: false
+  xy: 4,4
+  size: 82,50
+  orig: 82,50
+  offset: 0,0
+  index: -1
+Heart
+  rotate: false
+  xy: 4,62
+  size: 37,36
+  orig: 37,36
+  offset: 0,0
+  index: -1
+Wing_L
+  rotate: false
+  xy: 49,62
+  size: 33,34
+  orig: 33,34
+  offset: 0,0
+  index: -1

@@ -1,0 +1,40 @@
+s_cognacglass.webp
+size: 106,100
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+glass
+  rotate: false
+  xy: 4,4
+  size: 46,70
+  orig: 46,70
+  offset: 0,0
+  index: -1
+bliks
+  rotate: false
+  xy: 58,4
+  size: 44,47
+  orig: 44,47
+  offset: 0,0
+  index: -1
+liquid
+  rotate: false
+  xy: 58,59
+  size: 40,14
+  orig: 40,14
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 4,82
+  size: 40,14
+  orig: 40,14
+  offset: 0,0
+  index: -1
+middle
+  rotate: false
+  xy: 52,82
+  size: 15,5
+  orig: 15,5
+  offset: 0,0
+  index: -1

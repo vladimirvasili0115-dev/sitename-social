@@ -1,0 +1,26 @@
+s_mobile.webp
+size: 83,98
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 40,62
+  orig: 40,62
+  offset: 0,0
+  index: -1
+screenON
+  rotate: false
+  xy: 52,4
+  size: 27,45
+  orig: 27,45
+  offset: 0,0
+  index: -1
+bottle
+  rotate: false
+  xy: 4,74
+  size: 18,20
+  orig: 18,20
+  offset: 0,0
+  index: -1

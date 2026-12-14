@@ -1,0 +1,12 @@
+s_orangutan.webp
+size: 81,99
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 73,91
+  orig: 73,91
+  offset: 0,0
+  index: -1

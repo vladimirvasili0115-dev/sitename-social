@@ -1,0 +1,68 @@
+s_drinkuz.webp
+size: 118,102
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Back2
+  rotate: false
+  xy: 4,4
+  size: 39,52
+  orig: 39,52
+  offset: 0,0
+  index: -1
+glass2
+  rotate: false
+  xy: 51,4
+  size: 32,52
+  orig: 32,52
+  offset: 0,0
+  index: -1
+blue part down
+  rotate: false
+  xy: 4,64
+  size: 29,13
+  orig: 29,13
+  offset: 0,0
+  index: -1
+blue up
+  rotate: false
+  xy: 41,64
+  size: 29,11
+  orig: 29,11
+  offset: 0,0
+  index: -1
+yellow part
+  rotate: false
+  xy: 4,85
+  size: 26,13
+  orig: 26,13
+  offset: 0,0
+  index: -1
+yellow up
+  rotate: false
+  xy: 38,85
+  size: 26,11
+  orig: 26,11
+  offset: 0,0
+  index: -1
+red
+  rotate: false
+  xy: 91,4
+  size: 23,17
+  orig: 23,17
+  offset: 0,0
+  index: -1
+red up
+  rotate: false
+  xy: 91,29
+  size: 22,10
+  orig: 22,10
+  offset: 0,0
+  index: -1
+red up 0
+  rotate: false
+  xy: 91,47
+  size: 20,8
+  orig: 20,8
+  offset: 0,0
+  index: -1

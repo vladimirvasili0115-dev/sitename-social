@@ -1,0 +1,75 @@
+s_honeybarrel.webp
+size: 113,81
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Back  up
+  rotate: false
+  xy: 4,4
+  size: 59,55
+  orig: 59,55
+  offset: 0,0
+  index: -1
+Back
+  rotate: false
+  xy: 4,67
+  size: 45,10
+  orig: 45,10
+  offset: 0,0
+  index: -1
+Stick
+  rotate: false
+  xy: 71,4
+  size: 38,25
+  orig: 38,25
+  offset: 0,0
+  index: -1
+honey
+  rotate: false
+  xy: 57,67
+  size: 32,5
+  orig: 32,5
+  offset: 0,0
+  index: -1
+middle
+  rotate: false
+  xy: 71,37
+  size: 32,5
+  orig: 32,5
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 97,50
+  size: 11,7
+  orig: 11,7
+  offset: 0,0
+  index: -1
+drop
+  rotate: false
+  xy: 71,50
+  size: 3,3
+  orig: 3,3
+  offset: 0,0
+  index: -1
+Back 
+  rotate: false
+  xy: 4,67
+  size: 45,10
+  orig: 45,10
+  offset: 0,0
+  index: -1
+Back_up
+  rotate: false
+  xy: 4,4
+  size: 59,55
+  orig: 59,55
+  offset: 0,0
+  index: -1
+shadow 
+  rotate: false
+  xy: 97,50
+  size: 11,7
+  orig: 11,7
+  offset: 0,0
+  index: -1

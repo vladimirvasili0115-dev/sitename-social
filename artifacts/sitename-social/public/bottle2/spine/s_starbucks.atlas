@@ -1,0 +1,19 @@
+s_starbucks.webp
+size: 117,83
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+cup
+  rotate: false
+  xy: 4,4
+  size: 51,75
+  orig: 51,75
+  offset: 0,0
+  index: -1
+plastiLid
+  rotate: false
+  xy: 63,4
+  size: 50,24
+  orig: 50,24
+  offset: 0,0
+  index: -1

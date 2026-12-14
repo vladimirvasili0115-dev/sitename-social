@@ -1,0 +1,194 @@
+s_lovecompote.webp
+size: 539,580
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+wrapper
+  rotate: false
+  xy: 4,4
+  size: 160,83
+  orig: 160,83
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 4,95
+  size: 155,63
+  orig: 155,63
+  offset: 0,0
+  index: -1
+glass_b
+  rotate: false
+  xy: 4,166
+  size: 140,49
+  orig: 140,49
+  offset: 0,0
+  index: -1
+water_b
+  rotate: false
+  xy: 172,4
+  size: 140,42
+  orig: 140,42
+  offset: 0,0
+  index: -1
+stroke
+  rotate: false
+  xy: 172,54
+  size: 110,127
+  orig: 110,127
+  offset: 0,0
+  index: -1
+stroke2
+  rotate: false
+  xy: 4,223
+  size: 111,126
+  orig: 111,126
+  offset: 0,0
+  index: -1
+glass
+  rotate: false
+  xy: 123,223
+  size: 107,122
+  orig: 107,122
+  offset: 0,0
+  index: -1
+towline_shadow
+  rotate: false
+  xy: 320,4
+  size: 121,69
+  orig: 121,69
+  offset: 0,0
+  index: -1
+bubble
+  rotate: false
+  xy: 290,81
+  size: 116,120
+  orig: 116,120
+  offset: 0,0
+  index: -1
+heart_shadow
+  rotate: false
+  xy: 238,209
+  size: 118,38
+  orig: 118,38
+  offset: 0,0
+  index: -1
+lid
+  rotate: false
+  xy: 238,255
+  size: 117,46
+  orig: 117,46
+  offset: 0,0
+  index: -1
+towline_1
+  rotate: false
+  xy: 238,309
+  size: 117,20
+  orig: 117,20
+  offset: 0,0
+  index: -1
+towline_2
+  rotate: false
+  xy: 4,357
+  size: 116,17
+  orig: 116,17
+  offset: 0,0
+  index: -1
+towline_22
+  rotate: false
+  xy: 128,353
+  size: 116,17
+  orig: 116,17
+  offset: 0,0
+  index: -1
+heart_shadow2
+  rotate: false
+  xy: 4,382
+  size: 115,106
+  orig: 115,106
+  offset: 0,0
+  index: -1
+water2
+  rotate: false
+  xy: 127,382
+  size: 103,96
+  orig: 103,96
+  offset: 0,0
+  index: -1
+water_t
+  rotate: false
+  xy: 238,378
+  size: 98,28
+  orig: 98,28
+  offset: 0,0
+  index: -1
+water_t2
+  rotate: false
+  xy: 252,337
+  size: 98,28
+  orig: 98,28
+  offset: 0,0
+  index: -1
+heart_2
+  rotate: false
+  xy: 344,373
+  size: 86,84
+  orig: 86,84
+  offset: 0,0
+  index: -1
+heart_22
+  rotate: false
+  xy: 449,4
+  size: 86,84
+  orig: 86,84
+  offset: 0,0
+  index: -1
+heart_3
+  rotate: false
+  xy: 438,96
+  size: 84,86
+  orig: 84,86
+  offset: 0,0
+  index: -1
+heart_5
+  rotate: false
+  xy: 438,190
+  size: 85,86
+  orig: 85,86
+  offset: 0,0
+  index: -1
+heart_4
+  rotate: false
+  xy: 438,284
+  size: 85,85
+  orig: 85,85
+  offset: 0,0
+  index: -1
+heart_1
+  rotate: false
+  xy: 438,377
+  size: 82,80
+  orig: 82,80
+  offset: 0,0
+  index: -1
+heart_11
+  rotate: false
+  xy: 4,496
+  size: 82,80
+  orig: 82,80
+  offset: 0,0
+  index: -1
+glass_2
+  rotate: false
+  xy: 94,496
+  size: 47,65
+  orig: 47,65
+  offset: 0,0
+  index: -1
+towline_3
+  rotate: false
+  xy: 364,209
+  size: 54,65
+  orig: 54,65
+  offset: 0,0
+  index: -1

@@ -1,0 +1,19 @@
+s_groundhog.webp
+size: 80,90
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 72,50
+  orig: 72,50
+  offset: 0,0
+  index: -1
+z
+  rotate: false
+  xy: 4,62
+  size: 22,24
+  orig: 22,24
+  offset: 0,0
+  index: -1

@@ -1,0 +1,40 @@
+s_zucchini.webp
+size: 378,279
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+shadow
+  rotate: false
+  xy: 4,4
+  size: 197,127
+  orig: 197,127
+  offset: 0,0
+  index: -1
+stroke
+  rotate: false
+  xy: 4,139
+  size: 172,136
+  orig: 172,136
+  offset: 0,0
+  index: -1
+zucchini
+  rotate: false
+  xy: 209,4
+  size: 165,128
+  orig: 165,128
+  offset: 0,0
+  index: -1
+glow2
+  rotate: false
+  xy: 184,140
+  size: 117,105
+  orig: 117,105
+  offset: 0,0
+  index: -1
+glow
+  rotate: false
+  xy: 184,253
+  size: 10,13
+  orig: 10,13
+  offset: 0,0
+  index: -1

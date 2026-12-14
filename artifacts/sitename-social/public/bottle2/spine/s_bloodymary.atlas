@@ -1,0 +1,75 @@
+s_bloodymary.webp
+size: 141,169
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+sticks
+  rotate: false
+  xy: 4,4
+  size: 21,53
+  orig: 21,53
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 33,4
+  size: 50,52
+  orig: 50,52
+  offset: 0,0
+  index: -1
+glass
+  rotate: false
+  xy: 4,65
+  size: 47,52
+  orig: 47,52
+  offset: 0,0
+  index: -1
+trava
+  rotate: false
+  xy: 91,4
+  size: 46,25
+  orig: 46,25
+  offset: 0,0
+  index: -1
+liquide
+  rotate: false
+  xy: 91,37
+  size: 45,41
+  orig: 45,41
+  offset: 0,0
+  index: -1
+up2
+  rotate: false
+  xy: 59,86
+  size: 45,23
+  orig: 45,23
+  offset: 0,0
+  index: -1
+up1
+  rotate: false
+  xy: 4,125
+  size: 36,9
+  orig: 36,9
+  offset: 0,0
+  index: -1
+sticksdown
+  rotate: false
+  xy: 112,86
+  size: 12,29
+  orig: 12,29
+  offset: 0,0
+  index: -1
+sticksup
+  rotate: false
+  xy: 4,142
+  size: 15,23
+  orig: 15,23
+  offset: 0,0
+  index: -1
+blick
+  rotate: false
+  xy: 59,64
+  size: 22,6
+  orig: 22,6
+  offset: 0,0
+  index: -1

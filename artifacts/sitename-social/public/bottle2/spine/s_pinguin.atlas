@@ -1,0 +1,68 @@
+s_pinguin.webp
+size: 158,140
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 59,84
+  orig: 59,84
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 71,4
+  size: 46,54
+  orig: 46,54
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 71,66
+  size: 44,7
+  orig: 44,7
+  offset: 0,0
+  index: -1
+wingL
+  rotate: false
+  xy: 4,96
+  size: 25,40
+  orig: 25,40
+  offset: 0,0
+  index: -1
+head
+  rotate: false
+  xy: 37,96
+  size: 37,36
+  orig: 37,36
+  offset: 0,0
+  index: -1
+wingR
+  rotate: false
+  xy: 82,81
+  size: 18,37
+  orig: 18,37
+  offset: 0,0
+  index: -1
+bant
+  rotate: false
+  xy: 125,4
+  size: 29,11
+  orig: 29,11
+  offset: 0,0
+  index: -1
+legL
+  rotate: false
+  xy: 82,126
+  size: 15,7
+  orig: 15,7
+  offset: 0,0
+  index: -1
+legR
+  rotate: false
+  xy: 125,23
+  size: 14,11
+  orig: 14,11
+  offset: 0,0
+  index: -1

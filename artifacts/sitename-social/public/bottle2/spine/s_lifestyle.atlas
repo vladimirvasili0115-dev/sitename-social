@@ -1,0 +1,47 @@
+s_lifestyle.webp
+size: 103,108
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rmka
+  rotate: false
+  xy: 4,4
+  size: 33,70
+  orig: 33,70
+  offset: 0,0
+  index: -1
+Glass
+  rotate: false
+  xy: 45,4
+  size: 54,40
+  orig: 54,40
+  offset: 0,0
+  index: -1
+Up2
+  rotate: false
+  xy: 45,52
+  size: 26,5
+  orig: 26,5
+  offset: 0,0
+  index: -1
+Up3
+  rotate: false
+  xy: 45,65
+  size: 26,5
+  orig: 26,5
+  offset: 0,0
+  index: -1
+liquid
+  rotate: false
+  xy: 4,82
+  size: 26,22
+  orig: 26,22
+  offset: 0,0
+  index: -1
+stick
+  rotate: false
+  xy: 38,82
+  size: 14,21
+  orig: 14,21
+  offset: 0,0
+  index: -1

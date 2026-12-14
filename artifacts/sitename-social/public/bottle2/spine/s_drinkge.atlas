@@ -1,0 +1,47 @@
+s_drinkge.webp
+size: 106,105
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Symbol 1
+  rotate: false
+  xy: 4,4
+  size: 33,52
+  orig: 33,52
+  offset: 0,0
+  index: -1
+glass
+  rotate: false
+  xy: 45,4
+  size: 31,49
+  orig: 31,49
+  offset: 0,0
+  index: -1
+red
+  rotate: false
+  xy: 4,64
+  size: 30,37
+  orig: 30,37
+  offset: 0,0
+  index: -1
+red up
+  rotate: false
+  xy: 45,61
+  size: 27,13
+  orig: 27,13
+  offset: 0,0
+  index: -1
+yellow circle
+  rotate: false
+  xy: 42,82
+  size: 26,7
+  orig: 26,7
+  offset: 0,0
+  index: -1
+dno
+  rotate: false
+  xy: 84,4
+  size: 18,8
+  orig: 18,8
+  offset: 0,0
+  index: -1

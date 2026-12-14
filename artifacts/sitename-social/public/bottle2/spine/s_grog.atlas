@@ -1,0 +1,47 @@
+s_grog.webp
+size: 122,105
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body front
+  rotate: false
+  xy: 4,4
+  size: 53,57
+  orig: 53,57
+  offset: 0,0
+  index: -1
+body back
+  rotate: false
+  xy: 65,4
+  size: 53,12
+  orig: 53,12
+  offset: 0,0
+  index: -1
+liquid
+  rotate: false
+  xy: 65,24
+  size: 34,8
+  orig: 34,8
+  offset: 0,0
+  index: -1
+flag
+  rotate: false
+  xy: 4,69
+  size: 25,32
+  orig: 25,32
+  offset: 0,0
+  index: -1
+lemon
+  rotate: false
+  xy: 37,69
+  size: 28,27
+  orig: 28,27
+  offset: 0,0
+  index: -1
+cinnamon
+  rotate: false
+  xy: 65,40
+  size: 18,18
+  orig: 18,18
+  offset: 0,0
+  index: -1

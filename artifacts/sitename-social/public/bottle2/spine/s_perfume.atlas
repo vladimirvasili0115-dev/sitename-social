@@ -1,0 +1,75 @@
+s_perfume.webp
+size: 119,120
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Spray
+  rotate: false
+  xy: 4,4
+  size: 64,51
+  orig: 64,51
+  offset: 0,0
+  index: -1
+down
+  rotate: false
+  xy: 4,63
+  size: 43,53
+  orig: 43,53
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 76,4
+  size: 39,49
+  orig: 39,49
+  offset: 0,0
+  index: -1
+3
+  rotate: false
+  xy: 55,63
+  size: 9,24
+  orig: 9,24
+  offset: 0,0
+  index: -1
+Pump
+  rotate: false
+  xy: 55,95
+  size: 24,20
+  orig: 24,20
+  offset: 0,0
+  index: -1
+2
+  rotate: false
+  xy: 72,63
+  size: 6,19
+  orig: 6,19
+  offset: 0,0
+  index: -1
+4
+  rotate: false
+  xy: 86,61
+  size: 8,16
+  orig: 8,16
+  offset: 0,0
+  index: -1
+Finger
+  rotate: false
+  xy: 87,85
+  size: 16,11
+  orig: 16,11
+  offset: 0,0
+  index: -1
+1
+  rotate: false
+  xy: 111,61
+  size: 3,14
+  orig: 3,14
+  offset: 0,0
+  index: -1
+42
+  rotate: false
+  xy: 87,104
+  size: 7,5
+  orig: 7,5
+  offset: 0,0
+  index: -1

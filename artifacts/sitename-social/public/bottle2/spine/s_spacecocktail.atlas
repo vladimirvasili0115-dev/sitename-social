@@ -1,0 +1,47 @@
+s_spacecocktail.webp
+size: 156,139
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Back
+  rotate: false
+  xy: 4,4
+  size: 50,66
+  orig: 50,66
+  offset: 0,0
+  index: -1
+Glass
+  rotate: false
+  xy: 62,4
+  size: 60,43
+  orig: 60,43
+  offset: 0,0
+  index: -1
+blur
+  rotate: false
+  xy: 4,78
+  size: 57,57
+  orig: 57,57
+  offset: 0,0
+  index: -1
+liquide
+  rotate: false
+  xy: 69,55
+  size: 48,35
+  orig: 48,35
+  offset: 0,0
+  index: -1
+Up
+  rotate: false
+  xy: 69,98
+  size: 47,14
+  orig: 47,14
+  offset: 0,0
+  index: -1
+Symbol 2
+  rotate: false
+  xy: 130,4
+  size: 22,22
+  orig: 22,22
+  offset: 0,0
+  index: -1

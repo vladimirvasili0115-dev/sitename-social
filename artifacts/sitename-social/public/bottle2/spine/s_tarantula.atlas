@@ -1,0 +1,54 @@
+s_tarantula.webp
+size: 147,123
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Glass
+  rotate: false
+  xy: 4,4
+  size: 60,73
+  orig: 60,73
+  offset: 0,0
+  index: -1
+back
+  rotate: false
+  xy: 72,4
+  size: 71,60
+  orig: 71,60
+  offset: 0,0
+  index: -1
+liquide
+  rotate: false
+  xy: 4,85
+  size: 40,34
+  orig: 40,34
+  offset: 0,0
+  index: -1
+Up
+  rotate: false
+  xy: 52,85
+  size: 39,12
+  orig: 39,12
+  offset: 0,0
+  index: -1
+blik up
+  rotate: false
+  xy: 72,72
+  size: 39,5
+  orig: 39,5
+  offset: 0,0
+  index: -1
+spider
+  rotate: false
+  xy: 99,85
+  size: 37,33
+  orig: 37,33
+  offset: 0,0
+  index: -1
+Tween 3
+  rotate: false
+  xy: 119,72
+  size: 5,1
+  orig: 5,1
+  offset: 0,0
+  index: -1

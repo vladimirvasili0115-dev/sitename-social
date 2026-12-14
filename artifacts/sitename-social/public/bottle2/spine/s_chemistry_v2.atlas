@@ -1,0 +1,117 @@
+s_chemistry_v2.webp
+size: 204,172
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+backnew
+  rotate: false
+  xy: 4,4
+  size: 46,82
+  orig: 46,82
+  offset: 0,0
+  index: -1
+Symbol 5
+  rotate: false
+  xy: 58,4
+  size: 37,74
+  orig: 37,74
+  offset: 0,0
+  index: -1
+sticklight
+  rotate: false
+  xy: 4,94
+  size: 20,74
+  orig: 20,74
+  offset: 0,0
+  index: -1
+uplight
+  rotate: false
+  xy: 32,94
+  size: 43,66
+  orig: 43,66
+  offset: 0,0
+  index: -1
+Tween1
+  rotate: false
+  xy: 103,4
+  size: 51,10
+  orig: 51,10
+  offset: 0,0
+  index: -1
+Tween2
+  rotate: false
+  xy: 103,22
+  size: 51,10
+  orig: 51,10
+  offset: 0,0
+  index: -1
+blueliquide
+  rotate: false
+  xy: 103,40
+  size: 37,39
+  orig: 37,39
+  offset: 0,0
+  index: -1
+greenliquide
+  rotate: false
+  xy: 83,87
+  size: 37,39
+  orig: 37,39
+  offset: 0,0
+  index: -1
+greenpart
+  rotate: false
+  xy: 83,134
+  size: 38,15
+  orig: 38,15
+  offset: 0,0
+  index: -1
+yellowdown
+  rotate: false
+  xy: 162,4
+  size: 38,13
+  orig: 38,13
+  offset: 0,0
+  index: -1
+bluecircle
+  rotate: false
+  xy: 162,25
+  size: 37,8
+  orig: 37,8
+  offset: 0,0
+  index: -1
+bluecircleup
+  rotate: false
+  xy: 83,157
+  size: 37,7
+  orig: 37,7
+  offset: 0,0
+  index: -1
+clouds
+  rotate: false
+  xy: 148,41
+  size: 34,14
+  orig: 34,14
+  offset: 0,0
+  index: -1
+stickback
+  rotate: false
+  xy: 128,87
+  size: 33,28
+  orig: 33,28
+  offset: 0,0
+  index: -1
+stickup
+  rotate: false
+  xy: 129,123
+  size: 11,33
+  orig: 11,33
+  offset: 0,0
+  index: -1
+cloudsmall
+  rotate: false
+  xy: 148,63
+  size: 21,13
+  orig: 21,13
+  offset: 0,0
+  index: -1

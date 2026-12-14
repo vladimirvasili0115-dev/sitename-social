@@ -1,0 +1,110 @@
+s_flowersviolet.webp
+size: 128,156
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Kontur
+  rotate: false
+  xy: 4,4
+  size: 57,62
+  orig: 57,62
+  offset: 0,0
+  index: -1
+Top_back
+  rotate: false
+  xy: 69,4
+  size: 55,39
+  orig: 55,39
+  offset: 0,0
+  index: -1
+Flower_1
+  rotate: false
+  xy: 4,74
+  size: 23,26
+  orig: 23,26
+  offset: 0,0
+  index: -1
+Flower_4
+  rotate: false
+  xy: 35,74
+  size: 19,25
+  orig: 19,25
+  offset: 0,0
+  index: -1
+Shadow
+  rotate: false
+  xy: 62,74
+  size: 25,7
+  orig: 25,7
+  offset: 0,0
+  index: -1
+Flower_9
+  rotate: false
+  xy: 95,51
+  size: 24,19
+  orig: 24,19
+  offset: 0,0
+  index: -1
+Flower_5
+  rotate: false
+  xy: 95,78
+  size: 23,12
+  orig: 23,12
+  offset: 0,0
+  index: -1
+Bottom_front
+  rotate: false
+  xy: 62,89
+  size: 22,11
+  orig: 22,11
+  offset: 0,0
+  index: -1
+Flower_8
+  rotate: false
+  xy: 4,108
+  size: 22,15
+  orig: 22,15
+  offset: 0,0
+  index: -1
+Bottom
+  rotate: false
+  xy: 92,98
+  size: 16,21
+  orig: 16,21
+  offset: 0,0
+  index: -1
+Flower_3
+  rotate: false
+  xy: 4,131
+  size: 21,21
+  orig: 21,21
+  offset: 0,0
+  index: -1
+Bant
+  rotate: false
+  xy: 33,131
+  size: 20,18
+  orig: 20,18
+  offset: 0,0
+  index: -1
+Flower_6
+  rotate: false
+  xy: 69,51
+  size: 13,15
+  orig: 13,15
+  offset: 0,0
+  index: -1
+Flower_7
+  rotate: false
+  xy: 34,108
+  size: 12,15
+  orig: 12,15
+  offset: 0,0
+  index: -1
+Flower_2
+  rotate: false
+  xy: 54,108
+  size: 13,14
+  orig: 13,14
+  offset: 0,0
+  index: -1

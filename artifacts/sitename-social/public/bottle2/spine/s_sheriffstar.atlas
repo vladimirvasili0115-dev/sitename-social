@@ -1,0 +1,33 @@
+s_sheriffstar.webp
+size: 115,91
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Znak
+  rotate: false
+  xy: 4,4
+  size: 50,57
+  orig: 50,57
+  offset: 0,0
+  index: -1
+Znaklight
+  rotate: false
+  xy: 62,4
+  size: 49,55
+  orig: 49,55
+  offset: 0,0
+  index: -1
+Symbol 3
+  rotate: false
+  xy: 4,69
+  size: 15,18
+  orig: 15,18
+  offset: 0,0
+  index: -1
+Symbol 4
+  rotate: false
+  xy: 27,69
+  size: 11,12
+  orig: 11,12
+  offset: 0,0
+  index: -1

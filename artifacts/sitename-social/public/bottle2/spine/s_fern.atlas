@@ -1,0 +1,54 @@
+s_fern.webp
+size: 158,146
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 71,91
+  orig: 71,91
+  offset: 0,0
+  index: -1
+backshine
+  rotate: false
+  xy: 83,4
+  size: 71,91
+  orig: 71,91
+  offset: 0,0
+  index: -1
+shine
+  rotate: false
+  xy: 4,103
+  size: 44,39
+  orig: 44,39
+  offset: 0,0
+  index: -1
+flower
+  rotate: false
+  xy: 56,103
+  size: 36,33
+  orig: 36,33
+  offset: 0,0
+  index: -1
+shinesmall
+  rotate: false
+  xy: 100,103
+  size: 24,21
+  orig: 24,21
+  offset: 0,0
+  index: -1
+middle
+  rotate: false
+  xy: 132,103
+  size: 13,13
+  orig: 13,13
+  offset: 0,0
+  index: -1
+blue
+  rotate: false
+  xy: 100,132
+  size: 5,5
+  orig: 5,5
+  offset: 0,0
+  index: -1

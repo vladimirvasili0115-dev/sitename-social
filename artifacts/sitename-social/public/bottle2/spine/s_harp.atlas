@@ -1,0 +1,75 @@
+s_harp.webp
+size: 102,133
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body_6
+  rotate: false
+  xy: 4,4
+  size: 49,82
+  orig: 49,82
+  offset: 0,0
+  index: -1
+mult_6
+  rotate: false
+  xy: 61,4
+  size: 17,43
+  orig: 17,43
+  offset: 0,0
+  index: -1
+1_6
+  rotate: false
+  xy: 86,4
+  size: 12,37
+  orig: 12,37
+  offset: 0,0
+  index: -1
+2_6
+  rotate: false
+  xy: 4,94
+  size: 13,35
+  orig: 13,35
+  offset: 0,0
+  index: -1
+3_6
+  rotate: false
+  xy: 25,94
+  size: 13,30
+  orig: 13,30
+  offset: 0,0
+  index: -1
+2note
+  rotate: false
+  xy: 86,49
+  size: 10,23
+  orig: 10,23
+  offset: 0,0
+  index: -1
+1note
+  rotate: false
+  xy: 46,94
+  size: 18,21
+  orig: 18,21
+  offset: 0,0
+  index: -1
+4_6
+  rotate: false
+  xy: 61,55
+  size: 9,19
+  orig: 9,19
+  offset: 0,0
+  index: -1
+6_6
+  rotate: false
+  xy: 78,80
+  size: 6,11
+  orig: 6,11
+  offset: 0,0
+  index: -1
+5_6
+  rotate: false
+  xy: 46,123
+  size: 4,6
+  orig: 4,6
+  offset: 0,0
+  index: -1

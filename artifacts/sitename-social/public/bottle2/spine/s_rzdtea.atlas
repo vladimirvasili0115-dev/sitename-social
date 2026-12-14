@@ -1,0 +1,68 @@
+s_rzdtea.webp
+size: 168,132
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 55,73
+  orig: 55,73
+  offset: 0,0
+  index: -1
+frontUp
+  rotate: false
+  xy: 67,4
+  size: 52,64
+  orig: 52,64
+  offset: 0,0
+  index: -1
+liquie
+  rotate: false
+  xy: 4,85
+  size: 36,43
+  orig: 36,43
+  offset: 0,0
+  index: -1
+spoonstick
+  rotate: false
+  xy: 48,85
+  size: 15,42
+  orig: 15,42
+  offset: 0,0
+  index: -1
+frontDown
+  rotate: false
+  xy: 71,76
+  size: 40,21
+  orig: 40,21
+  offset: 0,0
+  index: -1
+circle
+  rotate: false
+  xy: 71,105
+  size: 37,14
+  orig: 37,14
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 127,4
+  size: 37,14
+  orig: 37,14
+  offset: 0,0
+  index: -1
+lemon
+  rotate: false
+  xy: 127,26
+  size: 28,11
+  orig: 28,11
+  offset: 0,0
+  index: -1
+side
+  rotate: false
+  xy: 116,105
+  size: 26,20
+  orig: 26,20
+  offset: 0,0
+  index: -1

@@ -1,0 +1,145 @@
+s_kinder5_v2.webp
+size: 363,457
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+shadow
+  rotate: false
+  xy: 4,4
+  size: 137,49
+  orig: 137,49
+  offset: 0,0
+  index: -1
+stroke
+  rotate: false
+  xy: 4,61
+  size: 104,136
+  orig: 104,136
+  offset: 0,0
+  index: -1
+chocolat_l
+  rotate: false
+  xy: 149,4
+  size: 56,128
+  orig: 56,128
+  offset: 0,0
+  index: -1
+chocolat_r
+  rotate: false
+  xy: 4,205
+  size: 51,128
+  orig: 51,128
+  offset: 0,0
+  index: -1
+kinder
+  rotate: false
+  xy: 63,205
+  size: 96,128
+  orig: 96,128
+  offset: 0,0
+  index: -1
+chocolat_l_bg
+  rotate: false
+  xy: 167,140
+  size: 38,127
+  orig: 38,127
+  offset: 0,0
+  index: -1
+chocolat_r_bg
+  rotate: false
+  xy: 213,4
+  size: 43,127
+  orig: 43,127
+  offset: 0,0
+  index: -1
+egg
+  rotate: false
+  xy: 264,4
+  size: 95,127
+  orig: 95,127
+  offset: 0,0
+  index: -1
+egg_dec2
+  rotate: false
+  xy: 213,139
+  size: 53,127
+  orig: 53,127
+  offset: 0,0
+  index: -1
+bear
+  rotate: false
+  xy: 4,341
+  size: 94,112
+  orig: 94,112
+  offset: 0,0
+  index: -1
+shadow_bear
+  rotate: false
+  xy: 213,274
+  size: 110,53
+  orig: 110,53
+  offset: 0,0
+  index: -1
+egg_dec1
+  rotate: false
+  xy: 106,341
+  size: 48,105
+  orig: 48,105
+  offset: 0,0
+  index: -1
+foil1
+  rotate: false
+  xy: 274,139
+  size: 53,27
+  orig: 53,27
+  offset: 0,0
+  index: -1
+foil2
+  rotate: false
+  xy: 274,174
+  size: 49,27
+  orig: 49,27
+  offset: 0,0
+  index: -1
+chocolat4
+  rotate: false
+  xy: 335,139
+  size: 17,13
+  orig: 17,13
+  offset: 0,0
+  index: -1
+chocolat1
+  rotate: false
+  xy: 335,160
+  size: 16,13
+  orig: 16,13
+  offset: 0,0
+  index: -1
+chocolat3
+  rotate: false
+  xy: 116,61
+  size: 12,16
+  orig: 12,16
+  offset: 0,0
+  index: -1
+chocolat2
+  rotate: false
+  xy: 116,85
+  size: 12,8
+  orig: 12,8
+  offset: 0,0
+  index: -1
+chocolat5
+  rotate: false
+  xy: 116,101
+  size: 10,7
+  orig: 10,7
+  offset: 0,0
+  index: -1
+chocolat6
+  rotate: false
+  xy: 134,101
+  size: 7,8
+  orig: 7,8
+  offset: 0,0
+  index: -1

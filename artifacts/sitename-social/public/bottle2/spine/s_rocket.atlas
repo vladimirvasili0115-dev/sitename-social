@@ -1,0 +1,54 @@
+s_rocket.webp
+size: 137,104
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rocket
+  rotate: false
+  xy: 4,4
+  size: 45,96
+  orig: 45,96
+  offset: 0,0
+  index: -1
+pfffff5
+  rotate: false
+  xy: 57,4
+  size: 76,14
+  orig: 76,14
+  offset: 0,0
+  index: -1
+pfffff2
+  rotate: false
+  xy: 57,26
+  size: 65,13
+  orig: 65,13
+  offset: 0,0
+  index: -1
+pfffff1
+  rotate: false
+  xy: 57,47
+  size: 57,8
+  orig: 57,8
+  offset: 0,0
+  index: -1
+Firebig
+  rotate: false
+  xy: 57,63
+  size: 23,21
+  orig: 23,21
+  offset: 0,0
+  index: -1
+pfffffCircle
+  rotate: false
+  xy: 57,92
+  size: 13,6
+  orig: 13,6
+  offset: 0,0
+  index: -1
+Firesmall
+  rotate: false
+  xy: 130,26
+  size: 1,9
+  orig: 1,9
+  offset: 0,0
+  index: -1

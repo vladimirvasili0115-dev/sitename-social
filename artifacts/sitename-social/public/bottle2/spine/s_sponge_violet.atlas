@@ -1,0 +1,89 @@
+s_sponge_violet.webp
+size: 187,169
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+water_spot
+  rotate: false
+  xy: 4,4
+  size: 62,58
+  orig: 62,58
+  offset: 0,0
+  index: -1
+violet_stroke
+  rotate: false
+  xy: 4,70
+  size: 33,50
+  orig: 33,50
+  offset: 0,0
+  index: -1
+violet
+  rotate: false
+  xy: 74,4
+  size: 30,48
+  orig: 30,48
+  offset: 0,0
+  index: -1
+foam_1
+  rotate: false
+  xy: 45,70
+  size: 39,43
+  orig: 39,43
+  offset: 0,0
+  index: -1
+foam_3
+  rotate: false
+  xy: 112,4
+  size: 37,41
+  orig: 37,41
+  offset: 0,0
+  index: -1
+foam_2
+  rotate: false
+  xy: 112,53
+  size: 37,40
+  orig: 37,40
+  offset: 0,0
+  index: -1
+foam_4
+  rotate: false
+  xy: 4,128
+  size: 30,37
+  orig: 30,37
+  offset: 0,0
+  index: -1
+bubble_group5
+  rotate: false
+  xy: 42,128
+  size: 35,24
+  orig: 35,24
+  offset: 0,0
+  index: -1
+bubble_group4
+  rotate: false
+  xy: 85,121
+  size: 27,33
+  orig: 27,33
+  offset: 0,0
+  index: -1
+bubble_group1
+  rotate: false
+  xy: 120,101
+  size: 25,28
+  orig: 25,28
+  offset: 0,0
+  index: -1
+bubble_group2
+  rotate: false
+  xy: 120,137
+  size: 19,28
+  orig: 19,28
+  offset: 0,0
+  index: -1
+bubble_group3
+  rotate: false
+  xy: 157,4
+  size: 26,21
+  orig: 26,21
+  offset: 0,0
+  index: -1

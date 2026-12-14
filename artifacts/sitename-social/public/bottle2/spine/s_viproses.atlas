@@ -1,0 +1,103 @@
+s_viproses.webp
+size: 211,189
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 84,84
+  orig: 84,84
+  offset: 0,0
+  index: -1
+Symbol 4
+  rotate: false
+  xy: 96,4
+  size: 82,73
+  orig: 82,73
+  offset: 0,0
+  index: -1
+back22
+  rotate: false
+  xy: 4,96
+  size: 62,53
+  orig: 62,53
+  offset: 0,0
+  index: -1
+back2
+  rotate: false
+  xy: 74,96
+  size: 60,51
+  orig: 60,51
+  offset: 0,0
+  index: -1
+back32
+  rotate: false
+  xy: 142,85
+  size: 33,38
+  orig: 33,38
+  offset: 0,0
+  index: -1
+R4
+  rotate: false
+  xy: 4,157
+  size: 29,28
+  orig: 29,28
+  offset: 0,0
+  index: -1
+R1
+  rotate: false
+  xy: 41,157
+  size: 24,23
+  orig: 24,23
+  offset: 0,0
+  index: -1
+vip
+  rotate: false
+  xy: 73,157
+  size: 19,24
+  orig: 19,24
+  offset: 0,0
+  index: -1
+back3
+  rotate: false
+  xy: 100,155
+  size: 23,19
+  orig: 23,19
+  offset: 0,0
+  index: -1
+R3
+  rotate: false
+  xy: 131,155
+  size: 21,22
+  orig: 21,22
+  offset: 0,0
+  index: -1
+R2
+  rotate: false
+  xy: 160,131
+  size: 17,21
+  orig: 17,21
+  offset: 0,0
+  index: -1
+R5
+  rotate: false
+  xy: 186,4
+  size: 21,19
+  orig: 21,19
+  offset: 0,0
+  index: -1
+L3
+  rotate: false
+  xy: 142,131
+  size: 9,12
+  orig: 9,12
+  offset: 0,0
+  index: -1
+Pathred
+  rotate: false
+  xy: 186,31
+  size: 12,10
+  orig: 12,10
+  offset: 0,0
+  index: -1

@@ -1,0 +1,47 @@
+s_drinkkz.webp
+size: 119,103
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Back2
+  rotate: false
+  xy: 4,4
+  size: 37,52
+  orig: 37,52
+  offset: 0,0
+  index: -1
+glass2
+  rotate: false
+  xy: 49,4
+  size: 32,52
+  orig: 32,52
+  offset: 0,0
+  index: -1
+Body
+  rotate: false
+  xy: 4,64
+  size: 27,35
+  orig: 27,35
+  offset: 0,0
+  index: -1
+red up2
+  rotate: false
+  xy: 39,64
+  size: 28,12
+  orig: 28,12
+  offset: 0,0
+  index: -1
+do
+  rotate: false
+  xy: 39,84
+  size: 27,12
+  orig: 27,12
+  offset: 0,0
+  index: -1
+yellow circle2
+  rotate: false
+  xy: 89,4
+  size: 26,7
+  orig: 26,7
+  offset: 0,0
+  index: -1

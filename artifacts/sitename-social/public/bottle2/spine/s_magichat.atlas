@@ -1,0 +1,33 @@
+s_magichat.webp
+size: 126,114
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+front
+  rotate: false
+  xy: 4,4
+  size: 64,51
+  orig: 64,51
+  offset: 0,0
+  index: -1
+earL
+  rotate: false
+  xy: 4,63
+  size: 19,47
+  orig: 19,47
+  offset: 0,0
+  index: -1
+back
+  rotate: false
+  xy: 76,4
+  size: 46,15
+  orig: 46,15
+  offset: 0,0
+  index: -1
+earR
+  rotate: false
+  xy: 31,63
+  size: 19,44
+  orig: 19,44
+  offset: 0,0
+  index: -1

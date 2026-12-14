@@ -1,0 +1,54 @@
+s_tearssnake.webp
+size: 130,103
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 58,76
+  orig: 58,76
+  offset: 0,0
+  index: -1
+Glass
+  rotate: false
+  xy: 70,4
+  size: 56,46
+  orig: 56,46
+  offset: 0,0
+  index: -1
+circle
+  rotate: false
+  xy: 70,58
+  size: 44,14
+  orig: 44,14
+  offset: 0,0
+  index: -1
+liquide
+  rotate: false
+  xy: 4,88
+  size: 42,11
+  orig: 42,11
+  offset: 0,0
+  index: -1
+blik up
+  rotate: false
+  xy: 70,80
+  size: 10,12
+  orig: 10,12
+  offset: 0,0
+  index: -1
+blick down
+  rotate: false
+  xy: 54,88
+  size: 8,8
+  orig: 8,8
+  offset: 0,0
+  index: -1
+middle
+  rotate: false
+  xy: 88,80
+  size: 8,2
+  orig: 8,2
+  offset: 0,0
+  index: -1

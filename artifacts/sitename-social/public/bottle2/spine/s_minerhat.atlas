@@ -1,0 +1,26 @@
+s_minerhat.webp
+size: 104,103
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Symbol 2
+  rotate: false
+  xy: 4,4
+  size: 96,58
+  orig: 96,58
+  offset: 0,0
+  index: -1
+2
+  rotate: false
+  xy: 4,70
+  size: 33,29
+  orig: 33,29
+  offset: 0,0
+  index: -1
+light
+  rotate: false
+  xy: 45,70
+  size: 19,21
+  orig: 19,21
+  offset: 0,0
+  index: -1

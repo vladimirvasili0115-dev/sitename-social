@@ -1,0 +1,33 @@
+s_smilecup.webp
+size: 107,58
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bodyUp
+  rotate: false
+  xy: 4,4
+  size: 50,50
+  orig: 50,50
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 62,4
+  size: 41,11
+  orig: 41,11
+  offset: 0,0
+  index: -1
+coffee
+  rotate: false
+  xy: 62,23
+  size: 33,7
+  orig: 33,7
+  offset: 0,0
+  index: -1
+marsh
+  rotate: false
+  xy: 62,38
+  size: 14,10
+  orig: 14,10
+  offset: 0,0
+  index: -1

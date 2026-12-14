@@ -1,0 +1,82 @@
+s_globe.webp
+size: 242,258
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+map
+  rotate: false
+  xy: 4,4
+  size: 106,92
+  orig: 106,92
+  offset: 0,0
+  index: -1
+stroke
+  rotate: false
+  xy: 4,104
+  size: 63,88
+  orig: 63,88
+  offset: 0,0
+  index: -1
+decor_bg
+  rotate: false
+  xy: 118,4
+  size: 58,85
+  orig: 58,85
+  offset: 0,0
+  index: -1
+glow2
+  rotate: false
+  xy: 75,104
+  size: 59,59
+  orig: 59,59
+  offset: 0,0
+  index: -1
+ng
+  rotate: false
+  xy: 184,4
+  size: 54,55
+  orig: 54,55
+  offset: 0,0
+  index: -1
+ng2
+  rotate: false
+  xy: 184,67
+  size: 54,55
+  orig: 54,55
+  offset: 0,0
+  index: -1
+ocean
+  rotate: false
+  xy: 142,130
+  size: 54,54
+  orig: 54,54
+  offset: 0,0
+  index: -1
+refl
+  rotate: false
+  xy: 4,200
+  size: 54,54
+  orig: 54,54
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 75,171
+  size: 44,16
+  orig: 44,16
+  offset: 0,0
+  index: -1
+glow
+  rotate: false
+  xy: 204,130
+  size: 32,32
+  orig: 32,32
+  offset: 0,0
+  index: -1
+decor
+  rotate: false
+  xy: 142,97
+  size: 14,10
+  orig: 14,10
+  offset: 0,0
+  index: -1

@@ -1,0 +1,138 @@
+s_cooler_v2.webp
+size: 226,244
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 75,113
+  orig: 75,113
+  offset: 0,0
+  index: -1
+bg
+  rotate: false
+  xy: 87,4
+  size: 57,85
+  orig: 57,85
+  offset: 0,0
+  index: -1
+rods_bottom
+  rotate: false
+  xy: 4,125
+  size: 71,83
+  orig: 71,83
+  offset: 0,0
+  index: -1
+rods_top
+  rotate: false
+  xy: 83,125
+  size: 73,83
+  orig: 73,83
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 4,216
+  size: 74,24
+  orig: 74,24
+  offset: 0,0
+  index: -1
+ribbon1
+  rotate: false
+  xy: 87,97
+  size: 50,17
+  orig: 50,17
+  offset: 0,0
+  index: -1
+ribbon2
+  rotate: false
+  xy: 145,97
+  size: 47,13
+  orig: 47,13
+  offset: 0,0
+  index: -1
+ribbon3
+  rotate: false
+  xy: 86,216
+  size: 42,6
+  orig: 42,6
+  offset: 0,0
+  index: -1
+ribbon5
+  rotate: false
+  xy: 136,216
+  size: 39,15
+  orig: 39,15
+  offset: 0,0
+  index: -1
+ribbon4
+  rotate: false
+  xy: 86,230
+  size: 38,8
+  orig: 38,8
+  offset: 0,0
+  index: -1
+ribbon6
+  rotate: false
+  xy: 183,118
+  size: 36,12
+  orig: 36,12
+  offset: 0,0
+  index: -1
+laziness1
+  rotate: false
+  xy: 183,138
+  size: 28,32
+  orig: 28,32
+  offset: 0,0
+  index: -1
+laziness2
+  rotate: false
+  xy: 164,178
+  size: 31,30
+  orig: 31,30
+  offset: 0,0
+  index: -1
+laziness3
+  rotate: false
+  xy: 152,4
+  size: 30,27
+  orig: 30,27
+  offset: 0,0
+  index: -1
+bg_detail
+  rotate: false
+  xy: 203,178
+  size: 19,20
+  orig: 19,20
+  offset: 0,0
+  index: -1
+btn_off1
+  rotate: false
+  xy: 164,118
+  size: 8,7
+  orig: 8,7
+  offset: 0,0
+  index: -1
+btn_off2
+  rotate: false
+  xy: 164,133
+  size: 8,7
+  orig: 8,7
+  offset: 0,0
+  index: -1
+btn_on
+  rotate: false
+  xy: 164,148
+  size: 8,7
+  orig: 8,7
+  offset: 0,0
+  index: -1
+btn_shadow
+  rotate: false
+  xy: 164,163
+  size: 8,7
+  orig: 8,7
+  offset: 0,0
+  index: -1

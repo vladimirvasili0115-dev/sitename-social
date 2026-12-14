@@ -1,0 +1,89 @@
+s_birds.webp
+size: 143,141
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Line
+  rotate: false
+  xy: 4,4
+  size: 67,63
+  orig: 67,63
+  offset: 0,0
+  index: -1
+Boy
+  rotate: false
+  xy: 4,75
+  size: 37,62
+  orig: 37,62
+  offset: 0,0
+  index: -1
+Shadow
+  rotate: false
+  xy: 79,4
+  size: 60,11
+  orig: 60,11
+  offset: 0,0
+  index: -1
+Girl
+  rotate: false
+  xy: 49,75
+  size: 32,47
+  orig: 32,47
+  offset: 0,0
+  index: -1
+Shadow_G
+  rotate: false
+  xy: 79,23
+  size: 14,30
+  orig: 14,30
+  offset: 0,0
+  index: -1
+Wing_R
+  rotate: false
+  xy: 101,23
+  size: 12,26
+  orig: 12,26
+  offset: 0,0
+  index: -1
+Bant
+  rotate: false
+  xy: 101,57
+  size: 25,16
+  orig: 25,16
+  offset: 0,0
+  index: -1
+Wing_G
+  rotate: false
+  xy: 121,23
+  size: 12,23
+  orig: 12,23
+  offset: 0,0
+  index: -1
+Wings_back
+  rotate: false
+  xy: 89,81
+  size: 21,13
+  orig: 21,13
+  offset: 0,0
+  index: -1
+Shadow_Bant
+  rotate: false
+  xy: 118,81
+  size: 20,10
+  orig: 20,10
+  offset: 0,0
+  index: -1
+Wing_G_shadow
+  rotate: false
+  xy: 118,99
+  size: 6,13
+  orig: 6,13
+  offset: 0,0
+  index: -1
+Wing_L
+  rotate: false
+  xy: 89,120
+  size: 8,13
+  orig: 8,13
+  offset: 0,0
+  index: -1

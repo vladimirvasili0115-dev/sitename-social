@@ -1,0 +1,26 @@
+s_samovar_v2.webp
+size: 173,116
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Samovar2020(33)
+  rotate: false
+  xy: 4,4
+  size: 82,108
+  orig: 82,108
+  offset: 0,0
+  index: -1
+Fume1
+  rotate: false
+  xy: 94,4
+  size: 75,58
+  orig: 75,58
+  offset: 0,0
+  index: -1
+Samovarpart
+  rotate: false
+  xy: 94,70
+  size: 26,11
+  orig: 26,11
+  offset: 0,0
+  index: -1

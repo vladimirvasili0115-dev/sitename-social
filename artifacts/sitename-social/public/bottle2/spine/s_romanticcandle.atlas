@@ -1,0 +1,26 @@
+s_romanticcandle.webp
+size: 68,78
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 60,47
+  orig: 60,47
+  offset: 0,0
+  index: -1
+fireback
+  rotate: false
+  xy: 4,59
+  size: 17,15
+  orig: 17,15
+  offset: 0,0
+  index: -1
+firefront
+  rotate: false
+  xy: 29,59
+  size: 7,13
+  orig: 7,13
+  offset: 0,0
+  index: -1

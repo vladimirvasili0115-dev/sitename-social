@@ -1,0 +1,61 @@
+s_viphorseshoe.webp
+size: 198,198
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 61,79
+  orig: 61,79
+  offset: 0,0
+  index: -1
+strokelight
+  rotate: false
+  xy: 73,4
+  size: 60,79
+  orig: 60,79
+  offset: 0,0
+  index: -1
+osn
+  rotate: false
+  xy: 4,91
+  size: 58,76
+  orig: 58,76
+  offset: 0,0
+  index: -1
+osn2
+  rotate: false
+  xy: 70,91
+  size: 58,76
+  orig: 58,76
+  offset: 0,0
+  index: -1
+strokelightinside
+  rotate: false
+  xy: 136,91
+  size: 58,76
+  orig: 58,76
+  offset: 0,0
+  index: -1
+osnshine
+  rotate: false
+  xy: 141,4
+  size: 52,63
+  orig: 52,63
+  offset: 0,0
+  index: -1
+blikup
+  rotate: false
+  xy: 4,175
+  size: 18,19
+  orig: 18,19
+  offset: 0,0
+  index: -1
+blikdown
+  rotate: false
+  xy: 30,175
+  size: 11,12
+  orig: 11,12
+  offset: 0,0
+  index: -1

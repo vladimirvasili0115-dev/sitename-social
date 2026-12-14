@@ -1,0 +1,75 @@
+s_ufo.webp
+size: 166,108
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 84,49
+  orig: 84,49
+  offset: 0,0
+  index: -1
+legs3
+  rotate: false
+  xy: 4,61
+  size: 69,10
+  orig: 69,10
+  offset: 0,0
+  index: -1
+Symbol 3
+  rotate: false
+  xy: 4,79
+  size: 67,9
+  orig: 67,9
+  offset: 0,0
+  index: -1
+legs2
+  rotate: false
+  xy: 96,4
+  size: 66,21
+  orig: 66,21
+  offset: 0,0
+  index: -1
+legs1
+  rotate: false
+  xy: 96,33
+  size: 60,18
+  orig: 60,18
+  offset: 0,0
+  index: -1
+lightdown
+  rotate: false
+  xy: 81,61
+  size: 30,21
+  orig: 30,21
+  offset: 0,0
+  index: -1
+stroke
+  rotate: false
+  xy: 119,59
+  size: 28,6
+  orig: 28,6
+  offset: 0,0
+  index: -1
+light2
+  rotate: false
+  xy: 119,73
+  size: 25,10
+  orig: 25,10
+  offset: 0,0
+  index: -1
+light1
+  rotate: false
+  xy: 4,96
+  size: 23,8
+  orig: 23,8
+  offset: 0,0
+  index: -1
+red
+  rotate: false
+  xy: 79,91
+  size: 12,12
+  orig: 12,12
+  offset: 0,0
+  index: -1

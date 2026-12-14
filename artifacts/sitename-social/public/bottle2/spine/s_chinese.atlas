@@ -1,0 +1,40 @@
+s_chinese.webp
+size: 153,111
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Glow
+  rotate: false
+  xy: 4,4
+  size: 76,36
+  orig: 76,36
+  offset: 0,0
+  index: -1
+back
+  rotate: false
+  xy: 4,48
+  size: 63,59
+  orig: 63,59
+  offset: 0,0
+  index: -1
+Up
+  rotate: false
+  xy: 88,4
+  size: 61,52
+  orig: 61,52
+  offset: 0,0
+  index: -1
+Light
+  rotate: false
+  xy: 75,64
+  size: 39,28
+  orig: 39,28
+  offset: 0,0
+  index: -1
+Light2
+  rotate: false
+  xy: 122,64
+  size: 16,9
+  orig: 16,9
+  offset: 0,0
+  index: -1

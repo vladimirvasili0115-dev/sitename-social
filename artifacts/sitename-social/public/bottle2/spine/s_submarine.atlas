@@ -1,0 +1,19 @@
+s_submarine.webp
+size: 102,120
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 94,79
+  orig: 94,79
+  offset: 0,0
+  index: -1
+note
+  rotate: false
+  xy: 4,91
+  size: 19,25
+  orig: 19,25
+  offset: 0,0
+  index: -1

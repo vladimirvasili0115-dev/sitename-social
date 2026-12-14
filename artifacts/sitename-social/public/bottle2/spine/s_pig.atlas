@@ -1,0 +1,61 @@
+s_pig.webp
+size: 113,123
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Line
+  rotate: false
+  xy: 4,4
+  size: 49,74
+  orig: 49,74
+  offset: 0,0
+  index: -1
+BodyFront
+  rotate: false
+  xy: 61,4
+  size: 48,46
+  orig: 48,46
+  offset: 0,0
+  index: -1
+Shadow
+  rotate: false
+  xy: 61,58
+  size: 45,12
+  orig: 45,12
+  offset: 0,0
+  index: -1
+BodyBack1
+  rotate: false
+  xy: 4,86
+  size: 23,7
+  orig: 23,7
+  offset: 0,0
+  index: -1
+Ear_R
+  rotate: false
+  xy: 4,101
+  size: 15,18
+  orig: 15,18
+  offset: 0,0
+  index: -1
+Money
+  rotate: false
+  xy: 27,101
+  size: 13,17
+  orig: 13,17
+  offset: 0,0
+  index: -1
+Ear_L
+  rotate: false
+  xy: 48,86
+  size: 11,13
+  orig: 11,13
+  offset: 0,0
+  index: -1
+Blink
+  rotate: false
+  xy: 48,107
+  size: 9,2
+  orig: 9,2
+  offset: 0,0
+  index: -1

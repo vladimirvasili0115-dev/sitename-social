@@ -1,0 +1,75 @@
+s_meldonium.webp
+size: 140,143
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+glass
+  rotate: false
+  xy: 4,4
+  size: 41,67
+  orig: 41,67
+  offset: 0,0
+  index: -1
+glassdown
+  rotate: false
+  xy: 53,4
+  size: 39,43
+  orig: 39,43
+  offset: 0,0
+  index: -1
+glassup
+  rotate: false
+  xy: 4,79
+  size: 41,31
+  orig: 41,31
+  offset: 0,0
+  index: -1
+liquideup
+  rotate: false
+  xy: 53,55
+  size: 31,38
+  orig: 31,38
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 100,4
+  size: 36,12
+  orig: 36,12
+  offset: 0,0
+  index: -1
+liquidedown
+  rotate: false
+  xy: 100,24
+  size: 30,31
+  orig: 30,31
+  offset: 0,0
+  index: -1
+circle
+  rotate: false
+  xy: 53,101
+  size: 30,9
+  orig: 30,9
+  offset: 0,0
+  index: -1
+blikup
+  rotate: false
+  xy: 92,63
+  size: 11,28
+  orig: 11,28
+  offset: 0,0
+  index: -1
+blikdown
+  rotate: false
+  xy: 111,63
+  size: 14,26
+  orig: 14,26
+  offset: 0,0
+  index: -1
+part
+  rotate: false
+  xy: 4,118
+  size: 18,21
+  orig: 18,21
+  offset: 0,0
+  index: -1

@@ -1,0 +1,47 @@
+s_drinkkg.webp
+size: 115,103
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Symbol 2
+  rotate: false
+  xy: 4,4
+  size: 33,52
+  orig: 33,52
+  offset: 0,0
+  index: -1
+glass new
+  rotate: false
+  xy: 45,4
+  size: 32,52
+  orig: 32,52
+  offset: 0,0
+  index: -1
+Body
+  rotate: false
+  xy: 4,64
+  size: 27,35
+  orig: 27,35
+  offset: 0,0
+  index: -1
+do
+  rotate: false
+  xy: 39,64
+  size: 27,13
+  orig: 27,13
+  offset: 0,0
+  index: -1
+red up2
+  rotate: false
+  xy: 39,85
+  size: 27,12
+  orig: 27,12
+  offset: 0,0
+  index: -1
+yellow circle2
+  rotate: false
+  xy: 85,4
+  size: 26,7
+  orig: 26,7
+  offset: 0,0
+  index: -1

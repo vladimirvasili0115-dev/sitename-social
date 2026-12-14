@@ -1,0 +1,75 @@
+s_chertovka.webp
+size: 269,225
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Bokal_1
+  rotate: false
+  xy: 4,4
+  size: 86,104
+  orig: 86,104
+  offset: 0,0
+  index: -1
+Bokal_2
+  rotate: false
+  xy: 98,4
+  size: 86,104
+  orig: 86,104
+  offset: 0,0
+  index: -1
+Back
+  rotate: false
+  xy: 4,116
+  size: 85,52
+  orig: 85,52
+  offset: 0,0
+  index: -1
+Oval
+  rotate: false
+  xy: 97,116
+  size: 83,38
+  orig: 83,38
+  offset: 0,0
+  index: -1
+Ice_1
+  rotate: false
+  xy: 4,176
+  size: 76,45
+  orig: 76,45
+  offset: 0,0
+  index: -1
+Ice_2
+  rotate: false
+  xy: 88,176
+  size: 76,45
+  orig: 76,45
+  offset: 0,0
+  index: -1
+Lime
+  rotate: false
+  xy: 192,4
+  size: 73,28
+  orig: 73,28
+  offset: 0,0
+  index: -1
+Lime_bottom
+  rotate: false
+  xy: 192,40
+  size: 69,19
+  orig: 69,19
+  offset: 0,0
+  index: -1
+Bliki_1
+  rotate: false
+  xy: 192,67
+  size: 64,21
+  orig: 64,21
+  offset: 0,0
+  index: -1
+Bliki_2
+  rotate: false
+  xy: 172,162
+  size: 19,10
+  orig: 19,10
+  offset: 0,0
+  index: -1

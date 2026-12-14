@@ -1,0 +1,54 @@
+s_birthdaycake2_v2.webp
+size: 102,135
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 43,71
+  orig: 43,71
+  offset: 0,0
+  index: -1
+cake_2
+  rotate: false
+  xy: 55,4
+  size: 43,70
+  orig: 43,70
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 4,83
+  size: 34,13
+  orig: 34,13
+  offset: 0,0
+  index: -1
+glow
+  rotate: false
+  xy: 4,104
+  size: 27,27
+  orig: 27,27
+  offset: 0,0
+  index: -1
+iskra
+  rotate: false
+  xy: 39,104
+  size: 11,7
+  orig: 11,7
+  offset: 0,0
+  index: -1
+fire1
+  rotate: false
+  xy: 39,119
+  size: 5,9
+  orig: 5,9
+  offset: 0,0
+  index: -1
+fitil
+  rotate: false
+  xy: 52,119
+  size: 1,4
+  orig: 1,4
+  offset: 0,0
+  index: -1

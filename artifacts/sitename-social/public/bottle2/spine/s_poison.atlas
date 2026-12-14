@@ -1,0 +1,26 @@
+s_poison.webp
+size: 79,81
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 42,73
+  orig: 42,73
+  offset: 0,0
+  index: -1
+label
+  rotate: false
+  xy: 54,4
+  size: 21,25
+  orig: 21,25
+  offset: 0,0
+  index: -1
+bubble
+  rotate: false
+  xy: 54,37
+  size: 16,15
+  orig: 16,15
+  offset: 0,0
+  index: -1

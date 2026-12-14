@@ -1,0 +1,68 @@
+s_christmasball.webp
+size: 160,156
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+all
+  rotate: false
+  xy: 4,4
+  size: 76,91
+  orig: 76,91
+  offset: 0,0
+  index: -1
+bliki
+  rotate: false
+  xy: 88,4
+  size: 68,64
+  orig: 68,64
+  offset: 0,0
+  index: -1
+inside
+  rotate: false
+  xy: 4,103
+  size: 53,49
+  orig: 53,49
+  offset: 0,0
+  index: -1
+sp3
+  rotate: false
+  xy: 65,103
+  size: 9,3
+  orig: 9,3
+  offset: 0,0
+  index: -1
+sp5
+  rotate: false
+  xy: 65,114
+  size: 6,5
+  orig: 6,5
+  offset: 0,0
+  index: -1
+sp1
+  rotate: false
+  xy: 65,127
+  size: 4,3
+  orig: 4,3
+  offset: 0,0
+  index: -1
+sp2
+  rotate: false
+  xy: 65,138
+  size: 4,2
+  orig: 4,2
+  offset: 0,0
+  index: -1
+sp4
+  rotate: false
+  xy: 65,148
+  size: 3,4
+  orig: 3,4
+  offset: 0,0
+  index: -1
+sp6
+  rotate: false
+  xy: 76,148
+  size: 3,3
+  orig: 3,3
+  offset: 0,0
+  index: -1

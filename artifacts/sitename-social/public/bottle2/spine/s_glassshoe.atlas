@@ -1,0 +1,47 @@
+s_glassshoe.webp
+size: 124,104
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Line
+  rotate: false
+  xy: 4,4
+  size: 54,55
+  orig: 54,55
+  offset: 0,0
+  index: -1
+Pilow
+  rotate: false
+  xy: 66,4
+  size: 54,31
+  orig: 54,31
+  offset: 0,0
+  index: -1
+Shadow
+  rotate: false
+  xy: 66,43
+  size: 48,14
+  orig: 48,14
+  offset: 0,0
+  index: -1
+Light
+  rotate: false
+  xy: 4,67
+  size: 33,33
+  orig: 33,33
+  offset: 0,0
+  index: -1
+Shoe
+  rotate: false
+  xy: 45,67
+  size: 31,33
+  orig: 31,33
+  offset: 0,0
+  index: -1
+Shadow_shoe
+  rotate: false
+  xy: 84,65
+  size: 32,9
+  orig: 32,9
+  offset: 0,0
+  index: -1

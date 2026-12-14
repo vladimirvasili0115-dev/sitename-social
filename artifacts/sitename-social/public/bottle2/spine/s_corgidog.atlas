@@ -1,0 +1,96 @@
+s_corgidog.webp
+size: 112,112
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Line
+  rotate: false
+  xy: 4,4
+  size: 43,62
+  orig: 43,62
+  offset: 0,0
+  index: -1
+Head
+  rotate: false
+  xy: 55,4
+  size: 40,36
+  orig: 40,36
+  offset: 0,0
+  index: -1
+Shadow
+  rotate: false
+  xy: 55,48
+  size: 38,9
+  orig: 38,9
+  offset: 0,0
+  index: -1
+Body
+  rotate: false
+  xy: 4,74
+  size: 34,34
+  orig: 34,34
+  offset: 0,0
+  index: -1
+Eye_L
+  rotate: false
+  xy: 46,74
+  size: 11,15
+  orig: 11,15
+  offset: 0,0
+  index: -1
+Nose
+  rotate: false
+  xy: 46,97
+  size: 15,10
+  orig: 15,10
+  offset: 0,0
+  index: -1
+Eye_R
+  rotate: false
+  xy: 65,65
+  size: 12,14
+  orig: 12,14
+  offset: 0,0
+  index: -1
+Lapa_L
+  rotate: false
+  xy: 85,65
+  size: 9,9
+  orig: 9,9
+  offset: 0,0
+  index: -1
+Lapa_R
+  rotate: false
+  xy: 85,82
+  size: 9,9
+  orig: 9,9
+  offset: 0,0
+  index: -1
+Eye_R_pupil
+  rotate: false
+  xy: 69,87
+  size: 6,6
+  orig: 6,6
+  offset: 0,0
+  index: -1
+Eyebro_L
+  rotate: false
+  xy: 69,101
+  size: 6,5
+  orig: 6,5
+  offset: 0,0
+  index: -1
+Eye_L_pupil
+  rotate: false
+  xy: 83,99
+  size: 5,5
+  orig: 5,5
+  offset: 0,0
+  index: -1
+Eyebro_R
+  rotate: false
+  xy: 103,4
+  size: 5,4
+  orig: 5,4
+  offset: 0,0
+  index: -1

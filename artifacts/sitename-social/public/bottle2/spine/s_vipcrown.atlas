@@ -1,0 +1,61 @@
+s_vipcrown.webp
+size: 163,237
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+yellow
+  rotate: false
+  xy: 4,4
+  size: 75,69
+  orig: 75,69
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 4,81
+  size: 73,73
+  orig: 73,73
+  offset: 0,0
+  index: -1
+brown
+  rotate: false
+  xy: 87,4
+  size: 72,66
+  orig: 72,66
+  offset: 0,0
+  index: -1
+strokelight
+  rotate: false
+  xy: 87,78
+  size: 72,66
+  orig: 72,66
+  offset: 0,0
+  index: -1
+crown
+  rotate: false
+  xy: 4,162
+  size: 71,71
+  orig: 71,71
+  offset: 0,0
+  index: -1
+blik1
+  rotate: false
+  xy: 85,152
+  size: 63,26
+  orig: 63,26
+  offset: 0,0
+  index: -1
+smallup
+  rotate: false
+  xy: 83,186
+  size: 9,11
+  orig: 9,11
+  offset: 0,0
+  index: -1
+smalldown
+  rotate: false
+  xy: 83,205
+  size: 5,6
+  orig: 5,6
+  offset: 0,0
+  index: -1

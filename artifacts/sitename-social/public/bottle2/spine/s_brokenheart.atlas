@@ -1,0 +1,40 @@
+s_brokenheart.webp
+size: 132,152
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+heartshadow2
+  rotate: false
+  xy: 4,4
+  size: 64,43
+  orig: 64,43
+  offset: 0,0
+  index: -1
+heartshadow
+  rotate: false
+  xy: 4,55
+  size: 53,44
+  orig: 53,44
+  offset: 0,0
+  index: -1
+heart
+  rotate: false
+  xy: 76,4
+  size: 52,42
+  orig: 52,42
+  offset: 0,0
+  index: -1
+heartL
+  rotate: false
+  xy: 65,55
+  size: 30,41
+  orig: 30,41
+  offset: 0,0
+  index: -1
+heartR
+  rotate: false
+  xy: 4,107
+  size: 30,41
+  orig: 30,41
+  offset: 0,0
+  index: -1

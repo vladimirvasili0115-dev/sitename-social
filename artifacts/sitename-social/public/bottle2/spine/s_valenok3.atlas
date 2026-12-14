@@ -1,0 +1,54 @@
+s_valenok3.webp
+size: 242,260
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+valenok3
+  rotate: false
+  xy: 4,4
+  size: 200,252
+  orig: 200,252
+  offset: 0,0
+  index: -1
+cloud
+  rotate: false
+  xy: 212,4
+  size: 26,27
+  orig: 26,27
+  offset: 0,0
+  index: -1
+fly
+  rotate: false
+  xy: 212,39
+  size: 12,26
+  orig: 12,26
+  offset: 0,0
+  index: -1
+fly1
+  rotate: false
+  xy: 212,73
+  size: 21,19
+  orig: 21,19
+  offset: 0,0
+  index: -1
+fly11
+  rotate: false
+  xy: 212,100
+  size: 21,19
+  orig: 21,19
+  offset: 0,0
+  index: -1
+fly2
+  rotate: false
+  xy: 212,127
+  size: 10,12
+  orig: 10,12
+  offset: 0,0
+  index: -1
+fly22
+  rotate: false
+  xy: 212,147
+  size: 10,12
+  orig: 10,12
+  offset: 0,0
+  index: -1

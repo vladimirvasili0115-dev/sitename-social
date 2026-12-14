@@ -1,0 +1,47 @@
+s_doshirak.webp
+size: 181,197
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back copy
+  rotate: false
+  xy: 4,4
+  size: 85,36
+  orig: 85,36
+  offset: 0,0
+  index: -1
+lid
+  rotate: false
+  xy: 4,48
+  size: 83,42
+  orig: 83,42
+  offset: 0,0
+  index: -1
+back
+  rotate: false
+  xy: 97,4
+  size: 80,34
+  orig: 80,34
+  offset: 0,0
+  index: -1
+water
+  rotate: false
+  xy: 95,48
+  size: 70,32
+  orig: 70,32
+  offset: 0,0
+  index: -1
+noodle
+  rotate: false
+  xy: 4,98
+  size: 64,32
+  orig: 64,32
+  offset: 0,0
+  index: -1
+steam
+  rotate: false
+  xy: 4,138
+  size: 29,55
+  orig: 29,55
+  offset: 0,0
+  index: -1

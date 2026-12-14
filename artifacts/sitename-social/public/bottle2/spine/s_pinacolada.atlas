@@ -1,0 +1,61 @@
+s_pinacolada.webp
+size: 142,163
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+back
+  rotate: false
+  xy: 4,4
+  size: 38,80
+  orig: 38,80
+  offset: 0,0
+  index: -1
+front
+  rotate: false
+  xy: 50,4
+  size: 43,72
+  orig: 43,72
+  offset: 0,0
+  index: -1
+sticks
+  rotate: false
+  xy: 4,92
+  size: 25,67
+  orig: 25,67
+  offset: 0,0
+  index: -1
+sticks liquide
+  rotate: false
+  xy: 37,92
+  size: 15,40
+  orig: 15,40
+  offset: 0,0
+  index: -1
+liquide
+  rotate: false
+  xy: 101,4
+  size: 37,38
+  orig: 37,38
+  offset: 0,0
+  index: -1
+up back
+  rotate: false
+  xy: 101,50
+  size: 29,4
+  orig: 29,4
+  offset: 0,0
+  index: -1
+up front
+  rotate: false
+  xy: 37,140
+  size: 29,12
+  orig: 29,12
+  offset: 0,0
+  index: -1
+part down
+  rotate: false
+  xy: 101,62
+  size: 10,9
+  orig: 10,9
+  offset: 0,0
+  index: -1

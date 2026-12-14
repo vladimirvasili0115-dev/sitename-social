@@ -1,0 +1,180 @@
+s_colamentos.webp
+size: 198,188
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke_open
+  rotate: false
+  xy: 4,4
+  size: 31,92
+  orig: 31,92
+  offset: 0,0
+  index: -1
+bottle
+  rotate: false
+  xy: 43,4
+  size: 32,80
+  orig: 32,80
+  offset: 0,0
+  index: -1
+foam4
+  rotate: false
+  xy: 83,4
+  size: 61,46
+  orig: 61,46
+  offset: 0,0
+  index: -1
+foam4blur
+  rotate: false
+  xy: 83,58
+  size: 61,53
+  orig: 61,53
+  offset: 0,0
+  index: -1
+mentos_up
+  rotate: false
+  xy: 152,4
+  size: 42,59
+  orig: 42,59
+  offset: 0,0
+  index: -1
+foam2
+  rotate: false
+  xy: 4,119
+  size: 11,36
+  orig: 11,36
+  offset: 0,0
+  index: -1
+foam32-2
+  rotate: false
+  xy: 152,71
+  size: 36,29
+  orig: 36,29
+  offset: 0,0
+  index: -1
+foam
+  rotate: false
+  xy: 43,92
+  size: 27,31
+  orig: 27,31
+  offset: 0,0
+  index: -1
+foam3-2
+  rotate: false
+  xy: 23,131
+  size: 31,25
+  orig: 31,25
+  offset: 0,0
+  index: -1
+foam32-3
+  rotate: false
+  xy: 62,131
+  size: 30,20
+  orig: 30,20
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 152,108
+  size: 27,17
+  orig: 27,17
+  offset: 0,0
+  index: -1
+foam12
+  rotate: false
+  xy: 100,133
+  size: 25,17
+  orig: 25,17
+  offset: 0,0
+  index: -1
+liquid_up
+  rotate: false
+  xy: 133,133
+  size: 23,17
+  orig: 23,17
+  offset: 0,0
+  index: -1
+foam_inside
+  rotate: false
+  xy: 164,133
+  size: 21,14
+  orig: 21,14
+  offset: 0,0
+  index: -1
+foam12L
+  rotate: false
+  xy: 4,164
+  size: 19,20
+  orig: 19,20
+  offset: 0,0
+  index: -1
+circle
+  rotate: false
+  xy: 100,119
+  size: 19,6
+  orig: 19,6
+  offset: 0,0
+  index: -1
+foam12R
+  rotate: false
+  xy: 31,164
+  size: 18,19
+  orig: 18,19
+  offset: 0,0
+  index: -1
+blikL
+  rotate: false
+  xy: 23,104
+  size: 8,16
+  orig: 8,16
+  offset: 0,0
+  index: -1
+mentos_down
+  rotate: false
+  xy: 57,164
+  size: 16,9
+  orig: 16,9
+  offset: 0,0
+  index: -1
+lid_under2
+  rotate: false
+  xy: 127,119
+  size: 13,5
+  orig: 13,5
+  offset: 0,0
+  index: -1
+blikR
+  rotate: false
+  xy: 187,108
+  size: 6,12
+  orig: 6,12
+  offset: 0,0
+  index: -1
+lid
+  rotate: false
+  xy: 164,155
+  size: 12,8
+  orig: 12,8
+  offset: 0,0
+  index: -1
+lid_front
+  rotate: false
+  xy: 81,171
+  size: 12,8
+  orig: 12,8
+  offset: 0,0
+  index: -1
+lid_back
+  rotate: false
+  xy: 4,104
+  size: 11,7
+  orig: 11,7
+  offset: 0,0
+  index: -1
+candy
+  rotate: false
+  xy: 184,155
+  size: 8,6
+  orig: 8,6
+  offset: 0,0
+  index: -1

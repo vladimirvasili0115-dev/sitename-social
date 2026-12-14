@@ -1,0 +1,61 @@
+s_bbq.webp
+size: 124,112
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bodyDown
+  rotate: false
+  xy: 4,4
+  size: 56,57
+  orig: 56,57
+  offset: 0,0
+  index: -1
+bodyUp
+  rotate: false
+  xy: 68,4
+  size: 52,20
+  orig: 52,20
+  offset: 0,0
+  index: -1
+barFire
+  rotate: false
+  xy: 68,32
+  size: 49,27
+  orig: 49,27
+  offset: 0,0
+  index: -1
+bar
+  rotate: false
+  xy: 4,69
+  size: 44,16
+  orig: 44,16
+  offset: 0,0
+  index: -1
+steakRed
+  rotate: false
+  xy: 56,69
+  size: 38,15
+  orig: 38,15
+  offset: 0,0
+  index: -1
+steak
+  rotate: false
+  xy: 4,93
+  size: 37,15
+  orig: 37,15
+  offset: 0,0
+  index: -1
+coalBlack
+  rotate: false
+  xy: 49,93
+  size: 31,15
+  orig: 31,15
+  offset: 0,0
+  index: -1
+coalRed
+  rotate: false
+  xy: 88,92
+  size: 31,15
+  orig: 31,15
+  offset: 0,0
+  index: -1

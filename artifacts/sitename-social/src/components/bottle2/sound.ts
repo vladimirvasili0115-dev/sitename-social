@@ -1,5 +1,6 @@
 import { isDrink } from "./customGifts";
 import { EMOJI_SOUND } from "./emojiGifts";
+import { ZIP_BY_ID } from "./zipGifts";
 // Game sounds: recordings from public/sounds (turn, kiss, gift, cocktail) with synthesized sounds as a fallback.
 let context: AudioContext | null = null;
 let level = 1;
@@ -267,8 +268,22 @@ function sfxOf(gift: string): [string[], string[]] | null {
   const key = soundOf.find(([, members]) => members.split(" ").includes(name))?.[0] ?? (/kiss/.test(name) ? "kiss" : "pop");
   return kindSfx[key] ?? null;
 }
+// Zip gifts (paket-HI): play the zip's own mp3 files from /bottle2/sfx/. Light audio elements, cached by name.
+const zipAudio = new Map<string, HTMLAudioElement>();
+function playZipSound(name: string) {
+  if (!name) return;
+  try {
+    let a = zipAudio.get(name);
+    if (!a) { a = new Audio(`/bottle2/sfx/${name}.mp3`); a.preload = "auto"; zipAudio.set(name, a); }
+    a.volume = level;
+    a.currentTime = 0;
+    void a.play().catch(() => { /* blocked until first user tap */ });
+  } catch { /* audio unavailable */ }
+}
 export function playGiftSound(gift: string, moment: "send" | "land") {
   if (level === 0 || typeof window === "undefined") return;
+  // Zip gifts play their own mp3 (startSound when sent, endSound when it lands).
+  if (gift.startsWith("z:")) { const info = ZIP_BY_ID.get(gift); const name = moment === "send" ? info?.startSound : info?.endSound; if (name) playZipSound(name); return; }
   // Butulka v2: our emoji gifts play our own synthesized sound of their kind (a soft whoosh when sent).
   const own = gift.startsWith("e:") ? EMOJI_SOUND[gift.slice(2).replace(/\ufe0f/g, "")] : undefined;
   if (own) {

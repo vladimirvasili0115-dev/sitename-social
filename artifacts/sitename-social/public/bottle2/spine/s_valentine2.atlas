@@ -1,0 +1,26 @@
+s_valentine2.webp
+size: 85,85
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+shadow
+  rotate: false
+  xy: 4,4
+  size: 44,36
+  orig: 44,36
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 4,48
+  size: 41,33
+  orig: 41,33
+  offset: 0,0
+  index: -1
+wing
+  rotate: false
+  xy: 56,4
+  size: 25,19
+  orig: 25,19
+  offset: 0,0
+  index: -1

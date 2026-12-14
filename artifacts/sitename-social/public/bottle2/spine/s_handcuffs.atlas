@@ -1,0 +1,68 @@
+s_handcuffs.webp
+size: 138,126
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Obvodka
+  rotate: false
+  xy: 4,4
+  size: 45,62
+  orig: 45,62
+  offset: 0,0
+  index: -1
+Shadow
+  rotate: false
+  xy: 57,4
+  size: 44,61
+  orig: 44,61
+  offset: 0,0
+  index: -1
+handcuff_top_2
+  rotate: false
+  xy: 4,74
+  size: 33,23
+  orig: 33,23
+  offset: 0,0
+  index: -1
+handcuff_Top_Bottom_1
+  rotate: false
+  xy: 45,74
+  size: 32,17
+  orig: 32,17
+  offset: 0,0
+  index: -1
+handcuff_Top_Bottom_2
+  rotate: false
+  xy: 4,105
+  size: 32,17
+  orig: 32,17
+  offset: 0,0
+  index: -1
+handcuff_top_1
+  rotate: false
+  xy: 45,99
+  size: 32,21
+  orig: 32,21
+  offset: 0,0
+  index: -1
+Chain
+  rotate: false
+  xy: 85,73
+  size: 13,26
+  orig: 13,26
+  offset: 0,0
+  index: -1
+handcuff_Bottom_1
+  rotate: false
+  xy: 85,107
+  size: 25,15
+  orig: 25,15
+  offset: 0,0
+  index: -1
+handcuff_Bottom_2
+  rotate: false
+  xy: 109,4
+  size: 25,18
+  orig: 25,18
+  offset: 0,0
+  index: -1

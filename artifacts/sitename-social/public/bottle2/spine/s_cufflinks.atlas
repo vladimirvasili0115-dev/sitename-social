@@ -1,0 +1,19 @@
+s_cufflinks.webp
+size: 106,74
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Korobka
+  rotate: false
+  xy: 4,4
+  size: 57,66
+  orig: 57,66
+  offset: 0,0
+  index: -1
+Light2
+  rotate: false
+  xy: 69,4
+  size: 33,33
+  orig: 33,33
+  offset: 0,0
+  index: -1

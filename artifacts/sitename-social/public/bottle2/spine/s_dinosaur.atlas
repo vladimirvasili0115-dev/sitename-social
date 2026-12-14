@@ -1,0 +1,103 @@
+s_dinosaur.webp
+size: 167,164
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 85,92
+  orig: 85,92
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 97,4
+  size: 66,19
+  orig: 66,19
+  offset: 0,0
+  index: -1
+body_part
+  rotate: false
+  xy: 97,31
+  size: 48,63
+  orig: 48,63
+  offset: 0,0
+  index: -1
+pod
+  rotate: false
+  xy: 4,104
+  size: 63,26
+  orig: 63,26
+  offset: 0,0
+  index: -1
+jaw_up
+  rotate: false
+  xy: 75,104
+  size: 29,19
+  orig: 29,19
+  offset: 0,0
+  index: -1
+jaw_down
+  rotate: false
+  xy: 112,102
+  size: 28,25
+  orig: 28,25
+  offset: 0,0
+  index: -1
+ribs
+  rotate: false
+  xy: 4,138
+  size: 27,22
+  orig: 27,22
+  offset: 0,0
+  index: -1
+tail
+  rotate: false
+  xy: 75,131
+  size: 27,20
+  orig: 27,20
+  offset: 0,0
+  index: -1
+head
+  rotate: false
+  xy: 39,138
+  size: 21,18
+  orig: 21,18
+  offset: 0,0
+  index: -1
+handL
+  rotate: false
+  xy: 153,31
+  size: 8,18
+  orig: 8,18
+  offset: 0,0
+  index: -1
+R3
+  rotate: false
+  xy: 148,102
+  size: 15,16
+  orig: 15,16
+  offset: 0,0
+  index: -1
+L2
+  rotate: false
+  xy: 148,126
+  size: 11,15
+  orig: 11,15
+  offset: 0,0
+  index: -1
+R1
+  rotate: false
+  xy: 153,57
+  size: 10,14
+  orig: 10,14
+  offset: 0,0
+  index: -1
+R2
+  rotate: false
+  xy: 153,79
+  size: 8,13
+  orig: 8,13
+  offset: 0,0
+  index: -1

@@ -1,0 +1,89 @@
+s_heart2.webp
+size: 297,295
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+osn_lightall
+  rotate: false
+  xy: 4,4
+  size: 109,110
+  orig: 109,110
+  offset: 0,0
+  index: -1
+fire21
+  rotate: false
+  xy: 121,4
+  size: 86,83
+  orig: 86,83
+  offset: 0,0
+  index: -1
+fire22
+  rotate: false
+  xy: 121,95
+  size: 86,83
+  orig: 86,83
+  offset: 0,0
+  index: -1
+fire23
+  rotate: false
+  xy: 4,122
+  size: 86,83
+  orig: 86,83
+  offset: 0,0
+  index: -1
+osnstroke
+  rotate: false
+  xy: 4,213
+  size: 81,78
+  orig: 81,78
+  offset: 0,0
+  index: -1
+osn
+  rotate: false
+  xy: 93,213
+  size: 78,75
+  orig: 78,75
+  offset: 0,0
+  index: -1
+osn_light1
+  rotate: false
+  xy: 215,4
+  size: 78,75
+  orig: 78,75
+  offset: 0,0
+  index: -1
+osn_light2
+  rotate: false
+  xy: 215,87
+  size: 78,75
+  orig: 78,75
+  offset: 0,0
+  index: -1
+fire3
+  rotate: false
+  xy: 215,170
+  size: 26,50
+  orig: 26,50
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 98,186
+  size: 45,8
+  orig: 45,8
+  offset: 0,0
+  index: -1
+fire2
+  rotate: false
+  xy: 179,186
+  size: 23,39
+  orig: 23,39
+  offset: 0,0
+  index: -1
+fire1
+  rotate: false
+  xy: 249,170
+  size: 28,35
+  orig: 28,35
+  offset: 0,0
+  index: -1

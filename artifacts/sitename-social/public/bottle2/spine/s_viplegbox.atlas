@@ -1,0 +1,68 @@
+s_viplegbox.webp
+size: 158,135
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+leg1
+  rotate: false
+  xy: 4,4
+  size: 39,77
+  orig: 39,77
+  offset: 0,0
+  index: -1
+leg2
+  rotate: false
+  xy: 51,4
+  size: 30,75
+  orig: 30,75
+  offset: 0,0
+  index: -1
+BOX_front
+  rotate: false
+  xy: 89,4
+  size: 65,47
+  orig: 65,47
+  offset: 0,0
+  index: -1
+BOX_back
+  rotate: false
+  xy: 89,59
+  size: 48,13
+  orig: 48,13
+  offset: 0,0
+  index: -1
+Symbol 3
+  rotate: false
+  xy: 4,89
+  size: 23,42
+  orig: 23,42
+  offset: 0,0
+  index: -1
+rib2
+  rotate: false
+  xy: 35,89
+  size: 19,41
+  orig: 19,41
+  offset: 0,0
+  index: -1
+Symbol 4
+  rotate: false
+  xy: 62,87
+  size: 11,39
+  orig: 11,39
+  offset: 0,0
+  index: -1
+balls
+  rotate: false
+  xy: 89,80
+  size: 30,9
+  orig: 30,9
+  offset: 0,0
+  index: -1
+ball
+  rotate: false
+  xy: 145,59
+  size: 5,5
+  orig: 5,5
+  offset: 0,0
+  index: -1

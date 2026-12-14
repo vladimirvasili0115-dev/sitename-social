@@ -1,0 +1,131 @@
+s_cuckooclock_v2.webp
+size: 187,173
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fon
+  rotate: false
+  xy: 4,4
+  size: 90,93
+  orig: 90,93
+  offset: 0,0
+  index: -1
+down
+  rotate: false
+  xy: 102,4
+  size: 81,87
+  orig: 81,87
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 4,105
+  size: 62,64
+  orig: 62,64
+  offset: 0,0
+  index: -1
+cuckoobird
+  rotate: false
+  xy: 74,105
+  size: 20,9
+  orig: 20,9
+  offset: 0,0
+  index: -1
+doorL
+  rotate: false
+  xy: 74,122
+  size: 6,20
+  orig: 6,20
+  offset: 0,0
+  index: -1
+doorR
+  rotate: false
+  xy: 88,122
+  size: 4,20
+  orig: 4,20
+  offset: 0,0
+  index: -1
+back
+  rotate: false
+  xy: 74,150
+  size: 15,19
+  orig: 15,19
+  offset: 0,0
+  index: -1
+door1L
+  rotate: false
+  xy: 97,150
+  size: 7,19
+  orig: 7,19
+  offset: 0,0
+  index: -1
+door1R
+  rotate: false
+  xy: 100,122
+  size: 8,19
+  orig: 8,19
+  offset: 0,0
+  index: -1
+multy
+  rotate: false
+  xy: 112,149
+  size: 14,18
+  orig: 14,18
+  offset: 0,0
+  index: -1
+multysmall
+  rotate: false
+  xy: 116,99
+  size: 14,18
+  orig: 14,18
+  offset: 0,0
+  index: -1
+bird
+  rotate: false
+  xy: 134,125
+  size: 15,17
+  orig: 15,17
+  offset: 0,0
+  index: -1
+light
+  rotate: false
+  xy: 138,99
+  size: 16,16
+  orig: 16,16
+  offset: 0,0
+  index: -1
+arrowLong
+  rotate: false
+  xy: 116,125
+  size: 10,10
+  orig: 10,10
+  offset: 0,0
+  index: -1
+arrowShort
+  rotate: false
+  xy: 134,150
+  size: 7,10
+  orig: 7,10
+  offset: 0,0
+  index: -1
+head
+  rotate: false
+  xy: 149,150
+  size: 8,8
+  orig: 8,8
+  offset: 0,0
+  index: -1
+wing
+  rotate: false
+  xy: 165,99
+  size: 7,6
+  orig: 7,6
+  offset: 0,0
+  index: -1
+middlecock
+  rotate: false
+  xy: 102,99
+  size: 5,4
+  orig: 5,4
+  offset: 0,0
+  index: -1

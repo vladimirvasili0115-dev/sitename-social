@@ -1,0 +1,201 @@
+s_banana_v2.webp
+size: 208,196
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke1
+  rotate: false
+  xy: 4,4
+  size: 43,93
+  orig: 43,93
+  offset: 0,0
+  index: -1
+osn
+  rotate: false
+  xy: 55,4
+  size: 41,91
+  orig: 41,91
+  offset: 0,0
+  index: -1
+stroke
+  rotate: false
+  xy: 104,4
+  size: 59,89
+  orig: 59,89
+  offset: 0,0
+  index: -1
+middle
+  rotate: false
+  xy: 4,105
+  size: 23,61
+  orig: 23,61
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 104,101
+  size: 41,6
+  orig: 41,6
+  offset: 0,0
+  index: -1
+upu0
+  rotate: false
+  xy: 55,103
+  size: 38,40
+  orig: 38,40
+  offset: 0,0
+  index: -1
+os4
+  rotate: false
+  xy: 101,115
+  size: 24,35
+  orig: 24,35
+  offset: 0,0
+  index: -1
+os3
+  rotate: false
+  xy: 171,4
+  size: 33,19
+  orig: 33,19
+  offset: 0,0
+  index: -1
+part2
+  rotate: false
+  xy: 171,31
+  size: 28,23
+  orig: 28,23
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 171,62
+  size: 13,27
+  orig: 13,27
+  offset: 0,0
+  index: -1
+upup
+  rotate: false
+  xy: 35,105
+  size: 12,27
+  orig: 12,27
+  offset: 0,0
+  index: -1
+os2
+  rotate: false
+  xy: 171,97
+  size: 23,24
+  orig: 23,24
+  offset: 0,0
+  index: -1
+shadow1
+  rotate: false
+  xy: 133,129
+  size: 13,23
+  orig: 13,23
+  offset: 0,0
+  index: -1
+os2_up
+  rotate: false
+  xy: 154,129
+  size: 22,20
+  orig: 22,20
+  offset: 0,0
+  index: -1
+part1
+  rotate: false
+  xy: 153,101
+  size: 9,20
+  orig: 9,20
+  offset: 0,0
+  index: -1
+9-2
+  rotate: false
+  xy: 184,129
+  size: 15,18
+  orig: 15,18
+  offset: 0,0
+  index: -1
+9-4 copy
+  rotate: false
+  xy: 4,174
+  size: 15,18
+  orig: 15,18
+  offset: 0,0
+  index: -1
+Shape 4
+  rotate: false
+  xy: 27,174
+  size: 18,17
+  orig: 18,17
+  offset: 0,0
+  index: -1
+Shape-42
+  rotate: false
+  xy: 184,155
+  size: 18,17
+  orig: 18,17
+  offset: 0,0
+  index: -1
+os2_down
+  rotate: false
+  xy: 192,62
+  size: 12,18
+  orig: 12,18
+  offset: 0,0
+  index: -1
+9-3
+  rotate: false
+  xy: 35,140
+  size: 12,16
+  orig: 12,16
+  offset: 0,0
+  index: -1
+os2_upPart
+  rotate: false
+  xy: 154,157
+  size: 15,15
+  orig: 15,15
+  offset: 0,0
+  index: -1
+9-1
+  rotate: false
+  xy: 53,180
+  size: 13,11
+  orig: 13,11
+  offset: 0,0
+  index: -1
+225
+  rotate: false
+  xy: 53,164
+  size: 11,7
+  orig: 11,7
+  offset: 0,0
+  index: -1
+3_up copy
+  rotate: false
+  xy: 74,180
+  size: 11,7
+  orig: 11,7
+  offset: 0,0
+  index: -1
+Shape 4-1
+  rotate: false
+  xy: 72,160
+  size: 11,7
+  orig: 11,7
+  offset: 0,0
+  index: -1
+Layer 8
+  rotate: false
+  xy: 93,180
+  size: 10,8
+  orig: 10,8
+  offset: 0,0
+  index: -1
+Layer 7
+  rotate: false
+  xy: 55,151
+  size: 8,4
+  orig: 8,4
+  offset: 0,0
+  index: -1

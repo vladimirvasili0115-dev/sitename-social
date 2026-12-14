@@ -1,0 +1,96 @@
+s_mandarin.webp
+size: 185,200
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+skin4
+  rotate: false
+  xy: 4,4
+  size: 58,24
+  orig: 58,24
+  offset: 0,0
+  index: -1
+skin3
+  rotate: false
+  xy: 4,36
+  size: 54,33
+  orig: 54,33
+  offset: 0,0
+  index: -1
+bodyskin
+  rotate: false
+  xy: 70,4
+  size: 52,48
+  orig: 52,48
+  offset: 0,0
+  index: -1
+skin1
+  rotate: false
+  xy: 4,77
+  size: 52,48
+  orig: 52,48
+  offset: 0,0
+  index: -1
+skin2
+  rotate: false
+  xy: 66,60
+  size: 52,43
+  orig: 52,43
+  offset: 0,0
+  index: -1
+dolki
+  rotate: false
+  xy: 130,4
+  size: 51,45
+  orig: 51,45
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 64,111
+  size: 42,13
+  orig: 42,13
+  offset: 0,0
+  index: -1
+list
+  rotate: false
+  xy: 130,57
+  size: 37,41
+  orig: 37,41
+  offset: 0,0
+  index: -1
+part1
+  rotate: false
+  xy: 126,106
+  size: 38,19
+  orig: 38,19
+  offset: 0,0
+  index: -1
+part2
+  rotate: false
+  xy: 4,133
+  size: 33,25
+  orig: 33,25
+  offset: 0,0
+  index: -1
+part4
+  rotate: false
+  xy: 4,166
+  size: 22,30
+  orig: 22,30
+  offset: 0,0
+  index: -1
+part5
+  rotate: false
+  xy: 34,166
+  size: 27,13
+  orig: 27,13
+  offset: 0,0
+  index: -1
+part3
+  rotate: false
+  xy: 64,132
+  size: 16,26
+  orig: 16,26
+  offset: 0,0
+  index: -1

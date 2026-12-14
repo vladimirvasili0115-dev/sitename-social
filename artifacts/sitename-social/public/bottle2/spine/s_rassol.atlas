@@ -1,0 +1,54 @@
+s_rassol.webp
+size: 191,201
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+fork
+  rotate: false
+  xy: 4,4
+  size: 52,102
+  orig: 52,102
+  offset: 0,0
+  index: -1
+back
+  rotate: false
+  xy: 64,4
+  size: 61,92
+  orig: 61,92
+  offset: 0,0
+  index: -1
+glass
+  rotate: false
+  xy: 4,114
+  size: 55,83
+  orig: 55,83
+  offset: 0,0
+  index: -1
+Rassol_up
+  rotate: false
+  xy: 67,104
+  size: 55,20
+  orig: 55,20
+  offset: 0,0
+  index: -1
+blik2
+  rotate: false
+  xy: 67,132
+  size: 54,9
+  orig: 54,9
+  offset: 0,0
+  index: -1
+rassol
+  rotate: false
+  xy: 133,4
+  size: 54,53
+  orig: 54,53
+  offset: 0,0
+  index: -1
+blik
+  rotate: false
+  xy: 133,65
+  size: 12,3
+  orig: 12,3
+  offset: 0,0
+  index: -1

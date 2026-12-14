@@ -1,0 +1,47 @@
+s_blackrose.webp
+size: 162,142
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+shad2
+  rotate: false
+  xy: 4,4
+  size: 90,63
+  orig: 90,63
+  offset: 0,0
+  index: -1
+shad1
+  rotate: false
+  xy: 4,75
+  size: 67,63
+  orig: 67,63
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 102,4
+  size: 56,58
+  orig: 56,58
+  offset: 0,0
+  index: -1
+petal1
+  rotate: false
+  xy: 102,70
+  size: 37,30
+  orig: 37,30
+  offset: 0,0
+  index: -1
+petal3
+  rotate: false
+  xy: 79,108
+  size: 19,24
+  orig: 19,24
+  offset: 0,0
+  index: -1
+petal2
+  rotate: false
+  xy: 106,108
+  size: 23,21
+  orig: 23,21
+  offset: 0,0
+  index: -1

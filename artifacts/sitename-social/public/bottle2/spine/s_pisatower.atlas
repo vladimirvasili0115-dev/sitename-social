@@ -1,0 +1,33 @@
+s_pisatower.webp
+size: 128,109
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 40,101
+  orig: 40,101
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 52,4
+  size: 26,97
+  orig: 26,97
+  offset: 0,0
+  index: -1
+platforFront
+  rotate: false
+  xy: 86,4
+  size: 38,13
+  orig: 38,13
+  offset: 0,0
+  index: -1
+platforBack
+  rotate: false
+  xy: 86,25
+  size: 28,10
+  orig: 28,10
+  offset: 0,0
+  index: -1

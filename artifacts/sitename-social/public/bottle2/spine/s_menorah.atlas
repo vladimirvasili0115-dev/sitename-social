@@ -1,0 +1,26 @@
+s_menorah.webp
+size: 96,85
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 73,77
+  orig: 73,77
+  offset: 0,0
+  index: -1
+fire back
+  rotate: false
+  xy: 85,4
+  size: 7,10
+  orig: 7,10
+  offset: 0,0
+  index: -1
+fire up
+  rotate: false
+  xy: 85,22
+  size: 5,8
+  orig: 5,8
+  offset: 0,0
+  index: -1

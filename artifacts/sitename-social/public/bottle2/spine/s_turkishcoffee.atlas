@@ -1,0 +1,33 @@
+s_turkishcoffee.webp
+size: 122,98
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+bodyfront
+  rotate: false
+  xy: 4,4
+  size: 58,61
+  orig: 58,61
+  offset: 0,0
+  index: -1
+bodyback
+  rotate: false
+  xy: 70,4
+  size: 48,39
+  orig: 48,39
+  offset: 0,0
+  index: -1
+Foam
+  rotate: false
+  xy: 4,73
+  size: 30,21
+  orig: 30,21
+  offset: 0,0
+  index: -1
+coffee
+  rotate: false
+  xy: 42,73
+  size: 27,10
+  orig: 27,10
+  offset: 0,0
+  index: -1

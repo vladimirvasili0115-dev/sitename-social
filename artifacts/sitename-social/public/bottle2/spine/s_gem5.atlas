@@ -1,0 +1,47 @@
+s_gem5.webp
+size: 114,130
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+rays
+  rotate: false
+  xy: 4,4
+  size: 65,35
+  orig: 65,35
+  offset: 0,0
+  index: -1
+heart
+  rotate: false
+  xy: 4,47
+  size: 42,41
+  orig: 42,41
+  offset: 0,0
+  index: -1
+1
+  rotate: false
+  xy: 77,4
+  size: 33,30
+  orig: 33,30
+  offset: 0,0
+  index: -1
+3
+  rotate: false
+  xy: 77,42
+  size: 33,30
+  orig: 33,30
+  offset: 0,0
+  index: -1
+2
+  rotate: false
+  xy: 4,96
+  size: 32,30
+  orig: 32,30
+  offset: 0,0
+  index: -1
+5
+  rotate: false
+  xy: 44,96
+  size: 32,30
+  orig: 32,30
+  offset: 0,0
+  index: -1

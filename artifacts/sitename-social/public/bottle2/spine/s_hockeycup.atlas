@@ -1,0 +1,26 @@
+s_hockeycup.webp
+size: 110,85
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 72,77
+  orig: 72,77
+  offset: 0,0
+  index: -1
+star
+  rotate: false
+  xy: 84,4
+  size: 22,23
+  orig: 22,23
+  offset: 0,0
+  index: -1
+round
+  rotate: false
+  xy: 84,35
+  size: 17,18
+  orig: 17,18
+  offset: 0,0
+  index: -1

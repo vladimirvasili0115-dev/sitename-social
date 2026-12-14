@@ -1,0 +1,110 @@
+s_spaghetti.webp
+size: 236,235
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+all
+  rotate: false
+  xy: 4,4
+  size: 76,144
+  orig: 76,144
+  offset: 0,0
+  index: -1
+spagetti_shadow
+  rotate: false
+  xy: 88,4
+  size: 48,108
+  orig: 48,108
+  offset: 0,0
+  index: -1
+7
+  rotate: false
+  xy: 144,4
+  size: 9,83
+  orig: 9,83
+  offset: 0,0
+  index: -1
+8
+  rotate: false
+  xy: 4,156
+  size: 23,75
+  orig: 23,75
+  offset: 0,0
+  index: -1
+stroke
+  rotate: false
+  xy: 35,156
+  size: 73,73
+  orig: 73,73
+  offset: 0,0
+  index: -1
+5
+  rotate: false
+  xy: 144,95
+  size: 8,72
+  orig: 8,72
+  offset: 0,0
+  index: -1
+pan
+  rotate: false
+  xy: 161,4
+  size: 71,71
+  orig: 71,71
+  offset: 0,0
+  index: -1
+6
+  rotate: false
+  xy: 116,120
+  size: 5,62
+  orig: 5,62
+  offset: 0,0
+  index: -1
+10
+  rotate: false
+  xy: 129,175
+  size: 14,56
+  orig: 14,56
+  offset: 0,0
+  index: -1
+Vector Smart Object
+  rotate: false
+  xy: 151,175
+  size: 52,48
+  orig: 52,48
+  offset: 0,0
+  index: -1
+9
+  rotate: false
+  xy: 160,95
+  size: 34,44
+  orig: 34,44
+  offset: 0,0
+  index: -1
+2
+  rotate: false
+  xy: 129,120
+  size: 5,42
+  orig: 5,42
+  offset: 0,0
+  index: -1
+3
+  rotate: false
+  xy: 211,83
+  size: 10,39
+  orig: 10,39
+  offset: 0,0
+  index: -1
+4
+  rotate: false
+  xy: 88,120
+  size: 10,26
+  orig: 10,26
+  offset: 0,0
+  index: -1
+1
+  rotate: false
+  xy: 202,130
+  size: 7,24
+  orig: 7,24
+  offset: 0,0
+  index: -1

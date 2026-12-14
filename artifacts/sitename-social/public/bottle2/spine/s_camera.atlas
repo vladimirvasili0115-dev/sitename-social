@@ -1,0 +1,61 @@
+s_camera.webp
+size: 125,154
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+osn1
+  rotate: false
+  xy: 4,4
+  size: 79,65
+  orig: 79,65
+  offset: 0,0
+  index: -1
+light
+  rotate: false
+  xy: 4,77
+  size: 75,73
+  orig: 75,73
+  offset: 0,0
+  index: -1
+osn2
+  rotate: false
+  xy: 91,4
+  size: 30,37
+  orig: 30,37
+  offset: 0,0
+  index: -1
+up1
+  rotate: false
+  xy: 91,49
+  size: 28,9
+  orig: 28,9
+  offset: 0,0
+  index: -1
+stdown
+  rotate: false
+  xy: 91,66
+  size: 26,18
+  orig: 26,18
+  offset: 0,0
+  index: -1
+part
+  rotate: false
+  xy: 87,92
+  size: 23,2
+  orig: 23,2
+  offset: 0,0
+  index: -1
+st1
+  rotate: false
+  xy: 87,102
+  size: 21,22
+  orig: 21,22
+  offset: 0,0
+  index: -1
+up2
+  rotate: false
+  xy: 87,132
+  size: 13,8
+  orig: 13,8
+  offset: 0,0
+  index: -1

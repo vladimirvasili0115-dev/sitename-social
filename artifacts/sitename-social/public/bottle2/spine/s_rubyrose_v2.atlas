@@ -1,0 +1,26 @@
+s_rubyrose_v2.webp
+size: 134,108
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+1
+  rotate: false
+  xy: 4,4
+  size: 64,100
+  orig: 64,100
+  offset: 0,0
+  index: -1
+2
+  rotate: false
+  xy: 76,4
+  size: 54,54
+  orig: 54,54
+  offset: 0,0
+  index: -1
+Light
+  rotate: false
+  xy: 76,66
+  size: 17,17
+  orig: 17,17
+  offset: 0,0
+  index: -1

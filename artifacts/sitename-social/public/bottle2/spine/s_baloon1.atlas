@@ -1,0 +1,26 @@
+s_baloon1.webp
+size: 110,158
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+shadow
+  rotate: false
+  xy: 4,4
+  size: 49,99
+  orig: 49,99
+  offset: 0,0
+  index: -1
+ball
+  rotate: false
+  xy: 61,4
+  size: 45,53
+  orig: 45,53
+  offset: 0,0
+  index: -1
+rope
+  rotate: false
+  xy: 4,111
+  size: 17,43
+  orig: 17,43
+  offset: 0,0
+  index: -1

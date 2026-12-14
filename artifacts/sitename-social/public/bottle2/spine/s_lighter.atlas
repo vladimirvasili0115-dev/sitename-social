@@ -1,0 +1,75 @@
+s_lighter.webp
+size: 160,207
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 47,74
+  orig: 47,74
+  offset: 0,0
+  index: -1
+2
+  rotate: false
+  xy: 59,4
+  size: 42,68
+  orig: 42,68
+  offset: 0,0
+  index: -1
+fire2
+  rotate: false
+  xy: 4,86
+  size: 31,68
+  orig: 31,68
+  offset: 0,0
+  index: -1
+5
+  rotate: false
+  xy: 59,80
+  size: 42,59
+  orig: 42,59
+  offset: 0,0
+  index: -1
+Vector Smart Object
+  rotate: false
+  xy: 109,4
+  size: 47,12
+  orig: 47,12
+  offset: 0,0
+  index: -1
+fire
+  rotate: false
+  xy: 109,24
+  size: 10,44
+  orig: 10,44
+  offset: 0,0
+  index: -1
+Vector Smart Object copy 6
+  rotate: false
+  xy: 109,76
+  size: 42,30
+  orig: 42,30
+  offset: 0,0
+  index: -1
+6
+  rotate: false
+  xy: 4,162
+  size: 34,41
+  orig: 34,41
+  offset: 0,0
+  index: -1
+splash
+  rotate: false
+  xy: 109,114
+  size: 33,33
+  orig: 33,33
+  offset: 0,0
+  index: -1
+part
+  rotate: false
+  xy: 127,24
+  size: 15,15
+  orig: 15,15
+  offset: 0,0
+  index: -1

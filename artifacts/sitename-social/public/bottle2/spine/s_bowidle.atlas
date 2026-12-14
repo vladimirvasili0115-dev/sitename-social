@@ -1,0 +1,33 @@
+s_bowidle.webp
+size: 92,89
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+left
+  rotate: false
+  xy: 4,4
+  size: 43,54
+  orig: 43,54
+  offset: 0,0
+  index: -1
+2middlenew
+  rotate: false
+  xy: 55,4
+  size: 33,31
+  orig: 33,31
+  offset: 0,0
+  index: -1
+middlenew
+  rotate: false
+  xy: 4,66
+  size: 21,19
+  orig: 21,19
+  offset: 0,0
+  index: -1
+Light
+  rotate: false
+  xy: 33,66
+  size: 17,17
+  orig: 17,17
+  offset: 0,0
+  index: -1

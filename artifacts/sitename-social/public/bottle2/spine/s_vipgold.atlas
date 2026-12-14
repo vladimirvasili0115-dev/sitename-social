@@ -1,0 +1,68 @@
+s_vipgold.webp
+size: 149,183
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+shadow
+  rotate: false
+  xy: 4,4
+  size: 68,40
+  orig: 68,40
+  offset: 0,0
+  index: -1
+strokebig
+  rotate: false
+  xy: 4,52
+  size: 67,41
+  orig: 67,41
+  offset: 0,0
+  index: -1
+goldbody
+  rotate: false
+  xy: 80,4
+  size: 65,38
+  orig: 65,38
+  offset: 0,0
+  index: -1
+strokesmall
+  rotate: false
+  xy: 80,50
+  size: 65,39
+  orig: 65,39
+  offset: 0,0
+  index: -1
+2light
+  rotate: false
+  xy: 4,101
+  size: 64,37
+  orig: 64,37
+  offset: 0,0
+  index: -1
+goldbodyshine
+  rotate: false
+  xy: 76,101
+  size: 64,37
+  orig: 64,37
+  offset: 0,0
+  index: -1
+side
+  rotate: false
+  xy: 4,146
+  size: 34,33
+  orig: 34,33
+  offset: 0,0
+  index: -1
+blikup
+  rotate: false
+  xy: 46,146
+  size: 26,26
+  orig: 26,26
+  offset: 0,0
+  index: -1
+blikdown
+  rotate: false
+  xy: 80,146
+  size: 17,16
+  orig: 17,16
+  offset: 0,0
+  index: -1

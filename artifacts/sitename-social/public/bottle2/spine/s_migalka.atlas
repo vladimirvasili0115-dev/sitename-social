@@ -1,0 +1,26 @@
+s_migalka.webp
+size: 81,90
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 42,56
+  orig: 42,56
+  offset: 0,0
+  index: -1
+blik
+  rotate: false
+  xy: 54,4
+  size: 23,41
+  orig: 23,41
+  offset: 0,0
+  index: -1
+light
+  rotate: false
+  xy: 4,68
+  size: 18,18
+  orig: 18,18
+  offset: 0,0
+  index: -1

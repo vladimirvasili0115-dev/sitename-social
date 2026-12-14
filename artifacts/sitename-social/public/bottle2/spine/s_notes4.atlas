@@ -1,0 +1,40 @@
+s_notes4.webp
+size: 101,130
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+note_4
+  rotate: false
+  xy: 4,4
+  size: 43,58
+  orig: 43,58
+  offset: 0,0
+  index: -1
+note_4_glow
+  rotate: false
+  xy: 55,4
+  size: 42,57
+  orig: 42,57
+  offset: 0,0
+  index: -1
+note_5_glow
+  rotate: false
+  xy: 55,69
+  size: 42,57
+  orig: 42,57
+  offset: 0,0
+  index: -1
+star
+  rotate: false
+  xy: 4,70
+  size: 37,36
+  orig: 37,36
+  offset: 0,0
+  index: -1
+glow_effect
+  rotate: false
+  xy: 4,114
+  size: 11,11
+  orig: 11,11
+  offset: 0,0
+  index: -1

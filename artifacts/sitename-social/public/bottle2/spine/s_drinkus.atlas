@@ -1,0 +1,54 @@
+s_drinkus.webp
+size: 119,104
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Back
+  rotate: false
+  xy: 4,4
+  size: 43,53
+  orig: 43,53
+  offset: 0,0
+  index: -1
+glass2
+  rotate: false
+  xy: 55,4
+  size: 31,49
+  orig: 31,49
+  offset: 0,0
+  index: -1
+body_3
+  rotate: false
+  xy: 4,65
+  size: 29,15
+  orig: 29,15
+  offset: 0,0
+  index: -1
+red_up
+  rotate: false
+  xy: 55,61
+  size: 29,11
+  orig: 29,11
+  offset: 0,0
+  index: -1
+white_up
+  rotate: false
+  xy: 4,88
+  size: 29,12
+  orig: 29,12
+  offset: 0,0
+  index: -1
+body_2
+  rotate: false
+  xy: 41,80
+  size: 25,13
+  orig: 25,13
+  offset: 0,0
+  index: -1
+body_1
+  rotate: false
+  xy: 94,4
+  size: 21,12
+  orig: 21,12
+  offset: 0,0
+  index: -1

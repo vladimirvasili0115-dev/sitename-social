@@ -1,0 +1,68 @@
+s_venus.webp
+size: 121,98
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 42,90
+  orig: 42,90
+  offset: 0,0
+  index: -1
+cloud10009
+  rotate: false
+  xy: 54,4
+  size: 33,13
+  orig: 33,13
+  offset: 0,0
+  index: -1
+cloud10007
+  rotate: false
+  xy: 54,25
+  size: 32,13
+  orig: 32,13
+  offset: 0,0
+  index: -1
+cloud10005
+  rotate: false
+  xy: 54,46
+  size: 29,11
+  orig: 29,11
+  offset: 0,0
+  index: -1
+pieces1
+  rotate: false
+  xy: 54,65
+  size: 27,8
+  orig: 27,8
+  offset: 0,0
+  index: -1
+pieces2
+  rotate: false
+  xy: 54,81
+  size: 26,8
+  orig: 26,8
+  offset: 0,0
+  index: -1
+cloud10001
+  rotate: false
+  xy: 95,4
+  size: 22,7
+  orig: 22,7
+  offset: 0,0
+  index: -1
+handL
+  rotate: false
+  xy: 88,81
+  size: 18,13
+  orig: 18,13
+  offset: 0,0
+  index: -1
+handR
+  rotate: false
+  xy: 95,19
+  size: 17,18
+  orig: 17,18
+  offset: 0,0
+  index: -1

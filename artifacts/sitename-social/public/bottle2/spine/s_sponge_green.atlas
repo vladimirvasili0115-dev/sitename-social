@@ -1,0 +1,96 @@
+s_sponge_green.webp
+size: 189,175
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+water_spot
+  rotate: false
+  xy: 4,4
+  size: 62,58
+  orig: 62,58
+  offset: 0,0
+  index: -1
+green_stroke
+  rotate: false
+  xy: 4,70
+  size: 35,56
+  orig: 35,56
+  offset: 0,0
+  index: -1
+green
+  rotate: false
+  xy: 74,4
+  size: 32,54
+  orig: 32,54
+  offset: 0,0
+  index: -1
+foam_1
+  rotate: false
+  xy: 47,70
+  size: 39,43
+  orig: 39,43
+  offset: 0,0
+  index: -1
+foam_3
+  rotate: false
+  xy: 114,4
+  size: 37,41
+  orig: 37,41
+  offset: 0,0
+  index: -1
+foam_2
+  rotate: false
+  xy: 114,53
+  size: 37,40
+  orig: 37,40
+  offset: 0,0
+  index: -1
+foam_4
+  rotate: false
+  xy: 4,134
+  size: 30,37
+  orig: 30,37
+  offset: 0,0
+  index: -1
+bubble_group5
+  rotate: false
+  xy: 42,134
+  size: 35,24
+  orig: 35,24
+  offset: 0,0
+  index: -1
+bubble_group4
+  rotate: false
+  xy: 85,121
+  size: 27,33
+  orig: 27,33
+  offset: 0,0
+  index: -1
+bubble_group1
+  rotate: false
+  xy: 120,101
+  size: 25,28
+  orig: 25,28
+  offset: 0,0
+  index: -1
+bubble_group2
+  rotate: false
+  xy: 120,137
+  size: 19,28
+  orig: 19,28
+  offset: 0,0
+  index: -1
+bubble_group3
+  rotate: false
+  xy: 159,4
+  size: 26,21
+  orig: 26,21
+  offset: 0,0
+  index: -1
+bubble
+  rotate: false
+  xy: 159,33
+  size: 15,15
+  orig: 15,15
+  offset: 0,0
+  index: -1

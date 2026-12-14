@@ -1,0 +1,19 @@
+s_polaroid3.webp
+size: 106,68
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+hand
+  rotate: false
+  xy: 4,4
+  size: 51,60
+  orig: 51,60
+  offset: 0,0
+  index: -1
+dark_part
+  rotate: false
+  xy: 63,4
+  size: 39,39
+  orig: 39,39
+  offset: 0,0
+  index: -1

@@ -1,0 +1,26 @@
+s_diamond.webp
+size: 69,89
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 61,50
+  orig: 61,50
+  offset: 0,0
+  index: -1
+front
+  rotate: false
+  xy: 4,62
+  size: 22,23
+  orig: 22,23
+  offset: 0,0
+  index: -1
+back
+  rotate: false
+  xy: 34,62
+  size: 17,18
+  orig: 17,18
+  offset: 0,0
+  index: -1

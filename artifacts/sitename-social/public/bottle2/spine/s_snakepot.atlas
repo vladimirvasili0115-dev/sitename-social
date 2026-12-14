@@ -1,0 +1,131 @@
+s_snakepot.webp
+size: 173,202
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 61,101
+  orig: 61,101
+  offset: 0,0
+  index: -1
+long1
+  rotate: false
+  xy: 73,4
+  size: 31,63
+  orig: 31,63
+  offset: 0,0
+  index: -1
+pot_d_11
+  rotate: false
+  xy: 112,4
+  size: 57,35
+  orig: 57,35
+  offset: 0,0
+  index: -1
+pot_up1
+  rotate: false
+  xy: 112,47
+  size: 57,13
+  orig: 57,13
+  offset: 0,0
+  index: -1
+Asset 121
+  rotate: false
+  xy: 4,113
+  size: 33,49
+  orig: 33,49
+  offset: 0,0
+  index: -1
+1
+  rotate: false
+  xy: 45,113
+  size: 21,44
+  orig: 21,44
+  offset: 0,0
+  index: -1
+green
+  rotate: false
+  xy: 112,68
+  size: 33,41
+  orig: 33,41
+  offset: 0,0
+  index: -1
+Asset 21
+  rotate: false
+  xy: 74,117
+  size: 40,12
+  orig: 40,12
+  offset: 0,0
+  index: -1
+2
+  rotate: false
+  xy: 122,117
+  size: 20,36
+  orig: 20,36
+  offset: 0,0
+  index: -1
+hair1
+  rotate: false
+  xy: 4,170
+  size: 33,28
+  orig: 33,28
+  offset: 0,0
+  index: -1
+pot_insideshadow
+  rotate: false
+  xy: 74,137
+  size: 33,5
+  orig: 33,5
+  offset: 0,0
+  index: -1
+wingL_1
+  rotate: false
+  xy: 45,165
+  size: 21,31
+  orig: 21,31
+  offset: 0,0
+  index: -1
+wingL_3
+  rotate: false
+  xy: 150,117
+  size: 19,31
+  orig: 19,31
+  offset: 0,0
+  index: -1
+wingL_2
+  rotate: false
+  xy: 153,68
+  size: 15,28
+  orig: 15,28
+  offset: 0,0
+  index: -1
+neck-shadow
+  rotate: false
+  xy: 74,75
+  size: 26,17
+  orig: 26,17
+  offset: 0,0
+  index: -1
+tailgreen
+  rotate: false
+  xy: 74,150
+  size: 23,17
+  orig: 23,17
+  offset: 0,0
+  index: -1
+tailyel
+  rotate: false
+  xy: 74,100
+  size: 13,9
+  orig: 13,9
+  offset: 0,0
+  index: -1
+yellow1
+  rotate: false
+  xy: 150,156
+  size: 10,11
+  orig: 10,11
+  offset: 0,0
+  index: -1

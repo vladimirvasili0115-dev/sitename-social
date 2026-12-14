@@ -1,0 +1,68 @@
+s_love.webp
+size: 122,140
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+front
+  rotate: false
+  xy: 4,4
+  size: 53,76
+  orig: 53,76
+  offset: 0,0
+  index: -1
+back
+  rotate: false
+  xy: 65,4
+  size: 53,74
+  orig: 53,74
+  offset: 0,0
+  index: -1
+up
+  rotate: false
+  xy: 4,88
+  size: 45,16
+  orig: 45,16
+  offset: 0,0
+  index: -1
+Blick
+  rotate: false
+  xy: 57,88
+  size: 42,6
+  orig: 42,6
+  offset: 0,0
+  index: -1
+liquid
+  rotate: false
+  xy: 4,112
+  size: 42,24
+  orig: 42,24
+  offset: 0,0
+  index: -1
+part1
+  rotate: false
+  xy: 54,112
+  size: 12,4
+  orig: 12,4
+  offset: 0,0
+  index: -1
+Berrie 2
+  rotate: false
+  xy: 107,86
+  size: 11,9
+  orig: 11,9
+  offset: 0,0
+  index: -1
+Berrie 3
+  rotate: false
+  xy: 54,124
+  size: 10,8
+  orig: 10,8
+  offset: 0,0
+  index: -1
+Berrie1
+  rotate: false
+  xy: 72,124
+  size: 8,8
+  orig: 8,8
+  offset: 0,0
+  index: -1

@@ -1,0 +1,306 @@
+s_reindeer_v2.webp
+size: 192,176
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 60,100
+  orig: 60,100
+  offset: 0,0
+  index: -1
+head
+  rotate: false
+  xy: 72,4
+  size: 47,55
+  orig: 47,55
+  offset: 0,0
+  index: -1
+shadow
+  rotate: false
+  xy: 4,112
+  size: 49,18
+  orig: 49,18
+  offset: 0,0
+  index: -1
+body
+  rotate: false
+  xy: 72,67
+  size: 44,34
+  orig: 44,34
+  offset: 0,0
+  index: -1
+leg
+  rotate: false
+  xy: 127,4
+  size: 12,35
+  orig: 12,35
+  offset: 0,0
+  index: -1
+leg_t_3
+  rotate: false
+  xy: 4,138
+  size: 16,34
+  orig: 16,34
+  offset: 0,0
+  index: -1
+leg_t
+  rotate: false
+  xy: 124,67
+  size: 13,32
+  orig: 13,32
+  offset: 0,0
+  index: -1
+leg_b
+  rotate: false
+  xy: 124,107
+  size: 14,31
+  orig: 14,31
+  offset: 0,0
+  index: -1
+scarf
+  rotate: false
+  xy: 28,146
+  size: 28,13
+  orig: 28,13
+  offset: 0,0
+  index: -1
+cloud
+  rotate: false
+  xy: 61,112
+  size: 27,16
+  orig: 27,16
+  offset: 0,0
+  index: -1
+leg_t_2
+  rotate: false
+  xy: 64,146
+  size: 12,21
+  orig: 12,21
+  offset: 0,0
+  index: -1
+head_eye
+  rotate: false
+  xy: 96,109
+  size: 20,17
+  orig: 20,17
+  offset: 0,0
+  index: -1
+leg_t_1
+  rotate: false
+  xy: 84,146
+  size: 9,19
+  orig: 9,19
+  offset: 0,0
+  index: -1
+ear_t
+  rotate: false
+  xy: 101,146
+  size: 18,18
+  orig: 18,18
+  offset: 0,0
+  index: -1
+scarf_t
+  rotate: false
+  xy: 127,146
+  size: 10,18
+  orig: 10,18
+  offset: 0,0
+  index: -1
+head_eye2
+  rotate: false
+  xy: 147,4
+  size: 6,16
+  orig: 6,16
+  offset: 0,0
+  index: -1
+tail
+  rotate: false
+  xy: 161,4
+  size: 9,16
+  orig: 9,16
+  offset: 0,0
+  index: -1
+eye_bg_r
+  rotate: false
+  xy: 127,47
+  size: 15,10
+  orig: 15,10
+  offset: 0,0
+  index: -1
+eye_bg_r2
+  rotate: false
+  xy: 147,28
+  size: 15,6
+  orig: 15,6
+  offset: 0,0
+  index: -1
+ear
+  rotate: false
+  xy: 150,42
+  size: 14,12
+  orig: 14,12
+  offset: 0,0
+  index: -1
+mouth3_l
+  rotate: false
+  xy: 150,62
+  size: 14,9
+  orig: 14,9
+  offset: 0,0
+  index: -1
+nose
+  rotate: false
+  xy: 146,79
+  size: 14,8
+  orig: 14,8
+  offset: 0,0
+  index: -1
+eye_close_r_b
+  rotate: false
+  xy: 146,95
+  size: 13,6
+  orig: 13,6
+  offset: 0,0
+  index: -1
+eye_close_r_t
+  rotate: false
+  xy: 146,109
+  size: 13,10
+  orig: 13,10
+  offset: 0,0
+  index: -1
+eyelid_r
+  rotate: false
+  xy: 146,127
+  size: 13,8
+  orig: 13,8
+  offset: 0,0
+  index: -1
+mouth
+  rotate: false
+  xy: 146,143
+  size: 13,7
+  orig: 13,7
+  offset: 0,0
+  index: -1
+eye_below_r
+  rotate: false
+  xy: 145,158
+  size: 12,9
+  orig: 12,9
+  offset: 0,0
+  index: -1
+scarf_b
+  rotate: false
+  xy: 178,4
+  size: 10,12
+  orig: 10,12
+  offset: 0,0
+  index: -1
+eye_pupil_r
+  rotate: false
+  xy: 178,24
+  size: 9,10
+  orig: 9,10
+  offset: 0,0
+  index: -1
+eye_bg_l
+  rotate: false
+  xy: 165,158
+  size: 5,9
+  orig: 5,9
+  offset: 0,0
+  index: -1
+eye_close_l_b
+  rotate: false
+  xy: 178,42
+  size: 5,9
+  orig: 5,9
+  offset: 0,0
+  index: -1
+eye_pupil_l
+  rotate: false
+  xy: 178,59
+  size: 5,9
+  orig: 5,9
+  offset: 0,0
+  index: -1
+eye_below_l
+  rotate: false
+  xy: 178,76
+  size: 4,8
+  orig: 4,8
+  offset: 0,0
+  index: -1
+eyelid_l
+  rotate: false
+  xy: 178,92
+  size: 5,8
+  orig: 5,8
+  offset: 0,0
+  index: -1
+eye_glow_r
+  rotate: false
+  xy: 28,167
+  size: 7,5
+  orig: 7,5
+  offset: 0,0
+  index: -1
+mouth3
+  rotate: false
+  xy: 96,134
+  size: 7,4
+  orig: 7,4
+  offset: 0,0
+  index: -1
+snow
+  rotate: false
+  xy: 178,108
+  size: 6,7
+  orig: 6,7
+  offset: 0,0
+  index: -1
+bell
+  rotate: false
+  xy: 178,123
+  size: 6,6
+  orig: 6,6
+  offset: 0,0
+  index: -1
+eye_bg_l2
+  rotate: false
+  xy: 111,134
+  size: 5,3
+  orig: 5,3
+  offset: 0,0
+  index: -1
+eye_close_l_t
+  rotate: false
+  xy: 43,167
+  size: 5,4
+  orig: 5,4
+  offset: 0,0
+  index: -1
+eye_glow_l
+  rotate: false
+  xy: 167,95
+  size: 3,5
+  orig: 3,5
+  offset: 0,0
+  index: -1
+language
+  rotate: false
+  xy: 178,137
+  size: 5,3
+  orig: 5,3
+  offset: 0,0
+  index: -1
+star
+  rotate: false
+  xy: 178,148
+  size: 4,5
+  orig: 4,5
+  offset: 0,0
+  index: -1

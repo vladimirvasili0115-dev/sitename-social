@@ -1,0 +1,19 @@
+s_matreshka.webp
+size: 121,89
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+down
+  rotate: false
+  xy: 4,4
+  size: 57,81
+  orig: 57,81
+  offset: 0,0
+  index: -1
+upbig
+  rotate: false
+  xy: 69,4
+  size: 48,52
+  orig: 48,52
+  offset: 0,0
+  index: -1

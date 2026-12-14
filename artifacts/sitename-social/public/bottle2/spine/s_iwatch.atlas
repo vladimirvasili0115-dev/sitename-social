@@ -1,0 +1,33 @@
+s_iwatch.webp
+size: 103,122
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 63,76
+  orig: 63,76
+  offset: 0,0
+  index: -1
+blik
+  rotate: false
+  xy: 75,4
+  size: 24,42
+  orig: 24,42
+  offset: 0,0
+  index: -1
+grey
+  rotate: false
+  xy: 4,88
+  size: 28,30
+  orig: 28,30
+  offset: 0,0
+  index: -1
+time
+  rotate: false
+  xy: 40,88
+  size: 19,26
+  orig: 19,26
+  offset: 0,0
+  index: -1

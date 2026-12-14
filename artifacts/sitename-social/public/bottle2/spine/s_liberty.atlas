@@ -1,0 +1,19 @@
+s_liberty.webp
+size: 69,110
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 43,102
+  orig: 43,102
+  offset: 0,0
+  index: -1
+fire
+  rotate: false
+  xy: 55,4
+  size: 10,15
+  orig: 10,15
+  offset: 0,0
+  index: -1

@@ -1,0 +1,82 @@
+s_kokoshnik.webp
+size: 114,103
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+kokoshnik_bg
+  rotate: false
+  xy: 4,4
+  size: 87,64
+  orig: 87,64
+  offset: 0,0
+  index: -1
+led_green_big
+  rotate: false
+  xy: 4,76
+  size: 23,23
+  orig: 23,23
+  offset: 0,0
+  index: -1
+led_yellow_big
+  rotate: false
+  xy: 35,76
+  size: 13,13
+  orig: 13,13
+  offset: 0,0
+  index: -1
+led_blue_big
+  rotate: false
+  xy: 56,76
+  size: 12,12
+  orig: 12,12
+  offset: 0,0
+  index: -1
+led_pink_big
+  rotate: false
+  xy: 76,76
+  size: 12,12
+  orig: 12,12
+  offset: 0,0
+  index: -1
+led_blue_medium
+  rotate: false
+  xy: 99,4
+  size: 11,11
+  orig: 11,11
+  offset: 0,0
+  index: -1
+led_green_small
+  rotate: false
+  xy: 99,23
+  size: 10,10
+  orig: 10,10
+  offset: 0,0
+  index: -1
+led_blue_small
+  rotate: false
+  xy: 99,41
+  size: 9,8
+  orig: 9,8
+  offset: 0,0
+  index: -1
+led_pink_small
+  rotate: false
+  xy: 99,57
+  size: 9,9
+  orig: 9,9
+  offset: 0,0
+  index: -1
+led_yellow_small
+  rotate: false
+  xy: 99,74
+  size: 9,9
+  orig: 9,9
+  offset: 0,0
+  index: -1
+led_red_small
+  rotate: false
+  xy: 96,91
+  size: 8,8
+  orig: 8,8
+  offset: 0,0
+  index: -1

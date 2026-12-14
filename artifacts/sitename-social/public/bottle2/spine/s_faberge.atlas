@@ -1,0 +1,26 @@
+s_faberge.webp
+size: 79,89
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+body
+  rotate: false
+  xy: 4,4
+  size: 41,81
+  orig: 41,81
+  offset: 0,0
+  index: -1
+front
+  rotate: false
+  xy: 53,4
+  size: 22,23
+  orig: 22,23
+  offset: 0,0
+  index: -1
+back
+  rotate: false
+  xy: 53,35
+  size: 17,18
+  orig: 17,18
+  offset: 0,0
+  index: -1

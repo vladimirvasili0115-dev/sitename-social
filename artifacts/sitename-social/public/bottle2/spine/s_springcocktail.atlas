@@ -1,0 +1,82 @@
+s_springcocktail.webp
+size: 134,159
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Symbol 1
+  rotate: false
+  xy: 4,4
+  size: 37,88
+  orig: 37,88
+  offset: 0,0
+  index: -1
+Symbol 5
+  rotate: false
+  xy: 49,4
+  size: 39,72
+  orig: 39,72
+  offset: 0,0
+  index: -1
+liquide
+  rotate: false
+  xy: 96,4
+  size: 34,56
+  orig: 34,56
+  offset: 0,0
+  index: -1
+grass
+  rotate: false
+  xy: 4,100
+  size: 20,55
+  orig: 20,55
+  offset: 0,0
+  index: -1
+grass2
+  rotate: false
+  xy: 32,100
+  size: 20,55
+  orig: 20,55
+  offset: 0,0
+  index: -1
+Symbol 6
+  rotate: false
+  xy: 96,68
+  size: 16,32
+  orig: 16,32
+  offset: 0,0
+  index: -1
+Symbol 3
+  rotate: false
+  xy: 60,84
+  size: 26,3
+  orig: 26,3
+  offset: 0,0
+  index: -1
+Up
+  rotate: false
+  xy: 60,95
+  size: 26,4
+  orig: 26,4
+  offset: 0,0
+  index: -1
+Up2
+  rotate: false
+  xy: 60,107
+  size: 26,3
+  orig: 26,3
+  offset: 0,0
+  index: -1
+Upshadow
+  rotate: false
+  xy: 94,108
+  size: 26,8
+  orig: 26,8
+  offset: 0,0
+  index: -1
+leaves
+  rotate: false
+  xy: 60,118
+  size: 25,26
+  orig: 25,26
+  offset: 0,0
+  index: -1

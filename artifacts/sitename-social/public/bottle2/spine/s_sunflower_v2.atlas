@@ -1,0 +1,54 @@
+s_sunflower_v2.webp
+size: 148,169
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+stroke
+  rotate: false
+  xy: 4,4
+  size: 67,103
+  orig: 67,103
+  offset: 0,0
+  index: -1
+head
+  rotate: false
+  xy: 79,4
+  size: 65,60
+  orig: 65,60
+  offset: 0,0
+  index: -1
+gorshok
+  rotate: false
+  xy: 4,115
+  size: 40,50
+  orig: 40,50
+  offset: 0,0
+  index: -1
+Stebel
+  rotate: false
+  xy: 52,115
+  size: 8,34
+  orig: 8,34
+  offset: 0,0
+  index: -1
+leaf_left
+  rotate: false
+  xy: 79,72
+  size: 31,13
+  orig: 31,13
+  offset: 0,0
+  index: -1
+groundup
+  rotate: false
+  xy: 68,115
+  size: 27,21
+  orig: 27,21
+  offset: 0,0
+  index: -1
+leaf_right
+  rotate: false
+  xy: 118,72
+  size: 26,13
+  orig: 26,13
+  offset: 0,0
+  index: -1

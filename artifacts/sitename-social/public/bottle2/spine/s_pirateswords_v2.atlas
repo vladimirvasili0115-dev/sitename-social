@@ -1,0 +1,47 @@
+s_pirateswords_v2.webp
+size: 162,209
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Asset 13
+  rotate: false
+  xy: 4,4
+  size: 85,100
+  orig: 85,100
+  offset: 0,0
+  index: -1
+Asset 15
+  rotate: false
+  xy: 97,4
+  size: 61,97
+  orig: 61,97
+  offset: 0,0
+  index: -1
+Asset 6
+  rotate: false
+  xy: 97,109
+  size: 61,96
+  orig: 61,96
+  offset: 0,0
+  index: -1
+Asset 14
+  rotate: false
+  xy: 4,112
+  size: 26,29
+  orig: 26,29
+  offset: 0,0
+  index: -1
+Asset 17
+  rotate: false
+  xy: 38,112
+  size: 24,8
+  orig: 24,8
+  offset: 0,0
+  index: -1
+Asset 18
+  rotate: false
+  xy: 70,112
+  size: 19,6
+  orig: 19,6
+  offset: 0,0
+  index: -1

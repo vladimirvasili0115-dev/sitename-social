@@ -1,0 +1,96 @@
+s_ledglasses_android.webp
+size: 200,207
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+led_glasses_bg
+  rotate: false
+  xy: 4,4
+  size: 99,39
+  orig: 99,39
+  offset: 0,0
+  index: -1
+led_glasses_put_bg
+  rotate: false
+  xy: 4,51
+  size: 99,39
+  orig: 99,39
+  offset: 0,0
+  index: -1
+led_heart5
+  rotate: false
+  xy: 4,98
+  size: 88,34
+  orig: 88,34
+  offset: 0,0
+  index: -1
+led5
+  rotate: false
+  xy: 111,4
+  size: 85,35
+  orig: 85,35
+  offset: 0,0
+  index: -1
+led_heart4
+  rotate: false
+  xy: 111,47
+  size: 83,26
+  orig: 83,26
+  offset: 0,0
+  index: -1
+led_heart3
+  rotate: false
+  xy: 111,81
+  size: 80,21
+  orig: 80,21
+  offset: 0,0
+  index: -1
+led_glasses_glow
+  rotate: false
+  xy: 4,140
+  size: 79,26
+  orig: 79,26
+  offset: 0,0
+  index: -1
+led_heart2
+  rotate: false
+  xy: 91,140
+  size: 70,20
+  orig: 70,20
+  offset: 0,0
+  index: -1
+led4
+  rotate: false
+  xy: 4,174
+  size: 60,29
+  orig: 60,29
+  offset: 0,0
+  index: -1
+led_heart1
+  rotate: false
+  xy: 100,110
+  size: 58,15
+  orig: 58,15
+  offset: 0,0
+  index: -1
+led3
+  rotate: false
+  xy: 72,174
+  size: 40,29
+  orig: 40,29
+  offset: 0,0
+  index: -1
+led2
+  rotate: false
+  xy: 166,110
+  size: 23,19
+  orig: 23,19
+  offset: 0,0
+  index: -1
+led1
+  rotate: false
+  xy: 169,137
+  size: 15,20
+  orig: 15,20
+  offset: 0,0
+  index: -1

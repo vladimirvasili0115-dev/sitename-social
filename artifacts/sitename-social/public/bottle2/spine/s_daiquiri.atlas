@@ -1,0 +1,68 @@
+s_daiquiri.webp
+size: 164,135
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+Back
+  rotate: false
+  xy: 4,4
+  size: 55,77
+  orig: 55,77
+  offset: 0,0
+  index: -1
+Decor
+  rotate: false
+  xy: 67,4
+  size: 34,55
+  orig: 34,55
+  offset: 0,0
+  index: -1
+glass
+  rotate: false
+  xy: 4,89
+  size: 53,42
+  orig: 53,42
+  offset: 0,0
+  index: -1
+liquideup
+  rotate: false
+  xy: 109,4
+  size: 51,24
+  orig: 51,24
+  offset: 0,0
+  index: -1
+updown
+  rotate: false
+  xy: 109,36
+  size: 51,8
+  orig: 51,8
+  offset: 0,0
+  index: -1
+upup
+  rotate: false
+  xy: 109,52
+  size: 51,8
+  orig: 51,8
+  offset: 0,0
+  index: -1
+sticks back
+  rotate: false
+  xy: 65,89
+  size: 21,29
+  orig: 21,29
+  offset: 0,0
+  index: -1
+sticks balack
+  rotate: false
+  xy: 94,68
+  size: 21,29
+  orig: 21,29
+  offset: 0,0
+  index: -1
+liquideback
+  rotate: false
+  xy: 94,105
+  size: 21,13
+  orig: 21,13
+  offset: 0,0
+  index: -1

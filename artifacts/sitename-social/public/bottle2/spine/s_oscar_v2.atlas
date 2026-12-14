@@ -1,0 +1,19 @@
+s_oscar_v2.webp
+size: 52,109
+format: RGBA8888
+filter: Linear,Linear
+repeat: none
+s_oskar
+  rotate: false
+  xy: 4,4
+  size: 30,101
+  orig: 30,101
+  offset: 0,0
+  index: -1
+Symbol 2
+  rotate: false
+  xy: 42,4
+  size: 6,81
+  orig: 6,81
+  offset: 0,0
+  index: -1
