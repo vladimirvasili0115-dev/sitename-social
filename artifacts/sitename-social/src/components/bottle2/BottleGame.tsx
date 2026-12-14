@@ -340,12 +340,12 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
   let spot: Omit<Spot, "key"> | null;
   const rnd = seeded(seed);
   // Zip gifts (paket-HI, Mərhələ 3): stickPoint says where the gift lives on the photo.
-  // drink = bottom-right corner (default below), ava = somewhere on the photo, hat = top-left corner turned −45°.
+  // drink = bottom-right corner, ava = on the photo at a random point, hat = top-left corner turned −45°.
   if (land.startsWith("z:")) {
     const p = zipPoint(land);
-    if (p === "hat") spot = at(HAT_SIZE, 0, 0, "hatL");
+    if (p === "hat") { const size = HAT_SIZE; spot = at(size, -size / 4, -size / 4, "hatL"); } // half of the picture overhangs the top-left corner, −45° turns the brim right
     else if (p === "ava") { const size = 44; const x = rnd() * 100 - size / 2, y = rnd() * 100 - size / 2; spot = { ...at(size, x, y, "rand"), r: Math.round(rnd() * 360) }; }
-    else /* drink */ { const size = 76; spot = at(size, 100 - size * 0.72 - CORNER_SHIFT_LEFT, 100 - size * 0.76, "corner"); }
+    else /* drink */ { const size = 60; spot = at(size, 100 - size, 100 - size, "corner"); } // sits flush in the bottom-right corner, no overhang
   }
   else if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) { const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0; spot = at(hat.s, hat.x + near, hat.y + near, "hatL"); } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
   else if (name && (RANDOM_SPOT.test(name) || onPhoto(name) || name === "fairy")) {
@@ -373,7 +373,7 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
   if (spot && name === "eggplant" && spot.kind === "corner") spot = { ...spot, y: spot.y + spot.s * (23 / 200) };
   // Every gift on the bottom-right corner sits CORNER_EXTRA_RIGHT further right (same size, same height); the flight reads this same spot.
   // Not the hats, the gifts anywhere on the photo, the left corner or the rooster that covers the whole photo.
-  if (spot && (spot.kind === "corner" || spot.kind === "balloon") && spot.x + spot.s / 2 >= 45 && land !== "e:🐓") spot = { ...spot, x: spot.x + CORNER_EXTRA_RIGHT };
+  if (spot && (spot.kind === "corner" || spot.kind === "balloon") && spot.x + spot.s / 2 >= 45 && land !== "e:🐓" && !land.startsWith("z:")) spot = { ...spot, x: spot.x + CORNER_EXTRA_RIGHT };
   return { land, spot, scatter };
 }
 // While flying, a family gift changes colour through its members.
