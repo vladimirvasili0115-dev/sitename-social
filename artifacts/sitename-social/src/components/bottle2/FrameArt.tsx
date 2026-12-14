@@ -48,12 +48,14 @@ function Ornament({ kind, gem, metal, x, y, id }: { kind: Look["corner"]; gem: s
 }
 
 // The original game's frames (public/custom/frames): ids 26 and up, in this order. Most of them move (frames/anim).
-export const ORIGINAL_FRAMES = ["amber", "amethyst", "angel", "carameldecor", "cardsdecor", "chipsdecor", "cinemadecor", "daydecor", "demon", "diamond", "discodecor", "eastdecor", "egyptdecor", "emerald", "fruitjellydecor", "gold", "greendecor", "hatreddecor", "heartsdecor", "icedecor", "kissesdecor", "lavadecor", "loungedecor", "lovedecor", "mambadecor", "marsdecor", "naturedecor", "nightdecor", "nitrodecor", "pearls", "pitviperdecor", "platinum", "rockdecor", "romedecor", "ruby", "sapphire", "silver", "stonedecor", "theatredecor", "topaz", "tourismdecor", "turbodecor", "venusdecor", "violetdecor", "westdecor"];
+// "zip1"–"zip16" (ids 71–86) come from Ismayıl's putulka zip as animated GIFs in /custom/frames/zip/.
+export const ORIGINAL_FRAMES = ["amber", "amethyst", "angel", "carameldecor", "cardsdecor", "chipsdecor", "cinemadecor", "daydecor", "demon", "diamond", "discodecor", "eastdecor", "egyptdecor", "emerald", "fruitjellydecor", "gold", "greendecor", "hatreddecor", "heartsdecor", "icedecor", "kissesdecor", "lavadecor", "loungedecor", "lovedecor", "mambadecor", "marsdecor", "naturedecor", "nightdecor", "nitrodecor", "pearls", "pitviperdecor", "platinum", "rockdecor", "romedecor", "ruby", "sapphire", "silver", "stonedecor", "theatredecor", "topaz", "tourismdecor", "turbodecor", "venusdecor", "violetdecor", "westdecor", "zip1", "zip2", "zip3", "zip4", "zip5", "zip6", "zip7", "zip8", "zip9", "zip10", "zip11", "zip12", "zip13", "zip14", "zip15", "zip16"];
 const STILL_ONLY = new Set(["amber", "gold", "platinum", "silver"]);
+const ZIP_FRAMES = new Set(["zip1", "zip2", "zip3", "zip4", "zip5", "zip6", "zip7", "zip8", "zip9", "zip10", "zip11", "zip12", "zip13", "zip14", "zip15", "zip16"]);
 export const FIRST_ORIGINAL = 26;
 export const originalFrame = (id: number) => (id >= FIRST_ORIGINAL ? ORIGINAL_FRAMES[id - FIRST_ORIGINAL] ?? null : null);
 // The small stone shown next to the name in the chat for a player wearing an original frame.
-export const frameStone = (id: number) => { const type = originalFrame(id); return type ? `/custom/stones/${type}.webp` : null; };
+export const frameStone = (id: number) => { const type = originalFrame(id); return type && !ZIP_FRAMES.has(type) ? `/custom/stones/${type}.webp` : null; };
 
 // The small mark of a frame shown on both sides of the player's name on the table: the original frame's own stone,
 // or for the drawn frames (1-25) their corner ornament in the frame's own colours.
@@ -77,6 +79,7 @@ export function FrameMark({ id, className }: { id: number; className?: string })
 
 export function FrameArt({ id, className, still }: { id: number; className?: string; still?: boolean }) {
   const type = originalFrame(id);
+  if (type && ZIP_FRAMES.has(type)) return <img src={`/custom/frames/zip/${type}.gif`} alt="" aria-hidden="true" draggable={false} className={`max-w-none select-none object-contain ${className ?? ""}`} />;
   if (type) return <img src={`/custom/frames/${still || STILL_ONLY.has(type) ? "" : "anim/"}${type}.webp`} alt="" aria-hidden="true" draggable={false} className={`max-w-none select-none object-contain ${className ?? ""}`} />;
   const look = frameLooks[id - 1];
   if (!look) return null;
