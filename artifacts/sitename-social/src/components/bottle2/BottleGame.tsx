@@ -46,7 +46,7 @@ import { SuperGiftFx, type SuperShow } from "./SuperGiftFx";
 import { SUPER_BY_ID, SUPER_LIST, isSuper } from "./superGifts";
 import { supabase } from "@/lib/supabase";
 import { EMOJI_NEW, EMOJI_STANDARD } from "./emojiGifts";
-import { ZIP_GIFTS, ZIP_BY_ID, isZipGift, zipSrc } from "./zipGifts";
+import { ZIP_GIFTS, ZIP_BY_ID, isZipGift, zipSrc, zipPoint } from "./zipGifts";
 import { ZipSpineOverlay } from "./ZipSpineOverlay";
 import { BlockedSection } from "@/components/settings/BlockedSection";
 import { refreshFriends } from "@/lib/friendsSync";
@@ -339,7 +339,15 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
   const at = (s: number, x: number, y: number, kind: Spot["kind"]): Omit<Spot, "key"> => ({ gift: land, s, x, y, kind });
   let spot: Omit<Spot, "key"> | null;
   const rnd = seeded(seed);
-  if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) { const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0; spot = at(hat.s, hat.x + near, hat.y + near, "hatL"); } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
+  // Zip gifts (paket-HI, Mərhələ 3): stickPoint says where the gift lives on the photo.
+  // drink = bottom-right corner (default below), ava = somewhere on the photo, hat = top-left corner turned −45°.
+  if (land.startsWith("z:")) {
+    const p = zipPoint(land);
+    if (p === "hat") spot = at(HAT_SIZE, 0, 0, "hatL");
+    else if (p === "ava") { const size = 44; const x = rnd() * 100 - size / 2, y = rnd() * 100 - size / 2; spot = { ...at(size, x, y, "rand"), r: Math.round(rnd() * 360) }; }
+    else /* drink */ { const size = 76; spot = at(size, 100 - size * 0.72 - CORNER_SHIFT_LEFT, 100 - size * 0.76, "corner"); }
+  }
+  else if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) { const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0; spot = at(hat.s, hat.x + near, hat.y + near, "hatL"); } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
   else if (name && (RANDOM_SPOT.test(name) || onPhoto(name) || name === "fairy")) {
     // The original "ava": a random point anywhere on the photo and a random angle (0–360°), the same on every screen.
     const size = name === "handcuffs" || name === "furhandcuffs" ? 80 : name === "blackrose" ? 56 : name === "voodoo" ? 68 * 1.4 : /^valentine\d$/.test(name) ? 40 * 1.6 : name === "frog" ? 40 * 1.3 : /^valenok\d*$/.test(name) ? 40 * 2 : /^notes\d$/.test(name) ? 40 * 1.9 : /^sponge_(green|violet)$/.test(name) ? 40 * 1.8 : /^gem[1-4]$/.test(name) ? 40 / 1.4 : name === "gem5" ? 40 / 1.3 : 40; // gems 1-4 are 1.4x and gem5 (the ruby heart) 1.3x smaller, in flight and on the photo (a random gift flies at the size it lands at) // handcuffs: twice as big; the black rose 1.4x, the voodoo doll 1.7x then 1.4x more, the winged love letters (valentine2-5) 1.6x, the frog 1.3x, the felt boots (valenok*) 2x, the music notes (notes1-4) 1.9x, the green and violet sponges 1.8x (the centre stays at the same random point; it flies at this same size)
