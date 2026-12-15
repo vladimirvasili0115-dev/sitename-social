@@ -4904,8 +4904,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               {(() => {
                 // Like the original gift list: the gifts you can send first, then the ones still locked
                 // (by kisses, from the nearest to the farthest, and the VIP ones last). Locked gifts are grey with a lock.
-                // Butulka v2: gift catalog emptied — the user will pick which gifts to add back. Only the three tabs (Standart, Premium, Yeni) stay visible, all empty.
-                const all: [string, number, number][] = [];
+                // Butulka v2: only the standard zip gifts (572) are in the catalog; everything else is empty for now.
+                const all: [string, number, number][] = ZIP_GIFTS.filter((gift) => !gift.premium).map((gift) => [gift.id, gift.price, 0] as [string, number, number]);
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
                 const rankOf = (id: string, index: number) => GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index);
                 const byShop = (list: [string, number, number][]) => list.map((item, index) => ({ item, index })).sort((x, y) => rankOf(x.item[0], x.index) - rankOf(y.item[0], y.index)).map(({ item }) => item);
