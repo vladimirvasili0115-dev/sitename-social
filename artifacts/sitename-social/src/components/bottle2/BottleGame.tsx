@@ -347,13 +347,13 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
     if (p === "hat") { const size = HAT_SIZE; spot = at(size, -size / 4, -size / 4, "hatL"); } // half of the picture overhangs the top-left corner, −45° turns the brim right
     else if (p === "ava") { const size = 44; const x = rnd() * 100 - size / 2, y = rnd() * 100 - size / 2; spot = { ...at(size, x, y, "rand"), r: Math.round(rnd() * 360) }; }
     else /* drink */ {
-      // Butulka v1-style corner placement for zip gifts: 76% size (v1 default) shrunk 1.1x to 69%, hanging a quarter over the photo edge.
-      // Seed parity decides the side: even → bottom-right, odd → bottom-left (mirrored). Several gifts on one seat split evenly between the two corners.
+      // Butulka v1-style corner placement for zip gifts, 76% size (v1 default) shrunk 1.1x to 69%.
+      // Seed parity decides the side: even → bottom-right (hanging a quarter over the edge), odd → top-left (a quarter over the top-left corner, like hats).
       const size = 76 / 1.1;
-      const right = (Math.floor(seed) & 1) === 0;
-      const y = 100 - size * 0.76;
-      const x = right ? 100 - size * 0.72 : -size * 0.28;
-      spot = at(size, x, y, "corner");
+      const bottomRight = (Math.floor(seed) & 1) === 0;
+      spot = bottomRight
+        ? at(size, 100 - size * 0.72, 100 - size * 0.76, "corner")
+        : at(size, -size / 4, -size / 4, "corner");
     }
   }
   else if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) { const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0; spot = at(hat.s, hat.x + near, hat.y + near, "hatL"); } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
