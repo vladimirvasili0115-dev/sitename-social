@@ -346,15 +346,7 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
     const p = zipPoint(land);
     if (p === "hat") { const size = HAT_SIZE; spot = at(size, -size / 4, -size / 4, "hatL"); } // half of the picture overhangs the top-left corner, −45° turns the brim right
     else if (p === "ava") { const size = 44; const x = rnd() * 100 - size / 2, y = rnd() * 100 - size / 2; spot = { ...at(size, x, y, "rand"), r: Math.round(rnd() * 360) }; }
-    else /* drink */ {
-      // Butulka v2: zip gifts sit flush inside the seat corners; the gift's bottom-centre anchors at the corner.
-      // Seed parity decides the side: even → bottom-right corner, odd → top-left corner. Neither side ever overhangs the seat edge.
-      const size = 76 / 1.1;
-      const bottomRight = (Math.floor(seed) & 1) === 0;
-      spot = bottomRight
-        ? at(size, 100 - size, 100 - size, "corner")
-        : at(size, 0, 0, "corner");
-    }
+    else /* drink */ { const size = 60; spot = at(size, 100 - size, 100 - size, "corner"); } // sits flush in the bottom-right corner, no overhang
   }
   else if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) { const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0; spot = at(hat.s, hat.x + near, hat.y + near, "hatL"); } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
   else if (name && (RANDOM_SPOT.test(name) || onPhoto(name) || name === "fairy")) {
@@ -3591,12 +3583,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const labels = [showTop ? "label_top_gold.svg" : null, staffLabel ?? (!showTop && ((online ? seat?.vip_badge : player.me && vip) || outVip) ? "label_vip.svg" : null)].filter((item): item is string => Boolean(item));
           return (
             <div className={cn("inset-0 flex items-center justify-center p-3", wide ? cn("absolute bg-black/10", panel ? "z-[60]" : "z-[45]") : panel ? "fixed z-[100] bg-black/50" : "fixed z-[90] bg-black/50")} onClick={(event) => { event.stopPropagation(); setCard(false); }}>
-              <div role="dialog" aria-modal="true" aria-label={`${player.name}, ${player.age}`} onClick={(event) => event.stopPropagation()} className={cn("relative shadow-[0_18px_50px_rgba(0,0,0,0.45)]", land ? "h-[400px] max-h-[80vh] max-w-[91%]" : "h-[94dvh] w-[400px] max-w-[80vw]")} style={{ borderRadius: 17, maxHeight: land ? undefined : "calc(94% - env(safe-area-inset-top))" }}>
+              <div role="dialog" aria-modal="true" aria-label={`${player.name}, ${player.age}`} onClick={(event) => event.stopPropagation()} className={cn("relative shadow-[0_18px_50px_rgba(0,0,0,0.45)]", land ? "h-[400px] max-h-[80vh] max-w-[91%]" : "w-[400px] max-w-[80vw]")} style={{ borderRadius: 17, maxHeight: land ? undefined : "calc(94% - env(safe-area-inset-top))" }}>
                 <button onClick={() => setCard(false)} aria-label={t("photos.close")} title={t("photos.close")} className="absolute -right-3 -top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8DC63F] bg-white text-[#8DC63F] shadow hover:bg-[#F0FBEA]"><X size={19} strokeWidth={3} /></button>
                 {cardBack.length ? <button onClick={cardGoBack} aria-label={t("bottle.back")} title={t("bottle.back")} className="absolute -left-3 -top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8DC63F] bg-white text-[#8DC63F] shadow hover:bg-[#F0FBEA]"><ChevronLeft size={22} strokeWidth={3} /></button> : null}
                 {labels.map((label, n) => { return <span key={label} aria-hidden="true" className={cn("absolute z-10 bg-contain bg-no-repeat", "-left-[21px] h-[48px] w-[72px]")} style={{ top: 15 + labels.slice(0, n).reduce((sum, item) => sum + 50, 0), backgroundImage: `url(${P}${label})` }} />; })}
                 <div className={cn("isolate flex h-full overflow-hidden rounded-[17px] bg-white", land ? "flex-row" : "max-h-[inherit] flex-col")}>
-                <div className={cn("relative shrink-0 overflow-hidden bg-[#F7F5F6]", land ? "aspect-square h-full" : "h-[51%] w-full")}>
+                <div className={cn("relative shrink-0 overflow-hidden bg-[#F7F5F6]", land ? "aspect-square h-full" : "aspect-square max-h-[38dvh] w-full")}>
                   <img src={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} alt="" className="h-full w-full object-cover object-top" />
                   <div aria-hidden="true" className="pointer-events-none absolute bottom-0 h-[30%] w-full bg-[linear-gradient(transparent,rgba(0,0,0,0.7))]" />
                   <div className="absolute bottom-1 left-1/2 flex w-[70%] -translate-x-1/2 flex-col items-center text-center text-[14px] text-white">
