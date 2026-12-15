@@ -79,7 +79,7 @@ export function FrameMark({ id, className }: { id: number; className?: string })
 
 export function FrameArt({ id, className, still }: { id: number; className?: string; still?: boolean }) {
   const type = originalFrame(id);
-  if (type && ZIP_FRAMES.has(type)) return <img src={`/custom/frames/zip/${type}.gif`} alt="" aria-hidden="true" draggable={false} className={`max-w-none select-none object-contain ${className ?? ""}`} />;
+  if (type && ZIP_FRAMES.has(type)) return <img src={`/custom/frames/zip/${type}.${type === "zip5" ? "gif" : "png"}`} alt="" aria-hidden="true" draggable={false} className={`max-w-none select-none object-contain ${className ?? ""}`} />;
   if (type) return <img src={`/custom/frames/${still || STILL_ONLY.has(type) ? "" : "anim/"}${type}.webp`} alt="" aria-hidden="true" draggable={false} className={`max-w-none select-none object-contain ${className ?? ""}`} />;
   const look = frameLooks[id - 1];
   if (!look) return null;
