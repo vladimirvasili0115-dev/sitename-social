@@ -150,7 +150,7 @@ const GIFT_SHOP_RANK: Record<string, number> = Object.fromEntries(["c:crown1", "
 
 // Gifts that are pinned to the front of the gift list, in this order (after the +1000 heart and the video and music tiles).
 const GIFT_PINNED_RANK = new Map<string, number>([
-  "c:snowball1", "c:snowglobe", "c:snowman", "c:winterhat", // winter gifts first (2 hearts each)
+  "c:santahat", "c:snowball1", "c:snowglobe", "c:snowman", "c:winterhat", // winter gifts first (2 hearts each), right after the two music tiles
   "c:crown1", "c:crown2", "c:crown3", "c:crown4", "c:flower1", "c:valentine2", "c:air_kiss1", "c:gem1",
   "c:strawberry1", "c:tomato1", "c:frog", "c:bear4", "c:bear1", "c:bear6", "c:bear7", "c:bouquet",
   "c:cactus", "c:icecream", "c:milk", "c:vodka", "c:coffee", "c:beer", "c:teddybear", "c:cowboy",
@@ -160,7 +160,7 @@ const GIFT_PINNED_RANK = new Map<string, number>([
   "c:horseheadhat2", "c:sheriffstar", "c:corgidog", "c:handcuffs", "c:makarov", "c:hammer", "c:poop", "c:pipe",
   "c:flamingo", "c:bed", "c:roseinglass", "c:bugatti", "c:labubu1", "c:redbull", "c:fairy", "c:flagaz",
   "c:eggplant", "c:labubu2", "c:labubu3", "c:peach", "c:pepper2", "c:pepper3", "c:polaroid1",
-].map((id, index) => [id, index < 4 ? index - 2000 : index - 500] as [string, number])); // the 4 winter gifts come even before the video and music tiles
+].map((id, index) => [id, index - 500] as [string, number]));
 const lockedGifts: [string, number, number][] = []; // no locked emoji gifts any more (the bow, flower, hat, moai, fan, eye, peacock, letter, rooster were removed)
 // Gifts that are worn on the head sit tilted on the top corner of the photo; everything else stands at the bottom.
 // Drinks pay the receiver +1 heart (the server does it); the receiver's photo shows a "+1" burst.
@@ -4776,7 +4776,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const all = [...(iAmAdmin ? Object.entries(BONUS).map(([id, amount]) => [id, amount, 0] as [string, number, number]) : []), ...giftChoices.slice(0, 2), ...customGiftNames(art).filter((name) => !name.startsWith("ges_") && !BONUS[`c:${name}`] && !giftHidden(name)).map((name) => [`c:${name}`, GIFT_PRICES[name] ?? customPrice(name), missing(GIFT_RULES[`c:${name}`], progress)] as [string, number, number]), ...giftChoices.slice(2), ...lockedGifts.map(([gift, price, need]) => [gift, price, Math.max(0, need - progress.kisses)] as [string, number, number])]
                   .map(([gift, price, need]) => [gift, price, need ?? 0] as [string, number, number]);
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
-                const rankOf = (id: string, index: number) => GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index);
+                const rankOf = (id: string, index: number) => GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 2e3 : BONUS[id] ? index - 1e3 : 1e6 + index);
                 const byShop = (list: [string, number, number][]) => list.map((item, index) => ({ item, index })).sort((x, y) => rankOf(x.item[0], x.index) - rankOf(y.item[0], y.index)).map(({ item }) => item);
                 // The "+" at a table where I sit alone: only the two songs (there is nobody to give a gift to).
                 const alone = dedicate && online && seated.length === 1 && seated[0].me;
