@@ -48,6 +48,7 @@ import { supabase } from "@/lib/supabase";
 import { EMOJI_NEW, EMOJI_STANDARD } from "./emojiGifts";
 import { ZIP_GIFTS, ZIP_BY_ID, isZipGift, zipSrc, zipPoint } from "./zipGifts";
 import { ZipSpineOverlay } from "./ZipSpineOverlay";
+import { GmGestureImg, GmGestureStill, isGmGesture } from "./GmGestureImg";
 import { BlockedSection } from "@/components/settings/BlockedSection";
 import { refreshFriends } from "@/lib/friendsSync";
 import { useSettings } from "@/components/settings/useSettings";
@@ -3870,7 +3871,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 {arriving ? <span key={`ring-${arrivedAt}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6] rounded-[14%] animate-[seat-ring_1.1s_ease-out_forwards] motion-reduce:hidden" /> : null}
                 {fxAt > 0 ? <EnigmaEffect key={fxAt} label={arrivalLabel(locale, player.name)} /> : null}
                 {frameOf(player) ? <FrameArt id={frameOf(player)} className={cn("pointer-events-none absolute z-[1]", frameOf(player) >= FIRST_ORIGINAL ? "-inset-[17%] h-[134%] w-[134%]" : "-inset-[9%] h-[118%] w-[118%]")} /> : null}
-                {seatGes[player.me ? "me" : player.id] ? <img key={seatGes[player.me ? "me" : player.id].key} src={`/custom/anim/ges_${seatGes[player.me ? "me" : player.id].id}.webp`} alt="" className="pointer-events-none absolute inset-[12%] z-[4] h-[76%] w-[76%] max-w-none animate-[bottle-pop_0.25s_ease-out] object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]" /> : null}
+                {(() => {
+                  const ges = seatGes[player.me ? "me" : player.id];
+                  if (!ges) return null;
+                  const cls = "pointer-events-none absolute inset-[12%] z-[4] h-[76%] w-[76%] max-w-none animate-[bottle-pop_0.25s_ease-out] object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]";
+                  if (isGmGesture(ges.id)) return <GmGestureImg key={ges.key} id={ges.id} className={cls} />;
+                  return <img key={ges.key} src={`/custom/anim/ges_${ges.id}.webp`} alt="" className={cls} />;
+                })()}
                 {dedicate ? null : <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[14%] bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">{player.me ? <DramaIcon className="h-[38%] w-[38%] text-white" strokeWidth={1.6} /> : <GiftIcon className="h-[38%] w-[38%] text-white" strokeWidth={1.6} />}</span>}
                 {dedicate && !player.me ? (chosen.includes(player.id)
                   ? <span className="absolute inset-0 z-10 flex items-center justify-center rounded-[14%] bg-[#8CC63F]/85 ring-[0.5cqmin] ring-[#B678E8]"><Check className="h-[45%] w-[45%] text-white drop-shadow" strokeWidth={4} /></span>
@@ -4630,7 +4637,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                       return (
                         <li key={id}>
                           <button onClick={() => sendGesture(id, price, [kind, amount])} title={left ? (left < 0 ? t("bottle.vipOnly") : lockNote(kind, left)) : undefined} className={cn("flex w-full flex-col items-center rounded-xl border border-[#EEF0F3] p-1 transition-transform hover:-translate-y-0.5 hover:shadow", left !== 0 && "opacity-60")}>
-                            <img src={`/custom/gifts/ges_${id}.webp`} alt="" loading="lazy" className={cn("h-14 w-14 object-contain", left !== 0 && "grayscale")} />
+                            {isGmGesture(id) ? <GmGestureImg id={id} className={cn("h-14 w-14 object-contain", left !== 0 && "grayscale")} /> : <img src={`/custom/gifts/ges_${id}.webp`} alt="" loading="lazy" className={cn("h-14 w-14 object-contain", left !== 0 && "grayscale")} />}
                             <span className="flex h-4 items-center gap-0.5 text-[11px] font-bold text-[#3F3F46]">{left < 0 ? <b className="rounded bg-[#F59E0B] px-1 text-[9px] text-white">VIP</b> : left ? <>🔒<span className="text-[10px] font-semibold text-[#6B7280]">{left >= 1000 ? `${Math.round(left / 100) / 10}k` : left}💋</span></> : <>😀1</>}</span>
                           </button>
                         </li>
@@ -4885,7 +4892,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const left = missing([kind, amount], gesProgress);
                 return (
                   <button key={id} role="menuitem" aria-disabled={left !== 0} onClick={() => sendGesture(id, price, [kind, amount])} title={left ? (left < 0 ? t("bottle.vipOnly") : lockNote(kind, left)) : undefined} className="group flex flex-col items-center gap-0.5 rounded-xl p-1 hover:bg-[#FFF4E5]">
-                    <img src={`/custom/gifts/ges_${id}.webp`} alt="" loading="lazy" className={cn("object-contain transition-transform duration-150 group-hover:scale-110", wide ? "h-14 w-14" : "h-11 w-11", left !== 0 && "opacity-75 grayscale")} />
+                    {isGmGesture(id) ? <GmGestureImg id={id} className={cn("object-contain transition-transform duration-150 group-hover:scale-110", wide ? "h-14 w-14" : "h-11 w-11", left !== 0 && "opacity-75 grayscale")} /> : <img src={`/custom/gifts/ges_${id}.webp`} alt="" loading="lazy" className={cn("object-contain transition-transform duration-150 group-hover:scale-110", wide ? "h-14 w-14" : "h-11 w-11", left !== 0 && "opacity-75 grayscale")} />}
                     <span className="flex items-center gap-1 text-xs font-bold tabular-nums text-[#3F3F46]">{left < 0 ? <b className="rounded bg-[#F59E0B] px-1 text-[10px] text-white">VIP</b> : left ? <span aria-label={`${left}`} className="text-[11px] opacity-70">🔒</span> : <>😀1</>}</span>
                   </button>
                 );
@@ -5210,7 +5217,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             {lock.kind === "friends" ? <OrigButton kind="confirm" onClick={more}>{t("bottle.lockInvite")}</OrigButton> : <OrigButton kind="info" onClick={more}>{t("bottle.lockMore")}</OrigButton>}
           </>}>
             <div className="flex flex-col items-center">
-              <div className={cn("mb-[22px] mt-2 flex items-center justify-center grayscale", lock.gesture ? "mb-2.5 mt-0 h-[90px] w-[90px]" : "h-[60px] w-[60px]")}>{lock.gesture ? <img src={`/custom/anim/ges_${lock.gesture}.webp`} alt="" className="h-full w-full object-contain" /> : lock.gift ? <Gift id={lock.gift} className="h-full w-full" /> : null}</div>
+              <div className={cn("mb-[22px] mt-2 flex items-center justify-center grayscale", lock.gesture ? "mb-2.5 mt-0 h-[90px] w-[90px]" : "h-[60px] w-[60px]")}>{lock.gesture ? (isGmGesture(lock.gesture) ? <GmGestureStill id={lock.gesture} className="h-full w-full object-contain" /> : <img src={`/custom/anim/ges_${lock.gesture}.webp`} alt="" className="h-full w-full object-contain" />) : lock.gift ? <Gift id={lock.gift} className="h-full w-full" /> : null}</div>
               <p className="whitespace-pre-line text-center text-[14px]">{text}</p>
               {lock.kind === "vip" || lock.kind === "plus" ? null : (
                 <>
