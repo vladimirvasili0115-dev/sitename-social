@@ -346,7 +346,15 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
     const p = zipPoint(land);
     if (p === "hat") { const size = HAT_SIZE; spot = at(size, -size / 4, -size / 4, "hatL"); } // half of the picture overhangs the top-left corner, −45° turns the brim right
     else if (p === "ava") { const size = 44; const x = rnd() * 100 - size / 2, y = rnd() * 100 - size / 2; spot = { ...at(size, x, y, "rand"), r: Math.round(rnd() * 360) }; }
-    else /* drink */ { const size = 60; spot = at(size, 100 - size, 100 - size, "corner"); } // sits flush in the bottom-right corner, no overhang
+    else /* drink */ {
+      // Butulka v1-style corner placement for zip gifts: 76% size (v1 default) shrunk 1.1x to 69%, hanging a quarter over the photo edge.
+      // Seed parity decides the side: even → bottom-right, odd → bottom-left (mirrored). Several gifts on one seat split evenly between the two corners.
+      const size = 76 / 1.1;
+      const right = (Math.floor(seed) & 1) === 0;
+      const y = 100 - size * 0.76;
+      const x = right ? 100 - size * 0.72 : -size * 0.28;
+      spot = at(size, x, y, "corner");
+    }
   }
   else if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) { const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0; spot = at(hat.s, hat.x + near, hat.y + near, "hatL"); } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
   else if (name && (RANDOM_SPOT.test(name) || onPhoto(name) || name === "fairy")) {

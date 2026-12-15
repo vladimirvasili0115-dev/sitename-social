@@ -152,6 +152,10 @@ export const bottleBuyEffect = (effect: string) => call<{ crystals?: number; exp
 export const bottleEffectOf = (user: string) => call<string | null>("bottle_effect_of", { p_user: user });
 // Bonus market: the player picks which of their owned effects plays on entrance.
 export const bottleSetEffect = (effect: string) => call<{ ok?: boolean; effect?: string; error?: "bad" | "none" }>("bottle_set_effect", { p_effect: effect });
+// Music lists kept on the account (paket-QK): starred (fav) and history (recent). Survive storage clears and sync across devices.
+export type BottleSong = { id: string; title: string; duration?: string };
+export const bottleSongsGet = () => call<{ fav: BottleSong[]; recent: BottleSong[] }>("bottle_songs_get");
+export const bottleSongsSet = (fav: BottleSong[], recent: BottleSong[]) => call("bottle_songs_set", { p_fav: fav, p_recent: recent });
 
 // YouTube searches are shared between all players through the database, so one search is paid from the daily YouTube limit once, not once per player.
 export type BottleYtTrack = { id: string; title: string; duration?: string };

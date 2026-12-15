@@ -48,7 +48,7 @@ import { useSettings } from "@/components/settings/useSettings";
 import { ensureMessagesLoaded, openRemoteChat, remoteChats, sendRemoteMessage } from "@/lib/messagesSync";
 import { uploadBlob } from "@/lib/media";
 import { refreshGifts } from "@/lib/giftsSync";
-import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottleSync";
+import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift, bottleSongsGet, bottleSongsSet } from "@/lib/bottleSync";
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
@@ -59,7 +59,9 @@ type Player = { id: string; name: string; age: number; female: boolean; avatar: 
 type Phase = "waiting" | "spinning" | "choice" | "kissed" | "declined";
 type Track = { id: string; title: string; duration?: string };
 const stored = (key: string): Track[] => { try { return JSON.parse(window.localStorage.getItem(key) ?? "[]") as Track[]; } catch { return []; } };
-const keep = (key: string, list: Track[]) => { try { window.localStorage.setItem(key, JSON.stringify(list.slice(0, 40))); } catch { /* storage is full or blocked */ } };
+const keep = (key: string, list: Track[]) => { try { window.localStorage.setItem(key, JSON.stringify(list.slice(0, 50))); } catch { /* storage is full or blocked */ } };
+// Save both music lists on the account too (paket-QK), so they survive a cleared browser storage and sync across devices.
+const keepSongs = (fav: Track[], recent: Track[]) => { void bottleSongsSet(fav.slice(0, 50), recent.slice(0, 50)); };
 type Line = { id: number; from: string; mention?: string; smute?: { name: string; minutes: number }; role?: "owner" | "mod"; staff?: { role: "owner" | "mod"; to: string; amount: number }; to?: string; tos?: string[]; per?: Record<string, number>; gesture?: string; gestures?: string[]; count?: number; bottle?: { a: number; b: number }; text?: string; gift?: string; song?: string; admire?: { amount?: number; by?: string; avatar?: string; target?: string; old?: string | null; self?: boolean; lost?: boolean }; event?: { kind: "kick" | "saved" | "kicked" | "muted" | "unmuted" | "restored"; a: string; b: string }; boost?: { kind: "kiss_fire" | "refuse_slap"; a: string; b: string } };
 // A gift tile stands for a whole family (e.g. the five kinds of kiss lips): in the chat they all count as the same gift.
 let familyOf: Map<string, string> | null = null;
@@ -2728,8 +2730,16 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     setBadLink(false);
     setSongFile(null);
     setGiftNote(null);
-    setFavs(stored("bottle-fav"));
-    setRecent(stored("bottle-recent"));
+    const cf = stored("bottle-fav"), cr = stored("bottle-recent");
+    setFavs(cf);
+    setRecent(cr);
+    // The account copy (paket-QK) is the real one: it wins over this device, except when it is still empty and the device has songs (first time: push them up).
+    void bottleSongsGet().then((got) => {
+      if (!got) return;
+      if (!got.fav.length && !got.recent.length && (cf.length || cr.length)) { keepSongs(cf, cr); return; }
+      setFavs(got.fav); setRecent(got.recent);
+      keep("bottle-fav", got.fav); keep("bottle-recent", got.recent);
+    });
     setSongTab("popular");
     setSongFor(index);
     setSongMany([index]);
@@ -2790,15 +2800,17 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     setVideo(track.id);
     setMusicMode(music);
     setVideoTitle(cleanSong(track.title));
-    const next = [track, ...recent.filter((item) => item.id !== track.id)].slice(0, 30);
+    const next = [track, ...recent.filter((item) => item.id !== track.id)].slice(0, 50);
     setRecent(next);
     keep("bottle-recent", next);
+    keepSongs(favs, next);
     finishSong(track.title);
   }
   function toggleFav(track: Track) {
-    const next = favs.some((item) => item.id === track.id) ? favs.filter((item) => item.id !== track.id) : [track, ...favs].slice(0, 100);
+    const next = favs.some((item) => item.id === track.id) ? favs.filter((item) => item.id !== track.id) : [track, ...favs].slice(0, 50);
     setFavs(next);
     keep("bottle-fav", next);
+    keepSongs(next, recent);
   }
   function searchTracks(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
