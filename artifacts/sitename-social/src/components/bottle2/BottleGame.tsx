@@ -5034,7 +5034,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     // The same smiley sent again and again stands once with a counter (×N): far fewer pictures and rows in the chat.
                     const runs: { id: string; n: number }[] = [];
                     for (const id of line.gestures ?? [line.gesture ?? ""]) { const last = runs[runs.length - 1]; if (last && last.id === id) last.n += 1; else runs.push({ id, n: 1 }); }
-                    return runs.map((run, n) => <span key={n} className="inline-flex items-end"><OnceImg src={`/custom/anim/ges_${run.id}.webp`} freezeKey={`chat-${line.id}-${n}`} className="-mb-1 ml-[4px] -mt-[2px] h-7 w-7 shrink-0 object-contain" />{run.n > 1 ? <b className="mb-0.5 ml-0.5 text-[12px] font-extrabold leading-none text-[#6B7280]">×{run.n}</b> : null}</span>);
+                    return runs.map((run, n) => <span key={n} className="inline-flex items-end">{isGmGesture(run.id) ? <GmGestureImg id={run.id} className="-mb-1 ml-[4px] -mt-[2px] h-7 w-7 shrink-0 object-contain" /> : <OnceImg src={`/custom/anim/ges_${run.id}.webp`} freezeKey={`chat-${line.id}-${n}`} className="-mb-1 ml-[4px] -mt-[2px] h-7 w-7 shrink-0 object-contain" />}{run.n > 1 ? <b className="mb-0.5 ml-0.5 text-[12px] font-extrabold leading-none text-[#6B7280]">×{run.n}</b> : null}</span>);
                   })()}
                 </div>
               </div>
@@ -5199,7 +5199,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             <p className="text-lg font-black text-[#2F80ED]">🔓 {t("bottle.unlockedTitle")}</p>
             <p className="mt-1 text-sm text-[#6B7280]">{t("bottle.unlockedText")}</p>
             <div className="mt-3 flex flex-wrap justify-center gap-2">
-              {unlocked.map((id) => <span key={id} className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#F3F4F6] p-1">{id.startsWith("g:") ? <img src={`/custom/gifts/ges_${id.slice(2)}.webp`} alt="" className="h-full w-full object-contain" /> : <Gift id={id} className="h-full w-full" />}</span>)}
+              {unlocked.map((id) => <span key={id} className="flex h-16 w-16 items-center justify-center rounded-xl bg-[#F3F4F6] p-1">{id.startsWith("g:") ? (isGmGesture(id.slice(2)) ? <GmGestureStill id={id.slice(2)} className="h-full w-full object-contain" /> : <img src={`/custom/gifts/ges_${id.slice(2)}.webp`} alt="" className="h-full w-full object-contain" />) : <Gift id={id} className="h-full w-full" />}</span>)}
             </div>
             <button onClick={() => setUnlocked(null)} className="mt-4 h-10 min-w-[140px] rounded-lg bg-[#2F80ED] px-4 text-sm font-bold text-white hover:bg-[#2670D6]">{t("bottle.lockOk")}</button>
           </div>
