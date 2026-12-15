@@ -115,7 +115,7 @@ export function SeatGiftCanvas({ data }: { data: MutableRefObject<SeatGiftData> 
           if (s.kind === "behind") continue;
           const age = s.t ? wall - s.t : 9999;
           const corner = s.x + s.s / 2 < 45 ? "l" : "r";
-          const rot = s.kind === "hatL" ? -45 : s.kind === "hatR" ? 45 : s.r ?? 0;
+          const rot = s.kind === "hatL" ? s.r ?? -45 : s.kind === "hatR" ? s.r ?? 45 : s.r ?? 0;
           const grow = s.kind === "balloon" ? (age < 700 ? 0.6 + 0.6 * (age / 700) : 1.2) : age < 350 ? 1.12 - 0.12 * (age / 350) : 1;
           put(s.gift, s.x, s.y, s.s, rot, 1, grow, s.kind === "corner" || s.kind === "balloon" ? corner : null);
         }

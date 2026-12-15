@@ -193,7 +193,8 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
           const s = sprite(flightSprites as Map<string | number, import("pixi.js").Sprite>, item.key, flightLayer, tex);
           seen.add(item.key);
           s.anchor.set(0.5);
-          s.position.set(sx + (ex - sx) * p, sy + (ey - sy) * p);
+          const fx = item.corner === "r" ? ex - dw / 2 : item.corner === "l" ? ex + dw / 2 : ex, fy = item.corner ? ey - dh / 2 : ey; // corner gifts land pinned to the corner, as they stand
+          s.position.set(sx + (fx - sx) * p, sy + (fy - sy) * p);
           s.width = dw; s.height = dh;
           s.rotation = ((item.spin ? 360 * raw : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
         }
@@ -263,7 +264,7 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
             if (s.kind === "behind") continue;
             const age = s.t ? wall - s.t : 9999;
             const corner = s.x + s.s / 2 < 45 ? "l" : "r";
-            const rot = s.kind === "hatL" ? -45 : s.kind === "hatR" ? 45 : s.r ?? 0;
+            const rot = s.kind === "hatL" ? s.r ?? -45 : s.kind === "hatR" ? s.r ?? 45 : s.r ?? 0;
             const grow = s.kind === "balloon" ? (age < 700 ? 0.6 + 0.6 * (age / 700) : 1.2) : age < 350 ? 1.12 - 0.12 * (age / 350) : 1;
             // a gift pushed out by a new one: still there for 5 s, then it fades (0.9 s)
             const leave = s.leaveAt ? (wall < s.leaveAt ? 1 : Math.max(0, 1 - (wall - s.leaveAt) / 900)) : 1;
