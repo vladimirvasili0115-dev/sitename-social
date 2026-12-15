@@ -2,47 +2,53 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Premium gift "Arkana" (paket-HO): its animation is a short video shown only in the table chat, never on the table.
-// A new gift plays once by itself with sound; when the browser refuses sound without a tap, it plays muted with a sound button.
+// Premium gift "Arkana" (paket-HO): its animation is a short video shown only over the table chat (like a TikTok gift), never on the table.
+// It covers the whole chat, plays once with sound and closes by itself; when the browser refuses sound without a tap it plays muted with a sound button.
 export const ARKANA_PRICE = 1000;
 export const ARKANA_VIDEO = "/bottle2/video/arkana.mp4";
 export const ARKANA_THUMB = "/bottle2/gifts/g_arkana.webp";
 
-export function ArkanaVideo({ auto }: { auto: boolean }) {
+export function ArkanaOverlay({ from, to, amount, onClose }: { from: string; to: string; amount: number; onClose: () => void }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
-  const [done, setDone] = useState(!auto);
+  const [leaving, setLeaving] = useState(false);
+  const close = useRef(onClose);
+  close.current = onClose;
 
   useEffect(() => {
     const video = ref.current;
-    if (!video || !auto) return;
+    if (!video) return;
+    let gone = false;
+    const end = () => { if (gone) return; gone = true; setLeaving(true); window.setTimeout(() => close.current(), 350); };
     video.muted = false;
     video.play().catch(() => {
       video.muted = true;
       setMuted(true);
-      void video.play().catch(() => setDone(true));
+      void video.play().catch(end);
     });
-  }, [auto]);
-
-  const replay = () => {
-    const video = ref.current;
-    if (!video) return;
-    video.currentTime = 0;
-    video.muted = false;
-    setMuted(false);
-    setDone(false);
-    void video.play().catch(() => { video.muted = true; setMuted(true); void video.play().catch(() => setDone(true)); });
-  };
+    video.addEventListener("ended", end);
+    const guard = window.setTimeout(end, 12000); // never stays forever (a video that does not load)
+    return () => { gone = true; video.removeEventListener("ended", end); window.clearTimeout(guard); };
+  }, []);
 
   return (
-    <span className="relative mt-1 block h-[180px] w-[101px] shrink-0 overflow-hidden rounded-lg bg-black shadow-[0_2px_8px_rgba(0,0,0,0.35)]">
-      <video ref={ref} src={ARKANA_VIDEO} poster={ARKANA_THUMB} playsInline preload={auto ? "auto" : "none"} onEnded={() => setDone(true)} className="h-full w-full object-cover" />
-      {muted && !done ? (
-        <button type="button" aria-label="Səsi aç" onClick={() => { const video = ref.current; if (video) { video.muted = false; setMuted(false); } }} className="absolute bottom-1 right-1 rounded-full bg-black/60 px-1.5 py-0.5 text-[13px] text-white">🔊</button>
+    <div role="dialog" aria-label="Arkana" className={`absolute inset-0 z-[40] flex flex-col overflow-hidden bg-black ${leaving ? "arkana-out" : "arkana-in"}`}>
+      <style>{`
+        @keyframes arkanaIn { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: scale(1); } }
+        @keyframes arkanaOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.92); } }
+        @keyframes arkanaBanner { 0% { opacity: 0; transform: translateY(-14px); } 15%, 100% { opacity: 1; transform: translateY(0); } }
+        .arkana-in { animation: arkanaIn .35s ease-out both; }
+        .arkana-out { animation: arkanaOut .35s ease-in both; }
+        .arkana-banner { animation: arkanaBanner 1.2s ease-out both; }
+      `}</style>
+      <video ref={ref} src={ARKANA_VIDEO} poster={ARKANA_THUMB} playsInline preload="auto" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="arkana-banner relative m-2 self-center rounded-full bg-black/55 px-3 py-1.5 text-center text-[12px] leading-[15px] text-white shadow-[0_2px_10px_rgba(124,58,237,0.6)] backdrop-blur-sm">
+        <b>{from}</b> → <b>{to}</b> adlı oyunçuya {amount} Kristal dəyərində <b className="text-[#C4B5FD]">Arkana</b> hədiyyə göndərildi
+      </div>
+      <button type="button" aria-label="Bağla" onClick={() => { setLeaving(true); window.setTimeout(() => close.current(), 350); }} className="absolute right-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[14px] text-white">✕</button>
+      {muted ? (
+        <button type="button" aria-label="Səsi aç" onClick={() => { const video = ref.current; if (video) { video.muted = false; setMuted(false); } }} className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-[16px] text-white">🔊</button>
       ) : null}
-      {done ? (
-        <button type="button" aria-label="Yenidən oynat" onClick={replay} className="absolute inset-0 flex items-center justify-center bg-black/25 text-[26px] text-white">▶</button>
-      ) : null}
-    </span>
+    </div>
   );
 }
