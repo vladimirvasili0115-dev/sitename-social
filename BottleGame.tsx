@@ -31,7 +31,7 @@ import type { SeatGiftData } from "./SeatGiftCanvas";
 import { FlightCanvas, type CanvasFlight, type FlightGeometry } from "./FlightCanvas";
 import { PixiLayer, type PixiFx } from "./PixiLayer";
 import { PixiTable } from "./PixiTable";
-import { FIRST_ORIGINAL, FRAME_PRICE, FrameArt, FrameMark, ORIGINAL_FRAMES, frameFit, frameLooks, frameStone } from "./FrameArt";
+import { FIRST_ORIGINAL, FRAME_PRICE, FrameArt, FrameMark, ORIGINAL_FRAMES, frameFit, frameLooks, frameScale, frameStone } from "./FrameArt";
 import { PassPanel, type PassData } from "./PassPanel";
 import { OnceImg } from "./OnceImg";
 import { PerfMeter } from "./PerfMeter";
@@ -2117,6 +2117,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const myFrame = online ? net?.seats.find((seat) => seat.id === net.me)?.frame ?? 0 : localFrame;
   const myFrames = online ? net?.frames ?? [] : localFrames;
   const frameOf = (player: Player) => (player.me ? myFrame : online ? net?.seats.find((seat) => seat.id === player.id)?.frame ?? 0 : 0);
+  const seatScaleOf = (player?: Player) => { const id = player ? frameOf(player) : 0; return id ? frameScale(id) : 1; };
   async function applyFrame(id: number) {
     setFrameNote(null);
     const look = frameLooks[id - 1];
@@ -3028,7 +3029,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   }
   // A single gift glides for 3 seconds; gifts sent in a rapid series (press and hold) fly in about a second.
   // The flight goes straight to where the gift will sit (offset from the seat centre in cqmin, and its final size).
-  const flightTo = (plan: ReturnType<typeof planLanding>, gift: string) => {
+  // k: the receiver's seat scale (a framed seat is drawn smaller), so the gift still lands exactly where it will sit
+  const flightTo = (plan: ReturnType<typeof planLanding>, gift: string, k = 1) => { const r = flightAim(plan, gift); return { ...r, tx: r.tx * k, ty: r.ty * k, base: r.base * k }; };
+  const flightAim = (plan: ReturnType<typeof planLanding>, gift: string) => {
     const w = seatSize;
     const base = (SMALL_FLIGHT.has(gift) ? 7 : 11) / (plan.land === "c:martini" ? 1.3 : 1); // the cocktail also starts 1.3x smaller in flight (it still lands at its corner size)
     if (!plan.spot) return { tx: -0.38 * w, ty: -0.38 * w, end: (0.56 * w) / base, base };
@@ -3280,7 +3283,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       // My own gifts always fly on my screen: when the sky is full, the oldest gift from someone else makes room.
       // A gift already in the air is never removed before it arrives. When the sky is full, someone else's oldest gift makes room;
       // if all of them are mine, the new one simply lands without a flight.
-      setFlying((list) => [...list, { key, gift, look: plan.land, t0: performance.now(), from: meIndex, to: index, toId: player.id, moved: false, ms, mine: true, still: liteRef.current || list.length >= 12, rot: plan.spot?.kind === "hatL" ? (plan.spot.r ?? -45) : plan.spot?.kind === "hatR" ? (plan.spot.r ?? 45) : plan.spot ? plan.spot.r ?? 0 : headTurn(plan.land) ?? 0, fixed: plan.spot?.kind === "hatL" || plan.spot?.kind === "hatR" || (!plan.spot && headTurn(plan.land) !== null), ...flightTo(plan, gift) }]); // no limit: every gift flies
+      setFlying((list) => [...list, { key, gift, look: plan.land, t0: performance.now(), from: meIndex, to: index, toId: player.id, moved: false, ms, mine: true, still: liteRef.current || list.length >= 12, rot: plan.spot?.kind === "hatL" ? (plan.spot.r ?? -45) : plan.spot?.kind === "hatR" ? (plan.spot.r ?? 45) : plan.spot ? plan.spot.r ?? 0 : headTurn(plan.land) ?? 0, fixed: plan.spot?.kind === "hatL" || plan.spot?.kind === "hatR" || (!plan.spot && headTurn(plan.land) !== null), ...flightTo(plan, gift, seatScaleOf(player)) }]); // no limit: every gift flies
       window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setFlying((list) => list.map((item) => (item.key === key ? { ...item, moved: true } : item))))), 20);
     }
     say({ from: "me", to: player.id, gift }); // the chat line is written when the gift leaves, not when it lands
@@ -3317,7 +3320,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     else giftSound(gift, "send");
     const plan = planLanding(gift, seed);
     {
-      if (!busy) setFlying((list) => ([...list, { key, gift, look: plan.land, t0: performance.now(), from: fromAt >= 0 ? fromAt : toAt, to: toAt, toId, moved: false, ms, still: liteRef.current || list.length >= 12, rot: plan.spot?.kind === "hatL" ? (plan.spot.r ?? -45) : plan.spot?.kind === "hatR" ? (plan.spot.r ?? 45) : plan.spot ? plan.spot.r ?? 0 : headTurn(plan.land) ?? 0, fixed: plan.spot?.kind === "hatL" || plan.spot?.kind === "hatR" || (!plan.spot && headTurn(plan.land) !== null), ...flightTo(plan, gift) }]));
+      if (!busy) setFlying((list) => ([...list, { key, gift, look: plan.land, t0: performance.now(), from: fromAt >= 0 ? fromAt : toAt, to: toAt, toId, moved: false, ms, still: liteRef.current || list.length >= 12, rot: plan.spot?.kind === "hatL" ? (plan.spot.r ?? -45) : plan.spot?.kind === "hatR" ? (plan.spot.r ?? 45) : plan.spot ? plan.spot.r ?? 0 : headTurn(plan.land) ?? 0, fixed: plan.spot?.kind === "hatL" || plan.spot?.kind === "hatR" || (!plan.spot && headTurn(plan.land) !== null), ...flightTo(plan, gift, seatScaleOf(players[toAt])) }]));
       window.setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => setFlying((list) => list.map((item) => (item.key === key ? { ...item, moved: true } : item))))), 20);
     }
     say({ from: fromId, to: toId, gift }); // the chat line is written when the gift leaves the sender
@@ -3868,7 +3871,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const fxAt = seatFx[player.id] ?? 0;
           return (
             <div key={player.id} className={cn("absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatW, seatJumped(player.id, index) ? "duration-0" : " duration-[1100ms] ease-in-out motion-reduce:duration-0", staged && active ? "z-30" : index === turn && "z-10", fxAt > 0 && Date.now() - fxAt < 4200 && "z-40")} style={staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` }}>
-              <button type="button" onClick={(event) => { event.stopPropagation(); if (dedicate) { if (!player.me) setChosen((list) => (list.includes(player.id) ? list.filter((id) => id !== player.id) : [...list, player.id])); return; } setGiftNote(null); setCardNote(null); setFlagMenu(false); setSignOpen(false); if (player.me) { if (Date.now() - meTap.current > 15000 || picked !== index) { meTap.current = Date.now(); setFrameNote(null); pullProgress.current(); setCard(false); setPicked(index); return; } meTap.current = 0; setCard(true); setPicked(index); return; } setCard(picked === index); setPicked(index); }} aria-label={`${player.name}, ${player.age}`} data-seat={player.id} className={cn("group relative isolate block aspect-square w-full rounded-[14%] bg-surface-2 shadow-[0_4px_10px_rgba(0,0,0,0.4)]", phase === "spinning" && index === turn && "motion-safe:animate-[seat-wobble_0.4s_ease-out]", tour === 3 && !player.me && !player.empty && "ring-4 ring-[#FFD84D] motion-safe:animate-pulse", !player.empty && isAdminPlayer(player) && "shadow-[0_0_0_0.6cqmin_#F5B400,0_0_14px_4px_rgba(245,180,0,0.65)]", active && !oldLook ? "ring-4 ring-white" : picked === index ? "ring-4 ring-[#8CC63F]" : "")}>
+              <button type="button" onClick={(event) => { event.stopPropagation(); if (dedicate) { if (!player.me) setChosen((list) => (list.includes(player.id) ? list.filter((id) => id !== player.id) : [...list, player.id])); return; } setGiftNote(null); setCardNote(null); setFlagMenu(false); setSignOpen(false); if (player.me) { if (Date.now() - meTap.current > 15000 || picked !== index) { meTap.current = Date.now(); setFrameNote(null); pullProgress.current(); setCard(false); setPicked(index); return; } meTap.current = 0; setCard(true); setPicked(index); return; } setCard(picked === index); setPicked(index); }} aria-label={`${player.name}, ${player.age}`} data-seat={player.id} style={seatScaleOf(player) < 1 ? { scale: seatScaleOf(player) } : undefined} className={cn("group relative isolate block aspect-square w-full rounded-[14%] bg-surface-2 shadow-[0_4px_10px_rgba(0,0,0,0.4)]", phase === "spinning" && index === turn && "motion-safe:animate-[seat-wobble_0.4s_ease-out]", tour === 3 && !player.me && !player.empty && "ring-4 ring-[#FFD84D] motion-safe:animate-pulse", !player.empty && isAdminPlayer(player) && "shadow-[0_0_0_0.6cqmin_#F5B400,0_0_14px_4px_rgba(245,180,0,0.65)]", active && !oldLook ? "ring-4 ring-white" : picked === index ? "ring-4 ring-[#8CC63F]" : "")}>
                 {/* own photo: the same white outline on a dark veil as the gift on the others (no 😊 bubble any more).
                     When a frame is on, the photo shrinks so the frame border has room around it. */}
                 <img key={arrivedAt || "photo"} data-photo="" src={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} alt="" className={cn("absolute inset-[20%] h-[60%] w-[60%] rounded-[14%] object-cover", arriving && "animate-[seat-arrive_0.8s_ease-out] motion-reduce:animate-none")} />
