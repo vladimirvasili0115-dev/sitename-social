@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>Bottle2 — künc hədiyyə ön izləmə (x=83, y=66, size=34)</title>
+<style>
+  body { margin:0; font-family: system-ui, -apple-system, sans-serif; background:#f5f3ee; padding:24px; }
+  h1 { font-size:18px; font-weight:500; margin:0 0 6px; }
+  .sub { color:#666; font-size:13px; margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:18px; }
+  .scene { padding:30px; background:#CFA876 url('https://ravetill.com/bottle2/table.webp'); background-size:cover; background-position:center; border-radius:14px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+  .card { position:relative; width:220px; height:220px; border-radius:30px; box-shadow:0 4px 10px rgba(0,0,0,0.4); overflow:visible; }
+  .letter { position:absolute; left:50%; top:40%; transform:translate(-50%,-50%); color:#fff; font-size:90px; font-weight:500; }
+  .name { position:absolute; left:50%; bottom:6px; transform:translateX(-50%); color:#fff; font-size:12px; }
+  .gift { position:absolute; left:83%; top:66%; width:34%; height:34%; filter:drop-shadow(0 2px 3px rgba(0,0,0,0.45)); }
+  .gift img { width:100%; height:100%; object-fit:contain; object-position:center bottom; }
+  .gname { color:#fff; font-size:12px; text-shadow:0 1px 2px rgba(0,0,0,0.6); }
+  .control { margin-top:18px; display:flex; gap:10px; align-items:center; }
+  .control input { width:160px; }
+  .control b { min-width:30px; display:inline-block; text-align:right; }
+</style>
+</head>
+<body>
+  <h1>Bütün sağ künc hədiyyələrinə eyni ayar</h1>
+  <div class="sub">x=<b id="xo">83</b>, y=<b id="yo">66</b>, size=<b id="so">34</b></div>
+  <div class="grid" id="grid"></div>
+  <div class="control">
+    <label>x</label><input type="range" min="0" max="100" value="83" id="xin"><b id="xv">83</b>
+    <label>y</label><input type="range" min="0" max="100" value="66" id="yin"><b id="yv">66</b>
+    <label>size</label><input type="range" min="15" max="80" value="34" id="sin"><b id="sv">34</b>
+  </div>
+  <div style="margin-top:12px; font-family:monospace; font-size:13px;" id="code">const size = 34; spot = at(size, 83, 66, "corner");</div>
+<script>
+(() => {
+  const gifts = [
+    { name: 'Ananas',       bg: 'linear-gradient(135deg,#F28C4F,#E85D7E)', letter: 'N', img: 'g_ananas' },
+    { name: 'Alma',         bg: 'linear-gradient(135deg,#9FE1CB,#1D9E75)', letter: 'A', img: 'g_apple' },
+    { name: '3 Sentyabr',   bg: 'linear-gradient(135deg,#B5D4F4,#378ADD)', letter: 'B', img: 'g_3september' },
+    { name: 'Təyyarə',      bg: 'linear-gradient(135deg,#FAC775,#BA7517)', letter: 'C', img: 'g_aircraft' },
+    { name: 'Zəngli saat',  bg: 'linear-gradient(135deg,#F0997B,#993C1D)', letter: 'D', img: 'g_alarmclock' },
+    { name: 'Mələk',        bg: 'linear-gradient(135deg,#CECBF6,#7F77DD)', letter: 'E', img: 'g_angelgift' },
+  ];
+  const grid = document.getElementById('grid');
+  gifts.forEach(g => {
+    const cell = document.createElement('div');
+    cell.className = 'scene';
+    cell.innerHTML = `
+      <div class="card" style="background:${g.bg}">
+        <div class="letter">${g.letter}</div>
+        <div class="gift"><img src="https://ravetill.com/bottle2/gifts/${g.img}.webp" alt=""></div>
+        <div class="name">${g.letter}ame, 2${Math.floor(Math.random()*9)+1}</div>
+      </div>
+      <div class="gname">${g.name}</div>
+    `;
+    grid.appendChild(cell);
+  });
+  const xin=document.getElementById('xin'), yin=document.getElementById('yin'), sin=document.getElementById('sin');
+  const xv=document.getElementById('xv'), yv=document.getElementById('yv'), sv=document.getElementById('sv');
+  const xo=document.getElementById('xo'), yo=document.getElementById('yo'), so=document.getElementById('so');
+  const code=document.getElementById('code');
+  const apply = () => {
+    const x=xin.value, y=yin.value, s=sin.value;
+    xv.textContent=x; yv.textContent=y; sv.textContent=s;
+    xo.textContent=x; yo.textContent=y; so.textContent=s;
+    code.textContent=`const size = ${s}; spot = at(size, ${x}, ${y}, "corner");`;
+    document.querySelectorAll('.gift').forEach(el => {
+      el.style.left=x+'%'; el.style.top=y+'%'; el.style.width=s+'%'; el.style.height=s+'%';
+    });
+  };
+  [xin, yin, sin].forEach(el => el.addEventListener('input', apply));
+})();
+</script>
+</body>
+</html>
