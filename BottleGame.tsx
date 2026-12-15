@@ -2275,7 +2275,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Test (owner and moderators): names as in our own earlier look (white, normal weight 400, 2.1 cqmin, soft shadow) and
   // no thick white ring on the player whose turn it is. The photos keep their size (17.5 / 18.5 cqmin). Everybody else keeps the current look.
   const oldLook = true; // the tested look (plain names, no white ring, no arrival effects, no slide) is now for everybody
-  const seatSize = wide ? 18.5 : 17.5;
+  const seatSize = wide ? 16 : 15.5;
   // Test (owner, moderators): a player who changes seat jumps to the new place (no 1.1 s slide across the table).
   // The slide to the middle for the kiss and back stays. lastSeat holds each player's seat number as last drawn.
   const lastSeat = useRef<Record<string, number>>({});
@@ -2289,7 +2289,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (lastSeat.current[id] !== undefined && lastSeat.current[id] !== index) jumpUntil.current[id] = now + 400;
     return (jumpUntil.current[id] ?? 0) > now;
   };
-  const seatW = wide ? "w-[18.5cqmin]" : "w-[17.5cqmin]";
+  const seatW = wide ? "w-[16cqmin]" : "w-[15.5cqmin]";
   const canvasSeats = pixiOn;
   // Test switch: open the game as /bottle/?nochat=1 to run it without the chat list (to see how much the chat costs).
   const [noChat, setNoChat] = useState(false);
