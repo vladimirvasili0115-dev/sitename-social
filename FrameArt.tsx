@@ -53,9 +53,9 @@ export const ORIGINAL_FRAMES = ["amber", "amethyst", "angel", "carameldecor", "c
 const STILL_ONLY = new Set(["amber", "gold", "platinum", "silver"]);
 const ZIP_FRAMES = new Set(["zip1", "zip2", "zip3", "zip4", "zip5", "zip6", "zip7", "zip8", "zip9", "zip10", "zip11", "zip12", "zip13", "zip14", "zip15", "zip16"]);
 export const FIRST_ORIGINAL = 26;
-// Frame size and shift on the table seat (% of the seat), picked by hand in the frame preview; the rest use the default 100% (the whole card).
-const FRAME_FIT: Record<number, [number, number, number]> = { 43: [110, 0, 0], 49: [103, 0, 0], 50: [105, 0, -4], 70: [101, 0, 0], 71: [85, 0, 0], 72: [85, 0, 0], 73: [89, 0, 0], 74: [86, 0, 0], 75: [114, 0, -5], 76: [81, 0, 0], 77: [82, 0, 0], 78: [81, 0, 0], 79: [82, 0, 0], 80: [81, 0, 0], 81: [85, 0, 0], 82: [80, 0, 0], 83: [81, 0, 0], 84: [80, 0, 0], 85: [81, 0, 0], 86: [81, 0, 0] };
-export const frameFit = (id: number) => { const [s, x, y] = FRAME_FIT[id] ?? [100, 0, 0]; return { left: `${(100 - s) / 2 + x}%`, top: `${(100 - s) / 2 + y}%`, width: `${s}%`, height: `${s}%` }; };
+// Frame size and shift on the table seat (% of the seat): picked by hand against a 60% photo, times 100/60 because the table draws the photo over the whole seat; the rest use the default.
+const FRAME_FIT: Record<number, [number, number, number]> = { 43: [145, 0, 0], 49: [135, 0, 0], 50: [138, 0, -5], 70: [133, 0, 0], 71: [112, 0, 0], 72: [112, 0, 0], 73: [117, 0, 0], 74: [113, 0, 0], 75: [150, 0, -7], 76: [107, 0, 0], 77: [108, 0, 0], 78: [107, 0, 0], 79: [108, 0, 0], 80: [107, 0, 0], 81: [112, 0, 0], 82: [105, 0, 0], 83: [107, 0, 0], 84: [105, 0, 0], 85: [107, 0, 0], 86: [107, 0, 0] };
+export const frameFit = (id: number) => { const [s, x, y] = FRAME_FIT[id] ?? [132, 0, 0]; return { left: `${(100 - s) / 2 + x}%`, top: `${(100 - s) / 2 + y}%`, width: `${s}%`, height: `${s}%` }; };
 export const originalFrame = (id: number) => (id >= FIRST_ORIGINAL ? ORIGINAL_FRAMES[id - FIRST_ORIGINAL] ?? null : null);
 // The small stone shown next to the name in the chat for a player wearing an original frame.
 export const frameStone = (id: number) => { const type = originalFrame(id); return type && !ZIP_FRAMES.has(type) ? `/custom/stones/${type}.webp` : null; };
