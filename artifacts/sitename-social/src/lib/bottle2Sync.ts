@@ -4,7 +4,7 @@ import { flashRefusal } from "./flash";
 
 // Live tables of the bottle game. The database owns the game: seats, turns, where the bottle stops, answers and kisses.
 export type BottleSeat = { seat: number; id: string; name: string | null; avatar: string | null; gender: string | null; kisses: number; total?: number; smiles?: number; songs?: number; zodiac?: number | null; age: number | null; status?: string | null; frame?: number; pass?: boolean; top?: boolean; vip_badge?: boolean; kicked?: { by: string; at: number }; muted?: boolean | null; admirer?: { id: string; name: string | null; avatar: string | null; amount: number } | null };
-export type BottleChat = { id: number; from: string | null; to: string | null; kind: "text" | "kiss" | "wheel" | "song" | "gift" | "admire" | "admire_lost" | "kick" | "saved" | "kicked" | "compliment" | "bottle" | "gesture" | "booster" | "muted" | "unmuted" | "fresh" | "staff_bonus" | "staff_mute"; body: string | null; seed?: number | null; role?: "owner" | "mod" | null; fname?: string | null; favatar?: string | null; tname?: string | null };
+export type BottleChat = { id: number; from: string | null; to: string | null; kind: "text" | "kiss" | "wheel" | "song" | "gift" | "admire" | "admire_lost" | "kick" | "saved" | "kicked" | "compliment" | "bottle" | "gesture" | "booster" | "muted" | "unmuted" | "fresh" | "staff_bonus" | "staff_mute" | "arkana"; body: string | null; seed?: number | null; role?: "owner" | "mod" | null; fname?: string | null; favatar?: string | null; tname?: string | null };
 export type BottleState = {
   session?: string | null;
   table: number; me: string; now: number; hearts: number; chances?: number; winner?: { name: string | null; amount: number } | null;
@@ -151,7 +151,9 @@ export const bottlePassChest = () => call<{ hearts?: number; prize?: number; err
 // Bonus market: crystals are bought with hearts, an effect (a week) with crystals; others ask who has one when somebody sits down.
 export type BottleFxInfo = { crystals: number; rate: number; effects: { effect: string; expires_at: string }[] };
 export const bottleEffectsInfo = () => call<BottleFxInfo>("bottle2_effects_info");
-export const bottleExchange = (crystals: number) => call<{ hearts?: number; crystals?: number; error?: "bad" | "hearts" }>("bottle2_exchange", { p_crystals: crystals });
+// Premium gift "Arkana" (paket-HO): 1000 crystals from the sender, 500 to the receiver, a chat row with a short video for the whole table.
+export const bottleGiftArkana = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" }>("bottle2_gift_arkana", { p_to: to });
+export const bottleExchange =(crystals: number) => call<{ hearts?: number; crystals?: number; error?: "bad" | "hearts" }>("bottle2_exchange", { p_crystals: crystals });
 export const bottleBuyEffect = (effect: string) => call<{ crystals?: number; expires_at?: string; error?: "bad" | "crystals" }>("bottle2_buy_effect", { p_effect: effect });
 export const bottleEffectOf = (user: string) => call<string | null>("bottle2_effect_of", { p_user: user });
 

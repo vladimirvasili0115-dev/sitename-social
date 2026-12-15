@@ -55,11 +55,12 @@ import { useSettings } from "@/components/settings/useSettings";
 import { ensureMessagesLoaded, openRemoteChat, remoteChats, sendRemoteMessage } from "@/lib/messagesSync";
 import { uploadBlob } from "@/lib/media";
 import { refreshGifts } from "@/lib/giftsSync";
-import { bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
+import { bottleGiftArkana, bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
 import { BonusMarket, EnigmaEffect, arrivalLabel, marketLabel } from "./BonusMarket";
+import { ARKANA_PRICE, ARKANA_THUMB, ArkanaVideo } from "./ArkanaVideo";
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
 
 type Player = { id: string; name: string; age: number; female: boolean; avatar: string; me?: boolean; empty?: boolean; zodiac?: number | null };
@@ -67,7 +68,7 @@ type Phase = "waiting" | "spinning" | "choice" | "kissed" | "declined";
 type Track = { id: string; title: string; duration?: string };
 const stored = (key: string): Track[] => { try { return JSON.parse(window.localStorage.getItem(key) ?? "[]") as Track[]; } catch { return []; } };
 const keep = (key: string, list: Track[]) => { try { window.localStorage.setItem(key, JSON.stringify(list.slice(0, 40))); } catch { /* storage is full or blocked */ } };
-type Line = { id: number; from: string; mention?: string; smute?: { name: string; minutes: number }; role?: "owner" | "mod"; staff?: { role: "owner" | "mod"; to: string; amount: number }; to?: string; tos?: string[]; per?: Record<string, number>; gesture?: string; gestures?: string[]; count?: number; bottle?: { a: number; b: number }; text?: string; gift?: string; song?: string; admire?: { amount?: number; by?: string; avatar?: string; target?: string; old?: string | null; self?: boolean; lost?: boolean }; event?: { kind: "kick" | "saved" | "kicked" | "muted" | "unmuted" | "restored"; a: string; b: string }; boost?: { kind: "kiss_fire" | "refuse_slap"; a: string; b: string } };
+type Line = { id: number; from: string; mention?: string; smute?: { name: string; minutes: number }; role?: "owner" | "mod"; staff?: { role: "owner" | "mod"; to: string; amount: number }; to?: string; tos?: string[]; per?: Record<string, number>; gesture?: string; gestures?: string[]; count?: number; bottle?: { a: number; b: number }; text?: string; gift?: string; song?: string; admire?: { amount?: number; by?: string; avatar?: string; target?: string; old?: string | null; self?: boolean; lost?: boolean }; event?: { kind: "kick" | "saved" | "kicked" | "muted" | "unmuted" | "restored"; a: string; b: string }; boost?: { kind: "kiss_fire" | "refuse_slap"; a: string; b: string }; arkana?: { amount: number; auto: boolean } };
 // A gift tile stands for a whole family (e.g. the five kinds of kiss lips): in the chat they all count as the same gift.
 let familyOf: Map<string, string> | null = null;
 function giftFamily(gift: string) {
@@ -954,6 +955,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const flyId = useRef(1);
   const hold = useRef<number | null>(null);
   const [giftNote, setGiftNote] = useState<string | null>(null);
+  const [arkanaBusy, setArkanaBusy] = useState(false);
   const [card, setCard] = useState(false);
   const [vip, setVip] = useState(false);
   // Admins: everything in the game is open for them (to test it), and their seat and card look different.
@@ -1584,7 +1586,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         const fresh = entered ? [] : all.filter((item) => item.kind !== "fresh" && item.kind !== "compliment" && item.kind !== "kiss" && (item.kind !== "admire_lost" || item.to === data!.me) && (item.kind !== "gift" || (first && item.from !== data!.me)));
         if (all.length) lastChat.current = all[all.length - 1].id;
         if (fresh.length) {
-          setLines((list) => mergeLines(list.slice(-CHAT_KEEP), fresh.map((item) => (item.kind === "staff_mute" ? { id: item.id, from: who(item.from), smute: { name: item.tname || nameOf(item.to), minutes: Number(item.body) || 0 } } : item.kind === "staff_bonus" ? { id: item.id, from: who(item.from), staff: { role: item.role === "owner" ? "owner" as const : "mod" as const, to: item.tname || nameOf(item.to), amount: Number(item.body) || 1000 } } : item.kind === "kiss" ? { id: item.id, from: who(item.from), to: who(item.to) } : item.kind === "gift" ? { id: item.id, from: who(item.from), to: who(item.to), gift: item.body ?? "" } : item.kind === "admire" || item.kind === "admire_lost" ? { id: item.id, from: who(item.from), to: item.kind === "admire" ? who(item.to) : undefined, admire: { ...(() => { try { return JSON.parse(item.body ?? "{}") as AdmireNote; } catch { return {}; } })(), lost: item.kind === "admire_lost" } } : item.kind === "song" ? { id: item.id, from: who(item.from), to: item.to ? who(item.to) : undefined, song: item.body || "♪" } : item.kind === "kick" || item.kind === "saved" || item.kind === "kicked" ? { id: item.id, from: who(item.from), event: { kind: item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "muted" || item.kind === "unmuted" ? { id: item.id, from: who(item.from), event: { kind: item.kind === "unmuted" && item.body === "self" ? "restored" as const : item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "gesture" ? { id: item.id, from: who(item.from), gesture: item.body ?? "" } : item.kind === "booster" ? { id: item.id, from: who(item.from), boost: { kind: item.body === "refuse_slap" ? "refuse_slap" : "kiss_fire", a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "bottle" ? { id: item.id, from: who(item.from), bottle: { a: Number((item.body ?? "0:0").split(":")[0]) || 0, b: Number((item.body ?? "0:0").split(":")[1]) || 0 } } : { id: item.id, from: who(item.from), text: item.body ?? "", ...(item.to ? { mention: who(item.to) } : {}), ...(item.role ? { role: item.role } : {}) }))).slice(-80));
+          setLines((list) => mergeLines(list.slice(-CHAT_KEEP), fresh.map((item) => (item.kind === "arkana" ? { id: item.id, from: who(item.from), to: who(item.to), arkana: { amount: Number(item.body) || ARKANA_PRICE, auto: !first } } : item.kind === "staff_mute" ? { id: item.id, from: who(item.from), smute: { name: item.tname || nameOf(item.to), minutes: Number(item.body) || 0 } } : item.kind === "staff_bonus" ? { id: item.id, from: who(item.from), staff: { role: item.role === "owner" ? "owner" as const : "mod" as const, to: item.tname || nameOf(item.to), amount: Number(item.body) || 1000 } } : item.kind === "kiss" ? { id: item.id, from: who(item.from), to: who(item.to) } : item.kind === "gift" ? { id: item.id, from: who(item.from), to: who(item.to), gift: item.body ?? "" } : item.kind === "admire" || item.kind === "admire_lost" ? { id: item.id, from: who(item.from), to: item.kind === "admire" ? who(item.to) : undefined, admire: { ...(() => { try { return JSON.parse(item.body ?? "{}") as AdmireNote; } catch { return {}; } })(), lost: item.kind === "admire_lost" } } : item.kind === "song" ? { id: item.id, from: who(item.from), to: item.to ? who(item.to) : undefined, song: item.body || "♪" } : item.kind === "kick" || item.kind === "saved" || item.kind === "kicked" ? { id: item.id, from: who(item.from), event: { kind: item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "muted" || item.kind === "unmuted" ? { id: item.id, from: who(item.from), event: { kind: item.kind === "unmuted" && item.body === "self" ? "restored" as const : item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "gesture" ? { id: item.id, from: who(item.from), gesture: item.body ?? "" } : item.kind === "booster" ? { id: item.id, from: who(item.from), boost: { kind: item.body === "refuse_slap" ? "refuse_slap" : "kiss_fire", a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "bottle" ? { id: item.id, from: who(item.from), bottle: { a: Number((item.body ?? "0:0").split(":")[0]) || 0, b: Number((item.body ?? "0:0").split(":")[1]) || 0 } } : { id: item.id, from: who(item.from), text: item.body ?? "", ...(item.to ? { mention: who(item.to) } : {}), ...(item.role ? { role: item.role } : {}) }))).slice(-80));
         }
         // Nothing changed and nothing counts down: skip the full re-render (the clock is refreshed at least every 4 seconds).
         const sig = JSON.stringify({ ...data, now: 0 });
@@ -1613,7 +1615,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               if (!alive || syncTable.current !== tableAtEntry) return;
             }
             const asMe = (id: string | null) => (id === meAtEntry ? "me" : id ?? "");
-            const raw: Line[] = rows.filter((item) => item.kind !== "kiss" && !(item.kind === "text" && item.from && chatHidden.current.has(item.from))).map((item) => (item.kind === "song" ? { id: item.id, from: asMe(item.from), to: item.to ? asMe(item.to) : undefined, song: item.body || "♪" } : item.kind === "gift" && item.to ? { id: item.id, from: asMe(item.from), to: asMe(item.to), gift: item.body ?? "" } : item.kind === "kiss" && item.to ? { id: item.id, from: asMe(item.from), to: asMe(item.to) } : { id: item.id, from: asMe(item.from), text: item.body ?? "", ...(item.to ? { mention: asMe(item.to) } : {}) }));
+            const raw: Line[] = rows.filter((item) => item.kind !== "kiss" && !(item.kind === "text" && item.from && chatHidden.current.has(item.from))).map((item) => (item.kind === "arkana" && item.to ? { id: item.id, from: asMe(item.from), to: asMe(item.to), arkana: { amount: Number(item.body) || ARKANA_PRICE, auto: false } } : item.kind === "song" ? { id: item.id, from: asMe(item.from), to: item.to ? asMe(item.to) : undefined, song: item.body || "♪" } : item.kind === "gift" && item.to ? { id: item.id, from: asMe(item.from), to: asMe(item.to), gift: item.body ?? "" } : item.kind === "kiss" && item.to ? { id: item.id, from: asMe(item.from), to: asMe(item.to) } : { id: item.id, from: asMe(item.from), text: item.body ?? "", ...(item.to ? { mention: asMe(item.to) } : {}) }));
             // A gift storm is one row with a count, so the last 20 rows after merging still reach back to the earlier talk.
             const older = mergeLines([], raw).slice(-20);
             setLines((list) => { const have = new Set(list.map((line) => line.id)); const fresh = older.filter((line) => !have.has(line.id)); return fresh.length ? mergeLines(fresh, list) : list; });
@@ -1696,6 +1698,23 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   useEffect(() => { setChosen((list) => { const next = list.filter((id) => players.some((player) => player.id === id && !player.empty && !player.me)); return next.length === list.length ? list : next; }); }, [players]);
   useEffect(() => { if (!dedicate) setChosen([]); }, [dedicate]);
   const chooseMode = (on: boolean) => { setChosen(on && picked !== null && !players[picked]?.me && !players[picked]?.empty ? [players[picked].id] : []); setGiftNote(null); onDedicate(on); };
+  // Premium gift "Arkana" (paket-HO): paid with crystals on the server; the chat row (with its video) comes back to everyone, me too, through the sync.
+  async function sendArkana(targets: number[]) {
+    const az = locale === "az";
+    if (!online) return setGiftNote(az ? "Arkana yalnız onlayn masada göndərilir" : "Arkana works only at an online table");
+    const list = targets.map((index) => players[index]).filter((player) => player && !player.me && !player.empty);
+    if (!list.length) return setGiftNote(az ? "Əvvəl oyunçu seçin" : "Pick a player first");
+    setArkanaBusy(true);
+    try {
+      for (const player of list) {
+        const result = await bottleGiftArkana(player.id);
+        if (!result || result.error) return setGiftNote(result?.error === "crystals" ? (az ? `Kristal çatmır: Arkana ${ARKANA_PRICE} 💎` : `Not enough crystals: Arkana costs ${ARKANA_PRICE} 💎`) : (az ? "Göndərmək olmadı" : "Could not send"));
+      }
+      setGiftNote(null);
+    } finally {
+      setArkanaBusy(false);
+    }
+  }
   const giftTargets = dedicate ? chosen.map((id) => players.findIndex((player) => player.id === id)).filter((index) => index >= 0) : picked !== null ? [picked] : [];
   // Everything on screen follows what the server said.
   const spunRef = useRef("");
@@ -4950,10 +4969,20 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     {(["standard", "premium", "new"] as const).map((tab) => (
                       <button key={tab} role="tab" type="button" aria-selected={giftTab === tab} onClick={() => { setGiftTab(tab); giftListRef.current?.scrollTo({ top: 0 }); }}
                         className={cn("flex-1 rounded-full py-1 text-[12px] font-bold", giftTab === tab ? "bg-[#7C3AED] text-white" : "bg-[#F3F4F6] text-[#6B7280] hover:bg-[#E5E7EB]")}>
-                        {tabLabel[tab]} <span className="font-normal opacity-70">{tabCount(tab)}</span>
+                        {tabLabel[tab]} <span className="font-normal opacity-70">{tabCount(tab) + (tab === "premium" && !alone ? 1 : 0)}</span>
                       </button>
                     ))}
                   </div>
+                  {giftTab === "premium" && !alone ? (
+                    <div className={grid}>
+                      <button type="button" role="menuitem" disabled={arkanaBusy} onClick={() => void sendArkana(giftTargets)} aria-label={`Arkana ${ARKANA_PRICE}`} className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1] disabled:opacity-60", wide ? "h-[95px]" : "h-[84px]")}>
+                        <span className={cn("relative flex items-center", wide ? "h-[60px]" : "h-[52px]")}>
+                          <img src={ARKANA_THUMB} alt="Arkana" className={cn("rounded-md object-cover transition-transform duration-150 group-hover:scale-110", wide ? "h-[60px] w-[42px]" : "h-[50px] w-[35px]")} />
+                        </span>
+                        <span className="flex items-center"><span aria-hidden="true" className="text-[12px] leading-none">💎</span><b className="ml-[3px] text-[14px] tabular-nums text-[#1F2937]">{ARKANA_PRICE}</b></span>
+                      </button>
+                    </div>
+                  ) : null}
                   {head(t("bottle.giftsOpen"), open.length)}
                   <div className={grid}>{open.slice(0, giftLimit).map((item, index) => tile(item, index))}</div>
                   {locked.length && giftLimit > open.length ? <>{head(t("bottle.giftsLocked"), locked.length)}<div className={grid}>{locked.slice(0, giftLimit - open.length).map((item, index) => tile(item, 1000 + index))}</div></> : null}
@@ -4989,6 +5018,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 </div>
               );
             }
+            if (line.arkana) return (
+              <div key={line.id} className={cn(info, "flex-col items-start py-1")}>
+                <span className="flex items-center gap-2">
+                  {photo(from)}
+                  <span className="min-w-0 leading-[15px] text-[#424242]">{locale === "az" ? <><b>{from?.name ?? "?"}</b> → <b>{to?.name ?? "?"}</b> adlı oyunçuya {line.arkana.amount} Kristal dəyərində <b className="text-[#7C3AED]">Arkana</b> hədiyyə göndərildi</> : <><b>{from?.name ?? "?"}</b> → <b>{to?.name ?? "?"}</b> was sent an <b className="text-[#7C3AED]">Arkana</b> gift worth {line.arkana.amount} crystals</>}</span>
+                </span>
+                <ArkanaVideo auto={line.arkana.auto} />
+              </div>
+            );
             if (line.staff) return (
               <div key={line.id} className={cn(info, "gap-2")}>
                 <span className={cn("shrink-0 rounded px-1.5 py-px text-[10px] font-bold text-white", line.staff.role === "owner" ? "bg-[#B8860B]" : "bg-[#111827]")}>{line.staff.role === "owner" ? "♛ Admin" : "Moderator"}</span>
