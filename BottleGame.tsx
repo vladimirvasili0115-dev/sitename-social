@@ -31,7 +31,7 @@ import type { SeatGiftData } from "./SeatGiftCanvas";
 import { FlightCanvas, type CanvasFlight, type FlightGeometry } from "./FlightCanvas";
 import { PixiLayer, type PixiFx } from "./PixiLayer";
 import { PixiTable } from "./PixiTable";
-import { FIRST_ORIGINAL, FRAME_PRICE, FrameArt, FrameMark, ORIGINAL_FRAMES, frameLooks, frameStone } from "./FrameArt";
+import { FIRST_ORIGINAL, FRAME_PRICE, FrameArt, FrameMark, ORIGINAL_FRAMES, frameFit, frameLooks, frameStone } from "./FrameArt";
 import { PassPanel, type PassData } from "./PassPanel";
 import { OnceImg } from "./OnceImg";
 import { PerfMeter } from "./PerfMeter";
@@ -3874,7 +3874,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 <img key={arrivedAt || "photo"} data-photo="" src={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} alt="" className={cn("absolute inset-[20%] h-[60%] w-[60%] rounded-[14%] object-cover", arriving && "animate-[seat-arrive_0.8s_ease-out] motion-reduce:animate-none")} />
                 {arriving ? <span key={`ring-${arrivedAt}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6] rounded-[14%] animate-[seat-ring_1.1s_ease-out_forwards] motion-reduce:hidden" /> : null}
                 {fxAt > 0 ? <EnigmaEffect key={fxAt} label={arrivalLabel(locale, player.name)} /> : null}
-                {frameOf(player) ? <FrameArt id={frameOf(player)} className="pointer-events-none absolute inset-0 z-[1] h-full w-full" /> : null}
+                {frameOf(player) ? <span className="pointer-events-none absolute z-[1]" style={frameFit(frameOf(player))}><FrameArt id={frameOf(player)} className="absolute inset-0 h-full w-full" /></span> : null}
                 {(() => {
                   const ges = seatGes[player.me ? "me" : player.id];
                   if (!ges) return null;
