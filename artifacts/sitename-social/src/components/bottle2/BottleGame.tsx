@@ -346,7 +346,7 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
     const p = zipPoint(land);
     if (p === "hat") { const size = HAT_SIZE; spot = at(size, -size / 4, -size / 4, "hatL"); } // half of the picture overhangs the top-left corner, −45° turns the brim right
     else if (p === "ava") { const size = 44; const x = rnd() * 100 - size / 2, y = rnd() * 100 - size / 2; spot = { ...at(size, x, y, "rand"), r: Math.round(rnd() * 360) }; }
-    else /* drink */ { const size = 46; spot = at(size, 72, 57, "corner"); } // Butulka v2: fixed spot picked by hand in the 20-gift preview — x=72%, y=57%, size=46% of the seat
+    else /* drink */ { const size = 52; spot = at(size, 65, 49, "corner"); } // Butulka v2: fixed spot picked by hand in the 20-gift preview — x=65%, y=49%, size=52% of the seat
   }
   else if (name && (HAT_SPOT.test(name) || /^(ears|bow_)/.test(name))) { const hat = hatSpot(name); const near = /^bow_/.test(name) ? 4 : 0; spot = at(hat.s, hat.x + near, hat.y + near, "hatL"); } // bows sit 4% (about 2 mm) closer to the photo, so they do not hang over the frame // the original "hat": sitting right on the top-left (90°) corner, turned -45°
   else if (name && (RANDOM_SPOT.test(name) || onPhoto(name) || name === "fairy")) {
