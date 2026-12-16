@@ -2,20 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Premium video gifts "Arkana" (paket-HO) and "Kral Aslan" (paket-HR): the animation is a short video shown only over the table chat (like a TikTok gift), never on the table.
+// Premium video gifts "Arkana" (paket-HO) and "Kral Aslan" (paket-HR), "King Aslan" (paket-HS): the animation is a short video shown only over the table chat (like a TikTok gift), never on the table.
 // It covers the whole chat, plays once with sound and closes by itself; when the browser refuses sound without a tap it plays muted with a sound button.
 export const ARKANA_PRICE = 1000;
 export const ARKANA_VIDEO = "/bottle2/video/arkana.mp4";
 export const ARKANA_THUMB = "/bottle2/gifts/g_arkana.webp";
 
-export type VideoGiftKind = "arkana" | "kralaslan";
-// Premium tab order: Kral Aslan first, then Arkana.
-export const VIDEO_GIFT_KINDS: VideoGiftKind[] = ["kralaslan", "arkana"];
+export type VideoGiftKind = "arkana" | "kralaslan" | "kingaslan";
+// Premium tab order: King Aslan first, then Kral Aslan, then Arkana.
+export const VIDEO_GIFT_KINDS: VideoGiftKind[] = ["kingaslan", "kralaslan", "arkana"];
 export const VIDEO_GIFTS: Record<VideoGiftKind, { name: string; price: number; video: string; thumb: string; color: string; light: string }> = {
   arkana: { name: "Arkana", price: ARKANA_PRICE, video: ARKANA_VIDEO, thumb: ARKANA_THUMB, color: "#7C3AED", light: "#C4B5FD" },
   kralaslan: { name: "Kral Aslan", price: 2500, video: "/bottle2/video/kralaslan.mp4", thumb: "/bottle2/gifts/g_kralaslan.webp", color: "#B45309", light: "#FCD34D" },
+  kingaslan: { name: "King Aslan", price: 3000, video: "/bottle2/video/kingaslan.mp4", thumb: "/bottle2/gifts/g_kingaslan.webp", color: "#B91C1C", light: "#FCA5A5" },
 };
-export const isVideoGift = (kind: string | null | undefined): kind is VideoGiftKind => kind === "arkana" || kind === "kralaslan";
+export const isVideoGift = (kind: string | null | undefined): kind is VideoGiftKind => kind === "arkana" || kind === "kralaslan" || kind === "kingaslan";
 
 export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { kind?: VideoGiftKind; from: string; to: string; amount: number; onClose: () => void }) {
   const gift = VIDEO_GIFTS[kind];
