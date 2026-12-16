@@ -22,6 +22,8 @@ export const VIDEO_GIFTS = {
   goybalina: { name: "Göy Balina", price: 2000, video: "/bottle2/video/goybalina.mp4", thumb: "/bottle2/gifts/g_goybalina.webp", color: "#1E40AF", light: "#93C5FD" },
   pegas: { name: "Pegas", price: 4000, video: "/bottle2/video/pegas.mp4", thumb: "/bottle2/gifts/g_pegas.webp", color: "#BE123C", light: "#FDA4AF" },
   alovejdaha: { name: "Alov Əjdaha", price: 5000, video: "/bottle2/video/alovejdaha.mp4", thumb: "/bottle2/gifts/g_alovejdaha.webp", color: "#B91C1C", light: "#FCA5A5" },
+  melekdoyusu: { name: "Mələk Döyüşü", price: 1800, video: "/bottle2/video/melekdoyusu.mp4", thumb: "/bottle2/gifts/g_melekdoyusu.webp", color: "#4338CA", light: "#C7D2FE" },
+  kralayi: { name: "Kral Ayı", price: 1600, video: "/bottle2/video/kralayi.mp4", thumb: "/bottle2/gifts/g_kralayi.webp", color: "#B45309", light: "#FDE68A" },
 } satisfies Record<string, { name: string; price: number; video: string; thumb: string; color: string; light: string; contain?: boolean }>;
 export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 // Premium tab order: the dearest first.
@@ -48,8 +50,11 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
       void video.play().catch(end);
     });
     video.addEventListener("ended", end);
-    const guard = window.setTimeout(end, 17000); // never stays forever (a video that does not load)
-    return () => { gone = true; video.removeEventListener("ended", end); window.clearTimeout(guard); };
+    // never stays forever (a video that does not load): 17 s, or the video length + 3 s once it is known (Kral Ayı is 30 s)
+    let guard = window.setTimeout(end, 17000);
+    const fit = () => { if (Number.isFinite(video.duration) && video.duration > 0) { window.clearTimeout(guard); guard = window.setTimeout(end, video.duration * 1000 + 3000); } };
+    video.addEventListener("loadedmetadata", fit);
+    return () => { gone = true; video.removeEventListener("ended", end); video.removeEventListener("loadedmetadata", fit); window.clearTimeout(guard); };
   }, []);
 
   return (
