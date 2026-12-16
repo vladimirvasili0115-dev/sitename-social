@@ -31,7 +31,7 @@ import type { SeatGiftData } from "./SeatGiftCanvas";
 import { FlightCanvas, type CanvasFlight, type FlightGeometry } from "./FlightCanvas";
 import { PixiLayer, type PixiFx } from "./PixiLayer";
 import { PixiTable } from "./PixiTable";
-import { FIRST_ORIGINAL, FRAME_PRICE, FrameArt, FrameMark, ORIGINAL_FRAMES, frameFit, frameLooks, frameScale, frameStone } from "./FrameArt";
+import { FIRST_ORIGINAL, FRAME_PRICE, FrameArt, FrameMark, ORIGINAL_FRAMES, frameFit, frameLooks, frameStone } from "./FrameArt";
 import { PassPanel, type PassData } from "./PassPanel";
 import { OnceImg } from "./OnceImg";
 import { PerfMeter } from "./PerfMeter";
@@ -2140,7 +2140,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const myFrame = online ? net?.seats.find((seat) => seat.id === net.me)?.frame ?? 0 : localFrame;
   const myFrames = online ? net?.frames ?? [] : localFrames;
   const frameOf = (player: Player) => (player.me ? myFrame : online ? net?.seats.find((seat) => seat.id === player.id)?.frame ?? 0 : 0);
-  const seatScaleOf = (player?: Player) => { const id = player ? frameOf(player) : 0; return id ? frameScale(id) : 1; };
+  // A framed seat is no longer drawn smaller: the photo keeps the plain card size and the frame sits on its edges (FRAME_FIT).
+  const seatScaleOf = (_player?: Player) => 1;
   async function applyFrame(id: number) {
     setFrameNote(null);
     const look = frameLooks[id - 1];
