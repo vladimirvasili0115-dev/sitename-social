@@ -382,7 +382,8 @@ function Medals({ tx }: { tx: (k: string) => string }) {
 // ───────────────────────── Table (shared view) ─────────────────────────
 
 type Pos = "bottom" | "right" | "top" | "left";
-const POS_BY_N: Record<number, Pos[]> = { 2: ["bottom", "top"], 3: ["bottom", "right", "left"], 4: ["bottom", "right", "top", "left"] };
+// Turn order goes clockwise on screen: me (bottom) → left → top → right.
+const POS_BY_N: Record<number, Pos[]> = { 2: ["bottom", "top"], 3: ["bottom", "left", "right"], 4: ["bottom", "left", "top", "right"] };
 
 function TableBackground() {
   const [img, setImg] = useState(true);
@@ -606,7 +607,7 @@ function Stage({ tx, sync, myId, clockOffset, error, toast, onPlay, onDraw, onPa
     });
   } else {
     const mySeat = sync.seats.find((s) => s.user_id === myId)?.seat ?? 0;
-    const order: Pos[] = ["bottom", "right", "top", "left"];
+    const order: Pos[] = POS_BY_N[4];
     for (let seat = 0; seat < 4; seat++) {
       const s = sync.seats.find((x) => x.seat === seat);
       const rel = (seat - mySeat + 4) % 4;
