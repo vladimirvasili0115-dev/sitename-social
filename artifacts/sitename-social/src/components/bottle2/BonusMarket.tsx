@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useState, type CSSProperties } from "react";
-import { bottleBuyEffect, bottleEffectsInfo, bottleExchange, type BottleFxInfo } from "@/lib/bottle2Sync";
+import { bottleBuyEffect, bottleEffectsInfo, type BottleFxInfo } from "@/lib/bottle2Sync";
 
 // Bonus market of the bottle game: hearts -> crystals, and the "Enigma" entrance effect (a week) for 1000 crystals.
 export const ENIGMA_PRICE = 1000;
@@ -67,19 +67,10 @@ export function BonusMarket({ locale, online, hearts, onHearts, onPreview }: { l
   const [note, setNote] = useState<string | null>(null);
   const load = useCallback(() => { if (online) void bottleEffectsInfo().then((data) => { if (data) setInfo(data); }); }, [online]);
   useEffect(load, [load]);
-  const rate = info?.rate ?? 10;
   const crystals = info?.crystals ?? 0;
   const mine = info?.effects.find((item) => item.effect === "enigma");
   const remaining = mine ? left(mine.expires_at, w) : null;
-  const swap = async (n: number) => {
-    if (busy) return;
-    if (hearts < n * rate) return setNote(w.needHearts);
-    setBusy(true); setNote(null);
-    const result = await bottleExchange(n);
-    setBusy(false);
-    if (result?.error === "hearts") return setNote(w.needHearts);
-    if (result && typeof result.hearts === "number") { onHearts(result.hearts); setInfo((value) => (value ? { ...value, crystals: result.crystals ?? value.crystals } : value)); setNote(`${w.done}: +${n} 💎`); }
-  };
+  // (paket-HU) Hearts → crystals exchange is closed: crystals are the new currency.
   const buy = async () => {
     if (busy) return;
     if (crystals < ENIGMA_PRICE) return setNote(w.needCrystals);
@@ -95,14 +86,6 @@ export function BonusMarket({ locale, online, hearts, onHearts, onPreview }: { l
       <div className="mb-2 flex items-center justify-between rounded-xl bg-[#F3E8FF] px-3 py-2 text-sm font-bold">
         <span>{w.balance}</span>
         <span className="flex gap-3 tabular-nums"><span>❤️ {hearts.toLocaleString()}</span><span>💎 {crystals.toLocaleString()}</span></span>
-      </div>
-      <p className="mb-1 text-xs font-bold uppercase tracking-wide text-[#6B7280]">{w.exchange} · {w.rate.replace("{n}", String(rate))}</p>
-      <div className="mb-3 grid grid-cols-3 gap-1.5">
-        {[100, 500, 1000].map((n) => (
-          <button key={n} type="button" disabled={busy} onClick={() => void swap(n)} className={`rounded-xl border px-1 py-2 text-center text-xs font-bold ${hearts >= n * rate ? "border-[#C084FC] bg-white text-[#6D28D9]" : "border-[#E5E7EB] bg-[#F9FAFB] text-[#9CA3AF]"}`}>
-            +{n} 💎<span className="block text-[10px] font-semibold opacity-80">{(n * rate).toLocaleString()} ❤️</span>
-          </button>
-        ))}
       </div>
       <div className="relative overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_30%_20%,#4c1d95_0%,#1e0b3a_55%,#07010f_100%)] p-3 text-white shadow-[0_0_24px_rgba(168,85,247,0.55)]">
         <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#a855f7] opacity-40 blur-2xl" />

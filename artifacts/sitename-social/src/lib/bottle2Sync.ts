@@ -3,8 +3,8 @@ import { rpcEnd, rpcStart } from "./rpcTiming";
 import { flashRefusal } from "./flash";
 
 // Live tables of the bottle game. The database owns the game: seats, turns, where the bottle stops, answers and kisses.
-export type BottleSeat = { seat: number; id: string; name: string | null; avatar: string | null; gender: string | null; kisses: number; total?: number; smiles?: number; songs?: number; zodiac?: number | null; age: number | null; status?: string | null; frame?: number; pass?: boolean; top?: boolean; vip_badge?: boolean; kicked?: { by: string; at: number }; muted?: boolean | null; admirer?: { id: string; name: string | null; avatar: string | null; amount: number } | null };
-export type BottleChat = { id: number; from: string | null; to: string | null; kind: "text" | "kiss" | "wheel" | "song" | "gift" | "admire" | "admire_lost" | "kick" | "saved" | "kicked" | "compliment" | "bottle" | "gesture" | "booster" | "muted" | "unmuted" | "fresh" | "staff_bonus" | "staff_mute" | "arkana" | "kralaslan" | "kingaslan" | "surprizqutu" | "kicikdost" | "buludpisik" | "qarbebiri" | "arfaperisi" | "kosmikgul" | "goybalina" | "pegas" | "alovejdaha"; body: string | null; seed?: number | null; role?: "owner" | "mod" | null; fname?: string | null; favatar?: string | null; tname?: string | null };
+export type BottleSeat = { lv?: number; seat: number; id: string; name: string | null; avatar: string | null; gender: string | null; kisses: number; total?: number; smiles?: number; songs?: number; zodiac?: number | null; age: number | null; status?: string | null; frame?: number; pass?: boolean; top?: boolean; vip_badge?: boolean; kicked?: { by: string; at: number }; muted?: boolean | null; admirer?: { id: string; name: string | null; avatar: string | null; amount: number } | null };
+export type BottleChat = { id: number; from: string | null; to: string | null; kind: "text" | "kiss" | "wheel" | "song" | "gift" | "admire" | "admire_lost" | "kick" | "saved" | "kicked" | "compliment" | "bottle" | "gesture" | "booster" | "muted" | "unmuted" | "fresh" | "staff_bonus" | "staff_mute" | "arkana" | "kralaslan" | "kingaslan" | "surprizqutu" | "kicikdost" | "buludpisik" | "qarbebiri" | "arfaperisi" | "kosmikgul" | "goybalina" | "pegas" | "alovejdaha" | "lvl_up" | "lvl_join" | "vip_join"; body: string | null; seed?: number | null; role?: "owner" | "mod" | null; fname?: string | null; favatar?: string | null; tname?: string | null };
 export type BottleState = {
   session?: string | null;
   table: number; me: string; now: number; hearts: number; chances?: number; winner?: { name: string | null; amount: number } | null;
@@ -159,7 +159,7 @@ export const bottleGiftKralAslan = (to: string) => call<{ crystals?: number; err
 export const bottleGiftKingAslan = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" }>("bottle2_gift_kingaslan", { p_to: to });
 // The other premium video gifts (paket-HT): the server knows each price, takes it from the sender and gives half to the receiver.
 export const bottleGiftVideo = (to: string, kind: string) => call<{ crystals?: number; error?: "bad" | "crystals" }>("bottle2_gift_video", { p_to: to, p_kind: kind });
-export const bottleExchange =(crystals: number) => call<{ hearts?: number; crystals?: number; error?: "bad" | "hearts" }>("bottle2_exchange", { p_crystals: crystals });
+export const bottleExchange =(crystals: number) => call<{ hearts?: number; crystals?: number; error?: "bad" | "hearts" | "closed" }>("bottle2_exchange", { p_crystals: crystals });
 export const bottleBuyEffect = (effect: string) => call<{ crystals?: number; expires_at?: string; error?: "bad" | "crystals" }>("bottle2_buy_effect", { p_effect: effect });
 export const bottleEffectOf = (user: string) => call<string | null>("bottle2_effect_of", { p_user: user });
 
