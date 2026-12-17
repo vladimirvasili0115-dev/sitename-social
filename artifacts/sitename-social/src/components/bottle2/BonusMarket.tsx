@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { bottleBuyEffect, bottleEffectsInfo, bottleSetEffect, type BottleFxInfo } from "@/lib/bottle2Sync";
 
 // Animation market of Bottle V2 (paket-IK): the "Enigma" and "Daisy rain" entrance effects, a week each for 3000 crystals.
@@ -12,11 +12,11 @@ type Words = {
   pick: string; activated: string;
 };
 const words: Record<string, Words> = {
-  az: { title: "Animasiya marketi", balance: "Balansın", exchange: "Ürəyi kristala dəyiş", rate: "1 💎 = {n} ❤️", buy: "Al", extend: "7 gün də uzat", preview: "Önizləmə", active: "Aktivdir", left: "qalıb", item: "ENİGMA GƏLDİ", blurb: "Masaya oturanda şəklinin üstündə 3–4 saniyəlik qorxulu giriş effekti oynayır. Bütün masa görür.", week: "7 gün", needHearts: "Ürək çatmır", needCrystals: "Kristal çatmır", offline: "Animasiya marketi yalnız onlayn oyunda işləyir.", done: "Dəyişdirildi", bought: "Effekt aktivdir!", days: "gün", hours: "saat", label: "ENİGMA GƏLDİ", daisyItem: "Çobanyastığı yağışı", daisyBlurb: "Masaya girəndə şəklinin üstünə çobanyastığı gülləri tökülür.", pick: "Aktiv et", activated: "Aktiv edildi" },
-  tr: { title: "Animasyon market", balance: "Bakiyen", exchange: "Kalbi kristale çevir", rate: "1 💎 = {n} ❤️", buy: "Satın al", extend: "7 gün daha uzat", preview: "Önizleme", active: "Aktif", left: "kaldı", item: "ENİGMA GELDİ", blurb: "Masaya oturduğunda fotoğrafının üstünde 3–4 saniyelik ürpertici giriş efekti oynar. Tüm masa görür.", week: "7 gün", needHearts: "Kalp yetmiyor", needCrystals: "Kristal yetmiyor", offline: "Bonus market yalnızca çevrimiçi oyunda çalışır.", done: "Çevrildi", bought: "Efekt aktif!", days: "gün", hours: "saat", label: "ENİGMA GELDİ", daisyItem: "Papatya yağmuru", daisyBlurb: "Masaya girince fotoğrafının üstüne papatyalar düşer.", pick: "Aktif et", activated: "Aktif edildi" },
-  ru: { title: "Маркет анимаций", balance: "Твой баланс", exchange: "Обменять сердца на кристаллы", rate: "1 💎 = {n} ❤️", buy: "Купить", extend: "Продлить на 7 дней", preview: "Предпросмотр", active: "Активен", left: "осталось", item: "ЭНИГМА ПРИШЁЛ", blurb: "Когда ты садишься за стол, над твоим фото на 3–4 секунды играет жуткий эффект появления. Видит весь стол.", week: "7 дней", needHearts: "Не хватает сердец", needCrystals: "Не хватает кристаллов", offline: "Бонус-маркет работает только в онлайн-игре.", done: "Обменяно", bought: "Эффект активен!", days: "дн.", hours: "ч.", label: "ЭНИГМА ПРИШЁЛ", daisyItem: "Дождь из ромашек", daisyBlurb: "При входе за стол на фото падают ромашки.", pick: "Включить", activated: "Включено" },
-  en: { title: "Animation market", balance: "Your balance", exchange: "Exchange hearts for crystals", rate: "1 💎 = {n} ❤️", buy: "Buy", extend: "Extend by 7 days", preview: "Preview", active: "Active", left: "left", item: "ENIGMA HAS ARRIVED", blurb: "When you sit down at the table, a 3–4 second spooky entrance effect plays over your photo. The whole table sees it.", week: "7 days", needHearts: "Not enough hearts", needCrystals: "Not enough crystals", offline: "The bonus market only works in the online game.", done: "Exchanged", bought: "Effect is active!", days: "d", hours: "h", label: "ENIGMA HAS ARRIVED", daisyItem: "Daisy rain", daisyBlurb: "Daisies fall onto your photo when you sit at a table.", pick: "Set active", activated: "Activated" },
-  ka: { title: "ბონუს მარკეტი", balance: "შენი ბალანსი", exchange: "გულების კრისტალებად გადაცვლა", rate: "1 💎 = {n} ❤️", buy: "ყიდვა", extend: "კიდევ 7 დღით გახანგრძლივება", preview: "გადახედვა", active: "აქტიურია", left: "დარჩა", item: "ენიგმა მოვიდა", blurb: "მაგიდასთან დაჯდომისას შენს ფოტოზე 3–4 წამიანი შიშის ეფექტი თამაშდება. მთელი მაგიდა ხედავს.", week: "7 დღე", needHearts: "გულები არ გყოფნის", needCrystals: "კრისტალები არ გყოფნის", offline: "ბონუს მარკეტი მხოლოდ ონლაინ თამაშში მუშაობს.", done: "გადაიცვალა", bought: "ეფექტი აქტიურია!", days: "დღე", hours: "სთ", label: "ენიგმა მოვიდა", daisyItem: "გვირილის წვიმა", daisyBlurb: "მაგიდასთან დაჯდომისას ფოტოზე გვირილები ცვივა.", pick: "გააქტიურება", activated: "გააქტიურდა" },
+  az: { title: "Animasiya marketi", balance: "Balansın", exchange: "Ürəyi kristala dəyiş", rate: "1 💎 = {n} ❤️", buy: "Al", extend: "7 gün də uzat", preview: "Önizləmə", active: "Aktivdir", left: "qalıb", item: "ENİGMA", blurb: "Masaya oturanda şəklinin üstündə 3–4 saniyəlik qorxulu giriş effekti oynayır. Bütün masa görür.", week: "7 gün", needHearts: "Ürək çatmır", needCrystals: "Kristal çatmır", offline: "Animasiya marketi yalnız onlayn oyunda işləyir.", done: "Dəyişdirildi", bought: "Effekt aktivdir!", days: "gün", hours: "saat", label: "ENİGMA GƏLDİ", daisyItem: "Çobanyastığı yağışı", daisyBlurb: "Masaya girəndə şəklinin üstünə çobanyastığı gülləri tökülür.", pick: "Aktiv et", activated: "Aktiv edildi" },
+  tr: { title: "Animasyon market", balance: "Bakiyen", exchange: "Kalbi kristale çevir", rate: "1 💎 = {n} ❤️", buy: "Satın al", extend: "7 gün daha uzat", preview: "Önizleme", active: "Aktif", left: "kaldı", item: "ENİGMA", blurb: "Masaya oturduğunda fotoğrafının üstünde 3–4 saniyelik ürpertici giriş efekti oynar. Tüm masa görür.", week: "7 gün", needHearts: "Kalp yetmiyor", needCrystals: "Kristal yetmiyor", offline: "Bonus market yalnızca çevrimiçi oyunda çalışır.", done: "Çevrildi", bought: "Efekt aktif!", days: "gün", hours: "saat", label: "ENİGMA GELDİ", daisyItem: "Papatya yağmuru", daisyBlurb: "Masaya girince fotoğrafının üstüne papatyalar düşer.", pick: "Aktif et", activated: "Aktif edildi" },
+  ru: { title: "Маркет анимаций", balance: "Твой баланс", exchange: "Обменять сердца на кристаллы", rate: "1 💎 = {n} ❤️", buy: "Купить", extend: "Продлить на 7 дней", preview: "Предпросмотр", active: "Активен", left: "осталось", item: "ЭНИГМА", blurb: "Когда ты садишься за стол, над твоим фото на 3–4 секунды играет жуткий эффект появления. Видит весь стол.", week: "7 дней", needHearts: "Не хватает сердец", needCrystals: "Не хватает кристаллов", offline: "Бонус-маркет работает только в онлайн-игре.", done: "Обменяно", bought: "Эффект активен!", days: "дн.", hours: "ч.", label: "ЭНИГМА ПРИШЁЛ", daisyItem: "Дождь из ромашек", daisyBlurb: "При входе за стол на фото падают ромашки.", pick: "Включить", activated: "Включено" },
+  en: { title: "Animation market", balance: "Your balance", exchange: "Exchange hearts for crystals", rate: "1 💎 = {n} ❤️", buy: "Buy", extend: "Extend by 7 days", preview: "Preview", active: "Active", left: "left", item: "ENIGMA", blurb: "When you sit down at the table, a 3–4 second spooky entrance effect plays over your photo. The whole table sees it.", week: "7 days", needHearts: "Not enough hearts", needCrystals: "Not enough crystals", offline: "The bonus market only works in the online game.", done: "Exchanged", bought: "Effect is active!", days: "d", hours: "h", label: "ENIGMA HAS ARRIVED", daisyItem: "Daisy rain", daisyBlurb: "Daisies fall onto your photo when you sit at a table.", pick: "Set active", activated: "Activated" },
+  ka: { title: "ბონუს მარკეტი", balance: "შენი ბალანსი", exchange: "გულების კრისტალებად გადაცვლა", rate: "1 💎 = {n} ❤️", buy: "ყიდვა", extend: "კიდევ 7 დღით გახანგრძლივება", preview: "გადახედვა", active: "აქტიურია", left: "დარჩა", item: "ენიგმა", blurb: "მაგიდასთან დაჯდომისას შენს ფოტოზე 3–4 წამიანი შიშის ეფექტი თამაშდება. მთელი მაგიდა ხედავს.", week: "7 დღე", needHearts: "გულები არ გყოფნის", needCrystals: "კრისტალები არ გყოფნის", offline: "ბონუს მარკეტი მხოლოდ ონლაინ თამაშში მუშაობს.", done: "გადაიცვალა", bought: "ეფექტი აქტიურია!", days: "დღე", hours: "სთ", label: "ენიგმა მოვიდა", daisyItem: "გვირილის წვიმა", daisyBlurb: "მაგიდასთან დაჯდომისას ფოტოზე გვირილები ცვივა.", pick: "გააქტიურება", activated: "გააქტიურდა" },
 };
 const wordsFor = (locale: string) => words[locale] ?? words.en;
 export const marketLabel = (locale: string) => wordsFor(locale).title;
@@ -29,10 +29,25 @@ export const arrivalLabel = (locale: string, name: string) => {
   return who || wordsFor(locale).label.split(" ")[0];
 };
 
-export function EnigmaEffect({ label }: { label: string }) {
-  // The effect lasts about 3.6 s; after 4 s it is taken away for good, so no dark layer can stay on a photo.
+export const ENIGMA_VIDEO = "/bottle2/video/enigma.mp4";
+// The name in the middle is replaced by the Enigma video (7.7 s, square, with sound): it covers the photo and plays once.
+// When the browser refuses sound without a tap it plays muted. It is taken away when the video ends (at the latest after 11 s).
+export function EnigmaEffect({ label: _label }: { label: string }) {
   const [over, setOver] = useState(false);
-  useEffect(() => { const timer = window.setTimeout(() => setOver(true), 4000); return () => window.clearTimeout(timer); }, []);
+  const [fade, setFade] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    let gone = false;
+    const end = () => { if (gone) return; gone = true; setFade(true); window.setTimeout(() => setOver(true), 400); };
+    const guard = window.setTimeout(end, 11000);
+    if (video) {
+      video.muted = false;
+      video.play().catch(() => { video.muted = true; void video.play().catch(end); });
+      video.addEventListener("ended", end);
+    }
+    return () => { gone = true; window.clearTimeout(guard); video?.removeEventListener("ended", end); };
+  }, []);
   if (over) return null;
   const smoke = [
     { x: "-30%", y: "-26%", d: "0s", c: "rgba(76,29,149,0.9)" }, { x: "32%", y: "-22%", d: "0.15s", c: "rgba(15,5,30,0.95)" },
@@ -49,9 +64,9 @@ export function EnigmaEffect({ label }: { label: string }) {
         ))}
       </span>
       <span className="absolute inset-0 rounded-[14%] bg-[#e9d5ff] opacity-0 animate-[enigma-flash_3.6s_linear_forwards] motion-reduce:hidden" />
+      <video ref={ref} src={ENIGMA_VIDEO} playsInline preload="auto" className={`absolute inset-0 h-full w-full rounded-[14%] object-cover transition-opacity duration-300 ${fade ? "opacity-0" : "opacity-100"}`} />
       <span className="absolute inset-0 rounded-[14%] border-[0.5cqmin] border-[#c084fc] opacity-0 shadow-[0_0_2.4cqmin_#a855f7] animate-[enigma-ring_1.5s_ease-out_0.2s_forwards] motion-reduce:hidden" />
       <span className="absolute inset-0 rounded-[14%] border-[0.4cqmin] border-[#f0abfc] opacity-0 shadow-[0_0_2cqmin_#e879f9] animate-[enigma-ring_1.5s_ease-out_0.75s_forwards] motion-reduce:hidden" />
-      <span className="absolute inset-0 flex items-center justify-center"><span style={{ fontSize: `${Math.min(2.5, 30 / Math.max(label.length, 1))}cqmin` }} className="whitespace-nowrap font-black uppercase tracking-[0.18em] text-white opacity-0 [text-shadow:-0.28cqmin_0_#ff2bd6,0.28cqmin_0_#22d3ee,0_0_1.6cqmin_#a855f7] animate-[enigma-title_3.6s_ease-out_forwards] motion-reduce:opacity-100">{label}</span></span>
     </span>
   );
 }
