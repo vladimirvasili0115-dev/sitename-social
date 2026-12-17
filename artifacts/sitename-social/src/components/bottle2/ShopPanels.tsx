@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Check, ChevronRight, Copy, Heart, Lock } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import type { TranslationKey } from "@/i18n/LanguageProvider";
@@ -11,10 +11,103 @@ export const emojiSrc = (emoji: string) => `/gifts/${Array.from(emoji).map((char
 const Pic = ({ e, className }: { e: string; className?: string }) => <img src={emojiSrc(e)} alt="" draggable={false} className={cn("select-none object-contain drop-shadow-[0_3px_3px_rgba(0,0,0,0.25)]", className)} />;
 const H = ({ size = 13 }: { size?: number }) => <Heart size={size} fill="#F2343F" stroke="none" className="inline shrink-0 align-[-2px]" />;
 
-export const shopPacks: { hearts: number; price: number; bonus?: number; tag?: "best" | "hit"; art: string }[] = [
-  { hearts: 240000, price: 220, bonus: 118, tag: "best", art: "💎" }, { hearts: 120000, price: 140, bonus: 71, art: "💰" }, { hearts: 60000, price: 75, bonus: 60, art: "🪙" },
-  { hearts: 30000, price: 45, bonus: 33, tag: "hit", art: "🍯" }, { hearts: 15000, price: 25, art: "👝" }, { hearts: 7500, price: 15, art: "💕" },
+// V2: heart packs are bought with crystals (the manat figure is only what that many crystals are worth).
+export const shopPacks: { hearts: number; crystals: number; price: number; bonus?: number; tag?: "best" | "hit"; art: string }[] = [
+  { hearts: 360000, crystals: 310000, price: 290, tag: "best", art: "" }, { hearts: 170000, crystals: 150000, price: 150, art: "" }, { hearts: 100000, crystals: 80000, price: 120, art: "" },
+  { hearts: 60000, crystals: 50000, price: 75, art: "" }, { hearts: 36000, crystals: 30000, price: 45, tag: "hit", art: "" }, { hearts: 12000, crystals: 10000, price: 15, art: "" },
 ];
+
+// The premium crystal: a violet cut gem in a gold frame with a soft glow and a moving shine (the market pictures).
+export function PremiumGem({ size = 40, className, glow = true }: { size?: number; className?: string; glow?: boolean }) {
+  const id = useId().replace(/:/g, "");
+  return (
+    <svg viewBox="0 0 100 88" width={size} height={size * 0.88} className={cn("shrink-0 overflow-visible", className)} aria-hidden="true">
+      <defs>
+        <linearGradient id={`g${id}gold`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFF3B0" /><stop offset=".35" stopColor="#F5C542" /><stop offset=".7" stopColor="#B7791F" /><stop offset="1" stopColor="#FDE68A" /></linearGradient>
+        <linearGradient id={`g${id}a`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#C084FC" /><stop offset="1" stopColor="#6D28D9" /></linearGradient>
+        <linearGradient id={`g${id}b`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7C3AED" /><stop offset="1" stopColor="#3B0764" /></linearGradient>
+        <linearGradient id={`g${id}c`} x1="1" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#A855F7" /><stop offset="1" stopColor="#4C1D95" /></linearGradient>
+        <radialGradient id={`g${id}glow`} cx=".5" cy=".55" r=".5"><stop offset="0" stopColor="#C084FC" stopOpacity=".75" /><stop offset="1" stopColor="#C084FC" stopOpacity="0" /></radialGradient>
+        <linearGradient id={`g${id}shine`} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".7" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
+        <clipPath id={`g${id}clip`}><path d="M22 6 H78 L96 30 L50 84 L4 30 Z" /></clipPath>
+      </defs>
+      {glow ? <ellipse cx="50" cy="48" rx="56" ry="48" fill={`url(#g${id}glow)`} className="[animation:pgGlow_2.4s_ease-in-out_infinite]" /> : null}
+      <g clipPath={`url(#g${id}clip)`}>
+        <path d="M4 30 L22 6 L36 30 Z" fill={`url(#g${id}a)`} /><path d="M22 6 H50 L36 30 Z" fill="#D8B4FE" /><path d="M50 6 H78 L64 30 Z" fill="#C4B5FD" />
+        <path d="M78 6 L96 30 L64 30 Z" fill={`url(#g${id}c)`} /><path d="M36 30 L50 6 L64 30 Z" fill="#A78BFA" />
+        <path d="M4 30 H36 L50 84 Z" fill={`url(#g${id}b)`} /><path d="M36 30 H64 L50 84 Z" fill="#7C3AED" /><path d="M64 30 H96 L50 84 Z" fill={`url(#g${id}c)`} />
+        <rect x="-60" y="0" width="40" height="88" fill={`url(#g${id}shine)`} transform="skewX(-20)" className="[animation:pgShine_2.8s_ease-in-out_infinite]" />
+      </g>
+      <path d="M22 6 H78 L96 30 L50 84 L4 30 Z M4 30 H96 M22 6 L36 30 L50 84 L64 30 L78 6 M36 30 L50 6 L64 30" fill="none" stroke={`url(#g${id}gold)`} strokeWidth="3.2" strokeLinejoin="round" />
+      <circle cx="30" cy="16" r="2.2" fill="#fff" className="[animation:pgSpark_1.8s_ease-in-out_infinite]" />
+      <style>{"@keyframes pgShine{0%,35%{transform:translateX(0) skewX(-20deg)}100%{transform:translateX(190px) skewX(-20deg)}}@keyframes pgGlow{0%,100%{opacity:.55}50%{opacity:1}}@keyframes pgSpark{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.3)}}"}</style>
+    </svg>
+  );
+}
+// "Qızıl çərçivə" crystal: a solid CSS-3D gem (8 crown + 8 pavilion facets + the table) with gold edges.
+// It turns around its own axis and every facet is lit from the upper left as it turns (shade + shine).
+const GEM_N = 8;
+const GEM_L = (() => { const v = [-0.45, 0.75, 0.6], m = Math.hypot(...v); return v.map((x) => x / m); })();
+const GEM_H = (() => { const v = [GEM_L[0], GEM_L[1], GEM_L[2] + 1], m = Math.hypot(...v); return v.map((x) => x / m); })();
+type GemFacet = { az: number; h: number; v: number; crown: boolean };
+const gemSpinners = new Set<(t: number) => void>();
+let gemRaf = 0;
+const gemLoop = (t: number) => { gemSpinners.forEach((f) => f(t)); gemRaf = gemSpinners.size ? requestAnimationFrame(gemLoop) : 0; };
+export const SpinGem = ({ size = 40, glow = true, className, delay = 0 }: { size?: number; glow?: boolean; className?: string; delay?: number }) => {
+  const rotRef = useRef<HTMLSpanElement>(null);
+  const fillRefs = useRef<(SVGPolygonElement | null)[]>([]);
+  const gid = useId().replace(/:/g, "");
+  const geo = useMemo(() => {
+    const R = size * 0.5, Hc = size * 0.22, Hp = size * 0.56, r = R * 0.56, half = Math.PI / GEM_N;
+    const side = 2 * R * Math.sin(half), ap = R * Math.cos(half), ts = 2 * r * Math.sin(half), apT = r * Math.cos(half);
+    const Lp = Math.hypot(ap, Hp), al = (Math.atan2(ap, Hp) * 180) / Math.PI, Lc = Math.hypot(ap - apT, Hc), be = (Math.atan2(ap - apT, Hc) * 180) / Math.PI;
+    const ins = ((side - ts) / 2 / side) * 100;
+    const oct = Array.from({ length: GEM_N }, (_, k) => { const t = ((k + 0.5) * 2 * Math.PI) / GEM_N; return `${50 + 50 * Math.sin(t)},${50 - 50 * Math.cos(t)}`; }).join(" ");
+    const faces: { w: number; h: number; pts: string; style: CSSProperties; f: GemFacet }[] = [];
+    for (let k = 0; k < GEM_N; k++) {
+      const ph = (k * 360) / GEM_N;
+      faces.push({ w: side, h: Lp, pts: "0,0 100,0 50,100", style: { marginLeft: -side / 2, transformOrigin: "50% 0", transform: `rotateY(${ph}deg) translateZ(${ap}px) rotateX(${-al}deg)` }, f: { az: ph, h: Hp / Lp, v: -ap / Lp, crown: false } });
+      faces.push({ w: side, h: Lc, pts: `${ins},0 ${100 - ins},0 100,100 0,100`, style: { marginLeft: -side / 2, marginTop: -Lc, transformOrigin: "50% 100%", transform: `rotateY(${ph}deg) translateZ(${ap}px) rotateX(${be}deg)` }, f: { az: ph, h: Hc / Lc, v: (ap - apT) / Lc, crown: true } });
+    }
+    faces.push({ w: 2 * r, h: 2 * r, pts: oct, style: { marginLeft: -r, marginTop: -r, backfaceVisibility: "visible", transform: `translateY(${-Hc}px) rotateX(90deg)` }, f: { az: 0, h: 0, v: 1, crown: true } });
+    return faces;
+  }, [size]);
+  useEffect(() => {
+    const paint = (t: number) => {
+      const th = ((t / 1000 + delay) * 40) % 360;
+      if (rotRef.current) rotRef.current.style.transform = `rotateX(-16deg) rotateY(${th}deg)`;
+      geo.forEach(({ f }, i) => {
+        const a = ((f.az + th) * Math.PI) / 180, n = [Math.sin(a) * f.h, f.v, Math.cos(a) * f.h];
+        const d = Math.max(0, n[0] * GEM_L[0] + n[1] * GEM_L[1] + n[2] * GEM_L[2]);
+        const sp = Math.pow(Math.max(0, n[0] * GEM_H[0] + n[1] * GEM_H[1] + n[2] * GEM_H[2]), 16);
+        fillRefs.current[i]?.setAttribute("fill", `hsl(268,82%,${Math.min(96, 20 + 40 * d + (f.crown ? 4 : 0) + 70 * sp)}%)`);
+      });
+    };
+    gemSpinners.add(paint);
+    if (!gemRaf) gemRaf = requestAnimationFrame(gemLoop);
+    return () => { gemSpinners.delete(paint); };
+  }, [geo, delay]);
+  const box = size * 1.2;
+  return (
+    <span className={cn("relative inline-block shrink-0", className)} style={{ width: box, height: box }}>
+      {glow ? <span className="absolute inset-[-20%] rounded-full bg-[radial-gradient(circle,rgba(245,197,66,0.4),rgba(245,197,66,0)_62%)]" /> : null}
+      <span className="absolute inset-0" style={{ perspective: size * 6 }}>
+        <span ref={rotRef} className="absolute left-1/2 top-[40%] [transform-style:preserve-3d]">
+          {geo.map(({ w, h, pts, style }, i) => (
+            <span key={i} className="absolute left-1/2 top-1/2 [backface-visibility:hidden]" style={{ width: w, height: h, ...style }}>
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="block h-full w-full overflow-visible">
+                <defs><linearGradient id={`${gid}s`} x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stopColor="#fff" stopOpacity=".35" /><stop offset=".6" stopColor="#fff" stopOpacity="0" /></linearGradient></defs>
+                <polygon ref={(el) => { fillRefs.current[i] = el; }} points={pts} fill="hsl(268,82%,40%)" />
+                <polygon points={pts} fill={`url(#${gid}s)`} stroke="#F5C542" strokeWidth={size >= 36 ? 2.2 : 1.4} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+              </svg>
+            </span>
+          ))}
+        </span>
+      </span>
+    </span>
+  );
+};
+const Gem = ({ size = 13 }: { size?: number }) => <PremiumGem size={size} glow={false} className="inline-block align-[-2px]" />;
 // Sale: until this moment the packs cost the listed price; after it the server (paket-HW) charges double.
 export const SALE_END = Date.parse("2026-11-10T23:59:00+04:00");
 const saleWords: Record<string, { title: string; d: string; h: string; m: string; s: string }> = {
@@ -49,7 +142,13 @@ function SaleBanner({ locale, onEnd }: { locale: string; onEnd: () => void }) {
 // Active play rewards: minutes of play today → hearts.
 // [minutes, hearts, level number sent to the server]. The 1 hour level is number 4 (bit 8) so the claims already made today by the 4/8/12 hour levels (bits 1, 2, 4) stay valid.
 // Activity bonus (paket-KQ): 250 hearts for every full hour played today, at most 12 times a day; hours not taken yet stay to be taken.
-export const ACTIVE_HOUR_PRIZE = 250;
+export const ACTIVE_HOUR_PRIZE = 400; // V2 (Kristal market): 400 hearts + 100 crystals every played hour
+export const ACTIVE_HOUR_CRYSTALS = 100;
+// V2 Kristal market: crystal packs bought with the manat balance (the 50 ₼ pack also gives the "Enigma" entrance for a month).
+export const crystalPacks: { crystals: number; price: number; bonus?: number; enigma?: boolean; tag?: "best" }[] = [
+  { crystals: 10000, price: 15 }, { crystals: 30000, price: 45 }, { crystals: 50000, price: 75, enigma: true },
+  { crystals: 80000, price: 120 }, { crystals: 150000, price: 150 }, { crystals: 310000, price: 290, tag: "best" },
+];
 export const ACTIVE_HOUR_MAX = 12;
 // How many hourly bonuses are taken today: the count sits above the 4 old bits; the old 1-hour bonus (bit 8) counts as the first one.
 export const activeTaken = (claimed: number) => Math.max(claimed >> 4, claimed & 8 ? 1 : 0);
@@ -58,8 +157,8 @@ export const formatActive = (secs: number, t: (key: TranslationKey) => string) =
 // The original bank (bottle-html5 BankDialog + bank CSS): a pink window with the heart pattern on top and
 // 90×146 white cards, each with a coloured stripe, a picture and a small button. Our own cards (active play,
 // season pass, channel, VIP, friends, compliments) are drawn the same way as the original's.
-export function ShopPanel({ hearts, coins, activeSecs, payNote, onActive, onVip, onPlus, onInvite, onCompliments, onPack, onPass, packNote, promoPct }: {
-  hearts: number; coins?: number | null; activeSecs: number; payNote: boolean; packNote?: ReactNode; onActive: () => void; onVip: () => void; onPlus: () => void; onInvite: () => void; onCompliments: () => void; onPack: (pack: { hearts: number; price: number }) => void; onPass: () => void; promoPct?: number | null;
+export function ShopPanel({ crystalMode, onCrystalMarket, crystals, onCrystal, hearts, coins, activeSecs, payNote, onActive, onVip, onPlus, onInvite, onCompliments, onPack, onPass, packNote, promoPct }: {
+  crystalMode?: boolean; onCrystalMarket?: () => void; crystals?: number | null; onCrystal?: (pack: { crystals: number; price: number }) => void; hearts: number; coins?: number | null; activeSecs: number; payNote: boolean; packNote?: ReactNode; onActive: () => void; onVip: () => void; onPlus: () => void; onInvite: () => void; onCompliments: () => void; onPack: (pack: { hearts: number; price: number }) => void; onPass: () => void; promoPct?: number | null;
 }) {
   const { t, locale } = useTranslation();
   const [saleOn, setSaleOn] = useState(() => Date.now() < SALE_END);
@@ -88,22 +187,34 @@ export function ShopPanel({ hearts, coins, activeSecs, payNote, onActive, onVip,
     <div className="relative flex max-h-full min-h-0 flex-col overflow-hidden rounded-[17px]">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-0 h-[238px] rounded-t-[17px] bg-repeat-x [background-position-y:-8px] [background-size:auto_238px]" style={bg("bank_bg")} />
       <div className="relative flex shrink-0 flex-col items-center">
-        <p className="mb-1 mt-[15px] text-[14px] font-bold text-white">{t("bottle.bankTitle")}</p>
+        {crystalMode && onCrystalMarket ? <button type="button" onClick={onCrystalMarket} className="absolute left-2.5 top-3 z-[2] rounded-full bg-white/30 px-2.5 py-1 text-[12px] font-bold text-white hover:bg-white/40">← Ürək al</button> : null}
+        <p className="mb-1 mt-[15px] text-[14px] font-bold text-white">{crystalMode ? <span className="inline-flex items-center gap-1"><Gem size={16} /> Crystal</span> : t("bottle.bankTitle")}</p>
         <p className="mb-2.5 flex items-center gap-1 rounded-full bg-white/25 px-2.5 py-0.5 text-[12px] font-bold text-white">{t("bottle.balance")}: <span className="pl-[14px] bg-no-repeat [background-position:left_center] [background-size:12px_12px]" style={bg("bank_heart")}>{hearts.toLocaleString("ru-RU")}</span></p>
-        {coins == null ? null : <p className="-mt-1.5 mb-2.5 rounded-full bg-white/25 px-2.5 py-0.5 text-[12px] font-bold tabular-nums text-white">₼ {(coins / 100).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
+        {true ? <p className="-mt-1.5 mb-2.5 rounded-full bg-white/25 px-2.5 py-0.5 text-[12px] font-bold tabular-nums text-white inline-flex items-center gap-1"><PremiumGem size={16} glow={false} /> {crystals == null ? "…" : crystals.toLocaleString("ru-RU")}</p> : null}
+        {coins == null || !crystalMode ? null : <p className="-mt-1.5 mb-2.5 rounded-full bg-white/25 px-2.5 py-0.5 text-[12px] font-bold tabular-nums text-white">₼ {(coins / 100).toLocaleString("ru-RU", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>}
       </div>
       {saleOn ? <SaleBanner locale={locale} onEnd={endSale} /> : null}
       <ul className="relative grid min-h-0 grid-cols-3 gap-[5px] overflow-y-auto px-2.5 pb-2.5 pt-[3px] [scrollbar-width:none] [@media(min-width:700px)]:grid-cols-4">
-        {card("pass", "bank_gold_bg", <span className="text-center text-[10px] font-bold uppercase text-[rgb(255,144,0)]">{t("bottle.bankPremium")}</span>, icon("bank_premium_pass", 62, 39), btn(blue, onPass, t("bottle.details")))}
+        {crystalMode ? null : <>
+        {onCrystalMarket ? card("crystalmarket", "bank_cyan_bg", <><span className="mt-auto translate-y-2.5 text-[17px] font-black text-[#6D28D9]">CRYSTAL</span></>, <span className="relative flex items-end"><SpinGem size={24} className="-mr-3" glow={false} /><SpinGem size={40} delay={0.4} className="relative z-[1] -translate-y-1" /><SpinGem size={24} delay={0.8} className="-ml-3" glow={false} /></span>, btn("rgb(37,99,235)", onCrystalMarket, "Bax"), <span className="absolute -left-1 -right-1 -top-1 z-[1] mx-auto flex h-[18px] w-fit items-center justify-center rounded-[3px] bg-[linear-gradient(90deg,#2563EB,#7C3AED)] px-1.5 text-[8.5px] font-bold text-white shadow"><span className="whitespace-nowrap">Yeni</span></span>) : null}
         {card("vip", "bank_gold_bg", <><span className="font-bold text-[rgb(255,144,0)]">VIP</span><span className="-mt-[3px] text-[11px] text-[rgb(255,144,0)]">{t("bottle.bankStatus")}</span></>, icon("bank_vip", 55, 37), btn(blue, onVip, t("bottle.details")))}
         {card("plus", "bank_violet_bg", <><span className="font-bold text-[#7C3AED]">VIP+</span><span className="-mt-[3px] text-[11px] text-[#7C3AED]">{t("bottle.bankStatus")}</span></>, <span aria-hidden="true" className="block bg-contain bg-center bg-no-repeat [filter:hue-rotate(225deg)]" style={{ ...bg("bank_vip"), width: 55, height: 37 }} />, btn(blue, onPlus, t("bottle.details")))}
+        </>}
         {card("friends", "bank_violet_bg", <span className={small}>{withHeart(t("bottle.bankInvite"), 3000)}</span>, icon("bank_friends", 68, 40), btn(blue, onInvite, t("bottle.details")))}
         {card("compliments", "bank_cyan_bg", <span className={small}>{withHeart(t("bottle.bankCompliment"), 10)}</span>, icon("bank_compliment", 70, 47), btn(blue, onCompliments, t("bottle.details")))}
+        {crystalMode ? <>
+        {crystalPacks.map((pack, i) => card(`c${pack.crystals}`, "bank_cyan_bg",
+          <><span className="whitespace-nowrap text-[15px] font-black tabular-nums text-[#6D28D9]"><Gem size={14} />{pack.crystals.toLocaleString("ru-RU")}</span>{pack.bonus ? <span className="-mt-[2px] text-[11px] font-bold text-[#0EA5E9]">+{pack.bonus}% bonus</span> : null}</>,
+          <span className="relative flex items-end justify-center">{(() => { const count = Math.min(3, 1 + Math.floor(i / 2)); return Array.from({ length: count }, (_, n) => <SpinGem key={n} delay={n * 0.4} size={count === 1 ? 44 + i * 4 : n === 1 ? 40 : 28} glow={n === 1 || count === 1} className={cn(count > 1 && (n === 0 ? "-mr-3" : n === 2 ? "-ml-3" : "relative z-[1] -translate-y-1"))} />); })()}</span>,
+          btn(green, () => onCrystal?.(pack), <span className="tabular-nums">{pack.price} ₼</span>),
+          pack.enigma ? <span className="absolute -left-1 -right-1 -top-1 z-[1] mx-auto flex h-[18px] w-fit max-w-[98px] items-center justify-center rounded-[3px] bg-[linear-gradient(90deg,#7C3AED,#DB2777)] px-1.5 text-[8.5px] font-bold text-white shadow-[0_1px_2px_rgba(0,0,0,0.25)]"><span className="whitespace-nowrap">🎁 +1 ay Enigma</span></span> : pack.tag ? <span className="absolute -left-1 -right-1 -top-1 z-[1] mx-auto flex h-[18px] w-fit max-w-[98px] items-center justify-center rounded-[3px] px-1.5 text-[8.5px] font-bold text-white shadow-[0_1px_2px_rgba(0,0,0,0.25)]" style={{ backgroundColor: "#E6007E" }}><span className="whitespace-nowrap">Ən sərfəli</span></span> : undefined))}
+        </> : <>
         {shopPacks.map((pack, i) => card(`p${pack.hearts}`, "bank_gold_bg",
           <><span className="pl-[18px] font-bold text-[rgb(255,62,0)] bg-no-repeat [background-position:left_-1px] [background-size:17px_18px]" style={bg("bank_heart")}>{pack.hearts.toLocaleString("ru-RU")}</span>{pack.bonus ? <span className="-mt-[3px] text-[11px] text-[rgb(255,143,0)]">{pack.bonus}% {t("bottle.bankBonus")}</span> : null}</>,
           <span className="relative block bg-contain bg-no-repeat" style={{ ...bg(`bank_opt_${shopPacks.length - i}`), ...[{ w: 50, h: 24 }, { w: 72, h: 33 }, { w: 55, h: 41 }, { w: 68, h: 42 }, { w: 63, h: 50 }, { w: 88, h: 52 }, { w: 86, h: 53 }].map(({ w, h }) => ({ width: w, height: h }))[Math.min(6, shopPacks.length - i - 1)] }} />,
-          <>{saleOn || promoPct ? <s className="-mb-[10px] mt-0.5 text-[11px] font-bold tabular-nums leading-none text-[#7A6A6C] decoration-[#C8233F] decoration-2">{(pack.price * 2).toLocaleString("ru-RU")} ₼</s> : null}{btn(green, () => onPack(pack), <span className="tabular-nums">{promoOf(pack.price).toLocaleString("ru-RU")} ₼</span>)}</>,
+          <><span className="-mb-[10px] mt-0.5 text-[10px] font-bold tabular-nums leading-none text-[#7A6A6C]">= {pack.price} ₼</span>{btn(green, () => { if (crystals != null && crystals < pack.crystals) onCrystalMarket?.(); else onPack(pack); }, <span className="inline-flex items-center gap-[2px] text-[13px] tabular-nums"><PremiumGem size={15} glow={false} />{pack.crystals.toLocaleString("ru-RU")}</span>)}</>,
           pack.tag ? <span className="absolute -left-1 -right-1 -top-1 z-[1] mx-auto flex h-[18px] w-fit min-w-16 max-w-[98px] justify-center rounded-[3px] px-1.5 text-[8.5px] font-bold text-white shadow-[0_1px_2px_rgba(0,0,0,0.25)]" style={{ backgroundColor: pack.tag === "best" ? "#E6007E" : "#A24DC2" }}><span className="mt-[2px] whitespace-nowrap">{t(pack.tag === "best" ? "bottle.bankProfit" : "bottle.bankHit")}</span></span> : undefined))}
+        </>}
         {card("active", "bank_blue_bg", <span className={small}>{t("bottle.activeTitle")}<b className="mt-0.5 block text-[rgb(47,137,233)]">{formatActive(activeSecs, t)}</b></span>, <Pic e="⏰" className="h-10 w-10" />, btn(cyan, onActive, t("bottle.details")))}
       </ul>
       {packNote ? <div role="status" className="relative mx-2.5 mb-2.5 rounded-[5px] border border-[rgb(239,102,102)] bg-[rgb(255,245,207)] px-2 py-1.5 text-center text-[12px] font-bold text-[#424242]">{packNote}</div> : null}
@@ -137,7 +248,7 @@ export function ActivePanel({ secs, claimed, live, onClaim }: { secs: number; cl
       <div className="my-2 h-2.5 overflow-hidden rounded-full bg-[#EDE9FE]"><span className="block h-full rounded-full bg-[linear-gradient(90deg,#A16BFF,#7C3AED)]" style={{ width: `${done || ready ? 100 : Math.min(100, ((secs - taken * 3600) / 3600) * 100)}%` }} /></div>
       <div className={cn("flex items-center gap-3 rounded-xl border p-2", done ? "border-[#BBF7D0] bg-[#F0FDF4]" : "border-[#E5E7EB] bg-white")}>
         <span className="w-16 shrink-0 text-sm font-bold">1 {t("bottle.hourLong")}</span>
-        <span className="flex flex-1 items-center gap-1 text-base font-black text-[#E8352B]"><H size={16} />{ACTIVE_HOUR_PRIZE}</span>
+        <span className="flex flex-1 items-center gap-1 text-base font-black text-[#E8352B]"><H size={16} />{ACTIVE_HOUR_PRIZE}<span className="ml-1 text-[#2563EB]">+ 💎{ACTIVE_HOUR_CRYSTALS}</span></span>
         {done ? <span className="flex items-center gap-1 text-xs font-bold text-[#16A34A]"><Check size={15} strokeWidth={3} />{t("bottle.claimed")}</span>
           : <button disabled={!ready || !live || busy} onClick={take} className="flex h-8 items-center gap-1 rounded-lg bg-[linear-gradient(180deg,#9BD65A,#6DB33F)] px-3 text-xs font-bold text-white shadow disabled:bg-none disabled:bg-[#E5E7EB] disabled:text-[#9CA3AF] disabled:shadow-none">{ready ? <>{t("bottle.claim")}{ready > 1 ? ` (${ready})` : ""}</> : <><Lock size={12} />{formatActive(Math.max(0, next - secs), t)}</>}</button>}
       </div>

@@ -59,6 +59,9 @@ export const bottleGiftAllow = () => call<string[]>("bottle2_my_gift_allow");
 // "lovespark" cocktail (paket-NH): how many I may still send; -1 = no limit (owner / moderators), 0 = the gift is hidden.
 export const bottleLovesparkLeft = () => call<number>("bottle2_lovespark_left");
 // A bank pack bought with the site balance (see the market page); the price is taken from the server's own table.
+// Crystal market (paket-II): crystal packs bought with the site balance (the 50 000 pack also gives a month of the Enigma entrance), heart packs bought with crystals.
+export const bottleBuyCrystals = (crystals: number) => call<{ crystals?: number; balance?: number; enigma_until?: string; error?: "bad" | "balance"; need?: number }>("bottle2_buy_crystals", { p_crystals: crystals });
+export const bottleBuyHeartsCrystals = (hearts: number) => call<{ hearts?: number; crystals?: number; error?: "bad" | "crystals"; need?: number }>("bottle2_buy_hearts_crystals", { p_hearts: hearts });
 export const bottleBuyHearts = (hearts: number) => call<{ hearts?: number; balance?: number; bought?: number; error?: "bad" | "balance"; need?: number }>("bottle2_buy_hearts_pack", { p_hearts: hearts });
 // "Ayın son şansı" (until 30.11.2026): the lucky ticket and its discount on heart packs (paket-ME.sql). Null when the campaign is over.
 export type BottlePromo = { end: string; pct: number | null };

@@ -57,7 +57,7 @@ import { useSettings } from "@/components/settings/useSettings";
 import { ensureMessagesLoaded, openRemoteChat, remoteChats, sendRemoteMessage } from "@/lib/messagesSync";
 import { uploadBlob } from "@/lib/media";
 import { refreshGifts } from "@/lib/giftsSync";
-import { bottleGiftArkana, bottleGiftKralAslan, bottleGiftKingAslan, bottleGiftVideo, bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusLook, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
+import { bottleGiftArkana, bottleGiftKralAslan, bottleGiftKingAslan, bottleGiftVideo, bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleBuyCrystals, bottleBuyHeartsCrystals, bottleEffectsInfo, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusLook, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
@@ -285,14 +285,15 @@ function gameName(raw: string | null | undefined): string {
   return [...words[0]].length <= 2 && words.length > 1 ? words.join(" ") : words[0];
 }
 // The cherry cocktail and the Makarov pistol are shown 1.2 times bigger; they grow towards the photo (the right edge and the bottom stay where they were).
-const packWords: Record<string, { wait: string; ok: string; balance: string; fail: string; top: string }> = {
-  az: { wait: "…", ok: "❤ {n} hesabına əlavə olundu!", balance: "Sayt balansın kifayət etmir ({need} lazımdır).", fail: "Alınmadı. Bir az sonra yenidən yoxla.", top: "Tezliklə" },
-  tr: { wait: "…", ok: "❤ {n} hesabına eklendi!", balance: "Site bakiyen yetmiyor ({need} gerekli).", fail: "Satın alınamadı. Biraz sonra tekrar dene.", top: "Yakında" },
-  ru: { wait: "…", ok: "❤ {n} добавлено на счёт!", balance: "Баланса сайта не хватает (нужно {need}).", fail: "Не удалось купить. Попробуй позже.", top: "Скоро" },
-  en: { wait: "…", ok: "❤ {n} added to your account!", balance: "Your site balance is not enough ({need} needed).", fail: "Could not buy. Try again in a moment.", top: "Coming soon" },
+const packWords: Record<string, { wait: string; okc: string; ok: string; balance: string; fail: string; top: string }> = {
+  az: { wait: "…", okc: "💎 {n} kristal hesabına əlavə olundu!", ok: "❤ {n} hesabına əlavə olundu!", balance: "Sayt balansın kifayət etmir ({need} lazımdır).", fail: "Alınmadı. Bir az sonra yenidən yoxla.", top: "Tezliklə" },
+  tr: { wait: "…", okc: "💎 {n} kristal hesabına eklendi!", ok: "❤ {n} hesabına eklendi!", balance: "Site bakiyen yetmiyor ({need} gerekli).", fail: "Satın alınamadı. Biraz sonra tekrar dene.", top: "Yakında" },
+  ru: { wait: "…", okc: "💎 {n} кристаллов добавлено на счёт!", ok: "❤ {n} добавлено на счёт!", balance: "Баланса сайта не хватает (нужно {need}).", fail: "Не удалось купить. Попробуй позже.", top: "Скоро" },
+  en: { wait: "…", okc: "💎 {n} crystals added to your account!", ok: "❤ {n} added to your account!", balance: "Your site balance is not enough ({need} needed).", fail: "Could not buy. Try again in a moment.", top: "Coming soon" },
 };
-function PackNote({ note, locale }: { note: { kind: "wait" | "ok" | "balance" | "fail"; n?: number; need?: number }; locale: string }) {
+function PackNote({ note, locale }: { note: { kind: "wait" | "ok" | "okc" | "balance" | "fail"; n?: number; need?: number }; locale: string }) {
   const w = packWords[locale] ?? packWords.en;
+  if (note.kind === "okc") return <>{w.okc.replace("{n}", (note.n ?? 0).toLocaleString("ru-RU"))}</>;
   if (note.kind === "wait") return <>{w.wait}</>;
   if (note.kind === "ok") return <>{w.ok.replace("{n}", (note.n ?? 0).toLocaleString("ru-RU"))}</>;
   if (note.kind === "fail") return <>{w.fail}</>;
@@ -1070,6 +1071,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const closePanel = () => { if (closing) return; setClosing(true); window.setTimeout(() => { setPanel(null); setClosing(false); }, 260); };
   const [passData, setPassData] = useState<PassData | null>(null);
   const [passNote, setPassNote] = useState<string | null>(null);
+  const [shopCrystal, setShopCrystal] = useState(false); // V2: the heart shop, or the Kristal market opened from it
+  useEffect(() => { if (panel !== "shop") setShopCrystal(false); }, [panel]);
   const [chainFor, setChainFor] = useState<ChainTarget | null>(null); // paket-IF: the chain / cutter window
   const [chainFx, setChainFx] = useState<{ key: number; to: string }[]>([]); // cutter bursts on photos
   const [kickFor, setKickFor] = useState<{ id: string; name: string; avatar: string } | null>(null);
@@ -1212,7 +1215,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const tableSrc = plusBg > 0 && plusBg <= 6 ? plusBgSrc(plusBg) : woodSrc;
   const [payNote, setPayNote] = useState(false);
   // Bank packs are paid from the site balance (topped up on the site's market page).
-  const [packNote, setPackNote] = useState<{ kind: "wait" | "ok" | "balance" | "fail"; n?: number; need?: number } | null>(null);
+  const [packNote, setPackNote] = useState<{ kind: "wait" | "ok" | "okc" | "balance" | "fail"; n?: number; need?: number } | null>(null);
   // After a purchase the received bonus is shown on a screen with an OK button; it closes (and the profile is reloaded) by itself after a few seconds even if OK is not pressed.
   const closePackDone = useCallback(() => {
     setPackNote((value) => (value?.kind === "ok" ? null : value));
@@ -1233,15 +1236,27 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     setCoins(typeof (data as { balance?: number } | null)?.balance === "number" ? (data as { balance: number }).balance : 0);
   }
   useEffect(() => { if (panel === "shop") void loadCoins(); }, [panel, net?.me]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Crystal balance in the shop (heart packs are bought with crystals, paket-II).
+  const [shopCrystals, setShopCrystals] = useState<number | null>(null);
+  useEffect(() => { if (panel !== "shop" || !online) return; let live = true; void bottleEffectsInfo().then((info) => { if (live && info && typeof info.crystals === "number") setShopCrystals(info.crystals); }); return () => { live = false; }; }, [panel, online]);
+  async function buyCrystalPack(pack: { crystals: number; price: number }) {
+    if (!online) return setPayNote(true);
+    setPayNote(false);
+    setPackNote({ kind: "wait" });
+    const result = await bottleBuyCrystals(pack.crystals);
+    if (result && typeof result.crystals === "number") { setShopCrystals(result.crystals); setPackNote({ kind: "okc", n: pack.crystals }); void loadCoins(); }
+    else if (result?.error === "balance") setPackNote({ kind: "balance", need: result.need });
+    else setPackNote({ kind: "fail" });
+  }
   // "Ayın son şansı" (until 30.11.2026): this player's ticket discount on heart packs, shown in the shop (the server applies it).
   const [promo, setPromo] = useState<{ pct: number; end: number } | null>(null);
   async function buyHeartPack(pack: { hearts: number; price: number }) {
     if (!online) return setPayNote(true);
     setPayNote(false);
     setPackNote({ kind: "wait" });
-    const result = await bottleBuyHearts(pack.hearts);
-    if (result && typeof result.hearts === "number") { heartsRef.current = result.hearts; setHearts(result.hearts); setPackNote({ kind: "ok", n: pack.hearts }); void loadCoins(); }
-    else if (result?.error === "balance") setPackNote({ kind: "balance", need: result.need });
+    const result = await bottleBuyHeartsCrystals(pack.hearts);
+    if (result && typeof result.hearts === "number") { heartsRef.current = result.hearts; setHearts(result.hearts); if (typeof result.crystals === "number") setShopCrystals(result.crystals); setPackNote({ kind: "ok", n: pack.hearts }); }
+    else if (result?.error === "crystals") { setPackNote(null); setShopCrystal(true); }
     else setPackNote({ kind: "fail" });
   }
   const [tableNo, setTableNo] = useState(60);
@@ -2709,7 +2724,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     { key: "week", label: locale === "az" ? "Həftənin yarışı" : "Weekly contest", go: () => { setPanel(null); setWeekOpen(true); }, icon: <span className="flex h-6 w-6 items-center justify-center text-lg">🏆</span> },
     { key: "league", label: t("bottle.league"), go: () => setPanel("league"), icon: <svg viewBox="0 0 24 24" className="h-6 w-6"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="#F2B705" stroke="#B7791F" strokeWidth="1.4" /><path d="m12 7 1.5 3.1 3.4.4-2.5 2.3.7 3.3L12 14.5 8.9 16.1l.7-3.3-2.5-2.3 3.4-.4L12 7Z" fill="#FFFFFF" /></svg> },
     { key: "bottles", label: t("bottle.menuBottles"), go: () => { setPayNote(false); setPanel("bottles"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_bottle.svg)", backgroundSize: "23px 23px" }} /> },
-    { key: "market", label: marketLabel(locale), go: () => { setPayNote(false); setPanel("market"); }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#A855F7,#6D28D9)] text-[13px]" aria-hidden="true">💎</span> },
     { key: "frames", label: t("bottle.menuStyle"), go: () => { setFramePick(null); setFrameNote(null); setPanel("frames"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_decor.svg)", backgroundSize: "20px 20px" }} /> },
     ...(plusMine ? [{ key: "tablebg", label: locale === "az" ? "Masa fonu" : "Table background", go: () => { setBgPick(null); setBgNote(null); setPanel("tablebg"); }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(135deg,#2FA35A,#2B3F8C_55%,#C8283E)]"><span className="h-3 w-4 rounded-[3px] border-2 border-white/90" /></span> }] : []),
     { key: "boosters", label: t("bottle.boosters"), go: () => { setPayNote(false); setPanel("boosters"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_boosters.svg)", backgroundSize: "24px 24px" }} /> },
@@ -4376,7 +4390,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <button onClick={() => setPanel("wheel")} className="mt-2 w-full text-center text-xs font-bold text-white underline">{t("bottle.wheelBack")}</button>
                 </div>
               ) : panel === "shop" ? (
-                <ShopPanel hearts={hearts} coins={coins} activeSecs={activeSecs} payNote={payNote} onActive={() => setPanel("active")} onVip={() => { setPayNote(false); setPanel("vip"); }} onPlus={() => { setPayNote(false); setPanel("plusbuy"); }} onInvite={openInvite} onCompliments={() => setPanel("compliments")} onPack={(pack) => void buyHeartPack(pack)} packNote={packNote && packNote.kind !== "ok" ? <PackNote note={packNote} locale={locale} /> : null} onPass={openPass} promoPct={promo && Date.now() < promo.end ? promo.pct : null} />
+                <ShopPanel crystalMode={shopCrystal} onCrystalMarket={() => setShopCrystal((value) => !value)} crystals={shopCrystals} onCrystal={(pack) => void buyCrystalPack(pack)} hearts={hearts} coins={coins} activeSecs={activeSecs} payNote={payNote} onActive={() => setPanel("active")} onVip={() => { setPayNote(false); setPanel("vip"); }} onPlus={() => { setPayNote(false); setPanel("plusbuy"); }} onInvite={openInvite} onCompliments={() => setPanel("compliments")} onPack={(pack) => void buyHeartPack(pack)} packNote={packNote && packNote.kind !== "ok" ? <PackNote note={packNote} locale={locale} /> : null} onPass={openPass} promoPct={promo && Date.now() < promo.end ? promo.pct : null} />
               ) : panel === "pass" ? (
                 <>
                   <PassPanel data={online ? passData : null} hearts={hearts} now={net?.now ?? Date.now()} onBuy={() => void passAction("buy")} onClaim={(level, premium) => void passAction({ level, premium })} onChest={() => void passAction("chest")} />
@@ -4557,7 +4571,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <button onClick={() => setPanel("achievements")} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">🏅</span>{t("bottle.achievements")}</button>
                   <button onClick={() => { setTopKind("kisses"); setPanel("top"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">📊</span>{t("bottle.rating")}</button>
                   <button onClick={() => { setPayNote(false); setPanel("bottles"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">🍾</span>{t("bottle.bottles")}</button>
-                  <button onClick={() => { setPayNote(false); setPanel("market"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">💎</span>{marketLabel(locale)}</button>
                   <button onClick={() => { setPayNote(false); setPanel("frames"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">🖼️</span>{t("bottle.frames")}</button>
                   <button onClick={() => { setPayNote(false); setPanel("boosters"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">⚡</span>{t("bottle.boosters")}</button>
                   <button onClick={() => setPanel("rules")} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">📖</span>{t("bottle.rules")}</button>
