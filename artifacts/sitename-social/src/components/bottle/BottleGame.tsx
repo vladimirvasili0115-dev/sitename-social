@@ -2572,6 +2572,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   function sendGesture(id: string, price: number, rule: [RuleKind, number]) {
     const left = missing(rule, gesProgress);
     if (left) return openLock(left < 0 ? "vip" : rule[0], rule[1], { gesture: id });
+    // Hidden owner / moderator (paket-QW): no smileys at all (the server refuses them too), only the ❤ bonus gifts.
+    if (online && net?.hidden) { setFrameNote(locale === "az" ? "Görünməz rejimdə smayl atmaq olmaz" : "Hidden mode: smileys are off"); return; }
     if (online && smiles < 1) { setFrameNote(smileText.none); return; }
     if (!online && heartsRef.current < price) return setFrameNote(t("bottle.noHearts"));
     setFrameNote(null);
