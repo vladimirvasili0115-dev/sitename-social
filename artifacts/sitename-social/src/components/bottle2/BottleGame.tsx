@@ -19,6 +19,7 @@ import { HeartBurst } from "./PourTube";
 import { Fireworks, fireworksLevel } from "./Fireworks";
 import { GESTURES, GIFT_PRICES, GIFT_RULES, missing, type Progress, type RuleKind } from "./giftRules";
 import { OrigButton, OrigPopup } from "./OrigPopup";
+import { bottleVipDaily } from "@/lib/bottle2Sync";
 import { CHAIN_SECONDS, CHAIN_PRICE_HEARTS, ChainBurst, ChainModal, ChainOverlay, ChainSetIcon, ChainStyle, chainText, type ChainEvent, type ChainTarget } from "./ChainKit";
 import { siteMusic } from "@/components/music/siteMusic";
 import { customGiftNames, customPlace, customPrice, giftGroups, landedName, isDrink, colorSteps, nextColor, onPhoto } from "./customGifts";
@@ -2696,6 +2697,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // The owner of the VIP+ table I sit at (paket-IB): only he sees "Masa fonu" in the menu; my gifter level opens the backgrounds / name styles.
   const plusMine = Boolean(online && net?.plus && net.plus.owner === net.me);
   const myLv = online ? net?.seats.find((seat) => seat.id === net.me)?.lv ?? 1 : 1;
+  // 60 VIP (paket-IH): the daily 3000 crystals, taken with a button
+  const [vipDaily, setVipDaily] = useState<"can" | "busy" | "done" | null>(null);
+  useEffect(() => { if (!online || myLv < 60) { setVipDaily(null); return; } let live = true; void bottleVipDaily(false).then((result) => { if (live) setVipDaily(result?.can ? "can" : null); }); return () => { live = false; }; }, [online, myLv]);
   // The game menu opens as a small list next to its button, with coloured icons.
   const menuItems = [
     { key: "messages", label: t("nav.messages"), go: () => { window.location.href = "/messages"; }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#5AA8FF,#2F7FF0)]"><MessageSquare size={15} className="text-white" fill="#FFFFFF" /></span> },
@@ -5402,6 +5406,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           <p className="min-w-0 flex-1 text-sm font-semibold">{t("bottle.mentionYou").replace("{name}", mentionToast)}</p>
           <button onClick={() => setMentionToast(null)} aria-label={t("photos.close")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#6B7280]"><X size={16} /></button>
         </div>
+      ) : null}
+      {vipDaily ? (
+        <button type="button" disabled={vipDaily !== "can"} onClick={() => { setVipDaily("busy"); void bottleVipDaily(true).then((result) => { if (result?.ok) { setVipDaily("done"); window.setTimeout(() => setVipDaily(null), 2500); } else setVipDaily(null); }); }}
+          className="absolute left-1/2 top-[11%] z-[12] flex -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-[#FDE68A] bg-[linear-gradient(180deg,#FBBF24,#B45309)] px-3 py-1 text-[13px] font-black text-white shadow-[0_3px_10px_rgba(0,0,0,0.35)] [text-shadow:0_1px_2px_rgba(0,0,0,0.4)] disabled:opacity-90">
+          <span aria-hidden="true">👑</span>{vipDaily === "done" ? "+3000 💎 alındı" : "VIP hədiyyəsi: 3000 💎 Götür"}
+        </button>
       ) : null}
       {chainFor ? <ChainModal target={chainFor} online={online} onClose={() => setChainFor(null)} onDone={() => pullRef.current()} /> : null}
       <ChainStyle />

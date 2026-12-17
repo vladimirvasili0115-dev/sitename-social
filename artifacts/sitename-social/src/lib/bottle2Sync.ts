@@ -169,6 +169,8 @@ export const bottleChainItems = () => call<ChainItems>("bottle2_chain_items");
 export const bottleChainBuy = (pay: "crystals" | "hearts") => call<ChainItems>("bottle2_chain_buy", { p_pay: pay });
 export const bottleChain = (to: string) => call<ChainItems>("bottle2_chain", { p_to: to });
 export const bottleUnchain = (to: string) => call<ChainItems>("bottle2_unchain", { p_to: to });
+// 60 VIP (paket-IH): 3000 crystals a day with the "Götür" button; p_take=false only asks whether it can be taken today.
+export const bottleVipDaily = (take: boolean) => call<{ can?: boolean; ok?: boolean; crystals?: number; error?: "bad" | "level" | "taken" }>("bottle2_vip_daily", { p_take: take });
 export const bottleExchange =(crystals: number) => call<{ hearts?: number; crystals?: number; error?: "bad" | "hearts" | "closed" }>("bottle2_exchange", { p_crystals: crystals });
 export const bottleBuyEffect = (effect: string) => call<{ crystals?: number; expires_at?: string; error?: "bad" | "crystals" }>("bottle2_buy_effect", { p_effect: effect });
 export const bottleEffectOf = (user: string) => call<string | null>("bottle2_effect_of", { p_user: user });
