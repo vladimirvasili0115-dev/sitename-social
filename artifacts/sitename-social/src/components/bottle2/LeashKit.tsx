@@ -93,14 +93,42 @@ export function CollarOverlay({ button, onFree }: { button: string | null; onFre
 
 // The leash: a heavy steel chain (round flat links and edge-on links with highlights, a soft shadow on the table) that
 // sags from the leather handle in the owner's hand to the ring on the dog's collar and sways a little.
-function LeashChain({ hx, hy, rx, ry, link }: { hx: number; hy: number; rx: number; ry: number; link: number }) {
+// The photos fly to the middle (and back) with a CSS transition of 1100 ms ease-in-out: the chain ends follow the same curve.
+const FLY_MS = 1100;
+function easeInOut(x: number) {
+  // cubic-bezier(.42, 0, .58, 1), solved for x by bisection
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bez = (t: number, a: number, b: number) => 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t;
+  let lo = 0, hi = 1;
+  for (let i = 0; i < 20; i++) { const mid = (lo + hi) / 2; if (bez(mid, 0.42, 0.58) < x) lo = mid; else hi = mid; }
+  return bez((lo + hi) / 2, 0, 1);
+}
+type Pt = { x: number; y: number };
+// One chain end gliding to a new place instead of jumping there.
+function useGlide(x: number, y: number, now: number): Pt {
+  const glide = useRef<{ from: Pt; to: Pt; start: number } | null>(null);
+  const g = glide.current;
+  const at = (state: { from: Pt; to: Pt; start: number }, time: number) => { const f = easeInOut((time - state.start) / FLY_MS); return { x: state.from.x + (state.to.x - state.from.x) * f, y: state.from.y + (state.to.y - state.from.y) * f }; };
+  if (!g) { glide.current = { from: { x, y }, to: { x, y }, start: 0 }; return { x, y }; }
+  if (g.to.x !== x || g.to.y !== y) {
+    const time = performance.now();
+    glide.current = { from: at(g, time), to: { x, y }, start: time };
+  }
+  return at(glide.current!, now);
+}
+
+function LeashChain({ hx: hx0, hy: hy0, rx: rx0, ry: ry0, link }: { hx: number; hy: number; rx: number; ry: number; link: number }) {
   const [phase, setPhase] = useState(0);
   useEffect(() => {
     let raf = 0, last = 0;
-    const tick = (t: number) => { if (t - last > 33) { last = t; setPhase(t / 1000); } raf = requestAnimationFrame(tick); };
+    const tick = (t: number) => { if (t - last > 16) { last = t; setPhase(t / 1000); } raf = requestAnimationFrame(tick); };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
+  const now = typeof performance === "undefined" ? 0 : performance.now();
+  const hand = useGlide(hx0, hy0, now), ring = useGlide(rx0, ry0, now);
+  const hx = hand.x, hy = hand.y, rx = ring.x, ry = ring.y;
   const dist = Math.hypot(rx - hx, ry - hy);
   const sag = Math.max(18, dist * 0.22) * (1 + 0.08 * Math.sin(phase * 2.4));
   const side = dist * 0.03 * Math.sin(phase * 1.2);
