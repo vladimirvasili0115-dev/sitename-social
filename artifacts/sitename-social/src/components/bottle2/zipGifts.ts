@@ -138,7 +138,7 @@ const raw: [string, number, string, number, string | null, string | null, string
   ["z:ringflower",1,"g_ringflower",0,null,"light_tap","snow","drink"], ["z:ringiy",1,"g_ringiy",0,null,"light_tap","snow","drink"],
   ["z:ringwhite",1,"g_ringwhite",0,null,"light_tap","snow","drink"], ["z:rocket",1,"g_rocket",0,"s_rocket","beer_tap","snow","drink"],
   ["z:romanticcandle",1,"g_romanticcandle1_v3",0,"s_romanticcandle","light_tap","snow","drink"], ["z:romcola",1,"g_p236_romcola_v2",0,null,"light_tap","sparkling1","drink"],
-  ["z:rose",1,"g_p194_rose_v2",0,null,"mg_og_rose","mg_og_throw","drink"], ["z:roseinglass",1,"g_roseinglass",0,"s_roseinglass","light_tap","snow","drink"],
+  ["z:rose",1,"g_p194_rose_v2",0,null,"mg_og_rose","mg_og_throw","ava"], ["z:roseinglass",1,"g_roseinglass",0,"s_roseinglass","light_tap","snow","drink"],
   ["z:rosep",1,"g_rose7_v2",0,null,"tick","snow","ava"], ["z:roser",1,"g_rose4_v2",0,null,"tick","snow","ava"],
   ["z:rosew",1,"g_rose1_v2",0,null,"tick","snow","ava"], ["z:rzdtea",1,"g_rzdtea",0,"s_rzdtea","light_tap","pouring_water_glass","drink"],
   ["z:sakura1",1,"g_sakura1",0,null,"light_tap","snow","drink"], ["z:sakura2",1,"g_sakura2",0,null,"light_tap","snow","drink"],
