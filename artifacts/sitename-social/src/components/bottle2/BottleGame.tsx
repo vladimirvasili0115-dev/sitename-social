@@ -19,7 +19,8 @@ import { HeartBurst } from "./PourTube";
 import { Fireworks, fireworksLevel } from "./Fireworks";
 import { GESTURES, GIFT_PRICES, GIFT_RULES, missing, type Progress, type RuleKind } from "./giftRules";
 import { OrigButton, OrigPopup } from "./OrigPopup";
-import { bottleVipDaily } from "@/lib/bottle2Sync";
+import { bottleLeash, bottleUnleash, bottleVipDaily } from "@/lib/bottle2Sync";
+import { CollarIcon, CollarOverlay, LEASH_BARK_EVERY, LEASH_FREE_HEARTS, LEASH_PRICE_CRYSTALS, LEASH_TABLE_MAX, LeashLayer, LeashModal, LeashStyle, type Leash, type LeashTarget } from "./LeashKit";
 import { CHAIN_SECONDS, CHAIN_PRICE_HEARTS, ChainBurst, ChainModal, ChainOverlay, ChainSetIcon, ChainStyle, chainText, type ChainEvent, type ChainTarget } from "./ChainKit";
 import { siteMusic } from "@/components/music/siteMusic";
 import { customGiftNames, customPlace, customPrice, giftGroups, landedName, isDrink, colorSteps, nextColor, onPhoto } from "./customGifts";
@@ -43,7 +44,7 @@ import { ActivePanel, ComplimentPill, ComplimentsPanel, InvitePanel, PremiumGem,
 import { bumpStat, markVisit, readStats, syncStats } from "./achievements";
 import { BottleSvg, WaterBottleSvg, WoodTable } from "./BottleArt";
 import { ScrambledPic } from "./scrambled";
-import { playGiftSound, playPing, playSfx, playSound, playSuperSound, setVolume, warmPing } from "./sound";
+import { playBark, playGiftSound, playPing, playSfx, playSound, playSuperSound, setVolume, warmPing } from "./sound";
 import { SuperGiftFx, type SuperShow } from "./SuperGiftFx";
 import { SUPER_BY_ID, SUPER_LIST, isSuper } from "./superGifts";
 import { supabase } from "@/lib/supabase";
@@ -72,7 +73,7 @@ type Phase = "waiting" | "spinning" | "choice" | "kissed" | "declined";
 type Track = { id: string; title: string; duration?: string };
 const stored = (key: string): Track[] => { try { return JSON.parse(window.localStorage.getItem(key) ?? "[]") as Track[]; } catch { return []; } };
 const keep = (key: string, list: Track[]) => { try { window.localStorage.setItem(key, JSON.stringify(list.slice(0, 40))); } catch { /* storage is full or blocked */ } };
-type Line = { chain?: ChainEvent; id: number; from: string; mention?: string; smute?: { name: string; minutes: number }; role?: "owner" | "mod"; staff?: { role: "owner" | "mod"; to: string; amount: number }; to?: string; tos?: string[]; per?: Record<string, number>; gesture?: string; gestures?: string[]; count?: number; bottle?: { a: number; b: number }; text?: string; gift?: string; song?: string; admire?: { amount?: number; by?: string; avatar?: string; target?: string; old?: string | null; self?: boolean; lost?: boolean }; event?: { kind: "kick" | "saved" | "kicked" | "muted" | "unmuted" | "restored"; a: string; b: string }; boost?: { kind: "kiss_fire" | "refuse_slap"; a: string; b: string }; arkana?: { kind: VideoGiftKind; amount: number; auto: boolean }; lvl?: { lv: number; name: string; left: number; look: PremiumLook }; join?: { lv: number; name: string; look: PremiumLook } };
+type Line = { leash?: true; unleash?: "self" | "other"; chain?: ChainEvent; id: number; from: string; mention?: string; smute?: { name: string; minutes: number }; role?: "owner" | "mod"; staff?: { role: "owner" | "mod"; to: string; amount: number }; to?: string; tos?: string[]; per?: Record<string, number>; gesture?: string; gestures?: string[]; count?: number; bottle?: { a: number; b: number }; text?: string; gift?: string; song?: string; admire?: { amount?: number; by?: string; avatar?: string; target?: string; old?: string | null; self?: boolean; lost?: boolean }; event?: { kind: "kick" | "saved" | "kicked" | "muted" | "unmuted" | "restored"; a: string; b: string }; boost?: { kind: "kiss_fire" | "refuse_slap"; a: string; b: string }; arkana?: { kind: VideoGiftKind; amount: number; auto: boolean }; lvl?: { lv: number; name: string; left: number; look: PremiumLook }; join?: { lv: number; name: string; look: PremiumLook } };
 // A gift tile stands for a whole family (e.g. the five kinds of kiss lips): in the chat they all count as the same gift.
 let familyOf: Map<string, string> | null = null;
 function giftFamily(gift: string) {
@@ -1073,6 +1074,14 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [passNote, setPassNote] = useState<string | null>(null);
   const [shopCrystal, setShopCrystal] = useState(false); // V2: the heart shop, or the Kristal market opened from it
   useEffect(() => { if (panel !== "shop") setShopCrystal(false); }, [panel]);
+  const [leashes, setLeashes] = useState<Leash[]>([]); // "It xaltası" in the offline demo; online the leashes come with the seats (paket-IJ)
+  const leashList = useMemo<Leash[]>(() => (online && net ? net.seats.flatMap((seat) => (seat.leash?.by ? [{ by: seat.leash.by === net.me ? "me" : seat.leash.by, to: seat.id === net.me ? "me" : seat.id, at: 0 }] : [])) : leashes), [online, net, leashes]);
+  const [leashFor, setLeashFor] = useState<LeashTarget | null>(null);
+  // A leashed player cannot leash anybody until he is free (paket-IJ checks it too).
+  const meLeashed = leashList.some((item) => item.to === "me");
+  // A leashed player barks for 3 s every minute (everybody at the table hears it).
+  const leashed = leashList.length > 0;
+  useEffect(() => { if (!leashed) return; const timer = window.setInterval(() => playBark(3), LEASH_BARK_EVERY * 1000); return () => window.clearInterval(timer); }, [leashed]);
   const [chainFor, setChainFor] = useState<ChainTarget | null>(null); // paket-IF: the chain / cutter window
   const [chainFx, setChainFx] = useState<{ key: number; to: string }[]>([]); // cutter bursts on photos
   const [kickFor, setKickFor] = useState<{ id: string; name: string; avatar: string } | null>(null);
@@ -1618,10 +1627,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         // A new Arkana (paket-HO): its video covers the whole chat on every screen at the table, the sender's too.
         if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); }
         if (all.length) lastChat.current = all[all.length - 1].id;
+        // paket-IJ: a new dog collar at the table: the dog barks on every screen
+        if (!first && !entered && all.some((item) => item.kind === "leash")) playBark(3);
         // paket-IF: a cut chain bursts on that photo on every screen
         if (!first && !entered) { const cuts = all.filter((item) => item.kind === "unchained" && item.to).map((item) => ({ key: item.id, to: item.to === data!.me ? "me" : item.to! })); if (cuts.length) { setChainFx((list) => [...list, ...cuts]); window.setTimeout(() => setChainFx((list) => list.filter((fx) => !cuts.some((cut) => cut.key === fx.key))), 1500); } }
         if (fresh.length) {
-          setLines((list) => mergeLines(list.slice(-CHAT_KEEP), fresh.map((item) => (item.kind === "lvl_up" ? { id: item.id, from: who(item.from), lvl: (() => { const [a, b] = (item.body ?? "").split(":"); const lv = Number(a) || 1; return { lv, name: nameOf(item.from), left: Number(b) || 0, look: lookFor(lv) }; })() } : item.kind === "lvl_join" || item.kind === "vip_join" ? { id: item.id, from: who(item.from), join: { lv: Number(item.body) || 10, name: item.fname || nameOf(item.from), look: lookFor(Number(item.body) || 10) } } : isVideoGift(item.kind) ? { id: item.id, from: who(item.from), to: who(item.to), arkana: { kind: item.kind, amount: Number(item.body) || VIDEO_GIFTS[item.kind].price, auto: !first } } : item.kind === "staff_mute" ? { id: item.id, from: who(item.from), smute: { name: item.tname || nameOf(item.to), minutes: Number(item.body) || 0 } } : item.kind === "staff_bonus" ? { id: item.id, from: who(item.from), staff: { role: item.role === "owner" ? "owner" as const : "mod" as const, to: item.tname || nameOf(item.to), amount: Number(item.body) || 1000 } } : item.kind === "kiss" ? { id: item.id, from: who(item.from), to: who(item.to) } : item.kind === "gift" ? { id: item.id, from: who(item.from), to: who(item.to), gift: item.body ?? "" } : item.kind === "admire" || item.kind === "admire_lost" ? { id: item.id, from: who(item.from), to: item.kind === "admire" ? who(item.to) : undefined, admire: { ...(() => { try { return JSON.parse(item.body ?? "{}") as AdmireNote; } catch { return {}; } })(), lost: item.kind === "admire_lost" } } : item.kind === "song" ? { id: item.id, from: who(item.from), to: item.to ? who(item.to) : undefined, song: item.body || "♪" } : item.kind === "chain" || item.kind === "unchained" || item.kind === "chained_out" ? { id: item.id, from: who(item.from), chain: { kind: item.kind, a: nameOf(item.from), b: nameOf(item.to), self: item.body === "self" } } : item.kind === "kick" || item.kind === "saved" || item.kind === "kicked" ? { id: item.id, from: who(item.from), event: { kind: item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "muted" || item.kind === "unmuted" ? { id: item.id, from: who(item.from), event: { kind: item.kind === "unmuted" && item.body === "self" ? "restored" as const : item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "gesture" ? { id: item.id, from: who(item.from), gesture: item.body ?? "" } : item.kind === "booster" ? { id: item.id, from: who(item.from), boost: { kind: item.body === "refuse_slap" ? "refuse_slap" : "kiss_fire", a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "bottle" ? { id: item.id, from: who(item.from), bottle: { a: Number((item.body ?? "0:0").split(":")[0]) || 0, b: Number((item.body ?? "0:0").split(":")[1]) || 0 } } : { id: item.id, from: who(item.from), text: item.body ?? "", ...(item.to ? { mention: who(item.to) } : {}), ...(item.role ? { role: item.role } : {}) }))).slice(-80));
+          setLines((list) => mergeLines(list.slice(-CHAT_KEEP), fresh.map((item) => (item.kind === "lvl_up" ? { id: item.id, from: who(item.from), lvl: (() => { const [a, b] = (item.body ?? "").split(":"); const lv = Number(a) || 1; return { lv, name: nameOf(item.from), left: Number(b) || 0, look: lookFor(lv) }; })() } : item.kind === "lvl_join" || item.kind === "vip_join" ? { id: item.id, from: who(item.from), join: { lv: Number(item.body) || 10, name: item.fname || nameOf(item.from), look: lookFor(Number(item.body) || 10) } } : isVideoGift(item.kind) ? { id: item.id, from: who(item.from), to: who(item.to), arkana: { kind: item.kind, amount: Number(item.body) || VIDEO_GIFTS[item.kind].price, auto: !first } } : item.kind === "staff_mute" ? { id: item.id, from: who(item.from), smute: { name: item.tname || nameOf(item.to), minutes: Number(item.body) || 0 } } : item.kind === "staff_bonus" ? { id: item.id, from: who(item.from), staff: { role: item.role === "owner" ? "owner" as const : "mod" as const, to: item.tname || nameOf(item.to), amount: Number(item.body) || 1000 } } : item.kind === "kiss" ? { id: item.id, from: who(item.from), to: who(item.to) } : item.kind === "gift" ? { id: item.id, from: who(item.from), to: who(item.to), gift: item.body ?? "" } : item.kind === "admire" || item.kind === "admire_lost" ? { id: item.id, from: who(item.from), to: item.kind === "admire" ? who(item.to) : undefined, admire: { ...(() => { try { return JSON.parse(item.body ?? "{}") as AdmireNote; } catch { return {}; } })(), lost: item.kind === "admire_lost" } } : item.kind === "song" ? { id: item.id, from: who(item.from), to: item.to ? who(item.to) : undefined, song: item.body || "♪" } : item.kind === "leash" ? { id: item.id, from: who(item.from), to: who(item.to), leash: true as const } : item.kind === "unleashed" ? { id: item.id, from: who(item.from), to: who(item.to), unleash: item.body === "self" ? "self" as const : "other" as const } : item.kind === "chain" || item.kind === "unchained" || item.kind === "chained_out" ? { id: item.id, from: who(item.from), chain: { kind: item.kind, a: nameOf(item.from), b: nameOf(item.to), self: item.body === "self" } } : item.kind === "kick" || item.kind === "saved" || item.kind === "kicked" ? { id: item.id, from: who(item.from), event: { kind: item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "muted" || item.kind === "unmuted" ? { id: item.id, from: who(item.from), event: { kind: item.kind === "unmuted" && item.body === "self" ? "restored" as const : item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "gesture" ? { id: item.id, from: who(item.from), gesture: item.body ?? "" } : item.kind === "booster" ? { id: item.id, from: who(item.from), boost: { kind: item.body === "refuse_slap" ? "refuse_slap" : "kiss_fire", a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "bottle" ? { id: item.id, from: who(item.from), bottle: { a: Number((item.body ?? "0:0").split(":")[0]) || 0, b: Number((item.body ?? "0:0").split(":")[1]) || 0 } } : { id: item.id, from: who(item.from), text: item.body ?? "", ...(item.to ? { mention: who(item.to) } : {}), ...(item.role ? { role: item.role } : {}) }))).slice(-80));
         }
         // Nothing changed and nothing counts down: skip the full re-render (the clock is refreshed at least every 4 seconds).
         const sig = JSON.stringify({ ...data, now: 0 });
@@ -3967,6 +3978,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   </div>
                 );
               })()}
+              {leashList.some((item) => item.to === player.id) ? <CollarOverlay button={player.me ? "Qurtul" : !online || leashList.find((item) => item.to === player.id)?.by !== players.find((item) => item.me)?.id ? "Azad et" : null} onFree={() => setLeashFor({ mode: "free", id: player.id, name: player.name, avatar: player.avatar, self: Boolean(player.me) })} /> : null}
               {(() => {
                 // paket-IF: the chain on this photo (45 s) and the cutter burst when it is cut
                 const pid = player.me ? net?.me : player.id;
@@ -3990,6 +4002,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         })}
 
         {/* Adlar: çərçivələrin və qonşu oyunçuların üstündə, tam görünür */}
+        {leashList.length ? (() => { const at = (id: string) => { const index = players.findIndex((item) => item.id === id); if (index < 0) return null; const mid = staged && (index === turn || index === target); return { x: mid ? CENTER_X : seats[index][0], y: mid ? STAGE_Y : seats[index][1], dx: mid ? (index === leftOne ? -12.5 : 12.5) : 0, size: wide ? 16 : 15.5 }; }; return <LeashLayer leashes={leashList.flatMap((item) => { const from = at(item.by), to = at(item.to); return from && to ? [{ key: `${item.by}-${item.to}`, from, to }] : []; })} />; })() : null}
         {players.map((player, index) => {
           if (player.empty) return null;
           const active = index === turn || index === target;
@@ -5045,6 +5058,14 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     <span className="flex items-center"><span aria-hidden="true" className={cn("bg-contain bg-center bg-no-repeat", wide ? "h-[13px] w-[16px]" : "h-[19px] w-[23px]")} style={{ backgroundImage: "url(/custom/orig/bank_heart.svg)" }} /><b className={cn("ml-[3px] tabular-nums text-[#1F2937]", wide ? "text-[14px]" : "text-[20px] leading-none")}>{CHAIN_PRICE_HEARTS}</b></span>
                   </button>
                 );
+                // DEMO: "It xaltası" after the chain
+                const leashTile = (
+                  <button key="leash" type="button" role="menuitem" aria-label={`It xaltası ${LEASH_PRICE_CRYSTALS}`} title="It xaltası" onClick={() => { const target = giftTargets.length === 1 ? players[giftTargets[0]] : undefined; setLeashFor({ mode: "put", id: target && !target.empty ? target.id : undefined, name: target?.name, avatar: target?.avatar, blocked: meLeashed ? "Xaltalı oyunçu başqasına xalta taxa bilməz" : target?.me ? "Özünə xalta taxmaq olmaz" : target && isAdminPlayer(target) ? "Sahibə və moderatorlara xalta taxmaq olmaz" : target && leashList.some((item) => item.to === target.id) ? "Bu oyunçunun artıq xaltası var" : leashList.length >= LEASH_TABLE_MAX ? "Bu masada artıq xalta limiti bitib" : !target ? "Əvvəl bir oyunçu seç" : undefined }); }}
+                    className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1]", wide ? "h-[95px]" : "h-[94px]")}>
+                    <span className={cn("relative flex items-center", wide ? "h-[60px]" : "h-[72px]")}><CollarIcon className={cn("transition-transform duration-150 group-hover:scale-110", wide ? "h-[56px] w-[56px]" : "h-[64px] w-[64px]")} /></span>
+                    <span className="flex items-center gap-[2px]"><PremiumGem size={wide ? 14 : 18} glow={false} /><b className={cn("tabular-nums text-[#1F2937]", wide ? "text-[14px]" : "text-[20px] leading-none")}>{LEASH_PRICE_CRYSTALS}</b></span>
+                  </button>
+                );
                 const grid = cn("grid content-start", wide ? "gap-x-1 grid-cols-[repeat(auto-fill,minmax(72px,1fr))]" : "grid-cols-5 gap-y-1"); // mobile sizes picked by the owner in the preview
                 const head = (text: string, count: number) => <p className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-1.5 py-1.5 text-[12px] font-bold uppercase tracking-wide text-[#6B7280] backdrop-blur-sm"><span>{text}</span><span className="rounded-full bg-[#F3F4F6] px-1.5 text-[11px] tabular-nums">{count}</span><span className="h-px flex-1 bg-[#EEEEEE]" /></p>;
                 const tabLabel = { standard: "Standart", premium: "Premium", new: locale === "az" ? "Yeni" : "New" } as const;
@@ -5068,7 +5089,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     </div>
                   ) : null}
                   {head(t("bottle.giftsOpen"), open.length)}
-                  <div className={grid}>{open.slice(0, giftLimit).flatMap((item, index) => item[0] === "z:dynamite" ? [tile(item, index), chainTile] : [tile(item, index)])}</div>
+                  <div className={grid}>{open.slice(0, giftLimit).flatMap((item, index) => item[0] === "z:dynamite" ? [tile(item, index), chainTile, leashTile] : [tile(item, index)])}</div>
                   {locked.length && giftLimit > open.length ? <>{head(t("bottle.giftsLocked"), locked.length)}<div className={grid}>{locked.slice(0, giftLimit - open.length).map((item, index) => tile(item, 1000 + index))}</div></> : null}
                 </>;
               })()}
@@ -5114,6 +5135,21 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 <span className="min-w-0 leading-[16px]"><LvBadge level={line.lvl.lv} className="mr-1 align-[1px]" /><b>{line.lvl.name}</b> {big ? "böyük səviyyəyə çatdı:" : "yeni səviyyəyə qalxdı:"} <b>{line.lvl.lv}</b><span className="block text-[11px] opacity-80">{line.lvl.left > 0 ? `növbəti səviyyəyə ${line.lvl.left} xal qaldı` : "ən yüksək səviyyə"}</span></span>
               </div>
             ); }
+            if (line.leash) return (
+              <div key={line.id} className={cn(info, "gap-1.5")}>
+                {photo(from)}
+                <CollarIcon className="h-[26px] w-[26px] shrink-0" />
+                <span className="min-w-0 leading-[15px] text-[#424242]">{locale === "az" ? <><b>{from?.name ?? "?"}</b> it xaltası taxdı <b>{to?.name ?? "?"}</b></> : <><b>{from?.name ?? "?"}</b> put a dog collar on <b>{to?.name ?? "?"}</b></>}</span>
+                {photo(to)}
+              </div>
+            );
+            if (line.unleash) return (
+              <div key={line.id} className={cn(info, "gap-1.5")}>
+                {photo(from)}
+                <span className="min-w-0 leading-[15px] text-[#424242]">{line.unleash === "self" ? <><b>{from?.name ?? "?"}</b> {locale === "az" ? "xaltadan qurtuldu" : "got free of the dog collar"} 🕊️</> : locale === "az" ? <><b>{from?.name ?? "?"}</b> <b>{to?.name ?? "?"}</b> oyunçusunu xaltadan azad etdi 🕊️</> : <><b>{from?.name ?? "?"}</b> freed <b>{to?.name ?? "?"}</b> from the dog collar 🕊️</>}</span>
+                {line.unleash === "other" ? photo(to) : null}
+              </div>
+            );
             if (line.arkana) {
               // Crystal (video) gift in the chat: the "Gecə neonu" row — sender and receiver photos with names, the gift (tap to play) and the crystal amount in flowing gold.
               const gift = VIDEO_GIFTS[line.arkana.kind];
@@ -5445,6 +5481,25 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         </button>
       ) : null}
       {chainFor ? <ChainModal target={chainFor} online={online} onClose={() => setChainFor(null)} onDone={() => pullRef.current()} /> : null}
+      <LeashStyle />
+      {leashFor ? <LeashModal target={leashFor} onClose={() => setLeashFor(null)} onPut={async () => {
+        if (!leashFor.id) return "Əvvəl bir oyunçu seç";
+        if (!online || !net) { const me = players.find((item) => item.me); if (me) { setLeashes((list) => [...list.filter((item) => item.to !== leashFor.id), { by: me.id, to: leashFor.id!, at: Date.now() }]); say({ from: me.id, to: leashFor.id, leash: true }); playBark(3); } return null; }
+        const result = await bottleLeash(leashFor.id === "me" ? net.me : leashFor.id);
+        if (result?.error === "crystals") { setLeashFor(null); setShopCrystal(true); setPanel("shop"); return null; }
+        if (!result || result.error) return result?.error === "already" ? "Bu oyunçunun artıq xaltası var" : result?.error === "full" ? "Bu masada artıq xalta limiti bitib" : result?.error === "leashed" ? "Xaltalı oyunçu başqasına xalta taxa bilməz" : result?.error === "staff" ? "Sahibə və moderatorlara xalta taxmaq olmaz" : "Alınmadı";
+        if (typeof result.crystals === "number") setShopCrystals(result.crystals);
+        pullRef.current(); return null;
+      }} onFree={async (pay) => {
+        if (!leashFor.id) return "Alınmadı";
+        if (!online || !net) { const me = players.find((item) => item.me); setLeashes((list) => list.filter((item) => item.to !== leashFor.id)); if (me) say({ from: me.id, to: leashFor.id, unleash: leashFor.self ? "self" : "other" }); return null; }
+        const result = await bottleUnleash(leashFor.id === "me" ? net.me : leashFor.id, pay);
+        if (result?.error === "crystals") { setLeashFor(null); setShopCrystal(true); setPanel("shop"); return null; }
+        if (result?.error === "hearts") return `Ürək çatmır (${LEASH_FREE_HEARTS})`;
+        if (!result || result.error) return result?.error === "gone" ? "Xalta artıq açılıb" : "Alınmadı";
+        if (typeof result.crystals === "number") setShopCrystals(result.crystals);
+        pullRef.current(); return null;
+      }} /> : null}
       <ChainStyle />
       {kickedToast ? (() => {
         const kick = online && net ? net.seats.find((seat) => seat.id === net.me)?.kicked : null;

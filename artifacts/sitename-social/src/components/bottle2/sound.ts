@@ -324,3 +324,47 @@ export function playSuperSound(names: string[]) {
     names.forEach((name, index) => window.setTimeout(() => { try { (sounds[name] ?? sounds.sparkle ?? sounds.pop)(); } catch { /* audio blocked */ } }, index * 650));
   } catch { /* audio is unavailable */ }
 }
+
+// "It xaltası": a dog barking for about `seconds` seconds ("hav-hav ... hav"), synthesized loud and clear: a breathy attack,
+// a rough falling voice (two detuned saws through a soft clipper) shaped by two mouth formants.
+export function playBark(seconds = 3) {
+  if (level === 0 || typeof window === "undefined") return;
+  try {
+    const ctx = audio();
+    if (!ctx) return;
+    const shaper = ctx.createWaveShaper();
+    const curve = new Float32Array(1024);
+    for (let i = 0; i < curve.length; i++) { const x = (i / (curve.length - 1)) * 2 - 1; curve[i] = Math.tanh(x * 3); }
+    shaper.curve = curve;
+    const bus = ctx.createGain(); bus.gain.value = 1.4 * level;
+    shaper.connect(bus).connect(output());
+    // a pattern like a real dog: pairs and triples with short pauses
+    const times: number[] = [];
+    for (let t = 0, n = 0; t < seconds - 0.15; n++) { times.push(t); t += n % 3 === 2 ? 0.62 : 0.3 + Math.random() * 0.06; }
+    times.forEach((at, n) => {
+      const t0 = ctx.currentTime + at, len = 0.16 + Math.random() * 0.05;
+      const f0 = 430 + Math.random() * 70 - (n % 3) * 20;
+      const voice = ctx.createGain();
+      voice.gain.setValueAtTime(0.0001, t0);
+      voice.gain.exponentialRampToValueAtTime(0.9, t0 + 0.015);
+      voice.gain.exponentialRampToValueAtTime(0.45, t0 + 0.06);
+      voice.gain.exponentialRampToValueAtTime(0.0001, t0 + len);
+      [1, 1.012].forEach((detune) => {
+        const osc = ctx.createOscillator(); osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(f0 * 0.75 * detune, t0);
+        osc.frequency.exponentialRampToValueAtTime(f0 * detune, t0 + 0.025);
+        osc.frequency.exponentialRampToValueAtTime(f0 * 0.6 * detune, t0 + len);
+        osc.connect(voice); osc.start(t0); osc.stop(t0 + len + 0.05);
+      });
+      [[750, 4, 1], [1550, 5, 0.7], [2600, 6, 0.35]].forEach(([freq, q, vol]) => {
+        const band = ctx.createBiquadFilter(); band.type = "bandpass"; band.Q.value = q;
+        band.frequency.setValueAtTime(freq * 1.15, t0); band.frequency.exponentialRampToValueAtTime(freq * 0.85, t0 + len);
+        const g = ctx.createGain(); g.gain.value = vol;
+        voice.connect(band).connect(g).connect(shaper);
+      });
+      noise(at, 0.035, 2200, 0.35, 900, 1.5);
+    });
+  } catch {
+    // Audio is unavailable or blocked: stays silent.
+  }
+}
