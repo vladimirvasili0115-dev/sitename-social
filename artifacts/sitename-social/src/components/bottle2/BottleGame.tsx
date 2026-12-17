@@ -917,8 +917,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [seatFx, setSeatFx] = useState<Record<string, { at: number; fx: string }>>({});
   const fxCache = useRef<Record<string, { effect: string | null; at: number }>>({});
   const fxPlayed = useRef<Record<string, number>>({});
+  const fxTable = useRef<unknown>(null); // the last table I sat at (a lost connection does not reset it)
   const playEntrance = (ids: string[]) => {
     if (!online) return;
+    const table = net?.table ?? null;
     for (const id of ids) {
       // My own seat has the id "me": the effect is looked up with my real id, but shown on my own photo (as in V1).
       const uid = id === "me" ? net?.me : id;
@@ -927,11 +929,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       // The entrance effect plays once per arrival (not again within 30 s when the seats are shuffled) and is removed from the seat when it is over, so a dark layer never stays on a photo.
       const show = (effect: string | null) => {
         if (effect !== "enigma" && effect !== "daisy") return;
+        if (fxTable.current !== table) return;
         const fx = effect;
         const now = Date.now();
         if (now - (fxPlayed.current[id] ?? 0) < 30000) return;
         fxPlayed.current[id] = now;
         window.setTimeout(() => {
+          if (fxTable.current !== table) return; // I moved to another table meanwhile: that table plays its own
           const at = Date.now();
           setSeatFx((value) => ({ ...value, [id]: { at, fx } }));
           window.setTimeout(() => setSeatFx((value) => { if (value[id]?.at !== at) return value; const rest = { ...value }; delete rest[id]; return rest; }), fx === "enigma" ? 8400 : 4200); // the Enigma video is 7.7 s
@@ -952,9 +956,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const table = net?.table ?? null;
     const before = seatMemory.current;
     seatMemory.current = { table, ids };
+    if (table !== null && fxTable.current !== table) { fxTable.current = table; fxPlayed.current = {}; } // another table: the 30 s pause of the entrance effects starts over
     const fresh = !before || before.table !== table ? players.filter((player) => player.me && !player.empty).map((player) => player.id) : [...ids].filter((id) => !before.ids.has(id));
     if (fresh.length) { const now = Date.now(); setArrivals((value) => ({ ...value, ...Object.fromEntries(fresh.map((id) => [id, now])) })); playEntrance(fresh); }
-  }, [seatedIds]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [seatedIds, net?.table]); // eslint-disable-line react-hooks/exhaustive-deps
   // A drink landed: the receiver gets a "+1 heart" burst.
   const [bursts, setBursts] = useState<{ key: number; to: number; amount?: number }[]>([]);
   // Expensive gifts give the receiver a share of the price (the server keeps the numbers in bottle_config).
