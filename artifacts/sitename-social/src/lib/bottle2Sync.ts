@@ -13,7 +13,7 @@ export type BottleState = {
   seats: BottleSeat[]; chat: BottleChat[];
   chat_ban?: number | null; // (paket-KG) muted in the chat by the owner / a moderator until this time (ms)
   hidden?: boolean; // (paket-KC) I sit at this table hidden (owner / moderator): no seat, nobody sees me
-  wheel?: boolean; skin?: number; track?: BottleTrack | null; vip?: boolean; frames?: number[]; active?: { secs: number; claimed: number } | null; compliments?: number; room?: { name: string; capacity: number; owner: string; id?: number }; plus?: { owner: string; color: string | null; locked: boolean } | null; is_plus?: boolean; muted?: boolean | null;
+  wheel?: boolean; skin?: number; track?: BottleTrack | null; vip?: boolean; frames?: number[]; active?: { secs: number; claimed: number } | null; compliments?: number; room?: { name: string; capacity: number; owner: string; id?: number }; plus?: { owner: string; color: string | null; locked: boolean; bg?: number | null; style?: number | null; ncolor?: string | null } | null; is_plus?: boolean; muted?: boolean | null;
 };
 export type BottleTrack = { kind: "youtube" | "mp3"; ref: string; title: string | null; by: string | null; to: string | null; at: number };
 async function call<T>(name: string, args?: Record<string, unknown>): Promise<T | null> {
@@ -77,6 +77,9 @@ export const bottlePlusCreate = (num: number, password: string) => call<PlusCrea
 export const bottlePlusPass = (password: string) => call<boolean>("bottle2_plus_pass", { p_password: password });
 export const bottlePlusNumColor = (color: string) => call<boolean>("bottle2_plus_numcolor", { p_color: color });
 export const bottlePlusNameColor = (color: string) => call<boolean>("bottle2_plus_name_color", { p_color: color });
+// VIP+ owner (paket-IB): one look for the whole table. kind bg 0..6 / style 0..5 (level n*10 needed), ncolor = a name colour id or "".
+export type PlusLook = { ok?: boolean; error?: "plus" | "owner" | "bad" | "level"; need?: number; left?: number };
+export const bottlePlusLook = (kind: "bg" | "style" | "ncolor", value: string) => call<PlusLook>("bottle2_plus_look", { p_kind: kind, p_value: value });
 export const bottlePlusMute = (user: string, on: boolean) => call<boolean>("bottle2_plus_mute", { p_user: user, p_on: on });
 export const bottleUnmuteSelf = () => call<"ok" | "bad" | "plus" | "hearts">("bottle2_unmute_self");
 // After a dropped connection: back to the last table (or its queue) for 5 minutes.

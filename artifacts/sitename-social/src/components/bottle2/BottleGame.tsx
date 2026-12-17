@@ -55,11 +55,12 @@ import { useSettings } from "@/components/settings/useSettings";
 import { ensureMessagesLoaded, openRemoteChat, remoteChats, sendRemoteMessage } from "@/lib/messagesSync";
 import { uploadBlob } from "@/lib/media";
 import { refreshGifts } from "@/lib/giftsSync";
-import { bottleGiftArkana, bottleGiftKralAslan, bottleGiftKingAslan, bottleGiftVideo, bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
+import { bottleGiftArkana, bottleGiftKralAslan, bottleGiftKingAslan, bottleGiftVideo, bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusLook, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
 import { BonusMarket, EnigmaEffect, arrivalLabel, marketLabel } from "./BonusMarket";
+import { PLUS_BGS, PLUS_STYLES, PlusStyleCss, plusBgSrc } from "./PlusLook";
 import { GemBadge, GemStyle, LEVEL_MAX, LEVEL_PREMIUM, LvBadge, LvStyle, lookFor, type PremiumLook } from "./GifterLevel";
 import { ArkanaOverlay, VIDEO_GIFTS, VIDEO_GIFT_KINDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
@@ -1192,12 +1193,14 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [localFrames, setLocalFrames] = useState<number[]>([]);
   const [framePick, setFramePick] = useState<number | null>(null);
   const [frameNote, setFrameNote] = useState<string | null>(null);
-  // Table backgrounds (paket-OZ): bought with hearts, only the buyer sees the chosen one; 0 is the usual wood.
-  const [tableBg, setTableBg] = useState(0);
-  const [ownedBgs, setOwnedBgs] = useState<number[]>([]);
+  // "Masa fonu" picker state (VIP+ owner, paket-IB). The old bought backgrounds (paket-OZ) are not shown any more.
   const [bgPick, setBgPick] = useState<number | null>(null);
   const [bgNote, setBgNote] = useState<string | null>(null);
-  const tableSrc = tableBg > 0 && tableBg <= TABLE_BG_COUNT ? `/bottle2/bg/bg${tableBg}.svg` : woodSrc;
+  // VIP+ table look (paket-IB): the owner picks one background, one name style or colour for everybody. The old bought backgrounds (paket-OZ) are no longer shown.
+  const plusBg = online && net?.plus?.bg ? net.plus.bg : 0;
+  const plusStyle = online && net?.plus?.style ? net.plus.style : 0;
+  const plusNColor = online && net?.plus?.ncolor ? net.plus.ncolor : "";
+  const tableSrc = plusBg > 0 && plusBg <= 6 ? plusBgSrc(plusBg) : woodSrc;
   const [payNote, setPayNote] = useState(false);
   // Bank packs are paid from the site balance (topped up on the site's market page).
   const [packNote, setPackNote] = useState<{ kind: "wait" | "ok" | "balance" | "fail"; n?: number; need?: number } | null>(null);
@@ -2164,28 +2167,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     }
     setFrameNote(t("bottle.frameDone"));
   }
-  useEffect(() => {
-    if (!online) return;
-    let alive = true;
-    void bottleBgInfo().then((data) => { if (alive && data) { setTableBg(data.bg ?? 0); setOwnedBgs(data.bgs ?? []); } });
-    return () => { alive = false; };
-  }, [online]);
-  async function applyBg(id: number) {
-    setBgNote(null);
-    const owned = id === 0 || ownedBgs.includes(id);
-    if (!owned && heartsRef.current < TABLE_BG_PRICE) return setBgNote(t("bottle.noHearts"));
-    if (online) {
-      const result = await bottleBg(id);
-      if (!result || result.error) return setBgNote(t(result?.error === "hearts" ? "bottle.noHearts" : "bottle.frameFail"));
-      if (typeof result.hearts === "number") { heartsRef.current = result.hearts; setHearts(result.hearts); }
-      setOwnedBgs(result.bgs ?? []);
-      setTableBg(result.bg ?? id);
-    } else {
-      if (!owned) { heartsRef.current -= TABLE_BG_PRICE; setHearts(heartsRef.current); setOwnedBgs((list) => [...list, id]); }
-      setTableBg(id);
-    }
-    setBgNote(t("bottle.bgDone"));
-  }
   const liveVip = online ? Boolean(net?.vip) : vip;
   // VIP comes only from the server (a bought VIP) or the admin role; there is no switch to turn it on by hand.
   const serverVip = Boolean(net?.vip);
@@ -2702,6 +2683,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       return stats[metric] ?? 0;
     };
   }, [statsStamp, statsTick, online, net, kisses, mySmiles, achServer]);
+  // The owner of the VIP+ table I sit at (paket-IB): only he sees "Masa fonu" in the menu; my gifter level opens the backgrounds / name styles.
+  const plusMine = Boolean(online && net?.plus && net.plus.owner === net.me);
+  const myLv = online ? net?.seats.find((seat) => seat.id === net.me)?.lv ?? 1 : 1;
   // The game menu opens as a small list next to its button, with coloured icons.
   const menuItems = [
     { key: "messages", label: t("nav.messages"), go: () => { window.location.href = "/messages"; }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#5AA8FF,#2F7FF0)]"><MessageSquare size={15} className="text-white" fill="#FFFFFF" /></span> },
@@ -2713,7 +2697,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     { key: "bottles", label: t("bottle.menuBottles"), go: () => { setPayNote(false); setPanel("bottles"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_bottle.svg)", backgroundSize: "23px 23px" }} /> },
     { key: "market", label: marketLabel(locale), go: () => { setPayNote(false); setPanel("market"); }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#A855F7,#6D28D9)] text-[13px]" aria-hidden="true">💎</span> },
     { key: "frames", label: t("bottle.menuStyle"), go: () => { setFramePick(null); setFrameNote(null); setPanel("frames"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_decor.svg)", backgroundSize: "20px 20px" }} /> },
-    { key: "tablebg", label: t("bottle.menuTableBg"), go: () => { setBgPick(null); setBgNote(null); setPanel("tablebg"); }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(135deg,#2FA35A,#2B3F8C_55%,#C8283E)]"><span className="h-3 w-4 rounded-[3px] border-2 border-white/90" /></span> },
+    ...(plusMine ? [{ key: "tablebg", label: locale === "az" ? "Masa fonu" : "Table background", go: () => { setBgPick(null); setBgNote(null); setPanel("tablebg"); }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(135deg,#2FA35A,#2B3F8C_55%,#C8283E)]"><span className="h-3 w-4 rounded-[3px] border-2 border-white/90" /></span> }] : []),
     { key: "boosters", label: t("bottle.boosters"), go: () => { setPayNote(false); setPanel("boosters"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_boosters.svg)", backgroundSize: "24px 24px" }} /> },
     { key: "rules", label: t("bottle.rules"), go: () => setPanel("rules"), icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#7CD35B,#3FA62B)]"><BookOpen size={15} className="text-white" strokeWidth={2.4} /></span> },
   ];
@@ -3430,6 +3414,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const vipName = (player: Player) => {
     const top = topNameClass(player.me ? net?.me ?? "" : player.id); // the TOP 10 yellow (first three: moving gold) wins over everything
     if (top) return top.includes("gold-name") ? `${top} [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))] [text-shadow:none]` : top;
+    if (plusNColor) return nameColorClass(plusNColor); // the VIP+ owner picked one colour for the whole table (paket-IB)
     const custom = nameColorClass(nameColors[player.me ? net?.me ?? "" : player.id]); // a colour given in the admin panel wins
     if (custom) return custom;
     const isVip = online ? Boolean(net?.seats.find((seat) => seat.id === (player.me ? net.me : player.id))?.vip_badge) : Boolean(player.me && vip);
@@ -3973,7 +3958,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           return (
             <div key={`name-${player.id}`} aria-hidden="true" className={cn("pointer-events-none absolute z-[31] -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatJumped(player.id, index) ? "duration-0" : "duration-[1100ms] ease-in-out motion-reduce:duration-0", seatW)} style={staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` }}>
               <div className="aspect-square w-full" />
-              <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: player.name }, setDraft((value) => (value.startsWith(`${player.name}, `) ? value : `${player.name}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", oldLook ? cn("text-[2.1cqmin] font-normal leading-snug [text-shadow:0_1px_1px_rgba(0,0,0,0.5)]", ownerTest && "[font-family:Arial,Helvetica,sans-serif]") : "text-[2.4cqmin] font-semibold leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]", !player.me && "pointer-events-auto cursor-pointer hover:underline", !framed ? "mt-0" : frameOf(player) >= FIRST_ORIGINAL ? "mt-[1.2cqmin]" : "mt-[0.9cqmin]", !oldLook && isAdminPlayer(player) ? "text-[#FFD54A]" : "text-white")}><span className={oldLook ? undefined : vipName(player)}>{/* test (owner, moderators): every name on the table plain white and thin; colours only in the chat */}{framed ? <FrameMark id={frameOf(player)} className="mr-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}{isAdminPlayer(player) ? "👑 " : ""}{player.name}{!player.me && nameSuffix(player) ? ` [${nameSuffix(player)}]` : ""}{player.age ? `, ${player.age}` : ""}{(player.me ? net?.me : player.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-[0.7cqmin] inline h-[2.8cqmin] w-auto align-[-0.5cqmin] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))]" /> : null}{framed ? <FrameMark id={frameOf(player)} className="ml-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}</span></p>
+              <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: player.name }, setDraft((value) => (value.startsWith(`${player.name}, `) ? value : `${player.name}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", oldLook ? cn("text-[2.1cqmin] font-normal leading-snug [text-shadow:0_1px_1px_rgba(0,0,0,0.5)]", ownerTest && "[font-family:Arial,Helvetica,sans-serif]") : "text-[2.4cqmin] font-semibold leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]", !player.me && "pointer-events-auto cursor-pointer hover:underline", !framed ? "mt-0" : frameOf(player) >= FIRST_ORIGINAL ? "mt-[1.2cqmin]" : "mt-[0.9cqmin]", !oldLook && isAdminPlayer(player) ? "text-[#FFD54A]" : "text-white")}><span data-pstyle={!oldLook && plusStyle && !topNameClass(player.me ? net?.me ?? "" : player.id) ? plusStyle : undefined} className={oldLook ? undefined : vipName(player)}>{/* test (owner, moderators): every name on the table plain white and thin; colours only in the chat */}{framed ? <FrameMark id={frameOf(player)} className="mr-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}{isAdminPlayer(player) ? "👑 " : ""}{player.name}{!player.me && nameSuffix(player) ? ` [${nameSuffix(player)}]` : ""}{player.age ? `, ${player.age}` : ""}{(player.me ? net?.me : player.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-[0.7cqmin] inline h-[2.8cqmin] w-auto align-[-0.5cqmin] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))]" /> : null}{framed ? <FrameMark id={frameOf(player)} className="ml-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}</span></p>
             </div>
           );
         })}
@@ -4260,6 +4245,22 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                       <>
                         <p className="mt-4 text-xs font-bold text-[#6B7280]">{t("bottle.plusNumColor")} #{tableLabel(net?.table)}</p>
                         {swatches((id) => void bottlePlusNumColor(id).then((ok) => { if (ok) { setPlusNote(t("bottle.plusSaved")); void bottleTables().then(setRooms); } }))}
+                        <p className="mt-4 text-xs font-bold text-[#6B7280]">Hamı üçün ad stili <span className="font-normal">(səviyyən: {myLv})</span></p>
+                        <PlusStyleCss />
+                        <div className="mt-1.5 grid gap-1.5">
+                          {PLUS_STYLES.map((item) => {
+                            const locked = item.level > myLv;
+                            return (
+                              <button key={item.id} type="button" onClick={() => { if (locked) return setPlusNote(`Bu stilə çatmağınıza ${item.level - myLv} səviyyə qalıb`); void bottlePlusLook("style", String(item.id)).then((result) => { if (result?.ok) { setPlusNote(t("bottle.plusSaved")); pullRef.current(); } else setPlusNote(result?.error === "level" ? `Bu stilə çatmağınıza ${result.left ?? item.level - myLv} səviyyə qalıb` : t("bottle.kickFail")); }); }} aria-pressed={plusStyle === item.id} className={cn("flex h-10 items-center gap-2 rounded-lg border-2 px-2 text-left", plusStyle === item.id ? "border-[#F59E0B] bg-[#FFFBEB]" : "border-[#E5E7EB] bg-white", locked && "opacity-60")}>
+                                <span className="flex h-7 w-28 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#B9773F] text-[13px] font-semibold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]"><span data-pstyle={item.id || undefined} className="whitespace-nowrap">Nurlan, 26</span></span>
+                                <span className="min-w-0 flex-1 truncate text-xs font-bold">{locked ? "🔒 " : ""}{item.name}<span className="block text-[10px] font-normal text-[#6B7280]">{item.level ? `Səviyyə ${item.level}` : "Adi ad"}</span></span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                        <p className="mt-4 text-xs font-bold text-[#6B7280]">Hamı üçün ad rəngi</p>
+                        {swatches((id) => void bottlePlusLook("ncolor", id).then((result) => { if (result?.ok) { setPlusNote(t("bottle.plusSaved")); pullRef.current(); } else setPlusNote(t("bottle.kickFail")); }))}
+                        <p className="mt-1 text-[11px] leading-4 text-[#6B7280]">Ad stili seçilibsə, stil rəngdən üstündür.</p>
                         {/* VIP+ tables have no password any more (paket-JE): the password field is gone. */}
                         <p className="mt-3 text-[11px] leading-4 text-[#6B7280]">{t("bottle.plusMuteHint")}</p>
                       </>
@@ -4737,30 +4738,44 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   {payNote ? <p role="status" className="rounded-lg bg-[#FEF3C7] p-2 text-center text-xs font-semibold text-[#92400E]">{t("bottle.noHearts")}</p> : null}
                 </div>
               ) : panel === "tablebg" ? (() => {
-                const pick = bgPick ?? tableBg;
-                const owned = (id: number) => id === 0 || ownedBgs.includes(id);
-                const srcOf = (id: number) => (id ? `/bottle2/bg/bg${id}.svg` : woodSrc);
+                const pick = bgPick ?? plusBg;
+                const srcOf = (id: number) => (id ? plusBgSrc(id) : woodSrc);
+                const choose = (id: number) => {
+                  const need = PLUS_BGS[id]?.level ?? 0;
+                  setBgPick(id);
+                  if (need > myLv) return setBgNote(`Bu fona çatmağınıza ${need - myLv} səviyyə qalıb`);
+                  setBgNote(null);
+                  if (id === plusBg) return;
+                  void bottlePlusLook("bg", String(id)).then((result) => {
+                    if (result?.ok) { setBgNote("Yadda saxlandı: masadakı hamı bu fonu görür"); pullRef.current(); }
+                    else setBgNote(result?.error === "level" ? `Bu fona çatmağınıza ${result.left ?? need - myLv} səviyyə qalıb` : t("bottle.frameFail"));
+                  });
+                };
                 return (
                   <div className="-mx-3 -mb-3 text-[#1F2937]">
                     <div className="flex items-center gap-4 border-b border-[#E5E7EB] px-4 pb-3 pt-1">
                       <WoodTable src={srcOf(pick)} className="h-20 w-28 shrink-0 overflow-hidden rounded-lg shadow-inner" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm leading-snug">{t(pick ? "bottle.bgHint" : "bottle.bgWood")}</p>
-                        <button onClick={() => void applyBg(pick)} disabled={pick === tableBg} className="mt-2 flex h-9 items-center gap-1.5 rounded-lg bg-[linear-gradient(180deg,#8EDB5A,#5DB13A)] px-4 text-sm font-bold text-white shadow disabled:bg-none disabled:bg-[#D1D5DB] disabled:shadow-none">{owned(pick) ? t("bottle.frameApply") : <><Heart size={14} fill="#FFFFFF" stroke="none" />{TABLE_BG_PRICE} · {t("bottle.frameBuy")}</>}</button>
+                        <p className="text-sm font-bold leading-snug">{PLUS_BGS[pick]?.name}</p>
+                        <p className="text-xs leading-snug text-[#6B7280]">Sən seçirsən, masadakı hamı görür. Səviyyən: <b>{myLv}</b></p>
                         {bgNote ? <p role="status" className="mt-1.5 text-xs font-semibold text-[#B45309]">{bgNote}</p> : null}
                       </div>
                     </div>
                     <ul className="grid max-h-[440px] grid-cols-3 content-start gap-2 overflow-y-auto p-3 [scrollbar-width:thin]">
-                      {Array.from({ length: TABLE_BG_COUNT + 1 }, (_, id) => id).map((id) => (
-                        <li key={id}>
-                          <button onClick={() => { setBgPick(id); setBgNote(null); }} aria-pressed={pick === id} aria-label={`${t("bottle.tablebg")} ${id}`} className={cn("flex w-full flex-col items-center gap-0.5 rounded-xl border-2 bg-white p-1 shadow-sm transition-transform hover:-translate-y-0.5", pick === id ? "border-[#8CC63F] bg-[#F4FBEA]" : "border-transparent")}>
-                            <WoodTable src={srcOf(id)} className="block aspect-[8/5] w-full overflow-hidden rounded-lg" />
-                            <span className="flex h-4 items-center gap-0.5 text-xs font-bold tabular-nums">
-                              {id === tableBg ? <Check size={14} strokeWidth={3} className="text-[#65A30D]" /> : owned(id) ? <span className="text-[10px] text-[#65A30D]">{t("bottle.frameOwned")}</span> : <><Heart size={12} fill="#E8352B" stroke="none" />{TABLE_BG_PRICE}</>}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
+                      {PLUS_BGS.map((bg) => {
+                        const locked = bg.level > myLv;
+                        return (
+                          <li key={bg.id}>
+                            <button onClick={() => choose(bg.id)} aria-pressed={pick === bg.id} aria-label={bg.name} className={cn("flex w-full flex-col items-center gap-0.5 rounded-xl border-2 bg-white p-1", pick === bg.id ? "border-[#F59E0B]" : "border-transparent")}>
+                              <span className="relative block aspect-[8/5] w-full overflow-hidden rounded-lg">
+                                <WoodTable src={srcOf(bg.id)} className="absolute inset-0" />
+                                {locked ? <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-[10px] font-bold leading-tight text-white">🔒<span>Səviyyə {bg.level}</span></span> : null}
+                              </span>
+                              <span className="flex h-4 items-center gap-0.5 truncate text-[11px] font-bold">{bg.id === plusBg ? <Check size={13} strokeWidth={3} className="shrink-0 text-[#65A30D]" /> : null}{bg.name}</span>
+                            </button>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 );
@@ -4815,6 +4830,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
 
       <div className={cn("relative flex min-h-0 min-w-0 flex-1 flex-col bg-[#F5F5F5]", wide ? "-ml-px" : "-mt-px")}>
         <LvStyle />
+        {plusStyle ? <PlusStyleCss /> : null}
         {arkanaShow ? <ArkanaOverlay key={arkanaShow.id} kind={arkanaShow.kind} from={lineWho(arkanaShow.from)?.name ?? "?"} to={lineWho(arkanaShow.to)?.name ?? "?"} amount={arkanaShow.amount} onClose={() => setArkanaShow(null)} /> : null}
         {video && wide && !musicMode ? (
           <div className={cn("relative w-full shrink-0 bg-black", picked !== null || dedicate ? "h-0 overflow-hidden" : "aspect-video max-h-[42%]")}>
