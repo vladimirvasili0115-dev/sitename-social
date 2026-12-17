@@ -1131,6 +1131,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [plusNum, setPlusNum] = useState("");
   const [plusPass, setPlusPass] = useState("");
   const [plusNote, setPlusNote] = useState<string | null>(null);
+  // "Masanı dəyiş": two tabs as in V1, ordinary tables and VIP+ tables (with the search by table number).
+  const [tableTab, setTableTab] = useState<"normal" | "plus">("normal");
+  const [plusFind, setPlusFind] = useState("");
+  const [plusFindNote, setPlusFindNote] = useState(false);
+  useEffect(() => { if (panel === "tables") { setTableTab("normal"); setPlusFind(""); setPlusFindNote(false); } }, [panel]);
   const [passAsk, setPassAsk] = useState<{ table: number; wrong: boolean } | null>(null);
   const [passTry, setPassTry] = useState("");
   const movePass = useRef<Record<number, string>>({});
@@ -4206,8 +4211,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                         </div>
                       </form>
                     ) : null}
+                    <div role="tablist" className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-[#F3F4F6] p-1">{(["normal", "plus"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={tableTab === tab} onClick={() => setTableTab(tab)} className={cn("h-9 rounded-lg text-[13px] font-extrabold", tableTab === tab ? cn("bg-white shadow", tab === "plus" ? "text-[#7C3AED]" : "text-[#EE8A2B]") : "text-[#6B7280]")}>{tab === "plus" ? "👑 VIP+ masalar" : t("bottle.roomList")}</button>)}</div>
+                    {tableTab === "normal" ? <>
                     <button onClick={randomTable} className="h-11 w-full rounded-xl bg-[#EE8A2B] bg-[url(/custom/ui/table-btn-bg.svg)] bg-cover bg-center text-sm font-bold text-white hover:brightness-110">{t("bottle.roomRandom")}</button>
-                    {net?.is_plus ? <button onClick={() => { setPlusNote(null); setPanel("plus"); }} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#7C3AED] bg-white text-sm font-bold text-[#7C3AED] hover:bg-[#F5F3FF]">👑 {net.plus?.owner === net.me ? t("bottle.plusManage") : t("bottle.plusNew")}</button> : null}
                     <p className="mb-1 mt-3 font-[Arial,Helvetica,sans-serif] text-xs font-normal text-[#A6A6A6]">{t("bottle.roomFriendsKnown")}</p>
                     {rooms && !shownFriends.length ? <p className="py-1 text-xs text-[#6B7280]">{t("bottle.roomNoFriends")}</p> : null}
                     <ul>
@@ -4217,10 +4223,17 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                         </button></li>
                       ))}
                     </ul>
-                    <p className="mb-1 mt-3 border-t border-[#E5E7EB] pt-2 font-[Arial,Helvetica,sans-serif] text-xs font-normal text-[#A6A6A6]">{t("bottle.roomList")}</p>
+                    </> : null}
+                    {tableTab === "plus" && net?.is_plus ? <button onClick={() => { setPlusNote(null); setPanel("plus"); }} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl border-2 border-[#7C3AED] bg-white text-sm font-bold text-[#7C3AED] hover:bg-[#F5F3FF]">👑 {net.plus?.owner === net.me ? t("bottle.plusManage") : t("bottle.plusNew")}</button> : null}
+                    {tableTab === "plus" ? <form onSubmit={(event) => { event.preventDefault(); const n = Number(plusFind.trim().replace(/^#/, "")); const room = Number.isInteger(n) && n > 0 ? list.find((item) => item.plus && shownTable(item.id) === n) : undefined; if (room) { setPlusFindNote(false); void moveTo(room.id); } else setPlusFindNote(true); }} className="mt-2 flex gap-2">
+                      <input type="text" inputMode="numeric" value={plusFind} onChange={(event) => { setPlusFind(event.target.value.replace(/[^0-9#]/g, "")); setPlusFindNote(false); }} maxLength={8} placeholder="Masa nömrəsi" aria-label="Masa nömrəsi" className="h-10 min-w-0 flex-1 rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm text-[#1F2937]" />
+                      <button type="submit" disabled={!plusFind.replace(/#/g, "")} className="h-10 rounded-lg bg-[#7C3AED] px-4 text-sm font-bold text-white hover:brightness-110 disabled:opacity-50">Get</button>
+                    </form> : null}
+                    {tableTab === "plus" && plusFindNote ? <p role="status" className="mt-1.5 rounded-lg bg-[#FEE2E2] p-2 text-center text-xs font-semibold text-[#991B1B]">Belə masa mövcud deyil</p> : null}
+                    <p className="mb-1 mt-3 border-t border-[#E5E7EB] pt-2 font-[Arial,Helvetica,sans-serif] text-xs font-normal text-[#A6A6A6]">{tableTab === "plus" ? "VIP+ masalar" : t("bottle.roomList")}</p>
                     {!rooms ? <p className="py-2 text-center text-xs text-[#6B7280]">{t("bottle.songLoading")}</p> : null}
                     <ul>
-                      {ordered.map((room) => (
+                      {ordered.filter((room) => (tableTab === "plus") === Boolean(room.plus) && (!room.plus || room.boys + room.girls > 0 || room.on !== false || room.mine || room.id === net?.table)).map((room) => (
                         <li key={room.id}><button onClick={() => void moveTo(room.id)} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-1 text-left text-sm hover:bg-black/5 disabled:opacity-50">
                           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-[#E9A957] bg-[url(/custom/ui/table-bottle-bg.svg)] bg-cover bg-center">{/* the bottle that is on that table (paket-JU); an old server without it shows the first one */}<span className="flex h-7 rotate-[28deg] items-center" style={{ filter: skinFilter((room.skin ?? 0) < SKIN_COUNT ? room.skin ?? 0 : 0) }}><SkinArt set={art} n={((room.skin ?? 0) < SKIN_COUNT ? room.skin ?? 0 : 0) + 1} className="h-7" /></span></span><span className={cn("min-w-0 flex-1 font-semibold tabular-nums", room.plus && room.color ? nameColorClass(room.color) : "")}>{room.plus ? <span className="mr-1 rounded bg-[#7C3AED] px-1 py-px align-[1px] text-[10px] font-extrabold text-white">VIP+</span> : null}<span className={room.plus && room.color ? undefined : "font-[Arial,Helvetica,sans-serif] font-normal text-black"}>#{tableLabel(room.id)}{room.lock ? " 🔒" : ""}{room.id === net?.table ? ` · ${t("bottle.roomHere")}` : room.boys + room.girls >= 12 ? ` · ${t("bottle.roomFullTag")}` : ""}</span>{room.ban && room.ban > 0 ? <span className="mt-0.5 block text-[11px] font-semibold text-[#DC2626]">{t("bottle.banLeft").replace("{n}", String(Math.ceil(room.ban / 60)))}</span> : null}</span>{counts(room.id)}
                         </button></li>

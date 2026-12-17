@@ -68,7 +68,7 @@ export const bottleSmiles = () => call<number>("bottle2_smiles");
 export const bottleBuySmiles = (pack: number) => call<{ hearts: number; smiles: number } | null>("bottle2_buy_smiles", { p_pack: pack });
 export const bottleWheel = () => call<{ sector: number; hearts: number; chances: number }>("bottle2_wheel_spin");
 export const bottleSong = (to: string, kind: "video" | "mp3") => call<number>("bottle2_song", { p_to: to, p_kind: kind });
-export type BottleTables = { tables: { id: number; boys: number; girls: number; ban?: number | null; plus?: boolean; color?: string | null; lock?: boolean; skin?: number | null }[]; friends: { id: string; name: string | null; avatar: string | null; table: number; friend?: boolean; mutual?: boolean }[] };
+export type BottleTables = { tables: { id: number; boys: number; girls: number; ban?: number | null; plus?: boolean; color?: string | null; lock?: boolean; skin?: number | null; on?: boolean; mine?: boolean }[]; friends: { id: string; name: string | null; avatar: string | null; table: number; friend?: boolean; mutual?: boolean }[] };
 export type BottleMove = { table?: number; full?: boolean; position?: number; gone?: boolean; banned?: boolean; password?: boolean; wait?: number }; // wait: seconds left before the next table change is allowed (paket-GN.sql)
 export const bottleTables = () => call<BottleTables>("bottle2_tables_list");
 export const bottleMove = (table: number | null, password?: string) => call<BottleMove>("bottle2_move", password ? { p_table: table, p_password: password } : { p_table: table });
