@@ -280,7 +280,7 @@ const raw: [string, number, string, number, string | null, string | null, string
   ["z:bra",3,"g_bra1",0,null,"tick","whistle","ava"], ["z:bugatti",3,"g_bugatti",0,null,"engine","snow","drink"],
   ["z:crown1",3,"g_p255_crown1",0,null,"tick","fanfare1","hat"], ["z:crown2",3,"g_p256_crown2",0,null,"tick","fanfare1","hat"],
   ["z:crown3",3,"g_p257_crown3",0,null,"tick","fanfare1","hat"], ["z:crown4",3,"g_p258_crown4",0,null,"tick","fanfare1","hat"],
-  ["z:dynamite",3,"g_dynamite1",0,"s_dynamite","boom1","snow","drink"], ["z:firehorse",3,"g_firehorse",0,"s_firehorse","horse","snow","drink"],
+  ["z:dynamite",50,"g_dynamite1",0,"s_dynamite","boom1","snow","drink"], ["z:firehorse",3,"g_firehorse",0,"s_firehorse","horse","snow","drink"],
   ["z:gascan",3,"g_gascan_1",0,"s_gascan_1","tick","snow","drink"], ["z:glassshoe",3,"g_glassshoe",0,"s_glassshoe","light_tap","snow","drink"],
   ["z:goldenapple",3,"g_goldenapple",0,"s_goldenapple","light_tap","snow","drink"], ["z:goldenmic",3,"g_goldenmic",0,null,"light_tap","goldenmic","drink"],
   ["z:gramophone",3,"g_gramophone",0,"s_gramophone","gramophone","snow","drink"], ["z:grandpiano",3,"g_grandpiano1",0,"s_grandpiano","grand_piano","snow","drink"],

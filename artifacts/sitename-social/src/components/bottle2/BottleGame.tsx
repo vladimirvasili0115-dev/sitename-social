@@ -634,7 +634,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         if (row) drawn.add(row.id);
         if (!row) return place === 7 && !net ? me : { id: `empty-${place}`, name: "", age: 0, female: false, avatar: "", empty: true };
         const female = row.gender === "female";
-        if (row.id === net?.me) return { ...me, name: me.name || gameName(row.name), age: details.hideAge ? 0 : row.age ?? me.age, female, zodiac: row.zodiac ?? me.zodiac };
+        if (row.id === net?.me) return { ...me, avatar: row.dyn ? NO_PHOTO : me.avatar, name: me.name || gameName(row.name), age: details.hideAge ? 0 : row.age ?? me.age, female, zodiac: row.zodiac ?? me.zodiac };
         return { id: row.id, name: gameName(row.name) || "?", age: hideAges[row.id] ? 0 : row.age ?? 0, female, avatar: row.avatar || NO_PHOTO, zodiac: row.zodiac };
       });
     }
@@ -2704,7 +2704,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Muted by the owner / a moderator (paket-KG): no chat on any table until the time is over.
   const staffBanLeft = online && net?.chat_ban ? Math.max(0, net.chat_ban - net.now) : 0;
   const staffBanText = staffBanLeft > 0 ? (() => { const mins = Math.ceil(staffBanLeft / 60000); const left = mins >= 60 ? `${Math.floor(mins / 60)} saat ${mins % 60} dəq` : `${mins} dəq`; return locale === "az" ? `Moderator tərəfindən susdurulmusan · ${left} qalıb` : `Muted by a moderator · ${left} left`; })() : "";
-  const iMuted = Boolean(online && (net?.muted || staffBanLeft > 0));
+  const dynOn = Boolean(online && net?.dynamite); // (paket-IC) susdurucu dinamit
+  const iMuted = Boolean(online && (net?.muted || staffBanLeft > 0 || dynOn));
   // Whose name was tapped to start the message (paket-LF): the line is sent "to" that player, so two players with the same name are not both called.
   const mentionRef = useRef<{ id: string; name: string } | null>(null);
   function handleChat(event: FormEvent<HTMLFormElement>) {
@@ -3464,6 +3465,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (need === -1 && !vip) { openLock("vip", 1, { gift }); return false; }
     if (need === -2) { openLock("plus", 1, { gift }); return false; }
     if (need && need > 0) { const rule = GIFT_RULES[gift] ?? ["kisses", lockedGifts.find(([id]) => id === gift)?.[2] ?? need]; openLock(rule[0], rule[1], { gift }); return false; }
+    if (gift === "z:dynamite" && players[index] && (players[index].me || isAdminPlayer(players[index]))) { setGiftNote("Dinamiti sahibə, moderatorlara və özünə atmaq olmaz"); return false; }
     setGiftNote(null);
     if (!sendGift(index, gift, price)) { setGiftNote(t("bottle.noHearts")); return false; }
     if (gift === "c:lovespark" && sparkRef.current !== null && sparkRef.current > 0) { sparkRef.current -= 1; setSparkLeft(sparkRef.current); }
@@ -4958,7 +4960,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 // Butulka v2: only the standard zip gifts (572) are in the catalog; everything else is empty for now.
                 const all: [string, number, number][] = ZIP_GIFTS.filter((gift) => !gift.premium).map((gift) => [gift.id, gift.price, 0] as [string, number, number]);
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
-                const rankOf = (id: string, index: number) => GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index);
+                const rankOf = (id: string, index: number) => id === "z:dynamite" ? -1e9 : GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index);
                 const byShop = (list: [string, number, number][]) => list.map((item, index) => ({ item, index })).sort((x, y) => rankOf(x.item[0], x.index) - rankOf(y.item[0], y.index)).map(({ item }) => item);
                 // The "+" at a table where I sit alone: only the two songs (there is nobody to give a gift to).
                 const alone = dedicate && online && seated.length === 1 && seated[0].me;
@@ -4978,6 +4980,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     <button key={`${gift}-${order}`} role="menuitem" aria-disabled={shut} onPointerDown={(event) => pressGift(giftTargets, gift, price, need, event.clientX, event.clientY)} onPointerMove={(event) => { const state = pressed.current; if (state && !state.started && Math.hypot(event.clientX - state.x, event.clientY - state.y) > 8) cancelPress(); }} onPointerUp={() => releaseGift(giftTargets, gift, price, need)} onPointerLeave={cancelPress} onPointerCancel={cancelPress} onContextMenu={(event) => event.preventDefault()} onKeyDown={(event) => { if (event.key === "Enter" && !event.repeat) giveMany(giftTargets, gift, price, need); }} aria-label={note ?? `${t("gifts.send")} ${price}`} title={note} className={cn("group flex [content-visibility:auto] [contain-intrinsic-size:auto_92px] touch-pan-y select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1]", wide ? "h-[95px]" : "h-[84px]")}>
                       <span className={cn("relative flex items-center", wide ? "h-[60px]" : "h-[52px]")}>
                         <Gift lazy id={gift} className={cn("transition-transform duration-150 group-hover:scale-110", wide ? "h-[60px] w-[60px]" : "h-[50px] w-[50px]", shut && "grayscale")} />
+                        {gift === "z:dynamite" ? <span aria-label="Susdurucu dinamit" title="Susdurucu dinamit" className="pointer-events-none absolute -left-1.5 -top-1 z-[1] text-[15px] leading-none [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.5))]">⭐</span> : null}
                         {/* lovespark: how many are left (999+ from 1000 up); no badge when there is no limit (owner / moderators) */}
                         {gift === "c:lovespark" && sparkLeft !== null && sparkLeft > 0 ? <span className="pointer-events-none absolute -right-2 -top-1 z-[1] rounded-full border-2 border-white bg-[#5CC93B] px-1 text-[10px] font-extrabold leading-[14px] tabular-nums text-white shadow-[0_1px_2px_rgba(0,0,0,0.3)]">{sparkLeft >= 1000 ? "999+" : sparkLeft}</span> : null}
                       </span>
@@ -5183,7 +5186,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         </div>
         <form onSubmit={handleChat} className={cn("relative flex h-[39px] shrink-0 items-center bg-white shadow-[0_0_4px_rgba(0,0,0,0.07)]", picked !== null && "hidden")}>
           {iMuted && !staffBanLeft && tableMuted ? <button type="button" onClick={payUnmute} disabled={muteLeft > 0} title={muteLeft > 0 ? "15 dəqiqə dolandan sonra 100 💎 ilə aça bilərsən" : "100 💎 ödə, səsini aç"} className="ml-2 h-[27px] shrink-0 rounded-full bg-[#7C3AED] px-3 text-[12px] font-bold tabular-nums text-white disabled:opacity-70">{muteLeft > 0 ? `🔇 ${Math.floor(muteLeft / 60)}:${String(muteLeft % 60).padStart(2, "0")}` : "100 💎 ilə səsi aç"}</button> : null}
-          <input ref={chatRef} data-hint="chat-input" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} aria-label={t("messages.placeholder")} placeholder={staffBanText || (iMuted ? t("bottle.plusMuted") : t("messages.placeholder"))} disabled={iMuted} autoComplete="off" className={cn(tour === 5 && "ring-4 ring-[#FFD84D]", "ml-[13px] h-full min-w-[100px] flex-1 border-0 bg-transparent text-[14px] text-black outline-none placeholder:text-[#CFCFCF]")} />
+          <input ref={chatRef} data-hint="chat-input" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} aria-label={t("messages.placeholder")} placeholder={dynOn ? "Susdurucu dinamit aktivdir" : staffBanText || (iMuted ? t("bottle.plusMuted") : t("messages.placeholder"))} disabled={iMuted} autoComplete="off" className={cn(tour === 5 && "ring-4 ring-[#FFD84D]", "ml-[13px] h-full min-w-[100px] flex-1 border-0 bg-transparent text-[14px] text-black outline-none placeholder:text-[#CFCFCF]")} />
           {online && net?.room ? <button type="button" onClick={() => { if (!voiceRoom || !voice.supported) { flashRefusal("Bu brauzerdə səsli danışıq işləmir. Chrome-u yeniləyin və ya saytı Chrome-da açın."); return; } void voice.toggle(); }} disabled={voiceMuted} aria-pressed={voice.micOn} aria-label="Mikrofon" title={voice.error === "mic" ? "Mikrofona icazə verilmədi" : voice.micOn ? "Mikrofon açıqdır (bağla)" : "Mikrofonu aç"} className={cn("ml-1 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40", voice.micOn && !voiceMuted ? "bg-[#22C55E] shadow-[0_0_0_3px_rgba(34,197,94,0.3)]" : voice.error === "mic" ? "bg-[#E5484D]" : "bg-[#9CA3AF]", voice.micOn && voice.speaking.includes(net?.me ?? "") && "animate-pulse")}>{voice.micOn && !voiceMuted ? <Mic size={15} strokeWidth={2.5} /> : <MicOff size={15} strokeWidth={2.5} />}</button> : null}
           <button type="button" onClick={() => setEmojiOpen((value) => !value)} aria-expanded={emojiOpen} aria-label={t("messages.placeholder")} title="😊" className="ml-1 mr-1.5 h-[26px] w-[26px] shrink-0 rounded-full bg-contain bg-center bg-no-repeat active:brightness-75" style={{ backgroundImage: "url(/custom/orig/chat_btn_emoji.svg)" }} />
           {emojiOpen ? (

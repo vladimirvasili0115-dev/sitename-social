@@ -3,7 +3,7 @@ import { rpcEnd, rpcStart } from "./rpcTiming";
 import { flashRefusal } from "./flash";
 
 // Live tables of the bottle game. The database owns the game: seats, turns, where the bottle stops, answers and kisses.
-export type BottleSeat = { lv?: number; seat: number; id: string; name: string | null; avatar: string | null; gender: string | null; kisses: number; total?: number; smiles?: number; songs?: number; zodiac?: number | null; age: number | null; status?: string | null; frame?: number; pass?: boolean; top?: boolean; vip_badge?: boolean; kicked?: { by: string; at: number }; muted?: boolean | null; admirer?: { id: string; name: string | null; avatar: string | null; amount: number } | null };
+export type BottleSeat = { lv?: number; dyn?: boolean; seat: number; id: string; name: string | null; avatar: string | null; gender: string | null; kisses: number; total?: number; smiles?: number; songs?: number; zodiac?: number | null; age: number | null; status?: string | null; frame?: number; pass?: boolean; top?: boolean; vip_badge?: boolean; kicked?: { by: string; at: number }; muted?: boolean | null; admirer?: { id: string; name: string | null; avatar: string | null; amount: number } | null };
 export type BottleChat = { id: number; from: string | null; to: string | null; kind: "text" | "kiss" | "wheel" | "song" | "gift" | "admire" | "admire_lost" | "kick" | "saved" | "kicked" | "compliment" | "bottle" | "gesture" | "booster" | "muted" | "unmuted" | "fresh" | "staff_bonus" | "staff_mute" | "arkana" | "kralaslan" | "kingaslan" | "surprizqutu" | "kicikdost" | "buludpisik" | "qarbebiri" | "arfaperisi" | "kosmikgul" | "goybalina" | "pegas" | "alovejdaha" | "melekdoyusu" | "kralayi" | "lvl_up" | "lvl_join" | "vip_join"; body: string | null; seed?: number | null; role?: "owner" | "mod" | null; fname?: string | null; favatar?: string | null; tname?: string | null };
 export type BottleState = {
   session?: string | null;
@@ -12,6 +12,7 @@ export type BottleState = {
   turn: string | null; target: string | null; spinner_answer: boolean | null; target_answer: boolean | null; round: number;
   seats: BottleSeat[]; chat: BottleChat[];
   chat_ban?: number | null; // (paket-KG) muted in the chat by the owner / a moderator until this time (ms)
+  dynamite?: boolean; // (paket-IC) a "susdurucu dinamit" is on me: no table chat, no private messages, my photo hidden
   hidden?: boolean; // (paket-KC) I sit at this table hidden (owner / moderator): no seat, nobody sees me
   wheel?: boolean; skin?: number; track?: BottleTrack | null; vip?: boolean; frames?: number[]; active?: { secs: number; claimed: number } | null; compliments?: number; room?: { name: string; capacity: number; owner: string; id?: number }; plus?: { owner: string; color: string | null; locked: boolean; bg?: number | null; style?: number | null; ncolor?: string | null } | null; is_plus?: boolean; muted?: boolean | null;
 };
