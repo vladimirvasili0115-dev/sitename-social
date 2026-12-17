@@ -157,8 +157,30 @@ export const formatActive = (secs: number, t: (key: TranslationKey) => string) =
 // The original bank (bottle-html5 BankDialog + bank CSS): a pink window with the heart pattern on top and
 // 90×146 white cards, each with a coloured stripe, a picture and a small button. Our own cards (active play,
 // season pass, channel, VIP, friends, compliments) are drawn the same way as the original's.
-export function ShopPanel({ onAnimations, crystalMode, onCrystalMarket, crystals, onCrystal, hearts, coins, activeSecs, payNote, onActive, onVip, onPlus, onInvite, onCompliments, onPack, onPass, packNote, promoPct }: {
-  onAnimations?: () => void; crystalMode?: boolean; onCrystalMarket?: () => void; crystals?: number | null; onCrystal?: (pack: { crystals: number; price: number }) => void; hearts: number; coins?: number | null; activeSecs: number; payNote: boolean; packNote?: ReactNode; onActive: () => void; onVip: () => void; onPlus: () => void; onInvite: () => void; onCompliments: () => void; onPack: (pack: { hearts: number; price: number }) => void; onPass: () => void; promoPct?: number | null;
+// "Masa fonu" card logo: three real table backgrounds fanned out like cards in gold frames, a bottle on the front one, twinkling sparks.
+function TableBgLogo() {
+  const tile = (id: number, rot: number, x: number, z: number, big = false) => (
+    <span className={cn("absolute top-1/2 block overflow-hidden rounded-[5px] bg-cover bg-center shadow-[0_2px_5px_rgba(0,0,0,0.35)] ring-[1.5px] ring-[#F5C542]", big ? "h-[38px] w-[32px]" : "h-[31px] w-[26px]")} style={{ backgroundImage: `url(/bottle2/bgl/l${id}.svg)`, left: `calc(50% + ${x}px)`, transform: `translate(-50%, -50%) rotate(${rot}deg)`, zIndex: z }} />
+  );
+  return (
+    <span aria-hidden="true" className="relative block h-[46px] w-[76px]">
+      {tile(4, -18, -17, 1)}
+      {tile(2, 18, 17, 1)}
+      {tile(1, 0, 0, 2, true)}
+      <svg viewBox="0 0 10 24" className="absolute left-1/2 top-1/2 z-[3] h-[22px] w-[10px] -translate-x-1/2 -translate-y-1/2 rotate-[35deg] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.5))]">
+        <path d="M3.6 0h2.8v5.5c0 1 2.6 2.4 2.6 5.2V22a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V10.7c0-2.8 2.6-4.2 2.6-5.2z" fill="#4ADE80" stroke="#fff" strokeWidth=".9" />
+        <path d="M2.4 11v10" stroke="#B7F5C0" strokeWidth="1.1" strokeLinecap="round" opacity=".8" />
+      </svg>
+      <span className="tbg-spark absolute left-[6px] top-[2px] z-[4] text-[10px] leading-none text-[#F5C542]">✦</span>
+      <span className="tbg-spark absolute right-[4px] top-[30px] z-[4] text-[8px] leading-none text-[#F5C542] [animation-delay:.7s]">✦</span>
+      <span className="tbg-spark absolute right-[10px] top-[-2px] z-[4] text-[7px] leading-none text-white [animation-delay:1.3s]">✦</span>
+      <style>{`@keyframes tbgSpark { 0%, 100% { opacity: .2; transform: scale(.6) } 50% { opacity: 1; transform: scale(1.15) } } .tbg-spark { animation: tbgSpark 1.8s ease-in-out infinite } @media (prefers-reduced-motion: reduce) { .tbg-spark { animation: none } }`}</style>
+    </span>
+  );
+}
+
+export function ShopPanel({ onTableBg, onAnimations, crystalMode, onCrystalMarket, crystals, onCrystal, hearts, coins, activeSecs, payNote, onActive, onVip, onPlus, onInvite, onCompliments, onPack, onPass, packNote, promoPct }: {
+  onTableBg?: () => void; onAnimations?: () => void; crystalMode?: boolean; onCrystalMarket?: () => void; crystals?: number | null; onCrystal?: (pack: { crystals: number; price: number }) => void; hearts: number; coins?: number | null; activeSecs: number; payNote: boolean; packNote?: ReactNode; onActive: () => void; onVip: () => void; onPlus: () => void; onInvite: () => void; onCompliments: () => void; onPack: (pack: { hearts: number; price: number }) => void; onPass: () => void; promoPct?: number | null;
 }) {
   const { t, locale } = useTranslation();
   const [saleOn, setSaleOn] = useState(() => Date.now() < SALE_END);
@@ -199,7 +221,7 @@ export function ShopPanel({ onAnimations, crystalMode, onCrystalMarket, crystals
         {onCrystalMarket ? card("crystalmarket", "bank_cyan_bg", <><span className="mt-auto flex translate-y-0.5 flex-col items-center leading-none"><span className="text-[17px] font-black text-[#6D28D9]">CRYSTAL</span><span className="mt-[2px] text-[11px] font-bold tracking-[0.2em] text-[#7C3AED]">MARKET</span></span></>, <span className="relative flex items-end"><SpinGem size={24} className="-mr-3" glow={false} /><SpinGem size={40} delay={0.4} className="relative z-[1] -translate-y-1" /><SpinGem size={24} delay={0.8} className="-ml-3" glow={false} /></span>, btn("rgb(37,99,235)", onCrystalMarket, "Bax"), <span className="absolute -left-1 -right-1 -top-1 z-[1] mx-auto flex h-[18px] w-fit items-center justify-center rounded-[3px] bg-[linear-gradient(90deg,#2563EB,#7C3AED)] px-1.5 text-[8.5px] font-bold text-white shadow"><span className="whitespace-nowrap">Yeni</span></span>) : null}
         {card("vip", "bank_gold_bg", <><span className="font-bold text-[rgb(255,144,0)]">VIP</span><span className="-mt-[3px] text-[11px] text-[rgb(255,144,0)]">{t("bottle.bankStatus")}</span></>, icon("bank_vip", 55, 37), btn(blue, onVip, t("bottle.details")))}
         </>}
-        {crystalMode ? <>{card("anim", "bank_violet_bg", <span className={cn(small, "font-bold")}>{locale === "az" ? "Animasiya marketi" : "Animation market"}</span>, <span aria-hidden="true" className="flex h-[40px] items-center gap-0.5 text-[24px] leading-none"><span className="[filter:drop-shadow(0_0_4px_#a855f7)]">🔮</span><span>🌼</span></span>, btn(blue, onAnimations ?? onInvite, t("bottle.details")))}{card("compliments", "bank_cyan_bg", <span className={small}>{withHeart(t("bottle.bankCompliment"), 10)}</span>, icon("bank_compliment", 70, 47), btn(blue, onCompliments, t("bottle.details")))}</> : null}
+        {crystalMode ? <>{card("anim", "bank_violet_bg", <span className={cn(small, "font-bold")}>{locale === "az" ? "Animasiya marketi" : "Animation market"}</span>, <span aria-hidden="true" className="flex h-[40px] items-center gap-0.5 text-[24px] leading-none"><span className="[filter:drop-shadow(0_0_4px_#a855f7)]">🔮</span><span>🌼</span></span>, btn(blue, onAnimations ?? onInvite, t("bottle.details")))}{card("tablebg", "bank_cyan_bg", <span className={cn(small, "font-bold")}>{locale === "az" ? "Masa fonu" : "Table background"}</span>, <TableBgLogo />, btn(blue, onTableBg ?? onCompliments, t("bottle.details")))}</> : null}
         {card("active", "bank_blue_bg", <span className={small}>{t("bottle.activeTitle")}<b className="mt-0.5 block text-[rgb(47,137,233)]">{formatActive(activeSecs, t)}</b></span>, <Pic e="⏰" className="h-10 w-10" />, btn(cyan, onActive, t("bottle.details")))}
         {crystalMode ? null : <>{card("friends", "bank_violet_bg", <span className={small}>{withHeart(t("bottle.bankInvite"), 3000)}</span>, icon("bank_friends", 68, 40), btn(blue, onInvite, t("bottle.details")))}{card("compliments", "bank_cyan_bg", <span className={small}>{withHeart(t("bottle.bankCompliment"), 10)}</span>, icon("bank_compliment", 70, 47), btn(blue, onCompliments, t("bottle.details")))}</>}
         {crystalMode ? <>

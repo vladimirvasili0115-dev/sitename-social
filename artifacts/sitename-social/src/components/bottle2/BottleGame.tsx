@@ -2739,7 +2739,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     { key: "league", label: t("bottle.league"), go: () => setPanel("league"), icon: <svg viewBox="0 0 24 24" className="h-6 w-6"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="#F2B705" stroke="#B7791F" strokeWidth="1.4" /><path d="m12 7 1.5 3.1 3.4.4-2.5 2.3.7 3.3L12 14.5 8.9 16.1l.7-3.3-2.5-2.3 3.4-.4L12 7Z" fill="#FFFFFF" /></svg> },
     { key: "bottles", label: t("bottle.menuBottles"), go: () => { setPayNote(false); setPanel("bottles"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_bottle.svg)", backgroundSize: "23px 23px" }} /> },
     { key: "frames", label: t("bottle.menuStyle"), go: () => { setFramePick(null); setFrameNote(null); setPanel("frames"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_decor.svg)", backgroundSize: "20px 20px" }} /> },
-    ...(plusMine ? [{ key: "tablebg", label: locale === "az" ? "Masa fonu" : "Table background", go: () => { setBgPick(null); setBgNote(null); setPanel("tablebg"); }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(135deg,#2FA35A,#2B3F8C_55%,#C8283E)]"><span className="h-3 w-4 rounded-[3px] border-2 border-white/90" /></span> }] : []),
+    // "Masa fonu" moved to the Crystal Market (its card opens the same window).
     { key: "boosters", label: t("bottle.boosters"), go: () => { setPayNote(false); setPanel("boosters"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_boosters.svg)", backgroundSize: "24px 24px" }} /> },
     { key: "rules", label: t("bottle.rules"), go: () => setPanel("rules"), icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#7CD35B,#3FA62B)]"><BookOpen size={15} className="text-white" strokeWidth={2.4} /></span> },
   ];
@@ -4407,7 +4407,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <button onClick={() => setPanel("wheel")} className="mt-2 w-full text-center text-xs font-bold text-white underline">{t("bottle.wheelBack")}</button>
                 </div>
               ) : panel === "shop" ? (
-                <ShopPanel onAnimations={() => setPanel("market")} crystalMode={shopCrystal} onCrystalMarket={() => setShopCrystal((value) => !value)} crystals={shopCrystals} onCrystal={(pack) => void buyCrystalPack(pack)} hearts={hearts} coins={coins} activeSecs={activeSecs} payNote={payNote} onActive={() => setPanel("active")} onVip={() => { setPayNote(false); setPanel("vip"); }} onPlus={() => { setPayNote(false); setPanel("plusbuy"); }} onInvite={openInvite} onCompliments={() => setPanel("compliments")} onPack={(pack) => void buyHeartPack(pack)} packNote={packNote && packNote.kind !== "ok" ? <PackNote note={packNote} locale={locale} /> : null} onPass={openPass} promoPct={promo && Date.now() < promo.end ? promo.pct : null} />
+                <ShopPanel onTableBg={() => { setBgPick(null); setBgNote(plusMine ? null : "Masa fonunu yalnız VIP+ masanın sahibi öz masasında dəyişə bilər"); setPanel("tablebg"); }} onAnimations={() => setPanel("market")} crystalMode={shopCrystal} onCrystalMarket={() => setShopCrystal((value) => !value)} crystals={shopCrystals} onCrystal={(pack) => void buyCrystalPack(pack)} hearts={hearts} coins={coins} activeSecs={activeSecs} payNote={payNote} onActive={() => setPanel("active")} onVip={() => { setPayNote(false); setPanel("vip"); }} onPlus={() => { setPayNote(false); setPanel("plusbuy"); }} onInvite={openInvite} onCompliments={() => setPanel("compliments")} onPack={(pack) => void buyHeartPack(pack)} packNote={packNote && packNote.kind !== "ok" ? <PackNote note={packNote} locale={locale} /> : null} onPass={openPass} promoPct={promo && Date.now() < promo.end ? promo.pct : null} />
               ) : panel === "pass" ? (
                 <>
                   <PassPanel data={online ? passData : null} hearts={hearts} now={net?.now ?? Date.now()} onBuy={() => void passAction("buy")} onClaim={(level, premium) => void passAction({ level, premium })} onChest={() => void passAction("chest")} />
@@ -4806,6 +4806,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const choose = (id: number) => {
                   const need = PLUS_BGS[id]?.level ?? 0;
                   setBgPick(id);
+                  if (!plusMine) return setBgNote("Masa fonunu yalnız VIP+ masanın sahibi öz masasında dəyişə bilər");
                   if (need > myLv) return setBgNote(`Bu fona çatmağınıza ${need - myLv} səviyyə qalıb`);
                   setBgNote(null);
                   if (id === plusBg) return;
