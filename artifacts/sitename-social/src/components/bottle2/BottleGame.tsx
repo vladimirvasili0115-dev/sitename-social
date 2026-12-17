@@ -19,6 +19,7 @@ import { HeartBurst } from "./PourTube";
 import { Fireworks, fireworksLevel } from "./Fireworks";
 import { GESTURES, GIFT_PRICES, GIFT_RULES, missing, type Progress, type RuleKind } from "./giftRules";
 import { OrigButton, OrigPopup } from "./OrigPopup";
+import { CHAIN_SECONDS, CHAIN_PRICE_HEARTS, ChainBurst, ChainModal, ChainOverlay, ChainSetIcon, ChainStyle, chainText, type ChainEvent, type ChainTarget } from "./ChainKit";
 import { siteMusic } from "@/components/music/siteMusic";
 import { customGiftNames, customPlace, customPrice, giftGroups, landedName, isDrink, colorSteps, nextColor, onPhoto } from "./customGifts";
 const landed = (gift: string, rand?: () => number) => (gift.startsWith("c:") ? `c:${landedName(gift.slice(2), rand)}` : gift);
@@ -70,7 +71,7 @@ type Phase = "waiting" | "spinning" | "choice" | "kissed" | "declined";
 type Track = { id: string; title: string; duration?: string };
 const stored = (key: string): Track[] => { try { return JSON.parse(window.localStorage.getItem(key) ?? "[]") as Track[]; } catch { return []; } };
 const keep = (key: string, list: Track[]) => { try { window.localStorage.setItem(key, JSON.stringify(list.slice(0, 40))); } catch { /* storage is full or blocked */ } };
-type Line = { id: number; from: string; mention?: string; smute?: { name: string; minutes: number }; role?: "owner" | "mod"; staff?: { role: "owner" | "mod"; to: string; amount: number }; to?: string; tos?: string[]; per?: Record<string, number>; gesture?: string; gestures?: string[]; count?: number; bottle?: { a: number; b: number }; text?: string; gift?: string; song?: string; admire?: { amount?: number; by?: string; avatar?: string; target?: string; old?: string | null; self?: boolean; lost?: boolean }; event?: { kind: "kick" | "saved" | "kicked" | "muted" | "unmuted" | "restored"; a: string; b: string }; boost?: { kind: "kiss_fire" | "refuse_slap"; a: string; b: string }; arkana?: { kind: VideoGiftKind; amount: number; auto: boolean }; lvl?: { lv: number; name: string; left: number; look: PremiumLook }; join?: { lv: number; name: string; look: PremiumLook } };
+type Line = { chain?: ChainEvent; id: number; from: string; mention?: string; smute?: { name: string; minutes: number }; role?: "owner" | "mod"; staff?: { role: "owner" | "mod"; to: string; amount: number }; to?: string; tos?: string[]; per?: Record<string, number>; gesture?: string; gestures?: string[]; count?: number; bottle?: { a: number; b: number }; text?: string; gift?: string; song?: string; admire?: { amount?: number; by?: string; avatar?: string; target?: string; old?: string | null; self?: boolean; lost?: boolean }; event?: { kind: "kick" | "saved" | "kicked" | "muted" | "unmuted" | "restored"; a: string; b: string }; boost?: { kind: "kiss_fire" | "refuse_slap"; a: string; b: string }; arkana?: { kind: VideoGiftKind; amount: number; auto: boolean }; lvl?: { lv: number; name: string; left: number; look: PremiumLook }; join?: { lv: number; name: string; look: PremiumLook } };
 // A gift tile stands for a whole family (e.g. the five kinds of kiss lips): in the chat they all count as the same gift.
 let familyOf: Map<string, string> | null = null;
 function giftFamily(gift: string) {
@@ -1068,6 +1069,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const closePanel = () => { if (closing) return; setClosing(true); window.setTimeout(() => { setPanel(null); setClosing(false); }, 260); };
   const [passData, setPassData] = useState<PassData | null>(null);
   const [passNote, setPassNote] = useState<string | null>(null);
+  const [chainFor, setChainFor] = useState<ChainTarget | null>(null); // paket-IF: the chain / cutter window
+  const [chainFx, setChainFx] = useState<{ key: number; to: string }[]>([]); // cutter bursts on photos
   const [kickFor, setKickFor] = useState<{ id: string; name: string; avatar: string } | null>(null);
   const [kickNote, setKickNote] = useState<string | null>(null);
   const [kickHelp, setKickHelp] = useState(false);
@@ -1599,15 +1602,17 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         // A new Arkana (paket-HO): its video covers the whole chat on every screen at the table, the sender's too.
         if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); }
         if (all.length) lastChat.current = all[all.length - 1].id;
+        // paket-IF: a cut chain bursts on that photo on every screen
+        if (!first && !entered) { const cuts = all.filter((item) => item.kind === "unchained" && item.to).map((item) => ({ key: item.id, to: item.to === data!.me ? "me" : item.to! })); if (cuts.length) { setChainFx((list) => [...list, ...cuts]); window.setTimeout(() => setChainFx((list) => list.filter((fx) => !cuts.some((cut) => cut.key === fx.key))), 1500); } }
         if (fresh.length) {
-          setLines((list) => mergeLines(list.slice(-CHAT_KEEP), fresh.map((item) => (item.kind === "lvl_up" ? { id: item.id, from: who(item.from), lvl: (() => { const [a, b] = (item.body ?? "").split(":"); const lv = Number(a) || 1; return { lv, name: nameOf(item.from), left: Number(b) || 0, look: lookFor(lv) }; })() } : item.kind === "lvl_join" || item.kind === "vip_join" ? { id: item.id, from: who(item.from), join: { lv: Number(item.body) || 10, name: item.fname || nameOf(item.from), look: lookFor(Number(item.body) || 10) } } : isVideoGift(item.kind) ? { id: item.id, from: who(item.from), to: who(item.to), arkana: { kind: item.kind, amount: Number(item.body) || VIDEO_GIFTS[item.kind].price, auto: !first } } : item.kind === "staff_mute" ? { id: item.id, from: who(item.from), smute: { name: item.tname || nameOf(item.to), minutes: Number(item.body) || 0 } } : item.kind === "staff_bonus" ? { id: item.id, from: who(item.from), staff: { role: item.role === "owner" ? "owner" as const : "mod" as const, to: item.tname || nameOf(item.to), amount: Number(item.body) || 1000 } } : item.kind === "kiss" ? { id: item.id, from: who(item.from), to: who(item.to) } : item.kind === "gift" ? { id: item.id, from: who(item.from), to: who(item.to), gift: item.body ?? "" } : item.kind === "admire" || item.kind === "admire_lost" ? { id: item.id, from: who(item.from), to: item.kind === "admire" ? who(item.to) : undefined, admire: { ...(() => { try { return JSON.parse(item.body ?? "{}") as AdmireNote; } catch { return {}; } })(), lost: item.kind === "admire_lost" } } : item.kind === "song" ? { id: item.id, from: who(item.from), to: item.to ? who(item.to) : undefined, song: item.body || "♪" } : item.kind === "kick" || item.kind === "saved" || item.kind === "kicked" ? { id: item.id, from: who(item.from), event: { kind: item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "muted" || item.kind === "unmuted" ? { id: item.id, from: who(item.from), event: { kind: item.kind === "unmuted" && item.body === "self" ? "restored" as const : item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "gesture" ? { id: item.id, from: who(item.from), gesture: item.body ?? "" } : item.kind === "booster" ? { id: item.id, from: who(item.from), boost: { kind: item.body === "refuse_slap" ? "refuse_slap" : "kiss_fire", a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "bottle" ? { id: item.id, from: who(item.from), bottle: { a: Number((item.body ?? "0:0").split(":")[0]) || 0, b: Number((item.body ?? "0:0").split(":")[1]) || 0 } } : { id: item.id, from: who(item.from), text: item.body ?? "", ...(item.to ? { mention: who(item.to) } : {}), ...(item.role ? { role: item.role } : {}) }))).slice(-80));
+          setLines((list) => mergeLines(list.slice(-CHAT_KEEP), fresh.map((item) => (item.kind === "lvl_up" ? { id: item.id, from: who(item.from), lvl: (() => { const [a, b] = (item.body ?? "").split(":"); const lv = Number(a) || 1; return { lv, name: nameOf(item.from), left: Number(b) || 0, look: lookFor(lv) }; })() } : item.kind === "lvl_join" || item.kind === "vip_join" ? { id: item.id, from: who(item.from), join: { lv: Number(item.body) || 10, name: item.fname || nameOf(item.from), look: lookFor(Number(item.body) || 10) } } : isVideoGift(item.kind) ? { id: item.id, from: who(item.from), to: who(item.to), arkana: { kind: item.kind, amount: Number(item.body) || VIDEO_GIFTS[item.kind].price, auto: !first } } : item.kind === "staff_mute" ? { id: item.id, from: who(item.from), smute: { name: item.tname || nameOf(item.to), minutes: Number(item.body) || 0 } } : item.kind === "staff_bonus" ? { id: item.id, from: who(item.from), staff: { role: item.role === "owner" ? "owner" as const : "mod" as const, to: item.tname || nameOf(item.to), amount: Number(item.body) || 1000 } } : item.kind === "kiss" ? { id: item.id, from: who(item.from), to: who(item.to) } : item.kind === "gift" ? { id: item.id, from: who(item.from), to: who(item.to), gift: item.body ?? "" } : item.kind === "admire" || item.kind === "admire_lost" ? { id: item.id, from: who(item.from), to: item.kind === "admire" ? who(item.to) : undefined, admire: { ...(() => { try { return JSON.parse(item.body ?? "{}") as AdmireNote; } catch { return {}; } })(), lost: item.kind === "admire_lost" } } : item.kind === "song" ? { id: item.id, from: who(item.from), to: item.to ? who(item.to) : undefined, song: item.body || "♪" } : item.kind === "chain" || item.kind === "unchained" || item.kind === "chained_out" ? { id: item.id, from: who(item.from), chain: { kind: item.kind, a: nameOf(item.from), b: nameOf(item.to), self: item.body === "self" } } : item.kind === "kick" || item.kind === "saved" || item.kind === "kicked" ? { id: item.id, from: who(item.from), event: { kind: item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "muted" || item.kind === "unmuted" ? { id: item.id, from: who(item.from), event: { kind: item.kind === "unmuted" && item.body === "self" ? "restored" as const : item.kind, a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "gesture" ? { id: item.id, from: who(item.from), gesture: item.body ?? "" } : item.kind === "booster" ? { id: item.id, from: who(item.from), boost: { kind: item.body === "refuse_slap" ? "refuse_slap" : "kiss_fire", a: nameOf(item.from), b: nameOf(item.to) } } : item.kind === "bottle" ? { id: item.id, from: who(item.from), bottle: { a: Number((item.body ?? "0:0").split(":")[0]) || 0, b: Number((item.body ?? "0:0").split(":")[1]) || 0 } } : { id: item.id, from: who(item.from), text: item.body ?? "", ...(item.to ? { mention: who(item.to) } : {}), ...(item.role ? { role: item.role } : {}) }))).slice(-80));
         }
         // Nothing changed and nothing counts down: skip the full re-render (the clock is refreshed at least every 4 seconds).
         const sig = JSON.stringify({ ...data, now: 0 });
         // A playing song alone is not "counting": its ring follows the song clock by itself (SongRing), so a table with music
         // but nothing else changing is no longer re-drawn every second.
         // The turn countdown ticks by itself too (<Countdown> with a deadline), so only a kick timer (drawn from net.now) still needs a fresh net every second.
-        const counting = data.seats.some((seat) => Boolean((seat as { kicked?: unknown }).kicked));
+        const counting = data.seats.some((seat) => Boolean((seat as { kicked?: unknown }).kicked) || Boolean(seat.chain));
         if (entered || counting || sig !== netSig.current.sig || Date.now() - netSig.current.at > 4000) { netSig.current = { sig, at: Date.now() }; setNet(data); }
         if (entered) {
           const tableAtEntry = data.table;
@@ -3944,6 +3949,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   </div>
                 );
               })()}
+              {(() => {
+                // paket-IF: the chain on this photo (45 s) and the cutter burst when it is cut
+                const pid = player.me ? net?.me : player.id;
+                const chain = online && net ? net.seats.find((seat) => seat.id === pid)?.chain : null;
+                const fx = chainFx.filter((item) => item.to === (player.me ? "me" : player.id));
+                if (!chain && !fx.length) return null;
+                const left = chain && net ? Math.max(0, Math.ceil(CHAIN_SECONDS - (net.now - chain.at) / 1000)) : 0;
+                return <>{chain && net ? <ChainOverlay left={left} self={Boolean(player.me)} canCut={chain.by !== net.me} onCut={() => setChainFor({ mode: "cut", id: pid, name: player.name, avatar: player.avatar, self: Boolean(player.me) })} /> : null}{fx.map((item) => <ChainBurst key={item.key} />)}</>;
+              })()}
               {/* Ad üst qatda ayrıca çəkilir (aşağıda), burada yalnız yer tutur */}
               <p aria-hidden="true" className="invisible mt-px truncate text-center text-[2.6cqmin] leading-tight">&nbsp;</p>
               {index === turn && !staged ? (() => {
@@ -5003,6 +5017,17 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     </button>
                   );
                 };
+                // paket-IF: "Zəncir + Kəlbətin" right after the dynamite
+                const chainTile = (
+                  <button key="chainset" type="button" role="menuitem" aria-label={`Zəncir + Kəlbətin ${CHAIN_PRICE_HEARTS}`} title="Zəncir + Kəlbətin" onClick={() => { const target = giftTargets.length === 1 ? players[giftTargets[0]] : undefined; setChainFor({ mode: "chain", id: target && !target.empty ? target.id : undefined, name: target?.name, avatar: target?.avatar, blocked: target?.me ? "Özünə zəncir vurmaq olmaz" : target && isAdminPlayer(target) ? "Sahibə və moderatorlara zəncir vurmaq olmaz" : undefined }); }}
+                    className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1]", wide ? "h-[95px]" : "h-[94px]")}>
+                    <span className={cn("relative flex items-center", wide ? "h-[60px]" : "h-[72px]")}>
+                      <ChainSetIcon className={cn("transition-transform duration-150 group-hover:scale-110", wide ? "h-[56px] w-[56px]" : "h-[64px] w-[64px]")} />
+                      <span className="pointer-events-none absolute -right-2 -top-1 z-[1] rounded-full border-2 border-white bg-[#2563EB] px-1 text-[10px] font-extrabold leading-[14px] tabular-nums text-white">💎500</span>
+                    </span>
+                    <span className="flex items-center"><span aria-hidden="true" className={cn("bg-contain bg-center bg-no-repeat", wide ? "h-[13px] w-[16px]" : "h-[19px] w-[23px]")} style={{ backgroundImage: "url(/custom/orig/bank_heart.svg)" }} /><b className={cn("ml-[3px] tabular-nums text-[#1F2937]", wide ? "text-[14px]" : "text-[20px] leading-none")}>{CHAIN_PRICE_HEARTS}</b></span>
+                  </button>
+                );
                 const grid = cn("grid content-start", wide ? "gap-x-1 grid-cols-[repeat(auto-fill,minmax(72px,1fr))]" : "grid-cols-5 gap-y-1"); // mobile sizes picked by the owner in the preview
                 const head = (text: string, count: number) => <p className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-1.5 py-1.5 text-[12px] font-bold uppercase tracking-wide text-[#6B7280] backdrop-blur-sm"><span>{text}</span><span className="rounded-full bg-[#F3F4F6] px-1.5 text-[11px] tabular-nums">{count}</span><span className="h-px flex-1 bg-[#EEEEEE]" /></p>;
                 const tabLabel = { standard: "Standart", premium: "Premium", new: locale === "az" ? "Yeni" : "New" } as const;
@@ -5026,7 +5051,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     </div>
                   ) : null}
                   {head(t("bottle.giftsOpen"), open.length)}
-                  <div className={grid}>{open.slice(0, giftLimit).map((item, index) => tile(item, index))}</div>
+                  <div className={grid}>{open.slice(0, giftLimit).flatMap((item, index) => item[0] === "z:dynamite" ? [tile(item, index), chainTile] : [tile(item, index)])}</div>
                   {locked.length && giftLimit > open.length ? <>{head(t("bottle.giftsLocked"), locked.length)}<div className={grid}>{locked.slice(0, giftLimit - open.length).map((item, index) => tile(item, 1000 + index))}</div></> : null}
                 </>;
               })()}
@@ -5103,6 +5128,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 </div>
               );
             }
+            if (line.chain) return (
+              <div key={line.id} className={info}>
+                <ChainSetIcon className="h-[22px] w-[22px] shrink-0" />
+                <span className="ml-2 min-w-0 leading-[15px] text-[#424242]">{chainText(line.chain)}</span>
+              </div>
+            );
             if (line.event) return (
               <div key={line.id} className={info} title={line.event.kind === "kicked" ? `${line.event.b} ${t("bottle.kickedLine")}` : `${line.event.a} ${t(line.event.kind === "kick" ? "bottle.kickLine" : "bottle.saveLine")} ${line.event.b}`}>
                 {photo(from)}
@@ -5372,6 +5403,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           <button onClick={() => setMentionToast(null)} aria-label={t("photos.close")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#6B7280]"><X size={16} /></button>
         </div>
       ) : null}
+      {chainFor ? <ChainModal target={chainFor} online={online} onClose={() => setChainFor(null)} onDone={() => pullRef.current()} /> : null}
+      <ChainStyle />
       {kickedToast ? (() => {
         const kick = online && net ? net.seats.find((seat) => seat.id === net.me)?.kicked : null;
         const left = kick && net ? Math.max(0, Math.ceil(KICK_SECONDS - (net.now + Math.max(0, Date.now() - netSig.current.at) - kick.at) / 1000)) : null;
