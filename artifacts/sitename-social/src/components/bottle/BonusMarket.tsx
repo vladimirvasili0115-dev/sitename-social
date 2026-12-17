@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { bottleBuyEffect, bottleEffectsInfo, bottleExchange, bottleSetEffect, type BottleFxInfo } from "@/lib/bottleSync";
 
 // Bonus market of the bottle game: hearts -> crystals, and the "Enigma" entrance effect (a week) for 1000 crystals.
@@ -29,10 +29,25 @@ export const arrivalLabel = (locale: string, name: string) => {
   return who || wordsFor(locale).label.split(" ")[0];
 };
 
-export function EnigmaEffect({ label }: { label: string }) {
-  // The effect lasts about 3.6 s; after 4 s it is taken away for good, so no dark layer can stay on a photo.
+export const ENIGMA_VIDEO = "/bottle2/video/enigma.mp4";
+// The name in the middle is replaced by the Enigma video (7.7 s, square, with sound): it covers the photo and plays once.
+// When the browser refuses sound without a tap it plays muted. It is taken away when the video ends (at the latest after 11 s).
+export function EnigmaEffect({ label: _label }: { label: string }) {
   const [over, setOver] = useState(false);
-  useEffect(() => { const timer = window.setTimeout(() => setOver(true), 4000); return () => window.clearTimeout(timer); }, []);
+  const [fade, setFade] = useState(false);
+  const ref = useRef<HTMLVideoElement>(null);
+  useEffect(() => {
+    const video = ref.current;
+    let gone = false;
+    const end = () => { if (gone) return; gone = true; setFade(true); window.setTimeout(() => setOver(true), 400); };
+    const guard = window.setTimeout(end, 11000);
+    if (video) {
+      video.muted = false;
+      video.play().catch(() => { video.muted = true; void video.play().catch(end); });
+      video.addEventListener("ended", end);
+    }
+    return () => { gone = true; window.clearTimeout(guard); video?.removeEventListener("ended", end); };
+  }, []);
   if (over) return null;
   const smoke = [
     { x: "-30%", y: "-26%", d: "0s", c: "rgba(76,29,149,0.9)" }, { x: "32%", y: "-22%", d: "0.15s", c: "rgba(15,5,30,0.95)" },
@@ -49,9 +64,9 @@ export function EnigmaEffect({ label }: { label: string }) {
         ))}
       </span>
       <span className="absolute inset-0 rounded-[14%] bg-[#e9d5ff] opacity-0 animate-[enigma-flash_3.6s_linear_forwards] motion-reduce:hidden" />
+      <video ref={ref} src={ENIGMA_VIDEO} playsInline preload="auto" className={`absolute inset-0 h-full w-full rounded-[14%] object-cover transition-opacity duration-300 ${fade ? "opacity-0" : "opacity-100"}`} />
       <span className="absolute inset-0 rounded-[14%] border-[0.5cqmin] border-[#c084fc] opacity-0 shadow-[0_0_2.4cqmin_#a855f7] animate-[enigma-ring_1.5s_ease-out_0.2s_forwards] motion-reduce:hidden" />
       <span className="absolute inset-0 rounded-[14%] border-[0.4cqmin] border-[#f0abfc] opacity-0 shadow-[0_0_2cqmin_#e879f9] animate-[enigma-ring_1.5s_ease-out_0.75s_forwards] motion-reduce:hidden" />
-      <span className="absolute inset-0 flex items-center justify-center"><span style={{ fontSize: `${Math.min(2.5, 30 / Math.max(label.length, 1))}cqmin` }} className="whitespace-nowrap font-black uppercase tracking-[0.18em] text-white opacity-0 [text-shadow:-0.28cqmin_0_#ff2bd6,0.28cqmin_0_#22d3ee,0_0_1.6cqmin_#a855f7] animate-[enigma-title_3.6s_ease-out_forwards] motion-reduce:opacity-100">{label}</span></span>
     </span>
   );
 }
