@@ -28,6 +28,12 @@ export function LvStyle() {
       @keyframes lvFlow { from { background-position: 0% 0 } to { background-position: 300% 0 } }
       @keyframes lvGlow { 0%, 100% { box-shadow: 0 0 0 1.5px #FDE68A, 0 0 5px 1px rgba(236,72,153,.6) } 50% { box-shadow: 0 0 0 1.5px #FDE68A, 0 0 11px 4px rgba(168,85,247,.9) } }
       .lv-vip { background: linear-gradient(90deg,#4C1D95,#9333EA,#DB2777,#F59E0B,#DB2777,#9333EA,#4C1D95); background-size: 300% 100%; color: #fff; animation: lvFlow 3s linear infinite, lvGlow 1.6s ease-in-out infinite; text-shadow: 0 1px 1px rgba(0,0,0,.5) }
+      .gift-neon-gold { background: linear-gradient(90deg,#FDE68A,#F59E0B,#FDE68A); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: giftNeonGold 2s linear infinite; }
+      @keyframes giftNeonGold { to { background-position: 200% 0; } }
+      .gift-neon-spark { position: absolute; width: 6px; height: 6px; background: #fff; clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%); animation: giftNeonSpark 1.6s ease-in-out infinite; pointer-events: none; }
+      .gift-neon-tiny { width: 3px; height: 3px; animation-duration: 2.2s; }
+      @keyframes giftNeonSpark { 0%,100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1.2); } }
+      @media (prefers-reduced-motion: reduce) { .gift-neon-gold, .gift-neon-spark { animation: none; } .gift-neon-spark { opacity: 0; } }
       .lv-vip-row { background: linear-gradient(90deg,#2E1065,#7E22CE,#BE185D,#B45309,#BE185D,#7E22CE,#2E1065); background-size: 300% 100%; animation: lvFlow 4s linear infinite, lvGlow 1.6s ease-in-out infinite }
       .lv-pop { animation: lvPop .5s ease-out }
       .lv-slide { animation: lvSlide .45s ease-out }

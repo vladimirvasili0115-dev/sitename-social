@@ -39,7 +39,7 @@ import { OnceImg } from "./OnceImg";
 import { PerfMeter } from "./PerfMeter";
 import { DeviceList } from "@/components/admin/DeviceList";
 import { PromoPopup } from "./PromoPopup";
-import { ActivePanel, ComplimentPill, ComplimentsPanel, InvitePanel, ShopPanel, emojiSrc } from "./ShopPanels";
+import { ActivePanel, ComplimentPill, ComplimentsPanel, InvitePanel, PremiumGem, ShopPanel, emojiSrc } from "./ShopPanels";
 import { bumpStat, markVisit, readStats, syncStats } from "./achievements";
 import { BottleSvg, WaterBottleSvg, WoodTable } from "./BottleArt";
 import { ScrambledPic } from "./scrambled";
@@ -5114,15 +5114,33 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 <span className="min-w-0 leading-[16px]"><LvBadge level={line.lvl.lv} className="mr-1 align-[1px]" /><b>{line.lvl.name}</b> {big ? "böyük səviyyəyə çatdı:" : "yeni səviyyəyə qalxdı:"} <b>{line.lvl.lv}</b><span className="block text-[11px] opacity-80">{line.lvl.left > 0 ? `növbəti səviyyəyə ${line.lvl.left} xal qaldı` : "ən yüksək səviyyə"}</span></span>
               </div>
             ); }
-            if (line.arkana) return (
-              <div key={line.id} className={cn(info, "flex-col items-start py-1")}>
-                <span className="flex items-center gap-2">
-                  {photo(from)}
-                  <span className="min-w-0 leading-[15px] text-[#424242]">{locale === "az" ? <><b>{from?.name ?? "?"}</b> → <b>{to?.name ?? "?"}</b> adlı oyunçuya {line.arkana.amount} Kristal dəyərində <b style={{ color: VIDEO_GIFTS[line.arkana.kind].color }}>{VIDEO_GIFTS[line.arkana.kind].name}</b> hədiyyə göndərildi</> : <><b>{from?.name ?? "?"}</b> → <b>{to?.name ?? "?"}</b> was sent a <b style={{ color: VIDEO_GIFTS[line.arkana.kind].color }}>{VIDEO_GIFTS[line.arkana.kind].name}</b> gift worth {line.arkana.amount} crystals</>}</span>
+            if (line.arkana) {
+              // Crystal (video) gift in the chat: the "Gecə neonu" row — sender and receiver photos with names, the gift (tap to play) and the crystal amount in flowing gold.
+              const gift = VIDEO_GIFTS[line.arkana.kind];
+              const amount = line.arkana.amount;
+              const play = () => setArkanaShow({ id: line.id, kind: line.arkana!.kind, from: line.from, to: line.to ?? "", amount });
+              const face = (player: Player | null | undefined, ring: boolean) => (
+                <span className="flex w-[54px] shrink-0 flex-col items-center">
+                  <button type="button" title={player?.name} onClick={() => { if (!player) return; const index = players.findIndex((item) => item.id === player.id); if (index >= 0) { setPicked(index); setCard(true); } else showUserCard({ id: player.id, name: player.name, avatar: player.avatar }); }} className={cn("h-[38px] w-[38px] rounded-lg bg-cover bg-top", ring && "ring-2 ring-[#F5C542]")} style={{ backgroundImage: `url(${player?.avatar || NO_PHOTO})` }} />
+                  <span className="mt-0.5 max-w-full truncate text-[10px] leading-[12px] text-[#C4B5FD]">{player?.name ?? "?"}</span>
                 </span>
-                <button type="button" aria-label={VIDEO_GIFTS[line.arkana.kind].name} onClick={() => setArkanaShow({ id: line.id, kind: line.arkana!.kind, from: line.from, to: line.to ?? "", amount: line.arkana!.amount })} className="relative mt-1 block h-[64px] w-[36px] shrink-0 overflow-hidden rounded-md bg-black shadow-[0_1px_4px_rgba(0,0,0,0.35)]"><img src={VIDEO_GIFTS[line.arkana.kind].thumb} alt="" className="h-full w-full object-cover" /><span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-[14px] text-white">▶</span></button>
-              </div>
-            );
+              );
+              return (
+                <div key={line.id} className="gift-neon relative mx-[7px] flex shrink-0 items-center gap-1.5 overflow-hidden rounded-[14px] border border-[#6D28D9] bg-[#0F0A1E] px-2 py-1.5 text-white shadow-[inset_0_0_18px_rgba(168,85,247,0.35)]">
+                  <span className="sr-only">{locale === "az" ? `${from?.name ?? "?"} → ${to?.name ?? "?"} adlı oyunçuya ${amount} Kristal dəyərində ${gift.name} hədiyyə göndərildi` : `${from?.name ?? "?"} → ${to?.name ?? "?"} was sent a ${gift.name} gift worth ${amount} crystals`}</span>
+                  <span aria-hidden="true" className="gift-neon-spark left-[30%] top-[16%]" /><span aria-hidden="true" className="gift-neon-spark left-[64%] top-[72%] [animation-delay:0.5s]" /><span aria-hidden="true" className="gift-neon-spark left-[78%] top-[18%] [animation-delay:1s]" /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "8%", top: "30%", animationDelay: "0.2s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "18%", top: "78%", animationDelay: "1.3s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "24%", top: "12%", animationDelay: "0.8s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "40%", top: "60%", animationDelay: "0.1s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "47%", top: "15%", animationDelay: "1.5s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "55%", top: "85%", animationDelay: "0.6s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "70%", top: "45%", animationDelay: "1.1s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "86%", top: "80%", animationDelay: "0.3s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "92%", top: "35%", animationDelay: "0.9s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "12%", top: "55%", animationDelay: "1.7s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "60%", top: "25%", animationDelay: "0.4s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "35%", top: "88%", animationDelay: "1.2s" }} />
+                  {face(from, false)}
+                  <span className="flex min-w-0 flex-1 items-center justify-center gap-2">
+                    <button type="button" aria-label={gift.name} onClick={play} className="relative h-[46px] w-[32px] shrink-0 overflow-hidden rounded-md bg-black ring-2 ring-[#F5C542]/70"><img src={gift.thumb} alt="" className="h-full w-full object-cover" /><span aria-hidden="true" className="absolute inset-0 flex items-center justify-center text-[11px] text-white/90">▶</span></button>
+                    <span aria-hidden="true" className="min-w-0">
+                      <span className="block truncate text-[11px] font-bold leading-[13px]" style={{ color: gift.light }}>{gift.name}</span>
+                      <span className="flex items-center gap-1"><PremiumGem size={19} glow={false} /><span className="gift-neon-gold text-[19px] font-black tabular-nums leading-[22px]">{amount.toLocaleString("ru-RU")}</span></span>
+                    </span>
+                  </span>
+                  {face(to, true)}
+                </div>
+              );
+            }
             if (line.staff) return (
               <div key={line.id} className={cn(info, "gap-2")}>
                 <span className={cn("shrink-0 rounded px-1.5 py-px text-[10px] font-bold text-white", line.staff.role === "owner" ? "bg-[#B8860B]" : "bg-[#111827]")}>{line.staff.role === "owner" ? "♛ Admin" : "Moderator"}</span>
