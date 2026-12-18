@@ -2333,16 +2333,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Test (owner and moderators): names as in our own earlier look (white, normal weight 400, 2.1 cqmin, soft shadow) and
   // no thick white ring on the player whose turn it is. The photos keep their size (17.5 / 18.5 cqmin). Everybody else keeps the current look.
   const oldLook = true; // the tested look (plain names, no white ring, no arrival effects, no slide) is now for everybody
-  // Owner only (and the local dev server): try another table height and photo size on THIS screen only. Kept in this browser
-  // (localStorage); nobody else sees the sliders or the change. Table height = height as % of the width (for everybody now 116, like butulka.com; was 111.1 = 9:10).
-  const tunerOn = ownerTest || process.env.NODE_ENV === "development";
-  const [tunerOpen, setTunerOpen] = useState(false);
-  const [seatTune, setSeatTune] = useState<number | null>(() => { try { const v = Number(window.localStorage.getItem("bottle2-seat-size")); return v >= 10 && v <= 24 ? v : null; } catch { return null; } });
-  const [tableTune, setTableTune] = useState<number | null>(() => { try { const v = Number(window.localStorage.getItem("bottle2-table-h")); return v >= 95 && v <= 135 ? v : null; } catch { return null; } });
-  const saveTune = (key: string, v: number | null) => { try { if (v === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, String(v)); } catch { /* private mode */ } };
-  const seatTuned = tunerOn && seatTune !== null;
-  const tableTuned = tunerOn && tableTune !== null && !wide;
-  const seatSize = seatTuned ? seatTune : wide ? 16 : 17; // phone 17 (was 15.5), like butulka.com
+  const seatSize = wide ? 16 : 17; // phone 17 (was 15.5), like butulka.com; table 116 (was 9:10)
   // Test (owner, moderators): a player who changes seat jumps to the new place (no 1.1 s slide across the table).
   // The slide to the middle for the kiss and back stays. lastSeat holds each player's seat number as last drawn.
   const lastSeat = useRef<Record<string, number>>({});
@@ -2356,8 +2347,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (lastSeat.current[id] !== undefined && lastSeat.current[id] !== index) jumpUntil.current[id] = now + 400;
     return (jumpUntil.current[id] ?? 0) > now;
   };
-  const seatW = seatTuned ? "" : wide ? "w-[16cqmin]" : "w-[17cqmin]";
-  const seatWStyle = seatTuned ? { width: `${seatSize}cqmin` } : {};
+  const seatW = wide ? "w-[16cqmin]" : "w-[17cqmin]";
   const canvasSeats = pixiOn;
   // Test switch: open the game as /bottle/?nochat=1 to run it without the chat list (to see how much the chat costs).
   const [noChat, setNoChat] = useState(false);
@@ -3882,7 +3872,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       <div className={cn("relative shrink-0", wide ? "h-full w-[54%]" : "mx-auto w-full max-w-[64dvh]")}>
       {wide ? null : <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" />}
       {wide ? null : header}
-      <div ref={boardRef} className={cn("relative shrink-0 overflow-hidden [container-type:size]", wide ? "h-full w-full bg-[#E0A04E]" : tableTuned ? "w-full" : "aspect-[100/116] w-full")} style={tableTuned ? { aspectRatio: `100 / ${tableTune}` } : undefined} onClick={() => { setPicked(null); if (dedicate) chooseMode(false); }}>
+      <div ref={boardRef} className={cn("relative shrink-0 overflow-hidden [container-type:size]", wide ? "h-full w-full bg-[#E0A04E]" : "aspect-[100/116] w-full")} onClick={() => { setPicked(null); if (dedicate) chooseMode(false); }}>
         {wide && !pixiOn ? <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
         {pixiOn ? <PixiTable wood={wide ? tableSrc : null} onFail={pixiFail} /> : null}
@@ -3949,31 +3939,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             </div>
           </div>
         ) : null}
-        {tunerOn ? (
-          <div className="absolute bottom-[1cqmin] left-[1cqmin] z-[55] flex items-end gap-[1cqmin]" onClick={(event) => event.stopPropagation()}>
-            <button type="button" onClick={() => setTunerOpen((value) => !value)} aria-label="Ölçü ayarları (yalnız sahib)" title="Ölçü ayarları (yalnız sahib)" className="flex h-[7cqmin] w-[7cqmin] items-center justify-center rounded-full bg-black/60 text-[3.6cqmin] text-white shadow-lg">📏</button>
-            {tunerOpen ? (
-              <div className="flex flex-col gap-[0.8cqmin] rounded-[2cqmin] bg-black/75 px-[2.4cqmin] py-[1.4cqmin] text-[2.4cqmin] font-bold text-white shadow-lg">
-                {!wide ? (
-                  <label className="flex items-center gap-[1.4cqmin] whitespace-nowrap">
-                    <span className="w-[17cqmin]">Masa hündürlüyü</span>
-                    <input type="range" min={95} max={135} step={0.5} value={tableTune ?? 116} onChange={(event) => { const v = Number(event.target.value); setTableTune(v); saveTune("bottle2-table-h", v); }} className="w-[24cqmin] accent-[#F59E0B]" />
-                    <b className="w-[7cqmin] tabular-nums">{tableTune ?? 116}</b>
-                  </label>
-                ) : null}
-                <label className="flex items-center gap-[1.4cqmin] whitespace-nowrap">
-                  <span className="w-[17cqmin]">Profil ölçüsü</span>
-                  <input type="range" min={10} max={24} step={0.5} value={seatSize} onChange={(event) => { const v = Number(event.target.value); setSeatTune(v); saveTune("bottle2-seat-size", v); }} className="w-[24cqmin] accent-[#F59E0B]" />
-                  <b className="w-[7cqmin] tabular-nums">{seatSize}</b>
-                </label>
-                <div className="flex gap-[1.2cqmin]">
-                  {!wide ? <button type="button" onClick={() => { setTableTune(116.3); saveTune("bottle2-table-h", 116.3); setSeatTune(17); saveTune("bottle2-seat-size", 17); }} className="rounded-full bg-white/20 px-[1.6cqmin] py-[0.3cqmin] hover:bg-white/30">butulka.com (116.3 / 17)</button> : null}
-                  <button type="button" onClick={() => { setTableTune(null); saveTune("bottle2-table-h", null); setSeatTune(null); saveTune("bottle2-seat-size", null); }} className="rounded-full bg-white/20 px-[1.6cqmin] py-[0.3cqmin] hover:bg-white/30">İndiki (sıfırla)</button>
-                </div>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
         {online && net?.hidden ? <div className="pointer-events-none absolute z-20 flex -translate-x-1/2 flex-col items-center gap-[0.4cqmin]" style={{ left: `${CENTER_X}%`, top: `calc(${STAGE_Y}% + 11cqmin)` }}><img src={user?.avatar || NO_PHOTO} alt="" className="h-[7cqmin] w-[7cqmin] rounded-full border-2 border-dashed border-white object-cover opacity-85" /><span className="whitespace-nowrap rounded-full bg-black/45 px-[1.2cqmin] text-[2cqmin] text-white">{locale === "az" ? "Sən (görünməz)" : "You (hidden)"}</span></div> : null}
         {waitNote && !myTurn && !staged ? <p role="status" className="pointer-events-none absolute z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/75 px-[2.4cqmin] py-[0.8cqmin] text-[2.6cqmin] font-bold text-white" style={{ left: `${CENTER_X}%`, top: `calc(${STAGE_Y}% + 17cqmin)` }}>{t("bottle.waitTurn")}</p> : null}
         {phase === "waiting" && !myTurn ? <p className="pointer-events-none absolute w-[40cqmin] -translate-x-1/2 -translate-y-1/2 text-center text-[3.4cqmin] font-bold leading-tight text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.85)]" style={{ left: `${CENTER_X}%`, top: `${STAGE_Y}%` }}>{t(enoughGirls ? "bottle.waitingSpin" : net?.room ? "bottle.needPair" : "bottle.waitingSpin") /* "2 girls needed" is not shown any more (the rule itself stays) */}</p> : null}
@@ -3987,7 +3952,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const fxAt = seatFx[player.id]?.at ?? 0;
           const fxKind = seatFx[player.id]?.fx;
           return (
-            <div key={player.id} className={cn("absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatW, seatJumped(player.id, index) ? "duration-0" : " duration-[1100ms] ease-in-out motion-reduce:duration-0", staged && active ? "z-30" : index === turn && "z-10", fxAt > 0 && Date.now() - fxAt < (seatFx[player.id]?.fx === "enigma" ? 8400 : 4200) && "z-40")} style={{ ...seatWStyle, ...(staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` }) }}>
+            <div key={player.id} className={cn("absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatW, seatJumped(player.id, index) ? "duration-0" : " duration-[1100ms] ease-in-out motion-reduce:duration-0", staged && active ? "z-30" : index === turn && "z-10", fxAt > 0 && Date.now() - fxAt < (seatFx[player.id]?.fx === "enigma" ? 8400 : 4200) && "z-40")} style={(staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` })}>
               <button type="button" onClick={(event) => { event.stopPropagation(); if (dedicate) { if (!player.me) setChosen((list) => (list.includes(player.id) ? list.filter((id) => id !== player.id) : [...list, player.id])); return; } setGiftNote(null); setCardNote(null); setFlagMenu(false); setSignOpen(false); if (player.me) { if (Date.now() - meTap.current > 15000 || picked !== index) { meTap.current = Date.now(); setFrameNote(null); pullProgress.current(); setCard(false); setPicked(index); return; } meTap.current = 0; setCard(true); setPicked(index); return; } setCard(picked === index); setPicked(index); }} aria-label={`${player.name}, ${player.age}`} data-seat={player.id} style={seatScaleOf(player) < 1 ? { scale: seatScaleOf(player) } : undefined} className={cn("group relative isolate block aspect-square w-full rounded-[14%] bg-surface-2 shadow-[0_4px_10px_rgba(0,0,0,0.4)]", phase === "spinning" && index === turn && "motion-safe:animate-[seat-wobble_0.4s_ease-out]", tour === 3 && !player.me && !player.empty && "ring-4 ring-[#FFD84D] motion-safe:animate-pulse", !player.empty && isAdminPlayer(player) && "shadow-[0_0_0_0.6cqmin_#F5B400,0_0_14px_4px_rgba(245,180,0,0.65)]", active && !oldLook ? "ring-4 ring-white" : picked === index ? "ring-4 ring-[#8CC63F]" : "")}>
                 {/* own photo: the same white outline on a dark veil as the gift on the others (no 😊 bubble any more).
                     When a frame is on, the photo shrinks so the frame border has room around it. */}
@@ -4072,7 +4037,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const active = index === turn || index === target;
           const framed = Boolean(frameOf(player));
           return (
-            <div key={`name-${player.id}`} aria-hidden="true" className={cn("pointer-events-none absolute z-[31] -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatJumped(player.id, index) ? "duration-0" : "duration-[1100ms] ease-in-out motion-reduce:duration-0", seatW)} style={{ ...seatWStyle, ...(staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` }) }}>
+            <div key={`name-${player.id}`} aria-hidden="true" className={cn("pointer-events-none absolute z-[31] -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatJumped(player.id, index) ? "duration-0" : "duration-[1100ms] ease-in-out motion-reduce:duration-0", seatW)} style={(staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` })}>
               <div className="aspect-square w-full" />
               <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: player.name }, setDraft((value) => (value.startsWith(`${player.name}, `) ? value : `${player.name}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", plusTable ? "text-[2.1cqmin] font-normal leading-snug [text-shadow:none] [filter:drop-shadow(1px_0_0_#24082C)_drop-shadow(-1px_0_0_#24082C)_drop-shadow(0_1px_0_#24082C)_drop-shadow(0_-1px_0_#24082C)_drop-shadow(0_1px_2px_rgba(0,0,0,0.5))]" : oldLook
                 // the butulka name look, for everybody (Arial 8 on a 64 photo = 2.1cqmin, thin 25% dark outline 1.25 = 0.33cqmin,

@@ -927,16 +927,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const woodSrc = "/bottle/table8s.jpg";
   // Test (owner only): the names under the photos in Arial, to compare.
   const [ownerTest, setOwnerTest] = useState(false);
-  // Owner-only: a slider under the opened player card sets its size (phone: the width, computer: the height; the photo follows),
-  // only on the owner's screen, kept in localStorage. Once the owner picks the exact size it is written in for everybody.
-  const cardTuneOn = ownerTest || process.env.NODE_ENV === "development";
-  const [cardTune, setCardTune] = useState<number | null>(() => { try { const v = Number(window.localStorage.getItem("bottle-card-size")); return v >= 240 && v <= 600 ? v : null; } catch { return null; } });
-  const saveCardTune = (v: number | null) => { setCardTune(v); try { if (v === null) window.localStorage.removeItem("bottle-card-size"); else window.localStorage.setItem("bottle-card-size", String(v)); } catch { /* private mode */ } };
-  const cardSized = cardTuneOn && cardTune !== null;
-  // Owner-only too: the photo's height as % of its width (100 = square as now; 133 = 3:4), so a full-length photo is cut less.
-  const [photoTune, setPhotoTune] = useState<number | null>(() => { try { const v = Number(window.localStorage.getItem("bottle-card-photo")); return v >= 100 && v <= 170 ? v : null; } catch { return null; } });
-  const savePhotoTune = (v: number | null) => { setPhotoTune(v); try { if (v === null) window.localStorage.removeItem("bottle-card-photo"); else window.localStorage.setItem("bottle-card-photo", String(v)); } catch { /* private mode */ } };
-  const photoTuned = cardTuneOn && photoTune !== null;
   useEffect(() => { if (iAmAdmin) void fetchIsOwner().then(setOwnerTest); }, [iAmAdmin]);
   // The cherry cocktail is hidden for accounts the admin did not allow (the server refuses it too).
   const [giftAllow, setGiftAllow] = useState<string[]>([]);
@@ -3544,28 +3534,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const labels = [showTop ? "label_top_gold.svg" : null, staffLabel ?? (!showTop && ((online ? seat?.vip_badge : player.me && vip) || outVip) ? "label_vip.svg" : null)].filter((item): item is string => Boolean(item));
           return (
             <div className={cn("inset-0 flex items-center justify-center p-3", wide ? cn("absolute bg-black/10", panel ? "z-[60]" : "z-[45]") : panel ? "fixed z-[100] bg-black/50" : "fixed z-[90] bg-black/50")} onClick={(event) => { event.stopPropagation(); setCard(false); }}>
-              <div role="dialog" aria-modal="true" aria-label={`${player.name}, ${player.age}`} onClick={(event) => event.stopPropagation()} className={cn("relative shadow-[0_18px_50px_rgba(0,0,0,0.45)]", land ? (cardSized ? "max-h-[90vh] max-w-[96%]" : "h-[400px] max-h-[80vh] max-w-[91%]") : cardSized ? "max-w-[96vw]" : "w-[400px] max-w-[80vw]")} style={{ borderRadius: 17, maxHeight: land ? undefined : "calc(94% - env(safe-area-inset-top))", ...(cardSized ? (land ? { height: cardTune } : { width: cardTune }) : {}) }}>
-                {cardTuneOn ? (
-                  <div className="absolute left-1/2 top-9 z-30 flex w-max max-w-[94vw] -translate-x-1/2 flex-col gap-1.5 rounded-2xl bg-black/75 px-2.5 py-1.5 text-[11px] font-semibold text-white">{/* inside the card, over the photo: below the card it fell off a phone screen */}
-                  <div className="flex items-center gap-2">
-                    <span className="w-[88px]">Şəkil hündürlüyü</span>
-                    <input type="range" min={100} max={170} step={1} value={photoTune ?? 100} aria-label="Şəkil hündürlüyü" onChange={(event) => savePhotoTune(Number(event.target.value))} className="w-[84px] accent-[#F59E0B]" />
-                    <b className="w-[44px] tabular-nums">{photoTune ?? 100}%</b>
-                    <button type="button" onClick={() => savePhotoTune(null)} className="rounded-full bg-white/20 px-2 py-0.5 hover:bg-white/30">Sıfırla</button>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <span className="w-[88px]">Kart ölçüsü</span>
-                    <input type="range" min={240} max={600} step={5} value={cardTune ?? (land ? 400 : Math.min(400, Math.round(window.innerWidth * 0.8)))} aria-label="Kart ölçüsü" onChange={(event) => saveCardTune(Number(event.target.value))} className="w-[84px] accent-[#F59E0B]" />
-                    <b className="w-[44px] tabular-nums">{cardTune ?? (land ? 400 : Math.min(400, Math.round(window.innerWidth * 0.8)))}px</b>
-                    <button type="button" onClick={() => saveCardTune(null)} className="rounded-full bg-white/20 px-2 py-0.5 hover:bg-white/30">Sıfırla</button>
-                  </div>
-                  </div>
-                ) : null}
+              <div role="dialog" aria-modal="true" aria-label={`${player.name}, ${player.age}`} onClick={(event) => event.stopPropagation()} className={cn("relative shadow-[0_18px_50px_rgba(0,0,0,0.45)]", land ? "h-[400px] max-h-[80vh] max-w-[91%]" : "w-[400px] max-w-[80vw]")} style={{ borderRadius: 17, maxHeight: land ? undefined : "calc(94% - env(safe-area-inset-top))" }}>
                 <button onClick={() => setCard(false)} aria-label={t("photos.close")} title={t("photos.close")} className="absolute -right-3 -top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8DC63F] bg-white text-[#8DC63F] shadow hover:bg-[#F0FBEA]"><X size={19} strokeWidth={3} /></button>
                 {cardBack.length ? <button onClick={cardGoBack} aria-label={t("bottle.back")} title={t("bottle.back")} className="absolute -left-3 -top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8DC63F] bg-white text-[#8DC63F] shadow hover:bg-[#F0FBEA]"><ChevronLeft size={22} strokeWidth={3} /></button> : null}
                 {labels.map((label, n) => { return <span key={label} aria-hidden="true" className={cn("absolute z-10 bg-contain bg-no-repeat", "-left-[21px] h-[48px] w-[72px]")} style={{ top: 15 + labels.slice(0, n).reduce((sum, item) => sum + 50, 0), backgroundImage: `url(${P}${label})` }} />; })}
                 <div className={cn("isolate flex h-full overflow-hidden rounded-[17px] bg-white", land ? "flex-row" : "max-h-[inherit] flex-col")}>
-                <div className={cn("relative shrink-0 overflow-hidden bg-[#F7F5F6]", photoTuned ? (land ? "h-full" : "w-full") : land ? "aspect-square h-full" : "aspect-square max-h-[38dvh] w-full")} style={photoTuned ? { aspectRatio: `100 / ${photoTune}` } : undefined}>
+                <div className={cn("relative shrink-0 overflow-hidden bg-[#F7F5F6]", land ? "aspect-square h-full" : ownerTest || process.env.NODE_ENV === "development" ? "aspect-[3/4] w-full" : "aspect-square max-h-[38dvh] w-full")}>{/* phone, owner only (test): a 3:4 photo (300x399), so more of a full-length photo shows; everybody else keeps the square */}
                   <img src={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} alt="" className="h-full w-full object-cover object-top" />
                   <div aria-hidden="true" className="pointer-events-none absolute bottom-0 h-[30%] w-full bg-[linear-gradient(transparent,rgba(0,0,0,0.7))]" />
                   <div className="absolute bottom-1 left-1/2 flex w-[70%] -translate-x-1/2 flex-col items-center text-center text-[14px] text-white">
