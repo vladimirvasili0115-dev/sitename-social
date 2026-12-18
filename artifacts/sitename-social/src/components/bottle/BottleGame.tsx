@@ -53,6 +53,7 @@ import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
 import { BonusMarket, EnigmaEffect, DaisyEffect, arrivalLabel, marketLabel } from "./BonusMarket";
+import { SkullLabel, SKULL_LABEL_ID } from "../bottle2/SkullLabel";
 // V1: the Bonus market is gone from the menus and nobody's arrival animation plays (owner, 18.12.2026). V2 is untouched.
 const BONUS_MARKET_OFF = true;
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
@@ -3537,13 +3538,16 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const showTop = topIds.has(player.id) || outTop;
           // The owner and the moderators wear their own ribbon instead of VIP (ADMIN for the owner, MOD for a moderator), also under TOP.
           const staffLabel = (player.me ? net?.me : player.id) === GE_MOD_USER ? "label_mod_ge.svg" : online && isAdminPlayer(player) ? (ownerIds.includes(player.me ? net?.me ?? "" : player.id) ? "label_admin_purple.svg" : "label_mod_purple.svg") : null;
-          const labels = [showTop ? "label_top_gold.svg" : null, staffLabel ?? (!showTop && ((online ? seat?.vip_badge : player.me && vip) || outVip) ? "label_vip.svg" : null)].filter((item): item is string => Boolean(item));
+          // The flaming skull label belongs to ONE account (@robot2_d68b, owner 18.12.2026), as in V2: on that player's card only
+          // the skull, never TOP, MOD / ADMIN or VIP. The local demo shows it on every card.
+          const skullCard = online ? (player.me ? net?.me ?? "" : player.id) === SKULL_LABEL_ID : process.env.NODE_ENV === "development";
+          const labels = skullCard ? ["skull"] : [showTop ? "label_top_gold.svg" : null, staffLabel ?? (!showTop && ((online ? seat?.vip_badge : player.me && vip) || outVip) ? "label_vip.svg" : null)].filter((item): item is string => Boolean(item));
           return (
             <div className={cn("inset-0 flex items-center justify-center p-3", wide ? cn("absolute bg-black/10", panel ? "z-[60]" : "z-[45]") : panel ? "fixed z-[100] bg-black/50" : "fixed z-[90] bg-black/50")} onClick={(event) => { event.stopPropagation(); setCard(false); }}>
               <div role="dialog" aria-modal="true" aria-label={`${player.name}, ${player.age}`} onClick={(event) => event.stopPropagation()} className={cn("relative shadow-[0_18px_50px_rgba(0,0,0,0.45)]", land ? "h-[400px] max-h-[80vh] max-w-[91%]" : "w-[400px] max-w-[80vw]")} style={{ borderRadius: 17, maxHeight: land ? undefined : "calc(94% - env(safe-area-inset-top))" }}>
                 <button onClick={() => setCard(false)} aria-label={t("photos.close")} title={t("photos.close")} className="absolute -right-3 -top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8DC63F] bg-white text-[#8DC63F] shadow hover:bg-[#F0FBEA]"><X size={19} strokeWidth={3} /></button>
                 {cardBack.length ? <button onClick={cardGoBack} aria-label={t("bottle.back")} title={t("bottle.back")} className="absolute -left-3 -top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8DC63F] bg-white text-[#8DC63F] shadow hover:bg-[#F0FBEA]"><ChevronLeft size={22} strokeWidth={3} /></button> : null}
-                {labels.map((label, n) => { return <span key={label} aria-hidden="true" className={cn("absolute z-10 bg-contain bg-no-repeat", "-left-[21px] h-[48px] w-[72px]")} style={{ top: 15 + labels.slice(0, n).reduce((sum, item) => sum + 50, 0), backgroundImage: `url(${P}${label})` }} />; })}
+                {labels.map((label, n) => { if (label === "skull") return <SkullLabel key={label} className={cn("absolute z-10 block", "-left-[21px] h-[48px] w-[72px]")} style={{ top: 15 + labels.slice(0, n).reduce((sum) => sum + 50, 0) }} />; return <span key={label} aria-hidden="true" className={cn("absolute z-10 bg-contain bg-no-repeat", "-left-[21px] h-[48px] w-[72px]")} style={{ top: 15 + labels.slice(0, n).reduce((sum, item) => sum + 50, 0), backgroundImage: `url(${P}${label})` }} />; })}
                 <div className={cn("isolate flex h-full overflow-hidden rounded-[17px] bg-white", land ? "flex-row" : "max-h-[inherit] flex-col")}>
                 <div className={cn("relative shrink-0 overflow-hidden bg-[#F7F5F6]", land ? "aspect-square h-full" : "aspect-[100/112] max-h-[45dvh] w-full")}>{/* phone, everybody: the photo 112% as tall as wide (300x336, was square), cut from the top; on a short screen at most 45% of its height */}
                   <img src={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} alt="" className="h-full w-full object-cover object-top" />
