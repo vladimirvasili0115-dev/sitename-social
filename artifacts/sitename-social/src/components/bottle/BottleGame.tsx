@@ -2212,9 +2212,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const pixiOn = !pixiFailed;
   const pixiFail = useCallback(() => setPixiFailed(true), []);
   // Test (owner and moderators): names as in our own earlier look (white, normal weight 400, 2.1 cqmin, soft shadow) and
-  // no thick white ring on the player whose turn it is. The photos keep their size (17.5 / 18.5 cqmin). Everybody else keeps the current look.
+  // no thick white ring on the player whose turn it is. Photo size like V2: 17 on the phone, 16 on the computer (was 17.5 / 18.5). Everybody else keeps the current look.
   const oldLook = true; // the tested look (plain names, no white ring, no arrival effects, no slide) is now for everybody
-  const seatSize = wide ? 18.5 : 17.5;
+  const seatSize = wide ? 16 : 17;
   // Test (owner, moderators): a player who changes seat jumps to the new place (no 1.1 s slide across the table).
   // The slide to the middle for the kiss and back stays. lastSeat holds each player's seat number as last drawn.
   const lastSeat = useRef<Record<string, number>>({});
@@ -2228,7 +2228,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (lastSeat.current[id] !== undefined && lastSeat.current[id] !== index) jumpUntil.current[id] = now + 400;
     return (jumpUntil.current[id] ?? 0) > now;
   };
-  const seatW = wide ? "w-[18.5cqmin]" : "w-[17.5cqmin]";
+  const seatW = wide ? "w-[16cqmin]" : "w-[17cqmin]";
   const canvasSeats = pixiOn;
   // Test switch: open the game as /bottle/?nochat=1 to run it without the chat list (to see how much the chat costs).
   const [noChat, setNoChat] = useState(false);
@@ -3515,7 +3515,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const harem = online ? info?.harem ?? 0 : Object.entries(suitors).filter(([target, item]) => item.by === (player.me ? "me" : player.id) && target !== player.id).reduce((sum, [, item]) => sum + item.amount, 0);
           const cup = online ? info?.league ?? null : player.me && (kisses.me ?? 0) >= 100 ? 0 : null;
           const zodiacIcon = player.zodiac !== null && player.zodiac !== undefined ? (player.zodiac + 9) % 12 : null;
-          const big = stats[0].value > 0 && stats[1].value > 0 && stats[2].value > 0;
+          // Always the roomy rows (10 px apart, 20 px above the admirer), like V2: before, a card with any 0 among
+          // kisses / songs / smiles (often my own) got tight rows and almost no gap above the admirer.
+          const big = true;
           const statRow = (key: string, icon: string, color: string, value: number, rank: number | null | undefined) => (
             <div key={key} className={cn("flex h-[17px] items-center", big ? "mb-[10px] first:mt-[10px]" : "mb-1 last:mb-0")} title={t(`bottle.${key}` as "bottle.price")}>
               <span aria-hidden="true" className="mr-[7px] h-[17px] w-[23px] shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${P}${icon})` }} />
@@ -3886,7 +3888,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           return (
             <div key={`name-${player.id}`} aria-hidden="true" className={cn("pointer-events-none absolute z-[31] -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatJumped(player.id, index) ? "duration-0" : "duration-[1100ms] ease-in-out motion-reduce:duration-0", seatW)} style={staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` }}>
               <div className="aspect-square w-full" />
-              <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: player.name }, setDraft((value) => (value.startsWith(`${player.name}, `) ? value : `${player.name}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", oldLook ? cn("text-[2.1cqmin] font-normal leading-snug [text-shadow:0_1px_1px_rgba(0,0,0,0.5)]", ownerTest && "[font-family:Arial,Helvetica,sans-serif]") : "text-[2.4cqmin] font-semibold leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]", !player.me && "pointer-events-auto cursor-pointer hover:underline", !framed ? "mt-0" : frameOf(player) >= FIRST_ORIGINAL ? "mt-[1.2cqmin]" : "mt-[0.9cqmin]", !oldLook && isAdminPlayer(player) ? "text-[#FFD54A]" : "text-white")}><span className={oldLook ? undefined : vipName(player)}>{/* test (owner, moderators): every name on the table plain white and thin; colours only in the chat */}{framed ? <FrameMark id={frameOf(player)} className="mr-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}{isAdminPlayer(player) ? "👑 " : ""}{player.name}{!player.me && nameSuffix(player) ? ` [${nameSuffix(player)}]` : ""}{player.age ? `, ${player.age}` : ""}{(player.me ? net?.me : player.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-[0.7cqmin] inline h-[2.8cqmin] w-auto align-[-0.5cqmin] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))]" /> : null}{framed ? <FrameMark id={frameOf(player)} className="ml-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}</span></p>
+              <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: player.name }, setDraft((value) => (value.startsWith(`${player.name}, `) ? value : `${player.name}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", oldLook
+                // the butulka name look, like V2 (Arial, 2.1cqmin, thin 25% dark outline 0.33cqmin, never wider than the photo: 16cqmin);
+                // in V1 the age stays, so a name that does not fit ends with "…" and a long name shows its first word
+                ? "max-w-[16cqmin] text-[2.1cqmin] font-normal leading-snug [font-family:Arial,Helvetica,sans-serif] [text-shadow:none] [-webkit-text-stroke:0.33cqmin_rgba(0,0,0,0.25)] [paint-order:stroke_fill]" : "text-[2.4cqmin] font-semibold leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]", !player.me && "pointer-events-auto cursor-pointer hover:underline", !framed ? "mt-0" : frameOf(player) >= FIRST_ORIGINAL ? "mt-[1.2cqmin]" : "mt-[0.9cqmin]", !oldLook && isAdminPlayer(player) ? "text-[#FFD54A]" : "text-white")}><span className={oldLook ? undefined : vipName(player)}>{/* test (owner, moderators): every name on the table plain white and thin; colours only in the chat */}{framed ? <FrameMark id={frameOf(player)} className="mr-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}{isAdminPlayer(player) ? "👑 " : ""}{oldLook && player.name.length > 10 && player.name.includes(" ") ? player.name.split(" ")[0] : player.name}{!player.me && nameSuffix(player) ? ` [${nameSuffix(player)}]` : ""}{player.age ? `, ${player.age}` : ""}{(player.me ? net?.me : player.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-[0.7cqmin] inline h-[2.8cqmin] w-auto align-[-0.5cqmin] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))]" /> : null}{framed ? <FrameMark id={frameOf(player)} className="ml-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}</span></p>
             </div>
           );
         })}
