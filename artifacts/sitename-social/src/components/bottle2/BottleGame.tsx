@@ -3661,7 +3661,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const harem = online ? info?.harem ?? 0 : Object.entries(suitors).filter(([target, item]) => item.by === (player.me ? "me" : player.id) && target !== player.id).reduce((sum, [, item]) => sum + item.amount, 0);
           const cup = online ? info?.league ?? null : player.me && (kisses.me ?? 0) >= 100 ? 0 : null;
           const zodiacIcon = player.zodiac !== null && player.zodiac !== undefined ? (player.zodiac + 9) % 12 : null;
-          const big = stats[0].value > 0 && stats[1].value > 0 && stats[2].value > 0;
+          // Always the roomy rows (10 px apart, 20 px above the admirer): before, a card with any 0 among kisses / songs / smiles
+          // (often my own) got tight rows and almost no gap above the admirer. The owner wants every card spaced the same.
+          const big = true;
           const statRow = (key: string, icon: string, color: string, value: number, rank: number | null | undefined) => (
             <div key={key} className={cn("flex h-[17px] items-center", big ? "mb-[10px] first:mt-[10px]" : "mb-1 last:mb-0")} title={t(`bottle.${key}` as "bottle.price")}>
               <span aria-hidden="true" className="mr-[7px] h-[17px] w-[23px] shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${P}${icon})` }} />
