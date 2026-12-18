@@ -17,13 +17,13 @@ export const PLUS_BGS: { id: number; name: string; level: number }[] = [
 ];
 export const plusBgSrc = (id: number) => `/bottle2/bgl/l${id}.svg`;
 
-export const PLUS_STYLES: { id: number; name: string; level: number }[] = [
-  { id: 0, name: "Stil yoxdur", level: 0 },
-  { id: 1, name: "Zümrüd axını", level: 10 },
-  { id: 2, name: "Glitch", level: 20 },
-  { id: 3, name: "Qızıl axın", level: 30 },
-  { id: 4, name: "Qızılı parıltı", level: 40 },
-  { id: 5, name: "Əl yazısı qızılı", level: 50 },
+export const PLUS_STYLES: { id: number; name: string; ka: string; level: number }[] = [
+  { id: 0, name: "Stil yoxdur", ka: "სტილის გარეშე", level: 0 },
+  { id: 1, name: "Zümrüd axını", ka: "ზურმუხტის ნაკადი", level: 10 },
+  { id: 2, name: "Glitch", ka: "Glitch", level: 20 },
+  { id: 3, name: "Qızıl axın", ka: "ოქროს ნაკადი", level: 30 },
+  { id: 4, name: "Qızılı parıltı", ka: "ოქროს ბზინვარება", level: 40 },
+  { id: 5, name: "Əl yazısı qızılı", ka: "ოქროს ხელნაწერი", level: 50 },
 ];
 
 const FONTS = "https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Orbitron:wght@700&family=Great+Vibes&family=Kaushan+Script&display=swap";

@@ -4358,22 +4358,22 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                       <>
                         <p className="mt-4 text-xs font-bold text-[#6B7280]">{t("bottle.plusNumColor")} #{tableLabel(net?.table)}</p>
                         {swatches((id) => void bottlePlusNumColor(id).then((ok) => { if (ok) { setPlusNote(t("bottle.plusSaved")); void bottleTables().then(setRooms); } }))}
-                        <p className="mt-4 text-xs font-bold text-[#6B7280]">Hamı üçün ad stili <span className="font-normal">(səviyyən: {myLv})</span></p>
+                        <p className="mt-4 text-xs font-bold text-[#6B7280]">{locale === "ka" ? "სახელის სტილი ყველასთვის" : "Hamı üçün ad stili"} <span className="font-normal">({locale === "ka" ? "შენი დონე" : "səviyyən"}: {myLv})</span></p>
                         <PlusStyleCss />
                         <div className="mt-1.5 grid gap-1.5">
                           {PLUS_STYLES.map((item) => {
                             const locked = item.level > myLv;
                             return (
-                              <button key={item.id} type="button" onClick={() => { if (locked) return setPlusNote(`Bu stilə çatmağınıza ${item.level - myLv} səviyyə qalıb`); void bottlePlusLook("style", String(item.id)).then((result) => { if (result?.ok) { setPlusNote(t("bottle.plusSaved")); pullRef.current(); } else setPlusNote(result?.error === "level" ? `Bu stilə çatmağınıza ${result.left ?? item.level - myLv} səviyyə qalıb` : t("bottle.kickFail")); }); }} aria-pressed={plusStyle === item.id} className={cn("flex h-10 items-center gap-2 rounded-lg border-2 px-2 text-left", plusStyle === item.id ? "border-[#F59E0B] bg-[#FFFBEB]" : "border-[#E5E7EB] bg-white", locked && "opacity-60")}>
+                              <button key={item.id} type="button" onClick={() => { if (locked) return setPlusNote((locale === "ka" ? `ამ სტილამდე დაგრჩა ${item.level - myLv} დონე` : `Bu stilə çatmağınıza ${item.level - myLv} səviyyə qalıb`)); void bottlePlusLook("style", String(item.id)).then((result) => { if (result?.ok) { setPlusNote(t("bottle.plusSaved")); pullRef.current(); } else setPlusNote(result?.error === "level" ? (locale === "ka" ? `ამ სტილამდე დაგრჩა ${result.left ?? item.level - myLv} დონე` : `Bu stilə çatmağınıza ${result.left ?? item.level - myLv} səviyyə qalıb`) : t("bottle.kickFail")); }); }} aria-pressed={plusStyle === item.id} className={cn("flex h-10 items-center gap-2 rounded-lg border-2 px-2 text-left", plusStyle === item.id ? "border-[#F59E0B] bg-[#FFFBEB]" : "border-[#E5E7EB] bg-white", locked && "opacity-60")}>
                                 <span className="flex h-7 w-28 shrink-0 items-center justify-center overflow-hidden rounded-md bg-[#B9773F] text-[13px] font-semibold text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]"><span data-pstyle={item.id || undefined} style={item.id ? plusStyleVars(plusNColor) : undefined} className="whitespace-nowrap">Nurlan, 26</span></span>
-                                <span className="min-w-0 flex-1 truncate text-xs font-bold">{locked ? "🔒 " : ""}{item.name}<span className="block text-[10px] font-normal text-[#6B7280]">{item.level ? `Səviyyə ${item.level}` : "Adi ad"}</span></span>
+                                <span className="min-w-0 flex-1 truncate text-xs font-bold">{locked ? "🔒 " : ""}{locale === "ka" ? item.ka : item.name}<span className="block text-[10px] font-normal text-[#6B7280]">{item.level ? (locale === "ka" ? `დონე ${item.level}` : `Səviyyə ${item.level}`) : locale === "ka" ? "ჩვეულებრივი სახელი" : "Adi ad"}</span></span>
                               </button>
                             );
                           })}
                         </div>
-                        <p className="mt-4 text-xs font-bold text-[#6B7280]">Hamı üçün ad rəngi</p>
+                        <p className="mt-4 text-xs font-bold text-[#6B7280]">{locale === "ka" ? "სახელის ფერი ყველასთვის" : "Hamı üçün ad rəngi"}</p>
                         {swatches((id) => void bottlePlusLook("ncolor", id).then((result) => { if (result?.ok) { setPlusNote(t("bottle.plusSaved")); pullRef.current(); } else setPlusNote(t("bottle.kickFail")); }))}
-                        <p className="mt-1 text-[11px] leading-4 text-[#6B7280]">Ad stili seçilibsə, stil seçdiyin rəngdə görünür.</p>
+                        <p className="mt-1 text-[11px] leading-4 text-[#6B7280]">{locale === "ka" ? "თუ სახელის სტილი არჩეულია, ის არჩეული ფერით გამოჩნდება." : "Ad stili seçilibsə, stil seçdiyin rəngdə görünür."}</p>
                         {/* VIP+ tables have no password any more (paket-JE): the password field is gone. */}
                         <p className="mt-3 text-[11px] leading-4 text-[#6B7280]">{t("bottle.plusMuteHint")}</p>
                       </>
