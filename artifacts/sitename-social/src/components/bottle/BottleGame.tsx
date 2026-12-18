@@ -927,6 +927,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const woodSrc = "/bottle/table8s.jpg";
   // Test (owner only): the names under the photos in Arial, to compare.
   const [ownerTest, setOwnerTest] = useState(false);
+  // Owner-only: a slider under the opened player card sets its size (phone: the width, computer: the height; the photo follows),
+  // only on the owner's screen, kept in localStorage. Once the owner picks the exact size it is written in for everybody.
+  const cardTuneOn = ownerTest || process.env.NODE_ENV === "development";
+  const [cardTune, setCardTune] = useState<number | null>(() => { try { const v = Number(window.localStorage.getItem("bottle-card-size")); return v >= 240 && v <= 600 ? v : null; } catch { return null; } });
+  const saveCardTune = (v: number | null) => { setCardTune(v); try { if (v === null) window.localStorage.removeItem("bottle-card-size"); else window.localStorage.setItem("bottle-card-size", String(v)); } catch { /* private mode */ } };
+  const cardSized = cardTuneOn && cardTune !== null;
   useEffect(() => { if (iAmAdmin) void fetchIsOwner().then(setOwnerTest); }, [iAmAdmin]);
   // The cherry cocktail is hidden for accounts the admin did not allow (the server refuses it too).
   const [giftAllow, setGiftAllow] = useState<string[]>([]);
@@ -3534,7 +3540,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const labels = [showTop ? "label_top_gold.svg" : null, staffLabel ?? (!showTop && ((online ? seat?.vip_badge : player.me && vip) || outVip) ? "label_vip.svg" : null)].filter((item): item is string => Boolean(item));
           return (
             <div className={cn("inset-0 flex items-center justify-center p-3", wide ? cn("absolute bg-black/10", panel ? "z-[60]" : "z-[45]") : panel ? "fixed z-[100] bg-black/50" : "fixed z-[90] bg-black/50")} onClick={(event) => { event.stopPropagation(); setCard(false); }}>
-              <div role="dialog" aria-modal="true" aria-label={`${player.name}, ${player.age}`} onClick={(event) => event.stopPropagation()} className={cn("relative shadow-[0_18px_50px_rgba(0,0,0,0.45)]", land ? "h-[400px] max-h-[80vh] max-w-[91%]" : "w-[400px] max-w-[80vw]")} style={{ borderRadius: 17, maxHeight: land ? undefined : "calc(94% - env(safe-area-inset-top))" }}>
+              <div role="dialog" aria-modal="true" aria-label={`${player.name}, ${player.age}`} onClick={(event) => event.stopPropagation()} className={cn("relative shadow-[0_18px_50px_rgba(0,0,0,0.45)]", land ? (cardSized ? "max-h-[90vh] max-w-[96%]" : "h-[400px] max-h-[80vh] max-w-[91%]") : cardSized ? "max-w-[96vw]" : "w-[400px] max-w-[80vw]")} style={{ borderRadius: 17, maxHeight: land ? undefined : "calc(94% - env(safe-area-inset-top))", ...(cardSized ? (land ? { height: cardTune } : { width: cardTune }) : {}) }}>
+                {cardTuneOn ? (
+                  <div className="absolute left-1/2 top-full z-20 mt-2 flex w-max -translate-x-1/2 items-center gap-2 rounded-full bg-black/75 px-3 py-1.5 text-[12px] font-semibold text-white">
+                    <span>Kart ölçüsü</span>
+                    <input type="range" min={240} max={600} step={5} value={cardTune ?? (land ? 400 : Math.min(400, Math.round(window.innerWidth * 0.8)))} aria-label="Kart ölçüsü" onChange={(event) => saveCardTune(Number(event.target.value))} className="w-[110px] accent-[#F59E0B]" />
+                    <b className="w-[44px] tabular-nums">{cardTune ?? (land ? 400 : Math.min(400, Math.round(window.innerWidth * 0.8)))}px</b>
+                    <button type="button" onClick={() => saveCardTune(null)} className="rounded-full bg-white/20 px-2 py-0.5 hover:bg-white/30">Sıfırla</button>
+                  </div>
+                ) : null}
                 <button onClick={() => setCard(false)} aria-label={t("photos.close")} title={t("photos.close")} className="absolute -right-3 -top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8DC63F] bg-white text-[#8DC63F] shadow hover:bg-[#F0FBEA]"><X size={19} strokeWidth={3} /></button>
                 {cardBack.length ? <button onClick={cardGoBack} aria-label={t("bottle.back")} title={t("bottle.back")} className="absolute -left-3 -top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8DC63F] bg-white text-[#8DC63F] shadow hover:bg-[#F0FBEA]"><ChevronLeft size={22} strokeWidth={3} /></button> : null}
                 {labels.map((label, n) => { return <span key={label} aria-hidden="true" className={cn("absolute z-10 bg-contain bg-no-repeat", "-left-[21px] h-[48px] w-[72px]")} style={{ top: 15 + labels.slice(0, n).reduce((sum, item) => sum + 50, 0), backgroundImage: `url(${P}${label})` }} />; })}
