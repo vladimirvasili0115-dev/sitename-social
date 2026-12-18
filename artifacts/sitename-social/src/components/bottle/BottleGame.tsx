@@ -4182,7 +4182,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                       {(() => {
                         // The plain list always ends with at least 2 ordinary tables, full or empty: when fewer than 2 are shown,
                         // the lowest-numbered hidden (empty) ordinary tables fill it up, so there is always somewhere to go.
-                        const rows = ordered.filter((room) => (tableTab === "plus") === Boolean(room.plus) && (!room.plus || room.boys + room.girls > 0 || room.on !== false || room.mine || room.id === net?.table));
+                        const rows = ordered.filter((room) => (tableTab === "plus") === Boolean(room.plus) && (!room.plus || room.boys + room.girls > 0 || room.on !== false || room.mine || room.id === net?.table || room.id === GE_FLAG_TABLE)); // #555 stays in the list even when its owner is away
                         if (tableTab === "plus" || !rooms || rows.length >= 2) return rows;
                         const have = new Set(rows.map((room) => room.id));
                         return [...rows, ...list.filter((room) => !room.plus && !have.has(room.id)).sort((a, b) => shownTable(a.id) - shownTable(b.id) || a.id - b.id).slice(0, 2 - rows.length)];
