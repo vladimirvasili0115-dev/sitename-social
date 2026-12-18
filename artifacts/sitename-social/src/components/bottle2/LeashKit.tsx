@@ -4,6 +4,7 @@
 // 200 crystals or 400 hearts, anybody else frees him for 200 crystals. Only the look and the demo flow live here: no server calls yet.
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { useTranslation } from "@/i18n/useTranslation";
 
 export const LEASH_PRICE_CRYSTALS = 200;
 export const LEASH_FREE_CRYSTALS = 200; // the leashed player or anybody else
@@ -225,22 +226,23 @@ export function LeashStyle() {
 // onPut / onFree answer null when done, or the message to show.
 export function LeashModal({ target, onClose, onPut, onFree }: { target: LeashTarget; onClose: () => void; onPut: () => Promise<string | null>; onFree: (pay: "crystals" | "hearts") => Promise<string | null> }) {
   const put = target.mode === "put";
+  const ka = useTranslation().locale === "ka";
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
-  const run = (job: () => Promise<string | null>) => { if (busy) return; setBusy(true); setNote(null); void job().then((message) => { setBusy(false); if (message) setNote(message); else onClose(); }, () => { setBusy(false); setNote("Alınmadı, yenidən cəhd et"); }); };
+  const run = (job: () => Promise<string | null>) => { if (busy) return; setBusy(true); setNote(null); void job().then((message) => { setBusy(false); if (message) setNote(message); else onClose(); }, () => { setBusy(false); setNote(ka ? "ვერ მოხერხდა, ისევ სცადე" : "Alınmadı, yenidən cəhd et"); }); };
   return (
     <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/55 p-4" onClick={onClose}>
-      <div role="dialog" aria-label={put ? "Xalta tax" : target.self ? "Xaltadan qurtul" : "Xaltadan azad et"} onClick={(event) => event.stopPropagation()} className="w-full max-w-[320px] rounded-[18px] bg-[linear-gradient(180deg,#FFF7ED,#FFFFFF)] p-4 text-center shadow-2xl ring-1 ring-[#F5C542]/60">
+      <div role="dialog" aria-label={ka ? (put ? "საყელოს გაკეთება" : target.self ? "საყელოსგან თავის დაღწევა" : "საყელოსგან გათავისუფლება") : put ? "Xalta tax" : target.self ? "Xaltadan qurtul" : "Xaltadan azad et"} onClick={(event) => event.stopPropagation()} className="w-full max-w-[320px] rounded-[18px] bg-[linear-gradient(180deg,#FFF7ED,#FFFFFF)] p-4 text-center shadow-2xl ring-1 ring-[#F5C542]/60">
         <div className="relative mx-auto mb-2 h-[96px] w-[96px] [container-type:size]">
           {target.avatar ? <span className="absolute inset-0 rounded-[14px] bg-cover bg-top" style={{ backgroundImage: `url(${target.avatar})` }} /> : <span className="absolute inset-0 rounded-[14px] bg-[#E5E7EB]" />}
           <CollarOverlay button={null} onFree={() => {}} />
         </div>
-        <p className="text-[17px] font-black text-[#7F1D1D]">{put ? "🐕 It xaltası" : target.self ? "Xaltadan qurtul" : "Xaltadan azad et"}</p>
+        <p className="text-[17px] font-black text-[#7F1D1D]">{ka ? (put ? "🐕 ძაღლის საყელო" : target.self ? "საყელოსგან თავის დაღწევა" : "საყელოსგან გათავისუფლება") : put ? "🐕 It xaltası" : target.self ? "Xaltadan qurtul" : "Xaltadan azad et"}</p>
         <p className="mt-1 text-[13px] leading-snug text-[#57534E]">
-          {put ? <>{target.name ? <b>{target.name}</b> : "Oyunçu"} boğazına xalta taxılacaq, zənciri sənin əlində olacaq.</> : target.self ? <>Xaltadan qurtulmaq üçün ödə.</> : <><b>{target.name ?? "Oyunçu"}</b> səni gözləyir: ödə, onu xaltadan azad et.</>}
+          {ka ? (put ? <>{target.name ? <b>{target.name}</b> : "მოთამაშეს"} კისერზე საყელო გაუკეთდება, ჯაჭვი შენს ხელში იქნება.</> : target.self ? <>გადაიხადე, რომ საყელოს თავი დააღწიო.</> : <><b>{target.name ?? "მოთამაშე"}</b> გელოდება: გადაიხადე და გაათავისუფლე საყელოსგან.</>) : put ? <>{target.name ? <b>{target.name}</b> : "Oyunçu"} boğazına xalta taxılacaq, zənciri sənin əlində olacaq.</> : target.self ? <>Xaltadan qurtulmaq üçün ödə.</> : <><b>{target.name ?? "Oyunçu"}</b> səni gözləyir: ödə, onu xaltadan azad et.</>}
         </p>
         {target.blocked ? <p className="mt-3 rounded-lg bg-[#FEE2E2] px-2 py-1.5 text-[13px] font-bold text-[#991B1B]">{target.blocked}</p> : put ? (
-          <button type="button" disabled={busy} onClick={() => run(onPut)} className="mt-3 w-full disabled:opacity-60 rounded-xl bg-[linear-gradient(180deg,#7C3AED,#5B21B6)] py-2.5 text-[16px] font-black text-white shadow active:scale-[0.98]">Xalta tax · 💎{LEASH_PRICE_CRYSTALS}</button>
+          <button type="button" disabled={busy} onClick={() => run(onPut)} className="mt-3 w-full disabled:opacity-60 rounded-xl bg-[linear-gradient(180deg,#7C3AED,#5B21B6)] py-2.5 text-[16px] font-black text-white shadow active:scale-[0.98]">{ka ? "საყელოს გაკეთება" : "Xalta tax"} · 💎{LEASH_PRICE_CRYSTALS}</button>
         ) : (
           <div className="mt-3 flex gap-2">
             <button type="button" disabled={busy} onClick={() => run(() => onFree("crystals"))} className="flex-1 disabled:opacity-60 rounded-xl bg-[linear-gradient(180deg,#7C3AED,#5B21B6)] py-2.5 text-[15px] font-black text-white shadow active:scale-[0.98]">💎{LEASH_FREE_CRYSTALS}</button>
@@ -248,7 +250,7 @@ export function LeashModal({ target, onClose, onPut, onFree }: { target: LeashTa
           </div>
         )}
         {note ? <p className="mt-2 rounded-lg bg-[#FEE2E2] px-2 py-1.5 text-[13px] font-bold text-[#991B1B]">{note}</p> : null}
-        <button type="button" onClick={onClose} className={cn("mt-2 text-[13px] font-bold text-[#78716C]")}>Bağla</button>
+        <button type="button" onClick={onClose} className={cn("mt-2 text-[13px] font-bold text-[#78716C]")}>{ka ? "დახურვა" : "Bağla"}</button>
       </div>
     </div>
   );
