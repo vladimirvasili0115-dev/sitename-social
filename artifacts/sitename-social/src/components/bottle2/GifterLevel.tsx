@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useTranslation } from "@/i18n/useTranslation";
 // Gifter level (TikTok-like): a small 💎 badge with a number next to the name, rising with the gifts a player sends.
 // The level is kept on the server (paket-HU: bottle2_gifter, crystal gifts only) and comes with each seat in bottle2_sync.
 export const LEVEL_MAX = 60; // 60 = VIP
@@ -9,6 +10,7 @@ export const levelColor = (level: number) =>
 
 // Premium looks by level: 30–39 Qızıl, 40–49 Alov, 50–59 Almaz, 60 VIP.
 export const PREMIUM_LOOKS = ["Qızıl", "Alov", "Almaz", "VIP"] as const;
+const PREMIUM_LOOKS_KA = ["ოქრო", "ცეცხლი", "ალმასი", "VIP"] as const;
 export type PremiumLook = 0 | 1 | 2 | 3;
 export const lookFor = (level: number): PremiumLook => (level >= 60 ? 3 : level >= 50 ? 2 : level >= 40 ? 1 : 0);
 
@@ -42,12 +44,13 @@ export function LvStyle() {
 }
 
 export function LvBadge({ level, className = "" }: { level: number; className?: string }) {
+  const ka = useTranslation().locale === "ka";
   if (level <= 0) return null;
   const base = `inline-flex shrink-0 items-center gap-[1px] rounded-full px-[5px] font-[Arial,Helvetica,sans-serif] text-[10px] font-bold leading-[14px] ${className}`;
   const look = lookFor(level);
   if (level >= LEVEL_MAX) {
     return (
-      <span title={`Səviyyə ${level} VIP`} className={`${base} lv-vip`}>
+      <span title={ka ? `დონე ${level} VIP` : `Səviyyə ${level} VIP`} className={`${base} lv-vip`}>
         VIP {level}<span aria-hidden="true" className="ml-[1px] text-[9px]">👑</span>
       </span>
     );
@@ -56,13 +59,13 @@ export function LvBadge({ level, className = "" }: { level: number; className?: 
     const cls = look === 1 ? "lv-fire" : look === 2 ? "lv-gem" : "lv-gold";
     const icon = look === 1 ? "🔥" : look === 2 ? "💠" : "👑";
     return (
-      <span title={`Səviyyə ${level} (${PREMIUM_LOOKS[look]})`} className={`${base} ${cls}`}>
+      <span title={ka ? `დონე ${level} (${PREMIUM_LOOKS_KA[look]})` : `Səviyyə ${level} (${PREMIUM_LOOKS[look]})`} className={`${base} ${cls}`}>
         <span aria-hidden="true" className="text-[8px]">{icon}</span><span className="lv-n">{level}</span>
       </span>
     );
   }
   return (
-    <span title={`Səviyyə ${level}`} className={`${base} text-white`} style={{ background: levelColor(level) }}>
+    <span title={ka ? `დონე ${level}` : `Səviyyə ${level}`} className={`${base} text-white`} style={{ background: levelColor(level) }}>
       <span aria-hidden="true" className="text-[8px]">💎</span>{level}
     </span>
   );
@@ -91,13 +94,14 @@ const GEM_PATHS: { o: string; f: string; t: string; crown?: boolean }[] = [
 
 export function GemBadge({ level, size = 26, className = "" }: { level: number; size?: number; className?: string }) {
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const ka = useTranslation().locale === "ka";
   if (level <= 0) return null;
   const tier = level >= LEVEL_MAX ? 6 : Math.min(5, Math.floor(level / 10));
   const c = GEM_TIERS[tier], p = GEM_PATHS[tier];
   const glow = level >= LEVEL_MAX ? 1 : (level % 10) / 9;
   const g = `gm${uid}`;
   return (
-    <span title={level >= LEVEL_MAX ? `VIP ${level}` : `Səviyyə ${level}`} className={`gem-b inline-flex shrink-0 items-center gap-[3px] ${className}`}>
+    <span title={level >= LEVEL_MAX ? `VIP ${level}` : ka ? `დონე ${level}` : `Səviyyə ${level}`} className={`gem-b inline-flex shrink-0 items-center gap-[3px] ${className}`}>
       <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden="true" className={tier >= 3 ? "gem-pulse" : undefined} style={{ overflow: "visible", ["--gem-c" as string]: c.b }}>
         <defs>
           <linearGradient id={`${g}b`} x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor={c.a} /><stop offset=".45" stopColor={c.b} /><stop offset="1" stopColor={c.c} /></linearGradient>
