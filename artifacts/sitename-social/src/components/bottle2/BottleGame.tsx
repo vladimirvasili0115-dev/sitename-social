@@ -66,6 +66,11 @@ import { BonusMarket, DaisyEffect, EnigmaEffect, arrivalLabel, marketLabel } fro
 import { PLUS_BGS, PLUS_STYLES, PlusStyleCss, plusBgSrc } from "./PlusLook";
 import { GemBadge, GemStyle, LEVEL_MAX, LEVEL_PREMIUM, LvBadge, LvStyle, lookFor, type PremiumLook } from "./GifterLevel";
 import { ArkanaOverlay, VIDEO_GIFTS, VIDEO_GIFT_KINDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
+import { GIFT_ORDER_V2, PREMIUM_ORDER_V2, GIFT_HIDDEN_V2 } from "./giftOrder";
+const GIFT_ORDER_RANK = new Map(GIFT_ORDER_V2.map((id, index) => [id, index]));
+const PREMIUM_RANK = new Map(PREMIUM_ORDER_V2.map((id, index) => [id, index]));
+// The premium tab in the owner's order (sira.json); a video gift not in that list goes last, by price.
+const VIDEO_GIFT_ORDER = [...VIDEO_GIFT_KINDS].sort((x, y) => (PREMIUM_RANK.get(x) ?? 1e6) - (PREMIUM_RANK.get(y) ?? 1e6));
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
 
 type Player = { id: string; name: string; age: number; female: boolean; avatar: string; me?: boolean; empty?: boolean; zodiac?: number | null };
@@ -5038,9 +5043,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 // Like the original gift list: the gifts you can send first, then the ones still locked
                 // (by kisses, from the nearest to the farthest, and the VIP ones last). Locked gifts are grey with a lock.
                 // Butulka v2: only the standard zip gifts (572) are in the catalog; everything else is empty for now.
-                const all: [string, number, number][] = ZIP_GIFTS.filter((gift) => !gift.premium).map((gift) => [gift.id, gift.price, 0] as [string, number, number]);
+                const all: [string, number, number][] = ZIP_GIFTS.filter((gift) => !gift.premium && !GIFT_HIDDEN_V2.has(gift.id)).map((gift) => [gift.id, gift.price, 0] as [string, number, number]);
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
-                const rankOf = (id: string, index: number) => id === "z:dynamite" ? -1e9 : GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index);
+                const rankOf = (id: string, index: number) => GIFT_ORDER_RANK.get(id) ?? (id === "z:dynamite" ? -1e9 : GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index));
                 const byShop = (list: [string, number, number][]) => list.map((item, index) => ({ item, index })).sort((x, y) => rankOf(x.item[0], x.index) - rankOf(y.item[0], y.index)).map(({ item }) => item);
                 // The "+" at a table where I sit alone: only the two songs (there is nobody to give a gift to).
                 const alone = dedicate && online && seated.length === 1 && seated[0].me;
@@ -5103,7 +5108,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   </div>
                   {giftTab === "premium" && !alone ? (
                     <div className={grid}>
-                      {VIDEO_GIFT_KINDS.map((kind) => <button key={kind} type="button" role="menuitem" disabled={arkanaBusy} onClick={() => void sendArkana(giftTargets, kind)} aria-label={`${VIDEO_GIFTS[kind].name} ${VIDEO_GIFTS[kind].price}`} className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1] disabled:opacity-60", wide ? "h-[95px]" : "h-[84px]")}>
+                      {VIDEO_GIFT_ORDER.map((kind) => <button key={kind} type="button" role="menuitem" disabled={arkanaBusy} onClick={() => void sendArkana(giftTargets, kind)} aria-label={`${VIDEO_GIFTS[kind].name} ${VIDEO_GIFTS[kind].price}`} className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1] disabled:opacity-60", wide ? "h-[95px]" : "h-[84px]")}>
                         <span className={cn("relative flex items-center", wide ? "h-[60px]" : "h-[52px]")}>
                           <img src={VIDEO_GIFTS[kind].thumb} alt={VIDEO_GIFTS[kind].name} className={cn("rounded-md object-cover transition-transform duration-150 group-hover:scale-110", wide ? "h-[60px] w-[42px]" : "h-[50px] w-[35px]")} />
                         </span>
@@ -5112,7 +5117,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     </div>
                   ) : null}
                   {head(t("bottle.giftsOpen"), open.length)}
-                  <div className={grid}>{open.slice(0, giftLimit).flatMap((item, index) => item[0] === "z:dynamite" ? [tile(item, index), chainTile, leashTile] : [tile(item, index)])}</div>
+                  <div className={grid}>{(() => {
+                    // The chain and the leash sit where the owner put them in the order (right after the dynamite when they are not in it).
+                    const extra = open.some(([gift]) => gift === "z:dynamite") ? ([["chainset", chainTile], ["leash", leashTile]] as const).map(([id, node], k) => ({ rank: GIFT_ORDER_RANK.get(id) ?? (GIFT_ORDER_RANK.get("z:dynamite") ?? -1e9) + 0.1 + k * 0.01, node })) : [];
+                    const rankAt = (id: string) => GIFT_ORDER_RANK.get(id) ?? 1e9;
+                    return open.slice(0, giftLimit).flatMap((item, index) => [...extra.filter((e) => e.rank < rankAt(item[0]) && (index === 0 || e.rank >= rankAt(open[index - 1][0]))).map((e) => e.node), tile(item, index)]);
+                  })()}</div>
                   {locked.length && giftLimit > open.length ? <>{head(t("bottle.giftsLocked"), locked.length)}<div className={grid}>{locked.slice(0, giftLimit - open.length).map((item, index) => tile(item, 1000 + index))}</div></> : null}
                 </>;
               })()}
