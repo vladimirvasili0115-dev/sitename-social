@@ -3686,7 +3686,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const skullCard = online ? (player.me ? net?.me ?? "" : player.id) === SKULL_LABEL_ID : process.env.NODE_ENV === "development";
           // That account never shows the TOP, MOD / ADMIN or VIP labels: only the skull.
           const labels = skullCard ? ["skull"] : [showTop ? "label_top_gold.svg" : null, staffLabel ?? (!showTop && ((online ? seat?.vip_badge : player.me && vip) || outVip) ? "label_vip.svg" : null)].filter((item): item is string => Boolean(item));
-          return (
+          // On the phone the card goes straight into the page body: the board has [container-type:size] + overflow-hidden, and iPhone
+          // Safari makes that box the frame of a "fixed" child, so the card was cut at the board bottom, under the smile/gift sheet (as in V1).
+          const cardNode = (
             <div className={cn("inset-0 flex items-center justify-center p-3", wide ? cn("absolute bg-black/10", panel ? "z-[60]" : "z-[45]") : panel ? "fixed z-[100] bg-black/50" : "fixed z-[90] bg-black/50")} onClick={(event) => { event.stopPropagation(); setCard(false); }}>
               <div role="dialog" aria-modal="true" aria-label={`${player.name}, ${player.age}`} onClick={(event) => event.stopPropagation()} className={cn("relative shadow-[0_18px_50px_rgba(0,0,0,0.45)]", land ? "h-[400px] max-h-[80vh] max-w-[91%]" : "w-[455px] max-w-[80vw]")} style={{ borderRadius: 17, maxHeight: land ? undefined : "calc(94% - env(safe-area-inset-top))" }}>
                 <button onClick={() => setCard(false)} aria-label={t("photos.close")} title={t("photos.close")} className="absolute -right-3 -top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border-2 border-[#8DC63F] bg-white text-[#8DC63F] shadow hover:bg-[#F0FBEA]"><X size={19} strokeWidth={3} /></button>
@@ -3748,6 +3750,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               </div>
             </div>
           );
+          return wide || typeof document === "undefined" ? cardNode : createPortal(cardNode, document.body);
         })() : null;
   // Interactive hints from the original (message → choice → gift): a hand with ripples points at one thing and waits.
   // The first comes 10 s after entering a table, the next 15 s after the last one, never over an open window,
