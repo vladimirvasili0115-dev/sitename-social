@@ -53,6 +53,8 @@ import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
 import { BonusMarket, EnigmaEffect, DaisyEffect, arrivalLabel, marketLabel } from "./BonusMarket";
+// V1: the Bonus market is gone from the menus and nobody's arrival animation plays (owner, 18.12.2026). V2 is untouched.
+const BONUS_MARKET_OFF = true;
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
 
 type Player = { id: string; name: string; age: number; female: boolean; avatar: string; me?: boolean; empty?: boolean; zodiac?: number | null };
@@ -869,7 +871,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const fxPlayed = useRef<Record<string, number>>({});
   const fxTable = useRef<unknown>(null); // the last table I sat at (a lost connection does not reset it)
   const playEntrance = (ids: string[]) => {
-    if (!online) return;
+    // V1: the Bonus market and its arrival animations (Enigma, Daisy) are switched off (owner, 18.12.2026); V2 keeps them.
+    if (!online || BONUS_MARKET_OFF) return;
     const table = net?.table ?? null;
     for (const id of ids) {
       // My own seat has the id "me" (not a uuid); for the effect lookup I use my real auth id, but the seat key stays "me" so it renders on my own photo.
@@ -2629,7 +2632,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     { key: "week", label: locale === "az" ? "Həftənin yarışı" : "Weekly contest", go: () => { setPanel(null); setWeekOpen(true); }, icon: <span className="flex h-6 w-6 items-center justify-center text-lg">🏆</span> },
     { key: "league", label: t("bottle.league"), go: () => setPanel("league"), icon: <svg viewBox="0 0 24 24" className="h-6 w-6"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="#F2B705" stroke="#B7791F" strokeWidth="1.4" /><path d="m12 7 1.5 3.1 3.4.4-2.5 2.3.7 3.3L12 14.5 8.9 16.1l.7-3.3-2.5-2.3 3.4-.4L12 7Z" fill="#FFFFFF" /></svg> },
     { key: "bottles", label: t("bottle.menuBottles"), go: () => { setPayNote(false); setPanel("bottles"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_bottle.svg)", backgroundSize: "23px 23px" }} /> },
-    { key: "market", label: marketLabel(locale), go: () => { setPayNote(false); setPanel("market"); }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#A855F7,#6D28D9)] text-[13px]" aria-hidden="true">💎</span> },
     { key: "frames", label: t("bottle.menuStyle"), go: () => { setFramePick(null); setFrameNote(null); setPanel("frames"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_decor.svg)", backgroundSize: "20px 20px" }} /> },
     { key: "boosters", label: t("bottle.boosters"), go: () => { setPayNote(false); setPanel("boosters"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_boosters.svg)", backgroundSize: "24px 24px" }} /> },
     { key: "rules", label: t("bottle.rules"), go: () => setPanel("rules"), icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#7CD35B,#3FA62B)]"><BookOpen size={15} className="text-white" strokeWidth={2.4} /></span> },
@@ -4424,7 +4426,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <button onClick={() => setPanel("achievements")} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">🏅</span>{t("bottle.achievements")}</button>
                   <button onClick={() => { setTopKind("kisses"); setPanel("top"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">📊</span>{t("bottle.rating")}</button>
                   <button onClick={() => { setPayNote(false); setPanel("bottles"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">🍾</span>{t("bottle.bottles")}</button>
-                  <button onClick={() => { setPayNote(false); setPanel("market"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">💎</span>{marketLabel(locale)}</button>
                   <button onClick={() => { setPayNote(false); setPanel("frames"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">🖼️</span>{t("bottle.frames")}</button>
                   <button onClick={() => { setPayNote(false); setPanel("boosters"); }} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">⚡</span>{t("bottle.boosters")}</button>
                   <button onClick={() => setPanel("rules")} className={row}><span aria-hidden="true" className="w-6 text-center text-lg">📖</span>{t("bottle.rules")}</button>
