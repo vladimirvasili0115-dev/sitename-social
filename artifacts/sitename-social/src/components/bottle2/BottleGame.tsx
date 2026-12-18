@@ -2751,7 +2751,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     { key: "pass", label: t("bottle.passPremium"), go: openPass, icon: <img src={emojiSrc("🎟️")} alt="" className="h-6 w-6" /> },
     { key: "ach", label: t("bottle.achievements"), dot: !(kisses.me ?? 0), go: () => setPanel("achievements"), icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_achievements.svg)", backgroundSize: "21px 21px" }} /> },
     { key: "rating", label: t("bottle.menuRatings"), go: () => { setTopKind("kisses"); setPanel("top"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_tops.svg)", backgroundSize: "24px 15px" }} /> },
-    { key: "week", label: locale === "az" ? "Həftənin yarışı" : "Weekly contest", go: () => { setPanel(null); setWeekOpen(true); }, icon: <span className="flex h-6 w-6 items-center justify-center text-lg">🏆</span> },
+    { key: "week", label: locale === "az" ? "Həftənin yarışı" : locale === "ka" ? "კვირის რბოლა" : "Weekly contest", go: () => { setPanel(null); setWeekOpen(true); }, icon: <span className="flex h-6 w-6 items-center justify-center text-lg">🏆</span> },
     { key: "league", label: t("bottle.league"), go: () => setPanel("league"), icon: <svg viewBox="0 0 24 24" className="h-6 w-6"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="#F2B705" stroke="#B7791F" strokeWidth="1.4" /><path d="m12 7 1.5 3.1 3.4.4-2.5 2.3.7 3.3L12 14.5 8.9 16.1l.7-3.3-2.5-2.3 3.4-.4L12 7Z" fill="#FFFFFF" /></svg> },
     { key: "bottles", label: t("bottle.menuBottles"), go: () => { setPayNote(false); setPanel("bottles"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_bottle.svg)", backgroundSize: "23px 23px" }} /> },
     { key: "frames", label: t("bottle.menuStyle"), go: () => { setFramePick(null); setFrameNote(null); setPanel("frames"); }, icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_decor.svg)", backgroundSize: "20px 20px" }} /> },
@@ -2761,7 +2761,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   ];
   // Muted by the owner / a moderator (paket-KG): no chat on any table until the time is over.
   const staffBanLeft = online && net?.chat_ban ? Math.max(0, net.chat_ban - net.now) : 0;
-  const staffBanText = staffBanLeft > 0 ? (() => { const mins = Math.ceil(staffBanLeft / 60000); const left = mins >= 60 ? `${Math.floor(mins / 60)} saat ${mins % 60} dəq` : `${mins} dəq`; return locale === "az" ? `Moderator tərəfindən susdurulmusan · ${left} qalıb` : `Muted by a moderator · ${left} left`; })() : "";
+  const staffBanText = staffBanLeft > 0 ? (() => { const mins = Math.ceil(staffBanLeft / 60000); const left = mins >= 60 ? `${Math.floor(mins / 60)} saat ${mins % 60} dəq` : `${mins} dəq`; return locale === "az" ? `Moderator tərəfindən susdurulmusan · ${left} qalıb` : locale === "ka" ? `მოდერატორმა დაგადუმა · დარჩა ${left}` : `Muted by a moderator · ${left} left`; })() : "";
   const dynOn = Boolean(online && net?.dynamite); // (paket-IC) susdurucu dinamit
   const iMuted = Boolean(online && (net?.muted || staffBanLeft > 0 || dynOn));
   // Whose name was tapped to start the message (paket-LF): the line is sent "to" that player, so two players with the same name are not both called.
@@ -3334,7 +3334,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (noGifts(player)) { setGiftRefused(Date.now()); return false; }
     // Hidden owner / moderator (paket-KC): only the 1000 ❤ bonus, nothing flies — the chat says who got it.
     if (online && net?.hidden) {
-      if (!BONUS[gift]) { setGiftNote(locale === "az" ? "Görünməz rejimdə yalnız ❤ bonus göndərmək olar" : "Hidden mode: only the ❤ bonus"); return false; }
+      if (!BONUS[gift]) { setGiftNote(locale === "az" ? "Görünməz rejimdə yalnız ❤ bonus göndərmək olar" : locale === "ka" ? "უხილავ რეჟიმში მხოლოდ ❤ ბონუსის გაგზავნა შეიძლება" : "Hidden mode: only the ❤ bonus"); return false; }
       if (heartsRef.current < price) return false;
       heartsRef.current -= price;
       giftSpendAt.current = Date.now();
@@ -3652,7 +3652,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const actions = [
             ...(player.me || outside ? [] : [{ key: "kick", label: t("bottle.kick"), bg: "rgb(255,97,66)", icon: "act_kick.svg", size: !small ? "42px 35px" : "38px 32px", go: () => askKick(player) }]),
             ...(net && online && net.is_plus && net.plus?.owner === net.me && !player.me && !outside ? (() => { const seatMuted = Boolean(net.seats.find((seat) => seat.id === player.id)?.muted); return [{ key: "mute", label: seatMuted ? t("bottle.plusUnmute") : t("bottle.plusMute"), bg: "rgb(107,114,128)", icon: "", size: "", emoji: seatMuted ? "🔊" : "🔇", go: () => { setCard(false); void bottlePlusMute(player.id, !seatMuted).then(() => pullRef.current()); } }]; })() : []),
-            ...(iAmAdmin && online && !player.me && !outside && !adminIds.includes(player.id) ? [{ key: "smute", label: locale === "az" ? "Çatda sustur" : "Mute in chat", bg: "rgb(17,24,39)", icon: "", size: "", emoji: "🤐", go: () => { setCard(false); setStaffMute({ id: player.id, name: player.name }); } }] : []),
+            ...(iAmAdmin && online && !player.me && !outside && !adminIds.includes(player.id) ? [{ key: "smute", label: locale === "az" ? "Çatda sustur" : locale === "ka" ? "ჩატში დადუმება" : "Mute in chat", bg: "rgb(17,24,39)", icon: "", size: "", emoji: "🤐", go: () => { setCard(false); setStaffMute({ id: player.id, name: player.name }); } }] : []),
             ...(profileHref ? [{ key: "social", label: t("bottle.openProfile"), bg: "rgb(241,138,0)", icon: "", size: "", go: () => { window.open(profileHref, "_blank"); } }] : []),
             player.me
               ? { key: "music", label: t("bottle.statSongs"), bg: "rgb(177,89,137)", icon: "act_music.svg", size: !small ? "28px 28px" : "26px 26px", go: () => { setCard(false); openSong(meIndex); } }
@@ -3951,16 +3951,16 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {staffMute ? (
           <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/45" onClick={() => setStaffMute(null)}>
             <div role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} className="w-[min(300px,80cqmin)] rounded-2xl bg-white p-4 text-center text-[#1F2937] shadow-2xl">
-              <p className="text-sm font-bold">🤐 {locale === "az" ? <><b>{staffMute.name}</b> çatda susdurulsun</> : <>Mute <b>{staffMute.name}</b> in the chat</>}</p>
+              <p className="text-sm font-bold">🤐 {locale === "az" ? <><b>{staffMute.name}</b> çatda susdurulsun</> : locale === "ka" ? <><b>{staffMute.name}</b> ჩატში დადუმდეს</> : <>Mute <b>{staffMute.name}</b> in the chat</>}</p>
               <div className="mt-3 grid grid-cols-3 gap-2">
-                {([[15, locale === "az" ? "15 dəq" : "15 min"], [600, locale === "az" ? "10 saat" : "10 h"], [1440, locale === "az" ? "24 saat" : "24 h"]] as const).map(([mins, label]) => <button key={mins} type="button" onClick={() => { const who = staffMute; setStaffMute(null); void bottleStaffMute(who.id, mins).then(() => pullRef.current()); }} className="rounded-xl bg-[#111827] py-2 text-sm font-bold text-white hover:brightness-125">{label}</button>)}
+                {([[15, locale === "az" ? "15 dəq" : locale === "ka" ? "15 წთ" : "15 min"], [600, locale === "az" ? "10 saat" : locale === "ka" ? "10 სთ" : "10 h"], [1440, locale === "az" ? "24 saat" : locale === "ka" ? "24 სთ" : "24 h"]] as const).map(([mins, label]) => <button key={mins} type="button" onClick={() => { const who = staffMute; setStaffMute(null); void bottleStaffMute(who.id, mins).then(() => pullRef.current()); }} className="rounded-xl bg-[#111827] py-2 text-sm font-bold text-white hover:brightness-125">{label}</button>)}
               </div>
-              <button type="button" onClick={() => { const who = staffMute; setStaffMute(null); void bottleStaffMute(who.id, 0).then(() => pullRef.current()); }} className="mt-2 w-full rounded-xl border border-[#D1D5DB] py-2 text-sm font-semibold">{locale === "az" ? "Susdurmanı aç" : "Lift the mute"}</button>
-              <button type="button" onClick={() => setStaffMute(null)} className="mt-1 w-full py-1.5 text-xs text-[#6B7280]">{locale === "az" ? "Bağla" : "Close"}</button>
+              <button type="button" onClick={() => { const who = staffMute; setStaffMute(null); void bottleStaffMute(who.id, 0).then(() => pullRef.current()); }} className="mt-2 w-full rounded-xl border border-[#D1D5DB] py-2 text-sm font-semibold">{locale === "az" ? "Susdurmanı aç" : locale === "ka" ? "დადუმების მოხსნა" : "Lift the mute"}</button>
+              <button type="button" onClick={() => setStaffMute(null)} className="mt-1 w-full py-1.5 text-xs text-[#6B7280]">{locale === "az" ? "Bağla" : locale === "ka" ? "დახურვა" : "Close"}</button>
             </div>
           </div>
         ) : null}
-        {online && net?.hidden ? <div className="pointer-events-none absolute z-20 flex -translate-x-1/2 flex-col items-center gap-[0.4cqmin]" style={{ left: `${CENTER_X}%`, top: `calc(${STAGE_Y}% + 11cqmin)` }}><img src={user?.avatar || NO_PHOTO} alt="" className="h-[7cqmin] w-[7cqmin] rounded-full border-2 border-dashed border-white object-cover opacity-85" /><span className="whitespace-nowrap rounded-full bg-black/45 px-[1.2cqmin] text-[2cqmin] text-white">{locale === "az" ? "Sən (görünməz)" : "You (hidden)"}</span></div> : null}
+        {online && net?.hidden ? <div className="pointer-events-none absolute z-20 flex -translate-x-1/2 flex-col items-center gap-[0.4cqmin]" style={{ left: `${CENTER_X}%`, top: `calc(${STAGE_Y}% + 11cqmin)` }}><img src={user?.avatar || NO_PHOTO} alt="" className="h-[7cqmin] w-[7cqmin] rounded-full border-2 border-dashed border-white object-cover opacity-85" /><span className="whitespace-nowrap rounded-full bg-black/45 px-[1.2cqmin] text-[2cqmin] text-white">{locale === "az" ? "Sən (görünməz)" : locale === "ka" ? "შენ (უხილავი)" : "You (hidden)"}</span></div> : null}
         {waitNote && !myTurn && !staged ? <p role="status" className="pointer-events-none absolute z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/75 px-[2.4cqmin] py-[0.8cqmin] text-[2.6cqmin] font-bold text-white" style={{ left: `${CENTER_X}%`, top: `calc(${STAGE_Y}% + 17cqmin)` }}>{t("bottle.waitTurn")}</p> : null}
         {phase === "waiting" && !myTurn ? <p className="pointer-events-none absolute w-[40cqmin] -translate-x-1/2 -translate-y-1/2 text-center text-[3.4cqmin] font-bold leading-tight text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.85)]" style={{ left: `${CENTER_X}%`, top: `${STAGE_Y}%` }}>{t(enoughGirls ? "bottle.waitingSpin" : net?.room ? "bottle.needPair" : "bottle.waitingSpin") /* "2 girls needed" is not shown any more (the rule itself stays) */}</p> : null}
 
@@ -4515,8 +4515,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   </label>
                   {iAmAdmin && online ? (
                     <label className={cn(row, "cursor-pointer font-bold")}>
-                      <span aria-hidden="true" className="w-6 text-center text-lg">👁</span><span className="flex-1">{locale === "az" ? "Görünməz rejim" : "Hidden mode"}</span>
-                      <input type="checkbox" checked={Boolean(net?.hidden)} onChange={(event) => { const on = event.target.checked; void bottleSetHidden(on).then((res) => { if (res?.full) setGiftNote(locale === "az" ? "Masada boş yer yoxdur — görünməz qalırsan" : "No free seat — you stay hidden"); pullRef.current(); }); }} className="peer sr-only" />
+                      <span aria-hidden="true" className="w-6 text-center text-lg">👁</span><span className="flex-1">{locale === "az" ? "Görünməz rejim" : locale === "ka" ? "უხილავი რეჟიმი" : "Hidden mode"}</span>
+                      <input type="checkbox" checked={Boolean(net?.hidden)} onChange={(event) => { const on = event.target.checked; void bottleSetHidden(on).then((res) => { if (res?.full) setGiftNote(locale === "az" ? "Masada boş yer yoxdur — görünməz qalırsan" : locale === "ka" ? "მაგიდასთან თავისუფალი ადგილი არ არის — უხილავი რჩები" : "No free seat — you stay hidden"); pullRef.current(); }); }} className="peer sr-only" />
                       <span className="relative h-7 w-12 rounded-full bg-[#D1D5DB] transition-colors after:absolute after:left-0.5 after:top-0.5 after:h-6 after:w-6 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-[#34C759] peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-[#2563EB]" />
                     </label>
                   ) : null}
@@ -4751,7 +4751,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                               </li>
                             ))}
                           </ul>
-                          <p className="text-center text-[12px] text-[#6B7280]">{leagueInfo >= LEAGUE_TOP ? (locale === "az" ? "Ən yüksək liqa." : "The highest league.") : (locale === "az" ? `Qrupda ilk ${league.move} nəfər yuxarı liqaya keçir.` : `The top ${league.move} of the group move up.`)}</p>
+                          <p className="text-center text-[12px] text-[#6B7280]">{leagueInfo >= LEAGUE_TOP ? (locale === "az" ? "Ən yüksək liqa." : locale === "ka" ? "უმაღლესი ლიგა." : "The highest league.") : (locale === "az" ? `Qrupda ilk ${league.move} nəfər yuxarı liqaya keçir.` : locale === "ka" ? `ჯგუფიდან პირველი ${league.move} მოთამაშე ზედა ლიგაში გადადის.` : `The top ${league.move} of the group move up.`)}</p>
                         </div>
                       </OrigPopup>
                     ) : null}
@@ -5122,7 +5122,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 );
                 const grid = cn("grid content-start", wide ? "gap-x-1 grid-cols-[repeat(auto-fill,minmax(72px,1fr))]" : "grid-cols-5 gap-y-1"); // mobile sizes picked by the owner in the preview
                 const head = (text: string, count: number) => <p className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-1.5 py-1.5 text-[12px] font-bold uppercase tracking-wide text-[#6B7280] backdrop-blur-sm"><span>{text}</span><span className="rounded-full bg-[#F3F4F6] px-1.5 text-[11px] tabular-nums">{count}</span><span className="h-px flex-1 bg-[#EEEEEE]" /></p>;
-                const tabLabel = { standard: "Standart", premium: "Premium", new: locale === "az" ? "Yeni" : "New" } as const;
+                const tabLabel = { standard: "Standart", premium: "Premium", new: locale === "az" ? "Yeni" : locale === "ka" ? "ახალი" : "New" } as const;
                 return <>
                   <div role="tablist" className="sticky top-0 z-[2] flex gap-1 bg-white px-1 pb-1 pt-0.5">
                     {(["standard", "premium", "new"] as const).map((tab) => (
@@ -5178,7 +5178,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               return (
                 <div key={line.id} className={cn(info, "gap-2")}>
                   <span aria-hidden="true" className="shrink-0 text-[18px] leading-none">{m ? "🤐" : "🔊"}</span>
-                  <span className="min-w-0 leading-[15px] text-[#424242]">{locale === "az" ? (m ? <><b>{line.smute.name}</b> Moderator tərəfindən {span} susduruldu</> : <><b>{line.smute.name}</b> üçün susdurma ləğv edildi</>) : (m ? <><b>{line.smute.name}</b> was muted by a moderator for {m >= 60 ? `${m / 60} h` : `${m} min`}</> : <><b>{line.smute.name}</b> can write again</>)}</span>
+                  <span className="min-w-0 leading-[15px] text-[#424242]">{locale === "az" ? (m ? <><b>{line.smute.name}</b> Moderator tərəfindən {span} susduruldu</> : <><b>{line.smute.name}</b> üçün susdurma ləğv edildi</>) : locale === "ka" ? (m ? <><b>{line.smute.name}</b> მოდერატორმა დაადუმა: {m >= 60 ? `${m / 60} სთ` : `${m} წთ`}</> : <><b>{line.smute.name}</b> ისევ წერს</>) : (m ? <><b>{line.smute.name}</b> was muted by a moderator for {m >= 60 ? `${m / 60} h` : `${m} min`}</> : <><b>{line.smute.name}</b> can write again</>)}</span>
                 </div>
               );
             }
@@ -5198,14 +5198,14 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               <div key={line.id} className={cn(info, "gap-1.5")}>
                 {photo(from)}
                 <CollarIcon className="h-[26px] w-[26px] shrink-0" />
-                <span className="min-w-0 leading-[15px] text-[#424242]">{locale === "az" ? <><b>{from?.name ?? "?"}</b> it xaltası taxdı <b>{to?.name ?? "?"}</b></> : <><b>{from?.name ?? "?"}</b> put a dog collar on <b>{to?.name ?? "?"}</b></>}</span>
+                <span className="min-w-0 leading-[15px] text-[#424242]">{locale === "az" ? <><b>{from?.name ?? "?"}</b> it xaltası taxdı <b>{to?.name ?? "?"}</b></> : locale === "ka" ? <><b>{from?.name ?? "?"}</b> ძაღლის საყელო გაუკეთა: <b>{to?.name ?? "?"}</b></> : <><b>{from?.name ?? "?"}</b> put a dog collar on <b>{to?.name ?? "?"}</b></>}</span>
                 {photo(to)}
               </div>
             );
             if (line.unleash) return (
               <div key={line.id} className={cn(info, "gap-1.5")}>
                 {photo(from)}
-                <span className="min-w-0 leading-[15px] text-[#424242]">{line.unleash === "self" ? <><b>{from?.name ?? "?"}</b> {locale === "az" ? "xaltadan qurtuldu" : "got free of the dog collar"} 🕊️</> : locale === "az" ? <><b>{from?.name ?? "?"}</b> <b>{to?.name ?? "?"}</b> oyunçusunu xaltadan azad etdi 🕊️</> : <><b>{from?.name ?? "?"}</b> freed <b>{to?.name ?? "?"}</b> from the dog collar 🕊️</>}</span>
+                <span className="min-w-0 leading-[15px] text-[#424242]">{line.unleash === "self" ? <><b>{from?.name ?? "?"}</b> {locale === "az" ? "xaltadan qurtuldu" : locale === "ka" ? "საყელოსგან გათავისუფლდა" : "got free of the dog collar"} 🕊️</> : locale === "az" ? <><b>{from?.name ?? "?"}</b> <b>{to?.name ?? "?"}</b> oyunçusunu xaltadan azad etdi 🕊️</> : locale === "ka" ? <><b>{from?.name ?? "?"}</b> საყელოსგან გაათავისუფლა: <b>{to?.name ?? "?"}</b> 🕊️</> : <><b>{from?.name ?? "?"}</b> freed <b>{to?.name ?? "?"}</b> from the dog collar 🕊️</>}</span>
                 {line.unleash === "other" ? photo(to) : null}
               </div>
             );
@@ -5239,7 +5239,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             if (line.staff) return (
               <div key={line.id} className={cn(info, "gap-2")}>
                 <span className={cn("shrink-0 rounded px-1.5 py-px text-[10px] font-bold text-white", line.staff.role === "owner" ? "bg-[#B8860B]" : "bg-[#111827]")}>{line.staff.role === "owner" ? "♛ Admin" : "Moderator"}</span>
-                <span className={cn("min-w-0 leading-[15px]", nameColorClass(line.staff.role === "owner" ? "gold" : "rainbow"))}>{locale === "az" ? <><b>{line.staff.to}</b> adlı istifadəçiyə {line.staff.amount} bonus verdi</> : <>gave <b>{line.staff.to}</b> a {line.staff.amount} bonus</>}</span>
+                <span className={cn("min-w-0 leading-[15px]", nameColorClass(line.staff.role === "owner" ? "gold" : "rainbow"))}>{locale === "az" ? <><b>{line.staff.to}</b> adlı istifadəçiyə {line.staff.amount} bonus verdi</> : locale === "ka" ? <>ბონუსი {line.staff.amount} მისცა: <b>{line.staff.to}</b></> : <>gave <b>{line.staff.to}</b> a {line.staff.amount} bonus</>}</span>
               </div>
             );
             if (line.boost) return (
@@ -5641,7 +5641,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             <input value={dmDraft} onChange={(event) => { setDmDraft(event.target.value); setDmNote(false); }} maxLength={300} aria-label={t("messages.placeholder")} placeholder={t("messages.placeholder")} autoComplete="off" className="h-9 min-w-0 flex-1 rounded-full border border-border bg-surface-2 px-3 text-sm text-text outline-none placeholder:text-muted focus:border-accent" />
             <button type="submit" disabled={!dmDraft.trim()} aria-label={t("messages.send")} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3B9EDD] text-white disabled:opacity-40"><SendHorizontal size={15} /></button>
           </form>
-          {dmAway ? <button type="button" onClick={() => dmListRef.current?.scrollTo({ top: dmListRef.current.scrollHeight, behavior: "smooth" })} aria-label={locale === "az" ? "Ən sonuncu mesaja get" : "Go to the newest message"} title={locale === "az" ? "Ən sonuncu mesaja get" : "Go to the newest message"} className="absolute bottom-14 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#3B9EDD] text-white shadow-lg"><ChevronDown size={18} /></button> : null}
+          {dmAway ? <button type="button" onClick={() => dmListRef.current?.scrollTo({ top: dmListRef.current.scrollHeight, behavior: "smooth" })} aria-label={locale === "az" ? "Ən sonuncu mesaja get" : locale === "ka" ? "ბოლო შეტყობინებაზე გადასვლა" : "Go to the newest message"} title={locale === "az" ? "Ən sonuncu mesaja get" : locale === "ka" ? "ბოლო შეტყობინებაზე გადასვლა" : "Go to the newest message"} className="absolute bottom-14 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#3B9EDD] text-white shadow-lg"><ChevronDown size={18} /></button> : null}
         </div>
       ) : null}
       {wide ? cardView : null}
