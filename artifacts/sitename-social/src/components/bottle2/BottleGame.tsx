@@ -2334,7 +2334,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // no thick white ring on the player whose turn it is. The photos keep their size (17.5 / 18.5 cqmin). Everybody else keeps the current look.
   const oldLook = true; // the tested look (plain names, no white ring, no arrival effects, no slide) is now for everybody
   // Owner only (and the local dev server): try another table height and photo size on THIS screen only. Kept in this browser
-  // (localStorage); nobody else sees the sliders or the change. Table height = height as % of the width (now 111.1 = 9:10).
+  // (localStorage); nobody else sees the sliders or the change. Table height = height as % of the width (for everybody now 116, like butulka.com; was 111.1 = 9:10).
   const tunerOn = ownerTest || process.env.NODE_ENV === "development";
   const [tunerOpen, setTunerOpen] = useState(false);
   const [seatTune, setSeatTune] = useState<number | null>(() => { try { const v = Number(window.localStorage.getItem("bottle2-seat-size")); return v >= 10 && v <= 24 ? v : null; } catch { return null; } });
@@ -2342,7 +2342,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const saveTune = (key: string, v: number | null) => { try { if (v === null) window.localStorage.removeItem(key); else window.localStorage.setItem(key, String(v)); } catch { /* private mode */ } };
   const seatTuned = tunerOn && seatTune !== null;
   const tableTuned = tunerOn && tableTune !== null && !wide;
-  const seatSize = seatTuned ? seatTune : wide ? 16 : 15.5;
+  const seatSize = seatTuned ? seatTune : wide ? 16 : 17; // phone 17 (was 15.5), like butulka.com
   // Test (owner, moderators): a player who changes seat jumps to the new place (no 1.1 s slide across the table).
   // The slide to the middle for the kiss and back stays. lastSeat holds each player's seat number as last drawn.
   const lastSeat = useRef<Record<string, number>>({});
@@ -2356,7 +2356,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (lastSeat.current[id] !== undefined && lastSeat.current[id] !== index) jumpUntil.current[id] = now + 400;
     return (jumpUntil.current[id] ?? 0) > now;
   };
-  const seatW = seatTuned ? "" : wide ? "w-[16cqmin]" : "w-[15.5cqmin]";
+  const seatW = seatTuned ? "" : wide ? "w-[16cqmin]" : "w-[17cqmin]";
   const seatWStyle = seatTuned ? { width: `${seatSize}cqmin` } : {};
   const canvasSeats = pixiOn;
   // Test switch: open the game as /bottle/?nochat=1 to run it without the chat list (to see how much the chat costs).
@@ -3880,7 +3880,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       <div className={cn("relative shrink-0", wide ? "h-full w-[54%]" : "mx-auto w-full max-w-[64dvh]")}>
       {wide ? null : <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" />}
       {wide ? null : header}
-      <div ref={boardRef} className={cn("relative shrink-0 overflow-hidden [container-type:size]", wide ? "h-full w-full bg-[#E0A04E]" : tableTuned ? "w-full" : "aspect-[9/10] w-full")} style={tableTuned ? { aspectRatio: `100 / ${tableTune}` } : undefined} onClick={() => { setPicked(null); if (dedicate) chooseMode(false); }}>
+      <div ref={boardRef} className={cn("relative shrink-0 overflow-hidden [container-type:size]", wide ? "h-full w-full bg-[#E0A04E]" : tableTuned ? "w-full" : "aspect-[100/116] w-full")} style={tableTuned ? { aspectRatio: `100 / ${tableTune}` } : undefined} onClick={() => { setPicked(null); if (dedicate) chooseMode(false); }}>
         {wide && !pixiOn ? <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
         {pixiOn ? <PixiTable wood={wide ? tableSrc : null} onFail={pixiFail} /> : null}
@@ -3955,8 +3955,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 {!wide ? (
                   <label className="flex items-center gap-[1.4cqmin] whitespace-nowrap">
                     <span className="w-[17cqmin]">Masa hündürlüyü</span>
-                    <input type="range" min={95} max={135} step={0.5} value={tableTune ?? 111.1} onChange={(event) => { const v = Number(event.target.value); setTableTune(v); saveTune("bottle2-table-h", v); }} className="w-[24cqmin] accent-[#F59E0B]" />
-                    <b className="w-[7cqmin] tabular-nums">{tableTune ?? 111.1}</b>
+                    <input type="range" min={95} max={135} step={0.5} value={tableTune ?? 116} onChange={(event) => { const v = Number(event.target.value); setTableTune(v); saveTune("bottle2-table-h", v); }} className="w-[24cqmin] accent-[#F59E0B]" />
+                    <b className="w-[7cqmin] tabular-nums">{tableTune ?? 116}</b>
                   </label>
                 ) : null}
                 <label className="flex items-center gap-[1.4cqmin] whitespace-nowrap">
@@ -4064,7 +4064,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         })}
 
         {/* Adlar: çərçivələrin və qonşu oyunçuların üstündə, tam görünür */}
-        {leashList.length ? (() => { const at = (id: string) => { const index = players.findIndex((item) => item.id === id); if (index < 0) return null; const mid = staged && (index === turn || index === target); return { x: mid ? CENTER_X : seats[index][0], y: mid ? STAGE_Y : seats[index][1], dx: mid ? (index === leftOne ? -12.5 : 12.5) : 0, size: wide ? 16 : 15.5 }; }; return <LeashLayer leashes={leashList.flatMap((item) => { const from = at(item.by), to = at(item.to); return from && to ? [{ key: `${item.by}-${item.to}`, from, to }] : []; })} />; })() : null}
+        {leashList.length ? (() => { const at = (id: string) => { const index = players.findIndex((item) => item.id === id); if (index < 0) return null; const mid = staged && (index === turn || index === target); return { x: mid ? CENTER_X : seats[index][0], y: mid ? STAGE_Y : seats[index][1], dx: mid ? (index === leftOne ? -12.5 : 12.5) : 0, size: seatSize }; }; return <LeashLayer leashes={leashList.flatMap((item) => { const from = at(item.by), to = at(item.to); return from && to ? [{ key: `${item.by}-${item.to}`, from, to }] : []; })} />; })() : null}
         {players.map((player, index) => {
           if (player.empty) return null;
           const active = index === turn || index === target;
