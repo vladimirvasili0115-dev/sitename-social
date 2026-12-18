@@ -1,6 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "@/i18n/useTranslation";
+// Georgian next to the Azerbaijani text: L(az, ka) gives the Georgian one when the site is in Georgian, otherwise the Azerbaijani one as before.
+const useKa = () => { const { locale } = useTranslation(); return (az: string, ka: string) => (locale === "ka" ? ka : az); };
+// Georgian names of the video gifts (the Azerbaijani "name" stays for every other language).
+const KA_NAMES: Record<string, string> = { surprizqutu: "სიურპრიზ ყუთი", kicikdost: "პატარა მეგობარი", buludpisik: "ღრუბელა კატა", qarbebiri: "თოვლის ჯიქი", arfaperisi: "არფის ფერია", kosmikgul: "კოსმოსური ვარდი", goybalina: "ცისფერი ვეშაპი", alovejdaha: "ცეცხლოვანი დრაკონი", melekdoyusu: "ანგელოზების ბრძოლა", kralayi: "მეფე დათვი" };
 
 // Premium video gifts "Arkana" (paket-HO) and "Kral Aslan" (paket-HR), "King Aslan" (paket-HS) and nine more (paket-HT): the animation is a short video shown only over the table chat (like a TikTok gift), never on the table.
 // It covers the whole chat, plays once with sound and closes by itself; when the browser refuses sound without a tap it plays muted with a sound button.
@@ -31,6 +36,7 @@ export const VIDEO_GIFT_KINDS = (Object.keys(VIDEO_GIFTS) as VideoGiftKind[]).so
 export const isVideoGift = (kind: string | null | undefined): kind is VideoGiftKind => !!kind && Object.prototype.hasOwnProperty.call(VIDEO_GIFTS, kind);
 
 export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { kind?: VideoGiftKind; from: string; to: string; amount: number; onClose: () => void }) {
+  const L = useKa();
   const gift: { name: string; video: string; thumb: string; light: string; contain?: boolean } = VIDEO_GIFTS[kind];
   const ref = useRef<HTMLVideoElement>(null);
   const [muted, setMuted] = useState(false);
@@ -69,11 +75,11 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
       `}</style>
       <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className={`absolute inset-0 h-full w-full ${gift.contain ? "object-contain" : "object-cover"}`} />
       <div className="arkana-banner relative m-2 self-center rounded-full bg-black/55 px-3 py-1.5 text-center text-[12px] leading-[15px] text-white shadow-[0_2px_10px_rgba(124,58,237,0.6)] backdrop-blur-sm">
-        <b>{from}</b> → <b>{to}</b> adlı oyunçuya {amount} Kristal dəyərində <b style={{ color: gift.light }}>{gift.name}</b> hədiyyə göndərildi
+        {L("az", "ka") === "ka" ? <><b>{from}</b> → <b>{to}</b>: გაიგზავნა საჩუქარი <b style={{ color: gift.light }}>{KA_NAMES[kind] ?? gift.name}</b>, ღირებულება {amount} კრისტალი</> : <><b>{from}</b> → <b>{to}</b> adlı oyunçuya {amount} Kristal dəyərində <b style={{ color: gift.light }}>{gift.name}</b> hədiyyə göndərildi</>}
       </div>
-      <button type="button" aria-label="Bağla" onClick={() => { setLeaving(true); window.setTimeout(() => close.current(), 350); }} className="absolute right-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[14px] text-white">✕</button>
+      <button type="button" aria-label={L("Bağla", "დახურვა")} onClick={() => { setLeaving(true); window.setTimeout(() => close.current(), 350); }} className="absolute right-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[14px] text-white">✕</button>
       {muted ? (
-        <button type="button" aria-label="Səsi aç" onClick={() => { const video = ref.current; if (video) { video.muted = false; setMuted(false); } }} className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-[16px] text-white">🔊</button>
+        <button type="button" aria-label={L("Səsi aç", "ხმის ჩართვა")} onClick={() => { const video = ref.current; if (video) { video.muted = false; setMuted(false); } }} className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-[16px] text-white">🔊</button>
       ) : null}
     </div>
   );

@@ -2,6 +2,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { bottleVipWheelSpin, bottleVipWheelState, type VipWheelState } from "@/lib/bottle2Sync";
 import { playSfx } from "./sound";
+import { useTranslation } from "@/i18n/useTranslation";
+// Georgian next to the Azerbaijani text: L(az, ka) gives the Georgian one when the site is in Georgian, otherwise the Azerbaijani one as before.
+const useKa = () => { const { locale } = useTranslation(); return (az: string, ka: string) => (locale === "ka" ? ka : az); };
 
 // VIP+ daily wheel (paket-OW). After 20:00 (Baku) a VIP+ player who has sat at a table for 2 hours in total
 // gets one spin a day for 3 000 – 10 000 hearts. The server counts the time and draws the prize; this only shows it.
@@ -17,6 +20,7 @@ function slice(i: number) {
 }
 
 export function VipWheel({ online, isPlus, onHearts }: { online: boolean; isPlus: boolean; onHearts: (hearts: number) => void }) {
+  const L = useKa();
   const [state, setState] = useState<VipWheelState | null>(null);
   const [open, setOpen] = useState(false);
   const [turn, setTurn] = useState(0);
@@ -48,7 +52,7 @@ export function VipWheel({ online, isPlus, onHearts }: { online: boolean; isPlus
     const res = await bottleVipWheelSpin();
     if (!res || res.sector === undefined || res.prize === undefined) {
       setBusy(false);
-      setNote(res?.error === "done" ? "Bu gün artıq fırlatmısan." : res?.error === "time" ? "Hələ 2 saat dolmayıb." : res?.error === "ban" ? "Blokda olanlar fırlada bilməz." : "Alınmadı, bir az sonra yenə yoxla.");
+      setNote(res?.error === "done" ? L("Bu gün artıq fırlatmısan.", "დღეს უკვე დაატრიალე.") : res?.error === "time" ? L("Hələ 2 saat dolmayıb.", "2 საათი ჯერ არ გასულა.") : res?.error === "ban" ? L("Blokda olanlar fırlada bilməz.", "დაბლოკილებს დატრიალება არ შეუძლიათ.") : L("Alınmadı, bir az sonra yenə yoxla.", "ვერ მოხერხდა, ცოტა ხანში ისევ სცადე."));
       pull();
       return;
     }
@@ -66,17 +70,17 @@ export function VipWheel({ online, isPlus, onHearts }: { online: boolean; isPlus
   return (
     <>
       {state.evening && !state.spun ? (
-        <button type="button" onClick={() => setOpen(true)} aria-label="VIP+ çarx" title="VIP+ gündəlik çarx"
+        <button type="button" onClick={() => setOpen(true)} aria-label={L("VIP+ çarx", "VIP+ ბორბალი")} title={L("VIP+ gündəlik çarx", "VIP+ ყოველდღიური ბორბალი")}
           className={`absolute left-2 top-[72px] z-[35] flex items-center gap-1 rounded-full px-2.5 py-1 text-[12px] font-extrabold text-white shadow-lg ${ready ? "animate-pulse bg-[linear-gradient(135deg,#F59E0B,#EC4899)]" : "bg-[#7C3AED]/85"}`}>
-          <span aria-hidden="true">🎡</span>{ready ? "Çarx!" : `${minutes}/${needMin} dəq`}
+          <span aria-hidden="true">🎡</span>{ready ? L("Çarx!", "ბორბალი!") : `${minutes}/${needMin} ${L("dəq", "წთ")}`}
         </button>
       ) : null}
       {open ? (
         <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/60 p-4" onClick={() => { if (!busy) setOpen(false); }}>
-          <div role="dialog" aria-modal="true" aria-label="VIP+ gündəlik çarx" onClick={(event) => event.stopPropagation()}
+          <div role="dialog" aria-modal="true" aria-label={L("VIP+ gündəlik çarx", "VIP+ ყოველდღიური ბორბალი")} onClick={(event) => event.stopPropagation()}
             className="w-full max-w-[340px] rounded-3xl bg-[linear-gradient(#2E1065,#4C1D95)] p-5 text-center text-white shadow-2xl">
-            <p className="text-lg font-extrabold">🎡 VIP+ gündəlik çarx</p>
-            <p className="mt-1 text-[12px] opacity-80">Hər gün 20:00-dan sonra masada 2 saat otur — gündə bir dəfə 3 000 – 10 000 ❤ qazan.</p>
+            <p className="text-lg font-extrabold">🎡 {L("VIP+ gündəlik çarx", "VIP+ ყოველდღიური ბორბალი")}</p>
+            <p className="mt-1 text-[12px] opacity-80">{L("Hər gün 20:00-dan sonra masada 2 saat otur — gündə bir dəfə 3 000 – 10 000 ❤ qazan.", "ყოველდღე 20:00-ის შემდეგ მაგიდასთან 2 საათი იჯექი — დღეში ერთხელ მოიგე 3 000 – 10 000 ❤.")}</p>
             <div className="relative mx-auto mt-4 h-[240px] w-[240px]">
               <div className="absolute left-1/2 top-[-6px] z-10 h-0 w-0 -translate-x-1/2 border-x-[11px] border-t-[20px] border-x-transparent border-t-[#FDE047] drop-shadow" />
               <svg viewBox="0 0 200 200" className="h-full w-full drop-shadow-xl" style={{ transform: `rotate(${turn}deg)`, transition: busy ? `transform ${SPIN_MS}ms cubic-bezier(0.17,0.67,0.12,0.99)` : "none" }}>
@@ -94,17 +98,17 @@ export function VipWheel({ online, isPlus, onHearts }: { online: boolean; isPlus
             {won !== null ? (
               <p className="mt-3 text-3xl font-extrabold text-[#FDE047]">+{won.toLocaleString("ru-RU")} ❤</p>
             ) : state.spun ? (
-              <p className="mt-3 text-sm font-bold">Bu gün artıq fırlatmısan{state.prize ? `: +${state.prize.toLocaleString("ru-RU")} ❤` : ""}. Sabah yenə!</p>
+              <p className="mt-3 text-sm font-bold">{L("Bu gün artıq fırlatmısan", "დღეს უკვე დაატრიალე")}{state.prize ? `: +${state.prize.toLocaleString("ru-RU")} ❤` : ""}. {L("Sabah yenə!", "ხვალ ისევ!")}</p>
             ) : !ready ? (
               <div className="mt-3">
                 <div className="h-2.5 overflow-hidden rounded-full bg-white/20"><div className="h-full rounded-full bg-[#F59E0B]" style={{ width: `${Math.min(100, (state.secs / state.need) * 100)}%` }} /></div>
-                <p className="mt-1 text-[12px]">{minutes} / {needMin} dəqiqə (20:00-dan sonra masada)</p>
+                <p className="mt-1 text-[12px]">{minutes} / {needMin} {L("dəqiqə (20:00-dan sonra masada)", "წუთი (20:00-ის შემდეგ მაგიდასთან)")}</p>
               </div>
             ) : null}
             {note ? <p className="mt-2 text-[12px] font-bold text-[#FCA5A5]">{note}</p> : null}
             <div className="mt-4 flex gap-2">
-              <button type="button" onClick={() => setOpen(false)} disabled={busy} className="flex-1 rounded-full bg-white/15 py-2.5 text-sm font-bold disabled:opacity-50">Bağla</button>
-              {ready && won === null ? <button type="button" onClick={() => void spin()} disabled={busy} className="flex-1 rounded-full bg-[linear-gradient(135deg,#F59E0B,#EC4899)] py-2.5 text-sm font-extrabold shadow disabled:opacity-60">{busy ? "Fırlanır…" : "Fırlat!"}</button> : null}
+              <button type="button" onClick={() => setOpen(false)} disabled={busy} className="flex-1 rounded-full bg-white/15 py-2.5 text-sm font-bold disabled:opacity-50">{L("Bağla", "დახურვა")}</button>
+              {ready && won === null ? <button type="button" onClick={() => void spin()} disabled={busy} className="flex-1 rounded-full bg-[linear-gradient(135deg,#F59E0B,#EC4899)] py-2.5 text-sm font-extrabold shadow disabled:opacity-60">{busy ? L("Fırlanır…", "ტრიალებს…") : L("Fırlat!", "დაატრიალე!")}</button> : null}
             </div>
           </div>
         </div>

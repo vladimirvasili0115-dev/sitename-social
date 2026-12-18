@@ -2,6 +2,9 @@
 // "Zəncir + Kəlbətin" (paket-IF): icons, the chain on a photo with its 45-second countdown,
 // the bolt-cutter burst when somebody is freed, the chat line and the buy / use window.
 import { useEffect, useState } from "react";
+import { useTranslation } from "@/i18n/useTranslation";
+// Georgian next to the Azerbaijani text: L(az, ka) gives the Georgian one when the site is in Georgian, otherwise the Azerbaijani one as before.
+const useKa = () => { const { locale } = useTranslation(); return (az: string, ka: string) => (locale === "ka" ? ka : az); };
 import { bottleChainBuy, bottleChain, bottleUnchain, bottleChainItems, type ChainItems } from "@/lib/bottle2Sync";
 
 export const CHAIN_SECONDS = 45;
@@ -66,6 +69,7 @@ export function ChainStyle() {
 
 /** On a photo while the chain is on: chains across, a padlock, the seconds and (when allowed) the cutter button. */
 export function ChainOverlay({ left, canCut, self, onCut }: { left: number; canCut: boolean; self: boolean; onCut: () => void }) {
+  const L = useKa();
   return (
     <div className="pointer-events-none absolute left-0 top-0 z-[3] aspect-square w-full overflow-hidden rounded-[14%] bg-[#1F2937]/45 ring-[0.6cqmin] ring-[#F59E0B] [animation:chainPulse_1.2s_ease-in-out_infinite]">
       <div className="absolute inset-0 [animation:chainSlam_.55s_cubic-bezier(.2,.9,.3,1.3)_both,chainShake_.4s_.55s_ease-in-out]">
@@ -74,9 +78,9 @@ export function ChainOverlay({ left, canCut, self, onCut }: { left: number; canC
       </div>
       <span className="absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/55 px-[1.2cqmin] text-[3.6cqmin] font-black tabular-nums text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{left}</span>
       {canCut ? (
-        <button type="button" onClick={(event) => { event.stopPropagation(); onCut(); }} aria-label={self ? "Özünü kəlbətinlə xilas et" : "Kəlbətinlə xilas et"} title={self ? "Özünü kəlbətinlə xilas et" : "Kəlbətinlə xilas et"}
+        <button type="button" onClick={(event) => { event.stopPropagation(); onCut(); }} aria-label={self ? L("Özünü kəlbətinlə xilas et", "გადაირჩინე თავი მარწუხებით") : L("Kəlbətinlə xilas et", "გადაარჩინე მარწუხებით")} title={self ? L("Özünü kəlbətinlə xilas et", "გადაირჩინე თავი მარწუხებით") : L("Kəlbətinlə xilas et", "გადაარჩინე მარწუხებით")}
           className="pointer-events-auto absolute bottom-[1cqmin] left-1/2 flex w-max max-w-[96%] -translate-x-1/2 items-center gap-[0.5cqmin] whitespace-nowrap rounded-full bg-[linear-gradient(180deg,#FBBF24,#D97706)] px-[1.2cqmin] py-[0.4cqmin] text-[2.2cqmin] font-bold text-white shadow-lg">
-          <CutterIcon className="h-[2.8cqmin] w-[2.8cqmin]" />{self ? "Qır" : "Xilas et"}
+          <CutterIcon className="h-[2.8cqmin] w-[2.8cqmin]" />{self ? L("Qır", "გაწყვიტე") : L("Xilas et", "გადარჩენა")}
         </button>
       ) : null}
     </div>
@@ -101,7 +105,12 @@ export function ChainBurst() {
 
 export type ChainEvent = { kind: "chain" | "unchained" | "chained_out"; a: string; b: string; self?: boolean };
 
-export function chainText(event: ChainEvent) {
+export function chainText(event: ChainEvent, ka = false) {
+  if (ka) {
+    if (event.kind === "chain") return <><b>{event.a}</b> ჯაჭვი დაადო: <b>{event.b}</b> — 45 წამი აქვს</>;
+    if (event.kind === "unchained") return event.self ? <><b>{event.b}</b> მარწუხებით ჯაჭვი გაწყვიტა და თავი გადაირჩინა</> : <><b>{event.a}</b> მარწუხებით გადაარჩინა: <b>{event.b}</b></>;
+    return <><b>{event.b}</b> ჯაჭვს ვერ დააღწია და მაგიდიდან გააგდეს (45 წუთი)</>;
+  }
   if (event.kind === "chain") return <><b>{event.a}</b> zəncir vurdu: <b>{event.b}</b> — 45 saniyəsi var</>;
   if (event.kind === "unchained") return event.self ? <><b>{event.b}</b> kəlbətinlə zəncirini qırıb özünü xilas etdi</> : <><b>{event.a}</b> kəlbətinlə xilas etdi: <b>{event.b}</b></>;
   return <><b>{event.b}</b> zəncirdən qurtula bilmədi və masadan atıldı (45 dəqiqə)</>;
@@ -111,6 +120,7 @@ export type ChainTarget = { mode: "chain" | "cut"; id?: string; name?: string; a
 
 /** The window: what I have, buying the set (500 crystals or 950 hearts), and the action itself. */
 export function ChainModal({ target, online, onClose, onDone }: { target: ChainTarget; online: boolean; onClose: () => void; onDone: () => void }) {
+  const L = useKa();
   const [items, setItems] = useState<ChainItems | null>(null);
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -122,49 +132,49 @@ export function ChainModal({ target, online, onClose, onDone }: { target: ChainT
       const result = await job();
       if (!result || result.error) {
         const errors: Record<string, string> = {
-          crystals: `Kristal çatmır (${CHAIN_PRICE_CRYSTALS} 💎 lazımdır)`, hearts: `Ürək çatmır (${CHAIN_PRICE_HEARTS} ❤ lazımdır)`,
-          staff: "Sahibə və moderatorlara zəncir vurmaq olmaz", already: "Bu oyunçu artıq zəncirlidir: xilas olunmayınca yeni zəncir vurulmur",
-          nochain: "Zənciriniz yoxdur: əvvəl dəst alın", nocutter: "Kəlbətininiz yoxdur: əvvəl dəst alın", gone: "Zəncir artıq qırılıb və ya vaxt bitib",
+          crystals: L(`Kristal çatmır (${CHAIN_PRICE_CRYSTALS} 💎 lazımdır)`, `კრისტალი არ გყოფნის (საჭიროა ${CHAIN_PRICE_CRYSTALS} 💎)`), hearts: L(`Ürək çatmır (${CHAIN_PRICE_HEARTS} ❤ lazımdır)`, `გული არ გყოფნის (საჭიროა ${CHAIN_PRICE_HEARTS} ❤)`),
+          staff: L("Sahibə və moderatorlara zəncir vurmaq olmaz", "მფლობელსა და მოდერატორებს ჯაჭვს ვერ დაადებ"), already: L("Bu oyunçu artıq zəncirlidir: xilas olunmayınca yeni zəncir vurulmur", "ეს მოთამაშე უკვე ჯაჭვშია: სანამ არ გადაარჩენენ, ახალ ჯაჭვს ვერ დაადებ"),
+          nochain: L("Zənciriniz yoxdur: əvvəl dəst alın", "ჯაჭვი არ გაქვს: ჯერ იყიდე ნაკრები"), nocutter: L("Kəlbətininiz yoxdur: əvvəl dəst alın", "მარწუხები არ გაქვს: ჯერ იყიდე ნაკრები"), gone: L("Zəncir artıq qırılıb və ya vaxt bitib", "ჯაჭვი უკვე გაწყვეტილია ან დრო ამოიწურა"),
         };
-        setNote(errors[result?.error ?? ""] ?? "Alınmadı");
+        setNote(errors[result?.error ?? ""] ?? L("Alınmadı", "ვერ მოხერხდა"));
         return;
       }
       setItems(result);
       after?.();
     } finally { setBusy(false); }
   };
-  const actionBlocked = !online ? "Yalnız onlayn masada işləyir" : target.blocked ?? (!target.id ? "Əvvəl masada bir oyunçu seçin" : null);
+  const actionBlocked = !online ? L("Yalnız onlayn masada işləyir", "მუშაობს მხოლოდ ონლაინ მაგიდასთან") : target.blocked ?? (!target.id ? L("Əvvəl masada bir oyunçu seçin", "ჯერ აირჩიე მოთამაშე მაგიდასთან") : null);
   const have = cut ? items?.cutter ?? 0 : items?.chain ?? 0;
   return (
     <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/50 p-3" onClick={onClose}>
       <ChainStyle />
-      <div role="dialog" aria-label="Zəncir və kəlbətin" className="w-full max-w-[340px] rounded-2xl bg-white p-4 text-[#1F2937] shadow-2xl" onClick={(event) => event.stopPropagation()}>
+      <div role="dialog" aria-label={L("Zəncir və kəlbətin", "ჯაჭვი და მარწუხები")} className="w-full max-w-[340px] rounded-2xl bg-white p-4 text-[#1F2937] shadow-2xl" onClick={(event) => event.stopPropagation()}>
         <div className="flex items-center gap-3">
           <ChainSetIcon className="h-16 w-16 shrink-0" />
           <div className="min-w-0">
-            <p className="text-base font-black">Zəncir + Kəlbətin</p>
-            <p className="text-[12px] leading-4 text-[#6B7280]">Zəncir vurulan oyunçunun 45 saniyəsi var. Özü və ya masadakı başqası kəlbətinlə qırmasa, masadan atılır və 45 dəqiqə ora qayıda bilmir.</p>
+            <p className="text-base font-black">{L("Zəncir + Kəlbətin", "ჯაჭვი + მარწუხები")}</p>
+            <p className="text-[12px] leading-4 text-[#6B7280]">{L("Zəncir vurulan oyunçunun 45 saniyəsi var. Özü və ya masadakı başqası kəlbətinlə qırmasa, masadan atılır və 45 dəqiqə ora qayıda bilmir.", "ჯაჭვდადებულ მოთამაშეს 45 წამი აქვს. თუ თვითონ ან მაგიდასთან სხვა ვინმე მარწუხებით არ გაწყვეტს, მაგიდიდან გააგდებენ და 45 წუთის განმავლობაში ვერ დაბრუნდება.")}</p>
           </div>
         </div>
         <div className="mt-3 flex items-center justify-around rounded-xl bg-[#F3F4F6] py-2 text-sm font-bold">
-          <span className="flex items-center gap-1"><ChainIcon className="h-6 w-6" />Zəncir: <span className="tabular-nums">{items ? items.chain : "…"}</span></span>
-          <span className="flex items-center gap-1"><CutterIcon className="h-6 w-6" />Kəlbətin: <span className="tabular-nums">{items ? items.cutter : "…"}</span></span>
+          <span className="flex items-center gap-1"><ChainIcon className="h-6 w-6" />{L("Zəncir", "ჯაჭვი")}: <span className="tabular-nums">{items ? items.chain : "…"}</span></span>
+          <span className="flex items-center gap-1"><CutterIcon className="h-6 w-6" />{L("Kəlbətin", "მარწუხები")}: <span className="tabular-nums">{items ? items.cutter : "…"}</span></span>
         </div>
-        <p className="mt-3 text-[12px] font-bold text-[#6B7280]">Dəst al (1 zəncir + 1 kəlbətin)</p>
+        <p className="mt-3 text-[12px] font-bold text-[#6B7280]">{L("Dəst al (1 zəncir + 1 kəlbətin)", "იყიდე ნაკრები (1 ჯაჭვი + 1 მარწუხები)")}</p>
         <div className="mt-1 grid grid-cols-2 gap-2">
           <button type="button" disabled={busy || !online} onClick={() => void run(() => bottleChainBuy("crystals"))} className="h-11 rounded-xl bg-[linear-gradient(180deg,#60A5FA,#2563EB)] text-sm font-bold text-white disabled:opacity-50">💎 {CHAIN_PRICE_CRYSTALS}</button>
           <button type="button" disabled={busy || !online} onClick={() => void run(() => bottleChainBuy("hearts"))} className="h-11 rounded-xl bg-[linear-gradient(180deg,#FB7185,#E11D48)] text-sm font-bold text-white disabled:opacity-50">❤ {CHAIN_PRICE_HEARTS}</button>
         </div>
-        {items ? <p className="mt-1 text-center text-[11px] text-[#9CA3AF]">Sizdə: {items.crystals} 💎 · {items.hearts} ❤</p> : null}
+        {items ? <p className="mt-1 text-center text-[11px] text-[#9CA3AF]">{L("Sizdə", "შენთან")}: {items.crystals} 💎 · {items.hearts} ❤</p> : null}
         <button type="button" disabled={busy || Boolean(actionBlocked) || have < 1}
           onClick={() => void run(() => (cut ? bottleUnchain(target.id!) : bottleChain(target.id!)), () => { onDone(); onClose(); })}
           className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[linear-gradient(180deg,#FBBF24,#D97706)] text-[15px] font-black text-white shadow disabled:opacity-50">
           {cut ? <CutterIcon className="h-7 w-7" /> : <ChainIcon className="h-7 w-7" />}
-          <span className="truncate">{cut ? (target.self ? "Zənciri qır, özünü xilas et" : `Kəlbətinlə xilas et: ${target.name ?? ""}`) : `Zəncir vur: ${target.name ?? "…"}`}</span>
+          <span className="truncate">{cut ? (target.self ? L("Zənciri qır, özünü xilas et", "გაწყვიტე ჯაჭვი, გადაირჩინე თავი") : L(`Kəlbətinlə xilas et: ${target.name ?? ""}`, `გადაარჩინე მარწუხებით: ${target.name ?? ""}`)) : L(`Zəncir vur: ${target.name ?? "…"}`, `დაადე ჯაჭვი: ${target.name ?? "…"}`)}</span>
         </button>
-        {actionBlocked ? <p className="mt-1.5 text-center text-[12px] font-semibold text-[#B45309]">{actionBlocked}</p> : have < 1 && items ? <p className="mt-1.5 text-center text-[12px] font-semibold text-[#B45309]">{cut ? "Kəlbətininiz yoxdur: yuxarıdan dəst alın" : "Zənciriniz yoxdur: yuxarıdan dəst alın"}</p> : null}
+        {actionBlocked ? <p className="mt-1.5 text-center text-[12px] font-semibold text-[#B45309]">{actionBlocked}</p> : have < 1 && items ? <p className="mt-1.5 text-center text-[12px] font-semibold text-[#B45309]">{cut ? L("Kəlbətininiz yoxdur: yuxarıdan dəst alın", "მარწუხები არ გაქვს: იყიდე ნაკრები ზემოთ") : L("Zənciriniz yoxdur: yuxarıdan dəst alın", "ჯაჭვი არ გაქვს: იყიდე ნაკრები ზემოთ")}</p> : null}
         {note ? <p role="status" className="mt-1.5 rounded-lg bg-[#FEE2E2] p-2 text-center text-[12px] font-semibold text-[#991B1B]">{note}</p> : null}
-        <button type="button" onClick={onClose} className="mt-3 h-10 w-full rounded-xl bg-[#F3F4F6] text-sm font-bold text-[#374151]">Bağla</button>
+        <button type="button" onClick={onClose} className="mt-3 h-10 w-full rounded-xl bg-[#F3F4F6] text-sm font-bold text-[#374151]">{L("Bağla", "დახურვა")}</button>
       </div>
     </div>
   );

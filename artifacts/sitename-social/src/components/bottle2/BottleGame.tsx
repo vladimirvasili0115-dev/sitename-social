@@ -5261,7 +5261,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             if (line.chain) return (
               <div key={line.id} className={info}>
                 <ChainSetIcon className="h-[22px] w-[22px] shrink-0" />
-                <span className="ml-2 min-w-0 leading-[15px] text-[#424242]">{chainText(line.chain)}</span>
+                <span className="ml-2 min-w-0 leading-[15px] text-[#424242]">{chainText(line.chain, locale === "ka")}</span>
               </div>
             );
             if (line.event) return (
