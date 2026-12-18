@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 34 24">
+<defs>
+<linearGradient id="sh" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="12" y2="0" spreadMethod="repeat">
+<stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset=".25" stop-color="#000" stop-opacity=".28"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset=".75" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#000" stop-opacity="0"/>
+<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="12 0" dur="1.2s" repeatCount="indefinite"/>
+</linearGradient>
+<filter id="wv" x="-10%" y="-20%" width="120%" height="140%">
+<feTurbulence type="turbulence" baseFrequency="0.03 0.08" numOctaves="1" seed="3" result="n">
+<animate attributeName="baseFrequency" dur="2s" repeatCount="indefinite" values="0.03 0.08;0.05 0.11;0.03 0.08"/>
+</feTurbulence>
+<feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/>
+</filter>
+</defs>
+<rect x="1" y="1" width="1.4" height="22.5" rx=".7" fill="#8B5A2B"/>
+<g filter="url(#wv)"><g transform="translate(2.4 2)">
+<rect width="30" height="20" fill="#fff" stroke="#000" stroke-opacity=".3" stroke-width=".4"/>
+<g fill="#e00000"><rect x="12.75" width="4.5" height="20"/><rect y="7.75" width="30" height="4.5"/>
+<g id="sc"><rect x="4.4" y="3.3" width="4.4" height="1.3"/><rect x="5.95" y="1.75" width="1.3" height="4.4"/></g>
+<use href="#sc" x="16.8"/><use href="#sc" y="11.2"/><use href="#sc" x="16.8" y="11.2"/></g>
+<rect width="30" height="20" fill="url(#sh)"/></g></g>
+</svg>
