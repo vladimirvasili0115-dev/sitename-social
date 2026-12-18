@@ -9,7 +9,7 @@ export const LEASH_PRICE_CRYSTALS = 200;
 export const LEASH_FREE_CRYSTALS = 200; // the leashed player or anybody else
 export const LEASH_FREE_HEARTS = 400; // only the leashed player frees himself with hearts
 export const LEASH_TABLE_MAX = 3; // at most 3 collars at one table
-export const LEASH_BARK_EVERY = 60; // seconds: a leashed player barks for 3 s every minute
+export const LEASH_BARK_EVERY = 60; // seconds: a leashed player barks (dog.mp3) every minute
 
 export type Leash = { by: string; to: string; at: number };
 export type LeashTarget = { mode: "put" | "free"; id?: string; name?: string; avatar?: string; blocked?: string; self?: boolean };

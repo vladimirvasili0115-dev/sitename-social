@@ -1092,9 +1092,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [leashFor, setLeashFor] = useState<LeashTarget | null>(null);
   // A leashed player cannot leash anybody until he is free (paket-IJ checks it too).
   const meLeashed = leashList.some((item) => item.to === "me");
-  // A leashed player barks for 3 s every minute (everybody at the table hears it).
+  // A leashed player barks every minute (the dog.mp3 sound; everybody at the table hears it).
   const leashed = leashList.length > 0;
-  useEffect(() => { if (!leashed) return; const timer = window.setInterval(() => playBark(3), LEASH_BARK_EVERY * 1000); return () => window.clearInterval(timer); }, [leashed]);
+  useEffect(() => { if (!leashed) return; const timer = window.setInterval(() => playBark(), LEASH_BARK_EVERY * 1000); return () => window.clearInterval(timer); }, [leashed]);
   const [chainFor, setChainFor] = useState<ChainTarget | null>(null); // paket-IF: the chain / cutter window
   const [chainFx, setChainFx] = useState<{ key: number; to: string }[]>([]); // cutter bursts on photos
   const [kickFor, setKickFor] = useState<{ id: string; name: string; avatar: string } | null>(null);
@@ -1641,7 +1641,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); }
         if (all.length) lastChat.current = all[all.length - 1].id;
         // paket-IJ: a new dog collar at the table: the dog barks on every screen
-        if (!first && !entered && all.some((item) => item.kind === "leash")) playBark(3);
+        if (!first && !entered && all.some((item) => item.kind === "leash")) playBark();
         // paket-IF: a cut chain bursts on that photo on every screen
         if (!first && !entered) { const cuts = all.filter((item) => item.kind === "unchained" && item.to).map((item) => ({ key: item.id, to: item.to === data!.me ? "me" : item.to! })); if (cuts.length) { setChainFx((list) => [...list, ...cuts]); window.setTimeout(() => setChainFx((list) => list.filter((fx) => !cuts.some((cut) => cut.key === fx.key))), 1500); } }
         if (fresh.length) {
@@ -5517,7 +5517,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       <LeashStyle />
       {leashFor ? <LeashModal target={leashFor} onClose={() => setLeashFor(null)} onPut={async () => {
         if (!leashFor.id) return "Əvvəl bir oyunçu seç";
-        if (!online || !net) { const me = players.find((item) => item.me); if (me) { setLeashes((list) => [...list.filter((item) => item.to !== leashFor.id), { by: me.id, to: leashFor.id!, at: Date.now() }]); say({ from: me.id, to: leashFor.id, leash: true }); playBark(3); } return null; }
+        if (!online || !net) { const me = players.find((item) => item.me); if (me) { setLeashes((list) => [...list.filter((item) => item.to !== leashFor.id), { by: me.id, to: leashFor.id!, at: Date.now() }]); say({ from: me.id, to: leashFor.id, leash: true }); playBark(); } return null; }
         const result = await bottleLeash(leashFor.id === "me" ? net.me : leashFor.id);
         if (result?.error === "crystals") { setLeashFor(null); setShopCrystal(true); setPanel("shop"); return null; }
         if (!result || result.error) return result?.error === "already" ? "Bu oyunçunun artıq xaltası var" : result?.error === "full" ? "Bu masada artıq xalta limiti bitib" : result?.error === "leashed" ? "Xaltalı oyunçu başqasına xalta taxa bilməz" : result?.error === "staff" ? "Sahibə və moderatorlara xalta taxmaq olmaz" : "Alınmadı";
