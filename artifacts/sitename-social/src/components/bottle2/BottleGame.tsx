@@ -22,7 +22,7 @@ import { Fireworks, fireworksLevel } from "./Fireworks";
 import { GESTURES, GIFT_PRICES, GIFT_RULES, missing, type Progress, type RuleKind } from "./giftRules";
 import { OrigButton, OrigPopup } from "./OrigPopup";
 import { bottleLeash, bottleUnleash, bottleVipDaily } from "@/lib/bottle2Sync";
-import { CollarIcon, CollarOverlay, LEASH_BARK_EVERY, LEASH_FREE_HEARTS, LEASH_PRICE_CRYSTALS, LEASH_TABLE_MAX, LeashLayer, LeashModal, LeashStyle, type Leash, type LeashTarget } from "./LeashKit";
+import { CollarIcon, CollarOverlay, LEASH_BARK_EVERY, LEASH_FREE_HEARTS, LEASH_PRICE_CRYSTALS, LEASH_TABLE_MAX, LeashLayer, LeashModal, LeashStyle, useLeashThrows, type Leash, type LeashTarget } from "./LeashKit";
 import { CHAIN_SECONDS, CHAIN_PRICE_HEARTS, ChainBurst, ChainModal, ChainOverlay, ChainSetIcon, ChainStyle, chainText, type ChainEvent, type ChainTarget } from "./ChainKit";
 import { siteMusic } from "@/components/music/siteMusic";
 import { customGiftNames, customPlace, customPrice, giftGroups, landedName, isDrink, colorSteps, nextColor, onPhoto } from "./customGifts";
@@ -1094,6 +1094,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   useEffect(() => { if (panel !== "shop") setShopCrystal(false); }, [panel]);
   const [leashes, setLeashes] = useState<Leash[]>([]); // "It xaltası" in the offline demo; online the leashes come with the seats (paket-IJ)
   const leashList = useMemo<Leash[]>(() => (online && net ? net.seats.flatMap((seat) => (seat.leash?.by ? [{ by: seat.leash.by === net.me ? "me" : seat.leash.by, to: seat.id === net.me ? "me" : seat.id, at: 0 }] : [])) : leashes), [online, net, leashes]);
+  // a new collar is thrown onto the player (LeashKit); its dog shows up when the ring is on the neck
+  const leashThrows = useLeashThrows(leashList.map((item) => `${item.by}-${item.to}`), !online || Boolean(net), online ? String(net?.room ?? "") : "demo");
   const [leashFor, setLeashFor] = useState<LeashTarget | null>(null);
   // A leashed player cannot leash anybody until he is free (paket-IJ checks it too).
   const meLeashed = leashList.some((item) => item.to === "me");
@@ -4033,7 +4035,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   </div>
                 );
               })()}
-              {leashList.some((item) => item.to === player.id) ? <CollarOverlay button={player.me ? (locale === "ka" ? "თავის დაღწევა" : "Qurtul") : !online || leashList.find((item) => item.to === player.id)?.by !== players.find((item) => item.me)?.id ? (locale === "ka" ? "გათავისუფლება" : "Azad et") : null} onFree={() => setLeashFor({ mode: "free", id: player.id, name: player.name, avatar: player.avatar, self: Boolean(player.me) })} /> : null}
+              {leashList.some((item) => item.to === player.id && leashThrows[`${item.by}-${item.to}`]?.landed !== false) ? <CollarOverlay button={player.me ? (locale === "ka" ? "თავის დაღწევა" : "Qurtul") : !online || leashList.find((item) => item.to === player.id)?.by !== players.find((item) => item.me)?.id ? (locale === "ka" ? "გათავისუფლება" : "Azad et") : null} onFree={() => setLeashFor({ mode: "free", id: player.id, name: player.name, avatar: player.avatar, self: Boolean(player.me) })} /> : null}
               {(() => {
                 // paket-IF: the chain on this photo (45 s) and the cutter burst when it is cut
                 const pid = player.me ? net?.me : player.id;
@@ -4057,7 +4059,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         })}
 
         {/* Adlar: çərçivələrin və qonşu oyunçuların üstündə, tam görünür */}
-        {leashList.length ? (() => { const at = (id: string) => { const index = players.findIndex((item) => item.id === id); if (index < 0) return null; const mid = staged && (index === turn || index === target); return { x: mid ? CENTER_X : seats[index][0], y: mid ? STAGE_Y : seats[index][1], dx: mid ? (index === leftOne ? -12.5 : 12.5) : 0, size: seatSize }; }; return <LeashLayer leashes={leashList.flatMap((item) => { const from = at(item.by), to = at(item.to); return from && to ? [{ key: `${item.by}-${item.to}`, from, to }] : []; })} />; })() : null}
+        {leashList.length ? (() => { const at = (id: string) => { const index = players.findIndex((item) => item.id === id); if (index < 0) return null; const mid = staged && (index === turn || index === target); return { x: mid ? CENTER_X : seats[index][0], y: mid ? STAGE_Y : seats[index][1], dx: mid ? (index === leftOne ? -12.5 : 12.5) : 0, size: seatSize }; }; return <LeashLayer leashes={leashList.flatMap((item) => { const from = at(item.by), to = at(item.to); return from && to ? [{ key: `${item.by}-${item.to}`, from, to }] : []; })} throws={leashThrows} />; })() : null}
         {players.map((player, index) => {
           if (player.empty) return null;
           const active = index === turn || index === target;

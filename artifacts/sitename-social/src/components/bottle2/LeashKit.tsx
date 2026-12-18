@@ -43,7 +43,7 @@ export const DOG_RING = { x: -0.21, y: 0.35 };
 // button: "Qurtul" for the leashed player, "Azad et" for the others (null: no button).
 export function CollarOverlay({ button, onFree }: { button: string | null; onFree: () => void }) {
   return (
-    <div className="pointer-events-none absolute left-0 top-0 z-[4] aspect-square w-full">
+    <div className="dog-pop pointer-events-none absolute left-0 top-0 z-[4] aspect-square w-full">
       <svg viewBox="0 0 100 100" className="dog-breathe absolute left-[-6%] top-[36%] h-[70%] w-[70%] overflow-visible" aria-hidden="true">
         <defs>
           <radialGradient id="dog-fur" cx=".4" cy=".35" r=".7"><stop offset="0" stopColor="#E2A970" /><stop offset=".7" stopColor="#C0824A" /><stop offset="1" stopColor="#8E5A2E" /></radialGradient>
@@ -119,7 +119,7 @@ function useGlide(x: number, y: number, now: number): Pt {
   return at(glide.current!, now);
 }
 
-function LeashChain({ hx: hx0, hy: hy0, rx: rx0, ry: ry0, link }: { hx: number; hy: number; rx: number; ry: number; link: number }) {
+function LeashChain({ hx: hx0, hy: hy0, rx: rx0, ry: ry0, link, noFade = false }: { hx: number; hy: number; rx: number; ry: number; link: number; noFade?: boolean }) {
   const [phase, setPhase] = useState(0);
   useEffect(() => {
     let raf = 0, last = 0;
@@ -147,7 +147,7 @@ function LeashChain({ hx: hx0, hy: hy0, rx: rx0, ry: ry0, link }: { hx: number; 
   });
   const shade = `M${hx + 3},${hy + 7} Q${cx + 3},${cy + 9} ${rx + 3},${ry + 7}`;
   return (
-    <g className="leash-in">
+    <g className={noFade ? undefined : "leash-in"}>
       <path d={shade} fill="none" stroke="rgba(30,15,5,0.35)" strokeWidth={link * 0.8} strokeLinecap="round" filter="url(#leash-blur)" />
       {links.map((l, n) => (
         <g key={n} transform={`translate(${l.x} ${l.y}) rotate(${l.deg})`}>
@@ -173,8 +173,146 @@ function LeashChain({ hx: hx0, hy: hy0, rx: rx0, ry: ry0, link }: { hx: number; 
   );
 }
 
-export function LeashLayer({ leashes }: { leashes: { key: string; from: LeashSeat; to: LeashSeat }[] }) {
+// ---- The throw: a NEW collar is whirled three times above the owner's photo like a lasso (faster and faster), let go, flies
+// in an arc tumbling in the air with the chain uncoiling behind it, snaps onto the neck with a golden flash, and the chain
+// (a small verlet rope) swings and settles. Leashes that were already there when the player came to the table are not thrown.
+const THROW_SPIN = 1.25, THROW_FLY = 0.8; // seconds
+export const THROW_MS = 2050; // the ring is on the neck: the dog shows up
+const THROW_SETTLE_MS = 1500; // the chain keeps swinging, then the usual chain takes over
+type ThrowState = { at: number; landed: boolean };
+// keys: "by-to" of the leashes now; ready: the table data is there; scope: the table (a new table = nothing to throw)
+export function useLeashThrows(keys: string[], ready: boolean, scope: string) {
+  const seen = useRef<{ scope: string; keys: Set<string> } | null>(null);
+  const timers = useRef<number[]>([]);
+  const [throws, setThrows] = useState<Record<string, ThrowState>>({});
+  const sig = keys.join("|");
+  useEffect(() => {
+    if (!ready) return;
+    if (!seen.current || seen.current.scope !== scope) { seen.current = { scope, keys: new Set(keys) }; return; }
+    const fresh = keys.filter((key) => !seen.current!.keys.has(key));
+    seen.current.keys = new Set(keys); // a leash taken off and put on again is thrown again
+    if (!fresh.length) return;
+    const at = typeof performance === "undefined" ? 0 : performance.now();
+    setThrows((list) => { const next = { ...list }; for (const key of fresh) next[key] = { at, landed: false }; return next; });
+    timers.current.push(window.setTimeout(() => setThrows((list) => { const next = { ...list }; for (const key of fresh) if (next[key]?.at === at) next[key] = { at, landed: true }; return next; }), THROW_MS));
+    timers.current.push(window.setTimeout(() => setThrows((list) => { const next = { ...list }; for (const key of fresh) if (next[key]?.at === at) delete next[key]; return next; }), THROW_MS + THROW_SETTLE_MS));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sig, ready, scope]);
+  useEffect(() => () => { timers.current.forEach((id) => window.clearTimeout(id)); }, []);
+  return throws;
+}
+
+type RopeNode = { x: number; y: number; px: number; py: number };
+const ROPE_N = 30;
+function LeashThrow({ hx, hy, rx, ry, link, q, at }: { hx: number; hy: number; rx: number; ry: number; link: number; q: number; at: number }) {
+  const [, setFrame] = useState(0);
+  const props = useRef({ hx, hy, rx, ry, link, q });
+  props.current = { hx, hy, rx, ry, link, q };
+  const state = useRef<{ rope: RopeNode[]; last: number; release: Pt | null; trail: { x: number; y: number; rot: number; tilt: number }[]; ring: Pt; rot: number; tilt: number; land: boolean; restLen: number } | null>(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = props.current, h = { x: p.hx, y: p.hy }, target = { x: p.rx, y: p.ry };
+      let s = state.current;
+      if (!s) s = state.current = { rope: Array.from({ length: ROPE_N }, () => ({ x: h.x, y: h.y, px: h.x, py: h.y })), last: now, release: null, trail: [], ring: h, rot: 0, tilt: 1, land: false, restLen: 1 };
+      const dt = Math.min(0.033, (now - s.last) / 1000); s.last = now;
+      const t = (now - at) / 1000;
+      const center = { x: h.x - p.q * 9, y: h.y - p.q * 14 }, ex = p.q * 12, ey = p.q * 5;
+      const dist = Math.hypot(target.x - h.x, target.y - h.y);
+      if (t < THROW_SPIN) {
+        const a = Math.PI * 2 * 3 * (t / THROW_SPIN) ** 2 + Math.PI;
+        s.ring = { x: center.x + ex * Math.cos(a), y: center.y + ey * Math.sin(a) }; s.rot = a * 0.5; s.tilt = 0.35 + 0.25 * Math.sin(a); s.land = false;
+        s.restLen = (Math.hypot(s.ring.x - h.x, s.ring.y - h.y) * 1.05) / (ROPE_N - 1);
+        s.trail.push({ ...s.ring, rot: s.rot, tilt: s.tilt }); if (s.trail.length > 7) s.trail.shift();
+      } else if (t < THROW_SPIN + THROW_FLY) {
+        if (!s.release) { const a = Math.PI * 7; s.release = { x: center.x + ex * Math.cos(a), y: center.y + ey * Math.sin(a) }; }
+        const f = (t - THROW_SPIN) / THROW_FLY, e = 1 - Math.pow(1 - f, 2.2), arc = Math.min(p.q * 22, dist * 0.35) * 4 * e * (1 - e);
+        s.ring = { x: s.release.x + (target.x - s.release.x) * e, y: s.release.y + (target.y - s.release.y) * e - arc }; s.rot = 14 * f; s.tilt = Math.cos(f * Math.PI * 5);
+        s.restLen = Math.max(Math.hypot(s.ring.x - h.x, s.ring.y - h.y) * 1.04, Math.hypot(s.release.x - h.x, s.release.y - h.y)) / (ROPE_N - 1);
+        s.trail.push({ ...s.ring, rot: s.rot, tilt: s.tilt }); if (s.trail.length > 6) s.trail.shift();
+      } else {
+        // the slack eases from 12% (it swings) to the usual sag of the chain
+        s.ring = target; s.rot = 0; s.tilt = 0.55; s.land = true; s.trail = [];
+        s.restLen = (dist * 1.12) / (ROPE_N - 1);
+      }
+      const g = p.q * 112;
+      for (let step = 0; step < 3; step++) {
+        const d = dt / 3, rope = s.rope;
+        for (let i = 1; i < ROPE_N - 1; i++) { const n = rope[i], vx = (n.x - n.px) * 0.985, vy = (n.y - n.py) * 0.985; n.px = n.x; n.py = n.y; n.x += vx; n.y += vy + g * d * d; }
+        for (let k = 0; k < 24; k++) {
+          rope[0].x = h.x; rope[0].y = h.y; rope[ROPE_N - 1].x = s.ring.x; rope[ROPE_N - 1].y = s.ring.y;
+          for (let i = 0; i < ROPE_N - 1; i++) {
+            const a = rope[i], b = rope[i + 1], dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 0.001;
+            if (len <= s.restLen) continue; // a chain bunches up but does not stretch
+            const f = (len - s.restLen) / len, w1 = i === 0 ? 0 : 0.5, w2 = i + 1 === ROPE_N - 1 ? 0 : 0.5, sum = w1 + w2 || 1;
+            a.x += dx * f * (w1 / sum); a.y += dy * f * (w1 / sum); b.x -= dx * f * (w2 / sum); b.y -= dy * f * (w2 / sum);
+          }
+        }
+        rope[0].x = h.x; rope[0].y = h.y; rope[ROPE_N - 1].x = s.ring.x; rope[ROPE_N - 1].y = s.ring.y;
+      }
+      setFrame((n) => n + 1);
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [at]);
+  const s = state.current;
+  if (!s) return null;
+  const now = typeof performance === "undefined" ? 0 : performance.now();
+  const pts = s.rope.map((n) => ({ x: n.x, y: n.y }));
+  const lens = [0];
+  for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  const total = lens[lens.length - 1], count = Math.max(2, Math.floor(total / (link * 0.74)));
+  const links = Array.from({ length: count }, (_, n) => {
+    const want = (n + 0.5) * (total / count);
+    let i = 1; while (i < pts.length - 1 && lens[i] < want) i++;
+    const a = pts[i - 1], b = pts[i], f = (want - lens[i - 1]) / Math.max(0.001, lens[i] - lens[i - 1]);
+    return { x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, deg: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI };
+  });
+  const R = link * (s.land ? 0.55 : 1.1);
+  const ring = (p: { x: number; y: number; rot: number; tilt: number }, r: number, key: string | number, opacity = 1) => (
+    <g key={key} transform={`translate(${p.x} ${p.y}) rotate(${(p.rot * 180) / Math.PI})`} opacity={opacity}>
+      <ellipse rx={r} ry={Math.max(r * 0.12, r * Math.abs(p.tilt))} fill="none" stroke="#5B3416" strokeWidth={r * 0.5} />
+      <ellipse rx={r} ry={Math.max(r * 0.12, r * Math.abs(p.tilt))} fill="none" stroke="url(#leash-gold)" strokeWidth={r * 0.34} />
+    </g>
+  );
+  const flash = s.land ? (now - at) / 1000 - THROW_SPIN - THROW_FLY : -1;
+  return (
+    <g>
+      <path d={`M${pts.map((p) => `${p.x + 3},${p.y + 7}`).join(" L")}`} fill="none" stroke="rgba(30,15,5,0.35)" strokeWidth={link * 0.8} strokeLinecap="round" strokeLinejoin="round" filter="url(#leash-blur)" />
+      {s.trail.slice(0, -1).map((p, i) => ring(p, R, `t${i}`, 0.08 + i * 0.05))}
+      {links.map((l, n) => (
+        <g key={n} transform={`translate(${l.x} ${l.y}) rotate(${l.deg})`}>
+          {n % 2 === 0 ? <>
+            <ellipse rx={link * 0.62} ry={link * 0.38} fill="none" stroke="#1F2937" strokeWidth={link * 0.3} />
+            <ellipse rx={link * 0.62} ry={link * 0.38} fill="none" stroke="url(#leash-steel)" strokeWidth={link * 0.22} />
+            <path d={`M${-link * 0.42},${-link * 0.3} Q0,${-link * 0.46} ${link * 0.42},${-link * 0.3}`} fill="none" stroke="#FFFFFF" strokeWidth={link * 0.07} strokeLinecap="round" opacity=".85" />
+          </> : <>
+            <rect x={-link * 0.66} y={-link * 0.15} width={link * 1.32} height={link * 0.3} rx={link * 0.15} fill="url(#leash-edge)" stroke="#1F2937" strokeWidth={link * 0.05} />
+            <line x1={-link * 0.45} y1={-link * 0.06} x2={link * 0.45} y2={-link * 0.06} stroke="#FFFFFF" strokeWidth={link * 0.05} strokeLinecap="round" opacity=".8" />
+          </>}
+        </g>
+      ))}
+      <g transform={`rotate(25 ${hx - link * 0.3} ${hy + link * 0.7})`}>
+        <ellipse cx={hx - link * 0.3} cy={hy + link * 0.7} rx={link * 0.8} ry={link * 1.15} fill="none" stroke="#5B3416" strokeWidth={link * 0.46} />
+        <ellipse cx={hx - link * 0.3} cy={hy + link * 0.7} rx={link * 0.8} ry={link * 1.15} fill="none" stroke="#A16207" strokeWidth={link * 0.3} />
+        <ellipse cx={hx - link * 0.3} cy={hy + link * 0.7} rx={link * 0.8} ry={link * 1.15} fill="none" stroke="#FDE68A" strokeWidth={link * 0.04} strokeDasharray={`${link * 0.16} ${link * 0.16}`} />
+      </g>
+      <circle cx={hx} cy={hy} r={link * 0.32} fill="url(#leash-gold)" />
+      {ring({ ...s.ring, rot: s.rot, tilt: s.tilt }, R, "ring")}
+      {flash >= 0 && flash < 0.6 ? (
+        <g opacity={1 - flash / 0.6} stroke="#FDE68A" strokeWidth={3} fill="none" strokeLinecap="round">
+          <circle cx={s.ring.x} cy={s.ring.y} r={link * (0.6 + flash * 4)} />
+          {Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * Math.PI * 2, d1 = link * (0.8 + flash * 3), d2 = d1 + link * 0.8; return <line key={i} x1={s.ring.x + Math.cos(a) * d1} y1={s.ring.y + Math.sin(a) * d1} x2={s.ring.x + Math.cos(a) * d2} y2={s.ring.y + Math.sin(a) * d2} />; })}
+        </g>
+      ) : null}
+    </g>
+  );
+}
+
+export function LeashLayer({ leashes, throws = {} }: { leashes: { key: string; from: LeashSeat; to: LeashSeat }[]; throws?: Record<string, ThrowState> }) {
   const ref = useRef<SVGSVGElement>(null);
+  const thrown = useRef(new Set<string>()); // after its throw a chain does not fade in again
   const [box, setBox] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
     const el = ref.current?.parentElement;
@@ -196,7 +334,10 @@ export function LeashLayer({ leashes }: { leashes: { key: string; from: LeashSea
       {box ? leashes.map(({ key, from, to }) => {
         const q = Math.min(box.w, box.h) / 100;
         const sFrom = from.size * q, sTo = to.size * q;
-        return <LeashChain key={key} hx={(from.x / 100) * box.w + from.dx * q - sFrom * 0.4} hy={(from.y / 100) * box.h + sFrom * 0.42} rx={(to.x / 100) * box.w + to.dx * q + sTo * DOG_RING.x} ry={(to.y / 100) * box.h + sTo * DOG_RING.y} link={Math.max(8, q * 2.6)} />;
+        const hx = (from.x / 100) * box.w + from.dx * q - sFrom * 0.4, hy = (from.y / 100) * box.h + sFrom * 0.42, rx = (to.x / 100) * box.w + to.dx * q + sTo * DOG_RING.x, ry = (to.y / 100) * box.h + sTo * DOG_RING.y, link = Math.max(8, q * 2.6);
+        const flying = throws[key];
+        if (flying) { thrown.current.add(key); return <LeashThrow key={`throw-${key}-${flying.at}`} hx={hx} hy={hy} rx={rx} ry={ry} link={link} q={q} at={flying.at} />; }
+        return <LeashChain key={key} noFade={thrown.current.has(key)} hx={(from.x / 100) * box.w + from.dx * q - sFrom * 0.4} hy={(from.y / 100) * box.h + sFrom * 0.42} rx={(to.x / 100) * box.w + to.dx * q + sTo * DOG_RING.x} ry={(to.y / 100) * box.h + sTo * DOG_RING.y} link={Math.max(8, q * 2.6)} />;
       }) : null}
     </svg>
   );
@@ -206,6 +347,8 @@ export function LeashStyle() {
   return (
     <style>{`
       @keyframes leashIn { from { opacity: 0 } to { opacity: 1 } }
+      @keyframes dogPop { from { transform: scale(.2); opacity: 0 } 70% { transform: scale(1.08); opacity: 1 } to { transform: scale(1) } }
+      .dog-pop { transform-origin: 20% 70%; animation: dogPop .35s ease-out both }
       .leash-in { animation: leashIn .6s ease-out both }
       @keyframes dogBreathe { 0%, 100% { transform: scale(1) } 50% { transform: scale(1.025) } }
       .dog-breathe { transform-origin: 50% 100%; animation: dogBreathe 2.4s ease-in-out infinite }
