@@ -1,7 +1,7 @@
 "use client";
 // "Zəncir + Kəlbətin" (paket-IF): icons, the chain on a photo with its 45-second countdown,
 // the bolt-cutter burst when somebody is freed, the chat line and the buy / use window.
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "@/i18n/useTranslation";
 // Georgian next to the Azerbaijani text: L(az, ka) gives the Georgian one when the site is in Georgian, otherwise the Azerbaijani one as before.
 const useKa = () => { const { locale } = useTranslation(); return (az: string, ka: string) => (locale === "ka" ? ka : az); };
@@ -67,16 +67,149 @@ export function ChainStyle() {
   );
 }
 
-/** On a photo while the chain is on: chains across, a padlock, the seconds and (when allowed) the cutter button. */
-export function ChainOverlay({ left, canCut, self, onCut }: { left: number; canCut: boolean; self: boolean; onCut: () => void }) {
+// ---- The chain look (drawn as one SVG string per frame, 100×100 = the photo) ----
+// Wound: a steel chain round the photo's edge (from the bottom middle both ways), two chains across from the corners and a gold
+// padlock in the middle. Cut: a big bolt cutter grows in at the middle with open jaws, bites the padlock (flash and sparks), the
+// padlock splits in two and drops, the crossing chains spring back to the corners and the edge links scatter outwards.
+const CK_R = 14; // the photo's corner radius (rounded-[14%])
+const CK_LINK = 6.2;
+type CkPt = { x: number; y: number };
+type CkLink = CkPt & { deg: number; at: number };
+function ckAlong(pts: CkPt[], spacing: number): CkLink[] {
+  const lens = [0];
+  for (let i = 1; i < pts.length; i++) lens.push(lens[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
+  const total = lens[lens.length - 1], count = Math.floor(total / spacing), out: CkLink[] = [];
+  for (let n = 0; n < count; n++) {
+    const want = (n + 0.5) * (total / count);
+    let i = 1; while (i < pts.length - 1 && lens[i] < want) i++;
+    const a = pts[i - 1], b = pts[i], f = (want - lens[i - 1]) / Math.max(0.001, lens[i] - lens[i - 1]);
+    out.push({ x: a.x + (b.x - a.x) * f, y: a.y + (b.y - a.y) * f, deg: (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI, at: want / total });
+  }
+  return out;
+}
+// the edge: a rounded square 2 units outside the photo, walked from the bottom middle
+function ckEdge(): CkPt[] {
+  const m = -2, s = 104, r = CK_R + 2;
+  const lo = s + m, hi = m;
+  // walk counter-clockwise on screen: bottom edge to the right, right edge up, top edge left, left edge down, back to the middle
+  const out: CkPt[] = [];
+  const push = (list: CkPt[]) => out.push(...list);
+  const line = (x1: number, y1: number, x2: number, y2: number) => { const l: CkPt[] = []; for (let i = 0; i < 20; i++) l.push({ x: x1 + ((x2 - x1) * i) / 20, y: y1 + ((y2 - y1) * i) / 20 }); return l; };
+  const corner = (cx: number, cy: number, a0: number) => { const l: CkPt[] = []; for (let i = 0; i < 12; i++) { const a = a0 - ((Math.PI / 2) * i) / 12; l.push({ x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }); } return l; };
+  push(line(50, lo, lo - r, lo)); push(corner(lo - r, lo - r, Math.PI / 2));
+  push(line(lo, lo - r, lo, hi + r)); push(corner(lo - r, hi + r, 0));
+  push(line(lo - r, hi, hi + r, hi)); push(corner(hi + r, hi + r, -Math.PI / 2));
+  push(line(hi, hi + r, hi, lo - r)); push(corner(hi + r, lo - r, -Math.PI));
+  push(line(hi + r, lo, 50, lo)); out.push({ x: 50, y: lo });
+  return out;
+}
+const CK_EDGE = ckAlong(ckEdge(), CK_LINK * 0.74);
+const CK_HALVES = [[-4, -4], [104, -4], [104, 104], [-4, 104]].map(([cx, cy]) => ({ dir: { x: cx - 50, y: cy - 50 }, links: ckAlong(Array.from({ length: 60 }, (_, i) => ({ x: 50 + ((cx - 50) * i) / 59, y: 50 + ((cy - 50) * i) / 59 })), CK_LINK * 0.74) }));
+const ckRnd = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+const CK_DEFS = '<defs>' +
+  '<linearGradient id="ckx-st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#D1D5DB"/><stop offset=".65" stop-color="#6B7280"/><stop offset="1" stop-color="#374151"/></linearGradient>' +
+  '<linearGradient id="ckx-ed" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F9FAFB"/><stop offset=".5" stop-color="#9CA3AF"/><stop offset="1" stop-color="#374151"/></linearGradient>' +
+  '<linearGradient id="ckx-gd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FEF3C7"/><stop offset=".45" stop-color="#F5C542"/><stop offset="1" stop-color="#B45309"/></linearGradient>' +
+  '<linearGradient id="ckx-blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F9FAFB"/><stop offset=".4" stop-color="#CBD5E1"/><stop offset=".75" stop-color="#64748B"/><stop offset="1" stop-color="#334155"/></linearGradient>' +
+  '<linearGradient id="ckx-arm" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#94A3B8"/><stop offset=".45" stop-color="#E2E8F0"/><stop offset="1" stop-color="#475569"/></linearGradient>' +
+  '<linearGradient id="ckx-grip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7F1D1D"/><stop offset=".4" stop-color="#EF4444"/><stop offset="1" stop-color="#991B1B"/></linearGradient>' +
+  '<clipPath id="ckx-clip"><rect x="0" y="0" width="100" height="100" rx="' + CK_R + '"/></clipPath>' +
+  '<clipPath id="ckx-pl"><rect x="-12" y="-14" width="12" height="30"/></clipPath><clipPath id="ckx-pr"><rect x="0" y="-14" width="12" height="30"/></clipPath>' +
+  '<filter id="ckx-sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx=".6" dy="1.2" stdDeviation=".8" flood-color="#000" flood-opacity=".5"/></filter>' +
+  '</defs>';
+function ckLink(l: { x: number; y: number; deg: number }, n: number) {
+  const k = CK_LINK;
+  return n % 2 === 0
+    ? '<g transform="translate(' + l.x + ' ' + l.y + ') rotate(' + l.deg + ')"><ellipse rx="' + k * 0.62 + '" ry="' + k * 0.38 + '" fill="none" stroke="#1F2937" stroke-width="' + k * 0.3 + '"/><ellipse rx="' + k * 0.62 + '" ry="' + k * 0.38 + '" fill="none" stroke="url(#ckx-st)" stroke-width="' + k * 0.22 + '"/><path d="M' + -k * 0.42 + ',' + -k * 0.3 + ' Q0,' + -k * 0.46 + ' ' + k * 0.42 + ',' + -k * 0.3 + '" fill="none" stroke="#fff" stroke-width="' + k * 0.07 + '" stroke-linecap="round" opacity=".85"/></g>'
+    : '<g transform="translate(' + l.x + ' ' + l.y + ') rotate(' + l.deg + ')"><rect x="' + -k * 0.66 + '" y="' + -k * 0.15 + '" width="' + k * 1.32 + '" height="' + k * 0.3 + '" rx="' + k * 0.15 + '" fill="url(#ckx-ed)" stroke="#1F2937" stroke-width="' + k * 0.05 + '"/></g>';
+}
+function ckPadlock(scale: number, split: number, rot: number) {
+  const half = (side: number) => {
+    const dx = side * split * 9, dy = split * split * 30, r = side * split * 35;
+    return '<g transform="translate(' + dx + ' ' + dy + ') rotate(' + r + ')" opacity="' + (1 - Math.max(0, split - 0.6) / 0.4) + '"><g clip-path="url(#ckx-' + (side < 0 ? "pl" : "pr") + ')">' +
+      '<path d="M-5.5 -1 V-6.5 A5.5 5.5 0 0 1 5.5 -6.5 V-1" fill="none" stroke="#6B7280" stroke-width="2.6"/><path d="M-5.5 -1 V-6.5 A5.5 5.5 0 0 1 5.5 -6.5 V-1" fill="none" stroke="#E5E7EB" stroke-width="1.1"/>' +
+      '<rect x="-8" y="-2" width="16" height="13" rx="2.4" fill="url(#ckx-gd)" stroke="#92400E" stroke-width="1"/><circle cx="0" cy="3.6" r="1.7" fill="#78350F"/><rect x="-.6" y="4" width="1.2" height="3.6" fill="#78350F"/></g></g>';
+  };
+  return '<g transform="translate(50 50) scale(' + scale + ') rotate(' + rot + ')" filter="url(#ckx-sh)">' + half(-1) + half(1) + '</g>';
+}
+function ckCutter(show: number, open: number, y: number) {
+  if (show <= 0) return "";
+  const a = 4 + open * 16;
+  const grips = [0, 1, 2, 3, 4].map((i) => '<path d="M' + (-6 - i * 0.95) + ' ' + (29 + i * 6) + ' L' + (-3.2 - i * 0.8) + ' ' + (29.4 + i * 6) + '" stroke="#7F1D1D" stroke-width=".6" opacity=".8"/>').join("");
+  const arm = (side: number) => '<g transform="scale(' + side + ' 1) rotate(' + -a + ')">' +
+    '<path d="M0 0 L-1.2 -5 Q-0.6 -13 4.5 -17 L5.2 -16 Q2.2 -11 2.6 -4 L2.8 0 Z" fill="url(#ckx-blade)" stroke="#1E293B" stroke-width=".55"/>' +
+    '<path d="M0.4 -14.8 L4.6 -16.6" stroke="#fff" stroke-width=".5" stroke-linecap="round" opacity=".9"/>' +
+    '<path d="M-1.6 1 L-7 30 L-4.4 30.6 L1.8 2 Z" fill="url(#ckx-arm)" stroke="#1E293B" stroke-width=".5"/>' +
+    '<path d="M-5.6 22 L-11.5 58 Q-10 61.5 -6.6 60.6 L-2.6 23 Z" fill="url(#ckx-grip)" stroke="#450A0A" stroke-width=".6"/>' + grips + '</g>';
+  return '<g transform="translate(50 ' + y + ') scale(' + show * 1.35 + ')" filter="url(#ckx-sh)">' + arm(1) + arm(-1) +
+    '<circle r="2.6" fill="#CBD5E1" stroke="#1E293B" stroke-width=".7"/><circle r="1" fill="#475569"/><circle cx="0" cy="9" r="1.5" fill="#94A3B8" stroke="#1E293B" stroke-width=".5"/></g>';
+}
+const CK_WIND = 1.3, CK_CUT = 2.1; // seconds
+// t: seconds since the chain was put on (wind) or since the cut started (cut)
+function ckFrame(mode: "wind" | "cut", t: number) {
+  let body = "", dim = 0, shake = 0;
+  if (mode === "wind") { dim = Math.min(1, t / 0.6) * 0.4; shake = t > CK_WIND - 0.15 && t < CK_WIND + 0.35 ? Math.sin(t * 90) * 1.6 * (1 - (t - CK_WIND + 0.15) / 0.5) : 0; }
+  else { dim = Math.max(0, 0.4 - Math.max(0, t - 0.9) * 0.6); shake = t > 0.75 && t < 1.05 ? Math.sin(t * 110) * 1.2 : 0; }
+  body += '<g transform="translate(' + shake + ' 0)"><rect width="100" height="100" rx="' + CK_R + '" fill="#111827" opacity="' + dim + '"/>';
+  if (mode === "wind") {
+    const ease = 1 - Math.pow(1 - Math.min(1, t / 0.9), 3);
+    CK_EDGE.forEach((l, n) => { if (Math.min(l.at, 1 - l.at) * 2 <= ease) body += ckLink(l, n); });
+    const ce = 1 - Math.pow(1 - Math.min(1, Math.max(0, (t - 0.5) / 0.6)), 3);
+    CK_HALVES.forEach((h) => h.links.forEach((l, n) => { if (l.at >= 1 - ce) body += ckLink(l, n); }));
+    const lockIn = Math.min(1, Math.max(0, (t - (CK_WIND - 0.2)) / 0.3));
+    if (lockIn > 0) body += ckPadlock(lockIn < 1 ? 2 - lockIn * 1.08 : 0.92 + Math.min(1, Math.max(0, (t - CK_WIND - 0.1) / 0.15)) * 0.08, 0, -12 * (1 - lockIn));
+  } else {
+    const SNAP = 0.75, broken = t >= SNAP;
+    CK_EDGE.forEach((l, n) => {
+      if (!broken) { body += ckLink(l, n); return; }
+      const k = Math.min(1, (t - SNAP - ckRnd(n) * 0.15) / 0.9); if (k >= 1) return;
+      const e = Math.max(0, k), dx = l.x - 50, dy = l.y - 50, d = Math.hypot(dx, dy) || 1, push = e * (18 + ckRnd(n + 9) * 16);
+      body += '<g opacity="' + (1 - e * e) + '">' + ckLink({ x: l.x + (dx / d) * push, y: l.y + (dy / d) * push + e * e * 10, deg: l.deg + e * (ckRnd(n + 3) - 0.5) * 540 }, n) + '</g>';
+    });
+    CK_HALVES.forEach((h, hi) => h.links.forEach((l, n) => {
+      if (!broken) { body += ckLink(l, n); return; }
+      const k = Math.min(1, (t - SNAP) / 0.8); if (k >= 1) return;
+      const e = 1 - Math.pow(1 - k, 2), len = Math.hypot(h.dir.x, h.dir.y), ux = h.dir.x / len, uy = h.dir.y / len, push = e * 46, wob = Math.sin(l.at * 9 + k * 14) * e * 4;
+      body += '<g opacity="' + (1 - k * k) + '">' + ckLink({ x: l.x + ux * push - uy * wob, y: l.y + uy * push + ux * wob, deg: l.deg + (hi % 2 ? 1 : -1) * e * 90 * (1 - l.at) }, n) + '</g>';
+    }));
+    const split = broken ? Math.min(1, (t - SNAP) / 0.7) : 0;
+    if (split < 1) body += ckPadlock(broken ? 1 : 1 - Math.max(0, t - 0.6) * 0.3, split, 0);
+    const show = Math.min(1, t / 0.3) * (t > 1.45 ? Math.max(0, 1 - (t - 1.45) / 0.35) : 1);
+    const open = t < 0.45 ? Math.min(1, t / 0.3) : t < SNAP ? 1 - Math.pow((t - 0.45) / (SNAP - 0.45), 3) : 0;
+    body += ckCutter(show, open, 73 + (1 - Math.min(1, t / 0.3)) * 25 + (t > 1.45 ? (t - 1.45) * 60 : 0));
+    if (broken && t < SNAP + 0.5) {
+      const k = (t - SNAP) / 0.5;
+      body += '<circle cx="50" cy="50" r="' + (4 + k * 40) + '" fill="#FEF3C7" opacity="' + (1 - k) * 0.55 + '"/>';
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + 0.3, d1 = 4 + k * 22, d2 = d1 + 5 + ckRnd(i) * 6; body += '<line x1="' + (50 + Math.cos(a) * d1) + '" y1="' + (50 + Math.sin(a) * d1) + '" x2="' + (50 + Math.cos(a) * d2) + '" y2="' + (50 + Math.sin(a) * d2) + '" stroke="#FDE68A" stroke-width="1.4" stroke-linecap="round" opacity="' + (1 - k) + '"/>'; }
+    }
+  }
+  return CK_DEFS + body + "</g>";
+}
+// Plays one look on an SVG: the frames are written straight into the element (no React re-render per frame).
+function ChainArt({ mode, skip = false }: { mode: "wind" | "cut"; skip?: boolean }) {
+  const ref = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const end = mode === "wind" ? CK_WIND + 0.6 : CK_CUT;
+    if (skip || (typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)) { el.innerHTML = mode === "wind" ? ckFrame("wind", end) : ""; return; }
+    let raf = 0;
+    const start = performance.now();
+    const tick = (now: number) => { const t = (now - start) / 1000; el.innerHTML = ckFrame(mode, Math.min(t, end)); if (t < end) raf = requestAnimationFrame(tick); else if (mode === "cut") el.innerHTML = ""; };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [mode, skip]);
+  return <svg ref={ref} viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible" aria-hidden="true" />;
+}
+
+/** On a photo while the chain is on: the chain round the edge and across, a padlock, the seconds and (when allowed) the cutter button.
+ *  fresh: it was just put on (it winds round); an older chain (the player came to the table later) is drawn at once. */
+export function ChainOverlay({ left, canCut, self, onCut, fresh = true }: { left: number; canCut: boolean; self: boolean; onCut: () => void; fresh?: boolean }) {
   const L = useKa();
   return (
-    <div className="pointer-events-none absolute left-0 top-0 z-[3] aspect-square w-full overflow-hidden rounded-[14%] bg-[#1F2937]/45 ring-[0.6cqmin] ring-[#F59E0B] [animation:chainPulse_1.2s_ease-in-out_infinite]">
-      <div className="absolute inset-0 [animation:chainSlam_.55s_cubic-bezier(.2,.9,.3,1.3)_both,chainShake_.4s_.55s_ease-in-out]">
-        <ChainIcon className="absolute left-[-14%] top-[18%] h-[64%] w-[128%] rotate-[32deg] opacity-95" />
-        <ChainIcon className="absolute left-[-14%] top-[18%] h-[64%] w-[128%] -rotate-[32deg] -scale-x-100 opacity-95" />
-      </div>
-      <span className="absolute left-1/2 top-[30%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/55 px-[1.2cqmin] text-[3.6cqmin] font-black tabular-nums text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{left}</span>
+    <div className="pointer-events-none absolute left-0 top-0 z-[3] aspect-square w-full">
+      <ChainArt mode="wind" skip={!fresh} />
+      <span className="absolute left-1/2 top-[24%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/55 px-[1.2cqmin] text-[3.6cqmin] font-black tabular-nums text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{left}</span>
       {canCut ? (
         <button type="button" onClick={(event) => { event.stopPropagation(); onCut(); }} aria-label={self ? L("Özünü kəlbətinlə xilas et", "გადაირჩინე თავი მარწუხებით") : L("Kəlbətinlə xilas et", "გადაარჩინე მარწუხებით")} title={self ? L("Özünü kəlbətinlə xilas et", "გადაირჩინე თავი მარწუხებით") : L("Kəlbətinlə xilas et", "გადაარჩინე მარწუხებით")}
           className="pointer-events-auto absolute bottom-[1cqmin] left-1/2 flex w-max max-w-[96%] -translate-x-1/2 items-center gap-[0.5cqmin] whitespace-nowrap rounded-full bg-[linear-gradient(180deg,#FBBF24,#D97706)] px-[1.2cqmin] py-[0.4cqmin] text-[2.2cqmin] font-bold text-white shadow-lg">
@@ -87,18 +220,12 @@ export function ChainOverlay({ left, canCut, self, onCut }: { left: number; canC
   );
 }
 
-/** A one-shot effect on the photo when the chain is cut: the cutter snaps and the links fly off. */
+/** A one-shot effect on the photo when the chain is cut: the bolt cutter bites the padlock in the middle and the chains fly apart. */
+export const CHAIN_BURST_MS = 2200;
 export function ChainBurst() {
-  const links: [string, string, string][] = [["-140%", "-120%", "220deg"], ["150%", "-110%", "-200deg"], ["-150%", "120%", "160deg"], ["140%", "130%", "-240deg"], ["0%", "-160%", "300deg"], ["0%", "160%", "-180deg"]];
   return (
     <div className="pointer-events-none absolute left-0 top-0 z-[4] aspect-square w-full">
-      <span className="absolute inset-0 rounded-[14%] bg-[#FDE68A] [animation:chainFlash_.6s_ease-out_forwards]" />
-      {links.map(([dx, dy, r], n) => (
-        <span key={n} className="absolute left-1/2 top-1/2 h-[30%] w-[30%]" style={{ animation: "linkFly 1s .25s ease-out both", ["--dx" as string]: dx, ["--dy" as string]: dy, ["--r" as string]: r }}>
-          <ChainIcon className="h-full w-full" />
-        </span>
-      ))}
-      <span className="absolute left-1/2 top-1/2 h-[70%] w-[70%]" style={{ animation: "cutterSnap 1.1s ease-out forwards" }}><CutterIcon className="h-full w-full drop-shadow-lg" /></span>
+      <ChainArt mode="cut" />
     </div>
   );
 }
