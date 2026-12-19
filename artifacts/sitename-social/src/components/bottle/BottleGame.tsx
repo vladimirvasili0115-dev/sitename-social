@@ -58,6 +58,7 @@ import { LockMark, VerifiedMark } from "../bottle2/GlitchText";
 import { VoiceRecorder } from "@/components/messages/VoiceRecorder";
 import { SUPPORT_CLOSED, SupportAutoLine, SupportChangeButton, SupportChoices, SupportClosedLine, SupportPhotoButton, supportCloseLabel, supportState } from "../bottle2/SupportDm";
 import { SkullContactMenu } from "../bottle2/SkullContact";
+import { centerReportText, chatReportLabel, reportChatLine } from "@/lib/chatReport";
 import { AdminDesk } from "../bottle2/AdminDesk";
 import { DeskEmblem } from "../bottle2/DeskEmblem";
 import { NO_GIFT_IDS, noGiftText } from "../bottle2/giftBlock";
@@ -762,6 +763,16 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const decorOf = (id: string): string | null => { const seat = net?.seats.find((item) => item.id === (id === "me" ? net.me : id)); if (!seat) return null; const frame = seat.frame ?? 0; return frameStone(frame) ?? (frame > 0 || seat.pass ? "💎" : null); };
   // Long press / double click on a chat message opens a small menu (reply, translate, report).
   const [lineMenu, setLineMenu] = useState<number | null>(null);
+  // The red "!" after a chat line opens "Şikayət et" / "Blok et"; the result shows for 3 s in the middle of the table, to me only.
+  const [bangMenu, setBangMenu] = useState<number | null>(null);
+  // The red "!" is hidden until the message is pressed and held (or right/double clicked); then it shows for 5 s (owner, 19.12.2026).
+  const [bangShow, setBangShow] = useState<number | null>(null);
+  const bangTimer = useRef(0);
+  const showBang = (id: number) => { setLineMenu(null); setBangShow(id); window.clearTimeout(bangTimer.current); bangTimer.current = window.setTimeout(() => setBangShow((value) => (value === id ? null : value)), 5000); };
+  const [bangAt, setBangAt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [centerNote, setCenterNote] = useState<string | null>(null);
+  const centerTimer = useRef(0);
+  const flashCenter = (text: string) => { window.clearTimeout(centerTimer.current); setCenterNote(text); centerTimer.current = window.setTimeout(() => setCenterNote(null), 3000); };
   const pressTimer = useRef(0);
   // Changes with every table: gifts still in the air when you move to another table never land there (the new table starts clean).
   const tableGen = useRef(0);
@@ -974,10 +985,18 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // "Reject" online is the site block: it is saved (the blocks table), hides the player's chat lines, ends the friendship and hides both people from each other's friends and suggestions.
   const { settings: siteSettings, update: updateSettings } = useSettings();
   const [localMuted, setLocalMuted] = useState<string[]>([]);
-  const muted = online ? siteSettings.blocked : localMuted;
+  // The game's "Blok et" is an in-game ignore list of its own (gameIgnored), apart from the site blacklist; players already on the
+  // blacklist stay hidden here too, and "Blokdan çıxar" on one of them takes them off the blacklist as before.
+  const muted = online ? [...new Set([...siteSettings.blocked, ...(siteSettings.gameIgnored ?? [])])] : localMuted;
+  // Blocking hides only what the player writes after the block: the newest chat line at that moment is kept per player
+  // (this device, localStorage); lines up to it stay visible. A player blocked without a record (older blocks) stays fully hidden.
+  const [blockFrom, setBlockFrom] = useState<Record<string, number>>(() => { if (typeof window === "undefined") return {}; try { return JSON.parse(window.localStorage.getItem("bottle-block-from") ?? "{}") ?? {}; } catch { return {}; } });
+  const hiddenLine = (line: { id: number; from: string }) => muted.includes(line.from) && line.id > (blockFrom[line.from] ?? -Infinity);
   const toggleMuted = (id: string) => {
+    const top = lines.reduce((max, line) => Math.max(max, line.id), 0);
+    setBlockFrom((map) => { const next = { ...map }; if (muted.includes(id)) delete next[id]; else next[id] = top; try { window.localStorage.setItem("bottle-block-from", JSON.stringify(next)); } catch { /* full storage: kept for this visit */ } return next; });
     const flip = (list: string[]) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]);
-    if (online) updateSettings((current) => ({ ...current, blocked: flip(current.blocked) }));
+    if (online) updateSettings((current) => { const ignored = current.gameIgnored ?? []; return ignored.includes(id) ? { ...current, gameIgnored: ignored.filter((item) => item !== id) } : current.blocked.includes(id) ? { ...current, blocked: current.blocked.filter((item) => item !== id) } : { ...current, gameIgnored: [...ignored, id] }; });
     else setLocalMuted(flip);
   };
   const [flagMenu, setFlagMenu] = useState(false);
@@ -1340,6 +1359,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [emojiCat, setEmojiCat] = useState(0);
   // Chat lines are a low-priority update: in a gift storm the page can draw the flying gifts first and the list right after.
   const say = useCallback((line: Omit<Line, "id">) => { const id = lineId.current++; startTransition(() => setLines((list) => mergeLines(list, [{ ...line, id }]))); }, []);
+  // "!" at the end of someone's chat message (paket-RB): it goes to the admin panel's reports and the Admin account is notified.
+  const reportLine = (id: number) => { setLineMenu(null); setBangMenu(null); setGiftNote(null); if (!online) { flashCenter(`⚑ ${centerReportText(locale, 1)}`); return; } void reportChatLine(false, id).then((result) => flashCenter(`⚑ ${centerReportText(locale, result)}`)); };
   const nextTurn = useCallback(() => {
     setTarget(null);
     setTurn((current) => {
@@ -3825,6 +3846,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {wide && !pixiOn ? <WoodTable src={woodSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
         {pixiOn ? <PixiTable wood={wide ? woodSrc ?? "/bottle/table2.jpg" : null} onFail={pixiFail} /> : null}
+        {centerNote ? <div role="status" className="pointer-events-none absolute inset-0 z-[45] flex items-center justify-center"><span className="max-w-[80%] animate-[bottle-pop_0.25s_ease-out] rounded-xl bg-black/75 px-4 py-2 text-center text-[max(13px,3.2cqmin)] font-bold text-white shadow-lg">{centerNote}</span></div> : null}
         <div className={cn("absolute flex items-center", menuOpen ? "z-[44]" : "z-10", wide ? "inset-y-0 left-0 w-[13%] flex-col gap-[2.2cqmin] py-[2.2cqmin]" : "inset-x-0 top-0 h-[10%] gap-[1.3cqmin] px-[2cqmin]")} onClick={(event) => event.stopPropagation()}>
           <button ref={balanceRef} key={balancePulse} type="button" onClick={() => { setPayNote(false); setPanel("shop"); }} aria-label={`${t("bottle.shop")}: ${hearts}`} className={cn("flex items-center text-white hover:brightness-110", balancePulse > 0 && "motion-safe:animate-[balance-pulse_0.45s_ease-out]", wide ? "flex-col" : "gap-1.5")} title={t("bottle.shop")}>
             {/* The original balance button: an orange heart with a white rim (bottle-html5 btn_gold_add_heart_up). */}
@@ -4942,7 +4964,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             const myNameLower = (names.current[net?.me ?? ""]?.name ?? "").toLowerCase(); // a message that starts with my name is written to me: darker bubble
             const nameColor = (player: Player) => (player.female ? "#D6336C" : "#2F6FD6");
             const info = "flex min-h-[30px] max-w-full items-center px-[7px]";
-            return lines.filter((line) => !line.text || !muted.includes(line.from)).map((line) => {
+            return lines.map((line) => {
             const from = lineWho(line.from);
             const to = line.to ? lineWho(line.to) : null;
             if (line.smute) {
@@ -5022,19 +5044,39 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             );
             const receivers = (line.tos ?? (line.to ? [line.to] : [])).map((id) => lineWho(id)).filter((player): player is Player => Boolean(player));
             const fromIndex = players.findIndex((player) => player.id === line.from);
+            // A line from a player I blocked in the game: the text stays hidden; its "!" offers "Blokdan çıxart".
+            if (line.text && !from.me && hiddenLine(line)) return (
+              <div key={line.id} className="relative flex max-w-full items-center gap-[9px] px-[7px]">
+                {photo(from)}
+                <span className="text-[12px] italic text-[#9CA3AF]">🚫 {locale === "ka" ? "დაბლოკილი მოთამაშის შეტყობინება დამალულია" : locale === "ru" ? "Сообщение заблокированного игрока скрыто" : locale === "en" ? "Message from a blocked player is hidden" : "Bloklanmış oyunçunun mesajı gizlədildi"}</span>
+                <button type="button" onClick={(event) => { event.stopPropagation(); setLineMenu(null); const box = event.currentTarget.getBoundingClientRect(); setBangAt({ x: Math.min(box.left, window.innerWidth - 184), y: box.top }); setBangMenu(bangMenu === line.id ? null : line.id); }} aria-expanded={bangMenu === line.id} aria-label={locale === "ka" ? "განბლოკვა" : locale === "ru" ? "Разблокировать" : locale === "en" ? "Unblock" : "Blokdan çıxart"} className="inline-flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full bg-[#E03D1F] text-[10px] font-black leading-none text-white hover:bg-[#b92f15]">!</button>
+                {bangMenu === line.id && typeof document !== "undefined" ? createPortal(
+                  <div role="menu" onClick={(event) => event.stopPropagation()} onMouseLeave={() => setBangMenu(null)} style={{ left: bangAt.x, top: bangAt.y > 120 ? bangAt.y - 42 : bangAt.y + 20 }} className="fixed z-[200] w-44 overflow-hidden rounded-xl bg-white text-[13px] text-[#1F2937] shadow-xl">
+                    <button role="menuitem" onClick={() => { setBangMenu(null); if (muted.includes(line.from)) toggleMuted(line.from); flashCenter(`✅ ${t("bottle.unrejected")}`); }} className="block w-full px-3 py-2 text-left text-[#16A34A] hover:bg-[#F3F4F6]">✅ {locale === "ka" ? "განბლოკვა" : locale === "ru" ? "Разблокировать" : locale === "en" ? "Unblock" : "Blokdan çıxart"}</button>
+                  </div>, document.body
+                ) : null}
+              </div>
+            );
             if (line.text) return (
               <div key={line.id} className="relative flex max-w-full items-start gap-[9px] px-[7px]">
                 {photo(from)}
-                <div onDoubleClick={() => !from.me && setLineMenu(line.id)} onContextMenu={(event) => { if (from.me) return; event.preventDefault(); setLineMenu(line.id); }} onTouchStart={() => { if (from.me) return; window.clearTimeout(pressTimer.current); pressTimer.current = window.setTimeout(() => setLineMenu(line.id), 500); }} onTouchEnd={() => window.clearTimeout(pressTimer.current)} onTouchMove={() => window.clearTimeout(pressTimer.current)}
+                <div onDoubleClick={() => !from.me && showBang(line.id)} onContextMenu={(event) => { if (from.me) return; event.preventDefault(); showBang(line.id); }} onTouchStart={() => { if (from.me) return; window.clearTimeout(pressTimer.current); pressTimer.current = window.setTimeout(() => showBang(line.id), 500); }} onTouchEnd={() => window.clearTimeout(pressTimer.current)} onTouchMove={() => window.clearTimeout(pressTimer.current)}
                   className={cn("group relative min-h-[17px] min-w-[100px] rounded-[5px] px-2 pb-1.5 pt-[7px] font-[Arial,Helvetica,sans-serif] text-[14px] leading-[17px] before:absolute before:-left-1.5 before:top-[9px] before:border-y-[6px] before:border-r-[6px] before:border-y-transparent before:content-['']", lineMenu === line.id ? "bg-[#498FE1] text-white before:border-r-[#498FE1]" : line.role ? "bg-[linear-gradient(90deg,#0f172a,#1e3a8a)] text-white before:border-r-[#0f172a]" /* owner / moderator: night-blue bubble */ : !from.me && (line.mention ? line.mention === "me" : myNameLower && players.filter((player) => player.name.toLowerCase() === myNameLower).length <= 1 && (line.text ?? "").toLowerCase().startsWith(myNameLower)) ? "bg-[#A9C9F2] before:border-r-[#A9C9F2]" : "bg-white before:border-r-white")}>
                   {line.role ? <span className="mr-1 inline-block rounded bg-[#38bdf8] px-1 align-[1px] text-[9px] font-bold leading-[13px] text-[#0f172a]">{line.role === "owner" ? "♛ Sahib" : "Moderator"}</span> : null}<button type="button" onClick={(event) => { event.stopPropagation(); if (from.me) return; window.clearTimeout(pressTimer.current); (mentionRef.current = { id: from.id, name: mentionName(from) }, setDraft((value) => (value.startsWith(`${mentionName(from)}, `) ? value : `${mentionName(from)}, ${value}`))); window.setTimeout(() => { chatRef.current?.focus(); const end = chatRef.current?.value.length ?? 0; chatRef.current?.setSelectionRange(end, end); }, 30); }} onTouchStart={(event) => event.stopPropagation()} className={cn("font-bold", line.role ? "text-white [text-shadow:0_0_8px_#38bdf8]" : topNameClass(from.me ? net?.me ?? "" : from.id) || nameColorClass(nameColors[from.me ? net?.me ?? "" : from.id]) || (isAdminPlayer(from) && "bg-[linear-gradient(rgb(240,208,51),rgb(217,131,0))] bg-clip-text text-transparent"))} style={lineMenu === line.id || isAdminPlayer(from) || topNameClass(from.me ? net?.me ?? "" : from.id) || nameColors[from.me ? net?.me ?? "" : from.id] ? undefined : { color: nameColor(from) }}>{from.name}</button>{(from.me ? net?.me : from.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-1 inline h-[15px] w-auto align-[-3px]" /> : net?.plus?.owner && (from.me ? net.me : from.id) === net.plus.owner ? <TableOwnerMark female={from.female} title={t("bottle.plusOwner")} /> : null}{(() => { const decor = decorOf(line.from); return decor ? decor.startsWith("/") ? <img src={decor} alt="" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /> : <span title="VIP" className="ml-0.5 text-[11px]">💎</span> : null; })()}<span className={cn("font-bold", line.role ? "text-white [text-shadow:0_0_8px_#38bdf8]" : topNameClass(from.me ? net?.me ?? "" : from.id) || nameColorClass(nameColors[from.me ? net?.me ?? "" : from.id]) || (isAdminPlayer(from) && "bg-[linear-gradient(rgb(240,208,51),rgb(217,131,0))] bg-clip-text text-transparent"))} style={lineMenu === line.id || isAdminPlayer(from) || topNameClass(from.me ? net?.me ?? "" : from.id) || nameColors[from.me ? net?.me ?? "" : from.id] ? undefined : { color: nameColor(from) }}>: </span><span className={cn("[word-break:break-word]", line.role && "text-[#f0f9ff] [text-shadow:0_0_6px_rgba(56,189,248,0.8)]")}>{receivers.some((player) => noGifts(player)) && line.text.startsWith("Admin,") ? <><b className="font-bold text-[#1D9BF0]">Admin</b><VerifiedMark className="ml-[3px]" />{line.text.slice(5)}</> : line.text}</span>
+                  {from.me || (bangShow !== line.id && bangMenu !== line.id) ? null : <button type="button" onClick={(event) => { event.stopPropagation(); setLineMenu(null); const box = event.currentTarget.getBoundingClientRect(); setBangAt({ x: Math.min(box.left, window.innerWidth - 184), y: box.top }); setBangMenu(bangMenu === line.id ? null : line.id); }} aria-expanded={bangMenu === line.id} aria-label={chatReportLabel(locale)} title={chatReportLabel(locale)} className="ml-1.5 inline-flex h-[15px] w-[15px] items-center justify-center rounded-full bg-[#E03D1F] align-[-2px] text-[10px] font-black leading-none text-white hover:bg-[#b92f15]">!</button>}
+                  {!from.me && bangMenu === line.id && typeof document !== "undefined" ? createPortal(
+                    <div role="menu" onClick={(event) => event.stopPropagation()} onMouseLeave={() => setBangMenu(null)} style={{ left: bangAt.x, top: bangAt.y > 160 ? bangAt.y - 76 : bangAt.y + 20 }} className="fixed z-[200] w-44 overflow-hidden rounded-xl bg-white text-[13px] text-[#1F2937] shadow-xl">
+                      <button role="menuitem" onClick={() => reportLine(line.id)} className="block w-full px-3 py-2 text-left text-[#E03D1F] hover:bg-[#F3F4F6]">⚑ {locale === "ka" ? "გასაჩივრება" : locale === "ru" ? "Пожаловаться" : locale === "en" ? "Report" : locale === "tr" ? "Şikayet et" : "Şikayət et"}</button>
+                      {muted.includes(line.from) ? <button role="menuitem" onClick={() => { setBangMenu(null); toggleMuted(line.from); flashCenter(`✅ ${t("bottle.unrejected")}`); }} className="block w-full px-3 py-2 text-left text-[#16A34A] hover:bg-[#F3F4F6]">✅ {locale === "ka" ? "განბლოკვა" : locale === "ru" ? "Разблокировать" : locale === "en" ? "Unblock" : "Blokdan çıxart"}</button> : <button role="menuitem" onClick={() => { setBangMenu(null); toggleMuted(line.from); flashCenter(`⛔ ${t("bottle.rejected")}`); }} className="block w-full px-3 py-2 text-left hover:bg-[#F3F4F6]">⛔ {t("bottle.reject")}</button>}
+                    </div>, document.body
+                  ) : null}
                   {!from.me && /[а-яёА-ЯЁ]|[؀-ۿ]|[Ⴀ-ჿ]/.test(line.text) ? <a href={`https://translate.google.com/?sl=auto&tl=${lang}&text=${encodeURIComponent(line.text)}`} target="_blank" rel="noreferrer" className={cn("block text-[12px]", lineMenu === line.id ? "text-white" : "text-[#808080]")}>{t("bottle.translate")}</a> : null}
                   {from.me ? null : <button type="button" onClick={() => setLineMenu(line.id)} aria-label={t("bottle.report")} className="absolute -right-[11px] -top-[11px] z-[1] hidden h-[25px] w-[25px] items-center justify-center group-hover:flex"><span className="h-3.5 w-3.5 rounded-full bg-[#498FE1] bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${O}chat_message_action.svg)` }} /></button>}
                   {lineMenu === line.id ? (
                     <div role="menu" className="absolute left-0 top-full z-30 mt-1 w-44 overflow-hidden rounded-xl bg-white text-[13px] text-[#1F2937] shadow-xl" onMouseLeave={() => setLineMenu(null)}>
                       <button role="menuitem" onClick={() => { (mentionRef.current = { id: from.id, name: mentionName(from) }, setDraft(`${mentionName(from)}, `)); setLineMenu(null); }} className="block w-full px-3 py-2 text-left hover:bg-[#F3F4F6]">↩ {t("bottle.reply")}</button>
                       <a role="menuitem" href={`https://translate.google.com/?sl=auto&tl=${lang}&text=${encodeURIComponent(line.text)}`} target="_blank" rel="noreferrer" onClick={() => setLineMenu(null)} className="block w-full px-3 py-2 text-left hover:bg-[#F3F4F6]">🌐 {t("bottle.translate")}</a>
-                      <button role="menuitem" onClick={() => { setLineMenu(null); setGiftNote(null); say({ from: "me", text: `⚑ ${t("bottle.reportSent")}` }); }} className="block w-full px-3 py-2 text-left text-[#E03D1F] hover:bg-[#F3F4F6]">⚑ {t("bottle.report")}</button>
+                      <button role="menuitem" onClick={() => reportLine(line.id)} className="block w-full px-3 py-2 text-left text-[#E03D1F] hover:bg-[#F3F4F6]">⚑ {t("bottle.report")}</button>
                     </div>
                   ) : null}
                 </div>

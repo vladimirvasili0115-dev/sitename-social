@@ -1,0 +1,40 @@
+﻿DEPLOY 1115 — Şikayət və blok
+Əvvəlki deploy: 1114. Bu zip yalnız 1114-dən sonra gəlir.
+
+İÇİNDƏ NƏ VAR:
+  • Oyun çatında (V1 və V2) mesajın üstündə barmağı basılı saxlayanda (kompüterdə sağ klik və ya iki klik) mesajın sonunda qırmızı "!" çıxır (5 saniyə): Şikayət et / Blok et. Nəticə masanın ortasında 3 saniyə görünür.
+  • Oyunda "Blok et" artıq saytın qara siyahısı deyil, oyunun öz siyahısıdır; bloklanandan sonra yazılan mesajlar gizlənir.
+  • Şəxsi mesajlarda mesajı basılı saxlayanda menyu ilə birlikdə "!" (şikayət) çıxır; admin mesaj yazmağı 15 dəq / 10 saat / 24 saat əngəlləyə bilər, oyunçu qırmızı zolaq görür.
+  • Admin paneldə şikayət növləri: "Butulka çatı", "Butulka V2 çatı", "Sayt mesajı"; "Çatdan blokla", "Bloku aç" düymələri.
+  • Bildirişlər: şikayət gəldi, "Artıq saytda / oyunda mesajlar aktivdir".
+
+SQL (Supabase SQL Editor, bu sıra ilə, hər biri ayrıca: Ctrl+A, Run):
+  1. paket-RB.sql
+  2. paket-RD.sql
+  Fayllar: Downloads\deploy-1115\ qovluğunda və zipin içində deploy-qeydleri/1115\
+
+QAYDA:
+  1. SQL fayllarını yuxarıdakı sıra ilə işlədin.
+  2. Claude-a yazın: "SQL işlədi" — canlı bazada yoxlayır.
+  3. Deploy: powershell -ExecutionPolicy Bypass -File C:\Users\andro\deploy.ps1 1115 "Şikayət və blok"
+  4. Saytda yoxlayın, sonra növbəti zip.
+
+SAYT FAYLLARI (16):
+  src/components/admin/AdminReports.tsx
+  src/components/bottle/BottleGame.tsx
+  src/components/bottle2/BottleGame.tsx
+  src/components/messages/ChatPane.tsx
+  src/components/notifications/NotificationItem.tsx
+  src/components/notifications/useNotifications.ts
+  src/i18n/locales/az.ts
+  src/i18n/locales/en.ts
+  src/i18n/locales/ka.ts
+  src/i18n/locales/ru.ts
+  src/i18n/locales/tr.ts
+  src/lib/chatReport.ts
+  src/lib/flash.ts
+  src/lib/reportsSync.ts
+  src/lib/settingsSync.ts
+  src/types/index.ts
+
+Yoxlanıb: tip yoxlaması (tsc). Brauzerdə, telefonda və canlı saytda sınanmayıb.

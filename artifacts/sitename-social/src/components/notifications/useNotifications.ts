@@ -8,7 +8,7 @@ import { useStore } from "@/lib/useStore";
 import { useAuth } from "@/components/auth/AuthProvider";
 import { useSettings } from "@/components/settings/useSettings";
 
-const settingFor: Record<NoticeType, NotificationKey> = { message: "messages", request: "requests", like: "likes", comment: "likes", gift: "gifts", guest: "guests", mention: "likes", reply: "likes", wall: "likes", repost: "likes", photo_like: "likes", photo_comment: "likes", admin_reply: "messages" };
+const settingFor: Record<NoticeType, NotificationKey> = { message: "messages", request: "requests", like: "likes", comment: "likes", gift: "gifts", guest: "guests", mention: "likes", reply: "likes", wall: "likes", repost: "likes", photo_like: "likes", photo_comment: "likes", admin_reply: "messages", chat_report: "messages", message_report: "messages", unmute_site: "messages", unmute_game: "messages" };
 const online = Boolean(supabase);
 // Message notices are not listed here: new messages (and call lines in a chat) show on the envelope icon next to the bell.
 

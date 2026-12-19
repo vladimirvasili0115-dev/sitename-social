@@ -5,7 +5,7 @@ import { isRemoteId } from "./remoteProfiles";
 import { invisibleStore, settingsStore } from "./stores";
 import { supabase } from "./supabase";
 
-type Prefs = Partial<Pick<SettingsState, "theme" | "notifications" | "autoplay" | "reelsMuted">> & { invisible?: Partial<InvisibleState> };
+type Prefs = Partial<Pick<SettingsState, "theme" | "notifications" | "autoplay" | "reelsMuted" | "gameIgnored">> & { invisible?: Partial<InvisibleState> };
 type Row = { privacy: Partial<SettingsState["privacy"]> | null; prefs: Prefs | null };
 
 let userId: string | null = null;
@@ -37,6 +37,7 @@ async function load(id: string) {
     notifications: { ...local.notifications, ...(prefs.notifications ?? {}) },
     privacy: { ...local.privacy, ...(saved?.privacy ?? {}) },
     blocked: knownBlocked,
+    gameIgnored: Array.isArray(prefs.gameIgnored) ? prefs.gameIgnored.filter((item) => typeof item === "string") : local.gameIgnored ?? [],
   });
   if (prefs.invisible) invisibleStore.write({ ...invisibleStore.read(), ...prefs.invisible });
   applying = false;
@@ -47,8 +48,8 @@ async function load(id: string) {
 async function push() {
   if (!supabase || !ready || !userId) return;
   const id = userId;
-  const { theme, notifications, autoplay, reelsMuted, privacy, blocked } = settingsStore.read();
-  const prefs: Prefs = { theme, notifications, autoplay, reelsMuted, invisible: invisibleStore.read() };
+  const { theme, notifications, autoplay, reelsMuted, privacy, blocked, gameIgnored } = settingsStore.read();
+  const prefs: Prefs = { theme, notifications, autoplay, reelsMuted, gameIgnored: gameIgnored ?? [], invisible: invisibleStore.read() };
   const { error } = await supabase.from("user_settings").upsert({ user_id: id, privacy, prefs, updated_at: new Date().toISOString() });
   if (error) {
     // The account no longer exists (deleted): stop syncing instead of repeating the error.
