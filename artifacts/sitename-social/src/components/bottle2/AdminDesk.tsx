@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Flag, ShieldAlert, ImagePlus, Mail, MicOff, Mic, Reply, SendHorizontal, Trash2, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Flag, ShieldAlert, ImagePlus, Mail, MicOff, Mic, Reply, SendHorizontal, Trash2, X } from "lucide-react";
 import { resizeImage } from "@/lib/profile";
 import { deskDmUnread, deskList, deskMute, deskMutedList, deskMyMute, deskOnline, deskPost, deskRemove, deskReport, type DeskMuted, type DeskPost } from "@/lib/skullDesk";
 import { VoiceRecorder } from "@/components/messages/VoiceRecorder";
+import { staffWarn, warnLabel, warnResultText } from "@/lib/staffWarn";
 import { VerifiedMark } from "./GlitchText";
 import { NO_GIFT_IDS } from "./giftBlock";
 
@@ -168,6 +169,7 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
                   <div className="mt-1 flex gap-3 text-[11px] font-semibold">
                     {!post.admin ? <button onClick={() => setReplyTo(post)} className="flex items-center gap-1 text-[#1D9BF0]"><Reply size={12} />{L("Cavab ver", "პასუხი", "Ответить", "Reply")}</button> : null}
                     {!post.admin ? <button onClick={() => (post.muted ? void mute(post, 0) : setMuteAsk(post))} className={`flex items-center gap-1 ${post.muted ? "text-[#16A34A]" : "text-[#6B7280]"}`}>{post.muted ? <Mic size={12} /> : <MicOff size={12} />}{post.muted ? L("Səsini aç", "ხმის ჩართვა", "Вернуть голос", "Unmute") : L("Sustur", "დადუმება", "Заглушить", "Mute")}</button> : null}
+                    {!post.admin && post.userId !== me.id ? <button onClick={() => void staffWarn(post.userId, demo).then((result) => setNote(`⚠️ ${post.name}: ${warnResultText(locale, result)}`))} className="flex items-center gap-1 text-[#D97706]"><AlertTriangle size={12} />{warnLabel(locale)}</button> : null}
                     <button onClick={() => void remove(post)} className="flex items-center gap-1 text-[#DC2626]"><Trash2 size={12} />{L("Sil", "წაშლა", "Удалить", "Delete")}</button>
                   </div>
                 ) : null}

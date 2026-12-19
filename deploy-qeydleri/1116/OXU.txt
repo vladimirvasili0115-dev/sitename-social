@@ -1,0 +1,25 @@
+﻿DEPLOY 1116 — Xəbərdarlıq
+Əvvəlki deploy: 1115. Bu zip yalnız 1115-dən sonra gəlir.
+
+İÇİNDƏ NƏ VAR:
+  • Admin və moderator üçün ⚠ "Xəbərdarlıq et": oyun çatında "!" menyusunda, "Çatda sustur" pəncərəsində, Onlayn çatda.
+  • Oyunçuya "Diqqət!" pəncərəsi çıxır (5 saniyəyə yox olur).
+
+SQL (Supabase SQL Editor, bu sıra ilə, hər biri ayrıca: Ctrl+A, Run):
+  1. paket-RE.sql
+  Fayllar: Downloads\deploy-1116\ qovluğunda və zipin içində deploy-qeydleri/1116\
+
+QAYDA:
+  1. SQL fayllarını yuxarıdakı sıra ilə işlədin.
+  2. Claude-a yazın: "SQL işlədi" — canlı bazada yoxlayır.
+  3. Deploy: powershell -ExecutionPolicy Bypass -File C:\Users\andro\deploy.ps1 1116 "Xəbərdarlıq"
+  4. Saytda yoxlayın, sonra növbəti zip.
+
+SAYT FAYLLARI (5):
+  src/components/bottle/BottleGame.tsx
+  src/components/bottle2/AdminDesk.tsx
+  src/components/bottle2/BottleGame.tsx
+  src/components/bottle2/WarningPopup.tsx
+  src/lib/staffWarn.ts
+
+Yoxlanıb: tip yoxlaması (tsc). Brauzerdə, telefonda və canlı saytda sınanmayıb.
