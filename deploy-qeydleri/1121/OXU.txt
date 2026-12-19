@@ -1,0 +1,30 @@
+﻿DEPLOY 1121 — Onlayn çat və robot2 kartı
+Əvvəlki deploy: 1117. Bu zip yalnız 1117-dən sonra gəlir.
+
+İÇİNDƏ NƏ VAR:
+  • Robot2 (V1 və V2): masada və kartda 👑 tac yoxdur, adın yanında mavi təsdiq nişanı; masa çatında "Moderator" yazısı çıxmır.
+  • Robot2 kartı: kilid (məftun) qutusu, alt düymələr, zərf və "Bizimlə əlaqə" yoxdur; ortada "Mesaj yaz" — masa çatına "Admin, " yazır.
+  • Onlayn çat: başlıqda 🔔/🔕 — yalnız bu çatın yeni mesaj səsi, cihazda yadda qalır.
+  • Onlayn çat: hamı "Cavab ver" edə bilir; başlıq "Ad ➜ Ad" (robot2-yə: "Ad ➜ Admin").
+  • Onlayn çat: sistem mesajı 5 saniyə görünür, yalnız 1 dəqiqədən çox ara verib girəndə.
+  • Onlayn çat: bir oyunçu 5 saniyədə 1 mesaj (admin limitsiz), serverdə də yoxlanır.
+  • Onlayn çat: onlayn sayı yalnız çatı hal-hazırda açıq olanları sayır (son 45 saniyə).
+
+SQL (Supabase SQL Editor, bu sıra ilə, hər biri ayrıca: Ctrl+A, Run):
+  1. paket-RI.sql
+  Fayllar: Downloads\deploy-1121\ qovluğunda və zipin içində deploy-qeydleri/1121\
+
+QAYDA:
+  1. SQL fayllarını yuxarıdakı sıra ilə işlədin.
+  2. Claude-a yazın: "SQL işlədi" — canlı bazada yoxlayır.
+  3. Deploy: powershell -ExecutionPolicy Bypass -File C:\Users\andro\deploy.ps1 1121 "Onlayn çat və robot2 kartı"
+  4. Saytda yoxlayın, sonra növbəti zip.
+
+SAYT FAYLLARI (5):
+  src/components/bottle/BottleGame.tsx
+  src/components/bottle2/AdminDesk.tsx
+  src/components/bottle2/BottleGame.tsx
+  src/components/bottle2/DeskEmblem.tsx
+  src/lib/skullDesk.ts
+
+Yoxlanıb: tip yoxlaması (tsc). Brauzerdə, telefonda və canlı saytda sınanmayıb.

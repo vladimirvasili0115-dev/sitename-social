@@ -56,6 +56,13 @@ export async function deskRemove(id: string): Promise<boolean> {
 }
 // Which of these players are online on the site right now (seen in the last 3 minutes, as on the friends page;
 // invisible mode does not refresh last_seen, so those players stay off the list).
+// Who has the Onlayn çat open now: my own "I am here" (every 15 s while it is open) and everybody seen in the last 45 s (paket-RI).
+export async function deskHere(): Promise<Set<string> | null> {
+  if (!supabase) return null;
+  const { data, error } = await supabase.rpc("skull_desk_here");
+  if (error || !Array.isArray(data)) return null;
+  return new Set((data as ({ user_id: string } | string)[]).map((row) => (typeof row === "string" ? row : row.user_id)));
+}
 export async function deskOnline(ids: string[]): Promise<Set<string>> {
   if (!supabase || !ids.length) return new Set();
   const { data, error } = await supabase.from("profiles").select("id,last_seen").in("id", ids);

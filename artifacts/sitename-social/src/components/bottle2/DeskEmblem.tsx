@@ -4,6 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { MessagesSquare } from "lucide-react";
 import { deskList, type DeskPost } from "@/lib/skullDesk";
 
+// The Onlayn çat's sound switch (AdminDesk header): "off" = no ping for new messages.
+export const DESK_SOUND = "skull-desk-sound";
+
 const SEEN_KEY = "desk-seen";
 const DEMO_KEY = "skull-desk-demo";
 // How often the game looks for new posts while the chat is closed (the same list call the chat itself makes).
@@ -28,7 +31,7 @@ export function DeskEmblem({ locale, demo, meId, open, className, onPing, onOpen
     if (!list) return;
     const theirs = list.filter((post) => post.userId !== meId);
     const last = theirs.reduce((max, post) => Math.max(max, post.at), 0);
-    if (last > newest.current && newest.current > 0 && !open) pingRef.current();
+    if (last > newest.current && newest.current > 0 && !open && window.localStorage.getItem(DESK_SOUND) !== "off") pingRef.current();
     newest.current = Math.max(newest.current, last);
     if (open) { markSeen(); return; }
     setUnread(last > seen());

@@ -1,13 +1,17 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { AlertTriangle, ArrowLeft, Flag, ShieldAlert, ImagePlus, Mail, MicOff, Mic, Reply, SendHorizontal, Trash2, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Bell, BellOff, Flag, ShieldAlert, ImagePlus, Mail, MicOff, Mic, Reply, SendHorizontal, Trash2, X } from "lucide-react";
 import { resizeImage } from "@/lib/profile";
-import { deskDmUnread, deskList, deskMute, deskMutedList, deskMyMute, deskOnline, deskPost, deskRemove, deskReport, type DeskMuted, type DeskPost } from "@/lib/skullDesk";
+import { deskDmUnread, deskHere, deskList, deskMute, deskMutedList, deskMyMute, deskPost, deskRemove, deskReport, type DeskMuted, type DeskPost } from "@/lib/skullDesk";
 import { VoiceRecorder } from "@/components/messages/VoiceRecorder";
 import { staffWarn, warnLabel, warnResultText } from "@/lib/staffWarn";
 import { VerifiedMark } from "./GlitchText";
 import { NO_GIFT_IDS } from "./giftBlock";
+import { DESK_SOUND } from "./DeskEmblem";
+
+// When I was last in the Onlayn çat (ms): the system note shows again only after more than a minute away.
+const DESK_LEFT = "skull-desk-left";
 
 const DEMO_KEY = "skull-desk-demo";
 const DEMO_MUTED = "skull-desk-demo-muted";
@@ -52,7 +56,24 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
   const [text, setText] = useState("");
   const [image, setImage] = useState<string | null>(null);
   const [replyTo, setReplyTo] = useState<DeskPost | null>(null);
+  // New-message sound of this chat (the emblem's ping): on by default, the choice stays on this device.
+  const [sound, setSound] = useState(() => typeof window === "undefined" || window.localStorage.getItem(DESK_SOUND) !== "off");
+  const flipSound = () => setSound((on) => { try { window.localStorage.setItem(DESK_SOUND, on ? "off" : "on"); } catch { /* private mode: only for this visit */ } return !on; });
   const [note, setNote] = useState("");
+  // The system note: shown for 5 s when the chat opens after more than a minute away (or the first time), not on a quick come-back.
+  // Read once, before this visit stamps the time (React may run the effect twice in development).
+  const [away] = useState(() => { try { return typeof window === "undefined" ? 0 : Date.now() - Number(window.localStorage.getItem(DESK_LEFT) ?? 0); } catch { return Infinity; } });
+  const [rules, setRules] = useState(false);
+  useEffect(() => {
+    const stamp = () => { try { window.localStorage.setItem(DESK_LEFT, String(Date.now())); } catch { /* private mode */ } };
+    stamp();
+    const keep = window.setInterval(stamp, 10_000);
+    let hide = 0;
+    if (away > 60_000) { setRules(true); hide = window.setTimeout(() => setRules(false), 5000); }
+    return () => { window.clearInterval(keep); window.clearTimeout(hide); stamp(); };
+  }, [away]);
+  // One post per 5 s for players (the server checks it too, paket-RI); the admin has no limit.
+  const lastSent = useRef(0);
   const [busy, setBusy] = useState(false);
   const [recording, setRecording] = useState(false);
   const [demoAdmin, setDemoAdmin] = useState(false);
@@ -81,7 +102,7 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
   };
   const load = useCallback(async () => {
     const list = demo ? readDemo().map((post) => ({ ...post, audio: post.audio ?? null, muted: readMuted().some((item) => item.userId === post.userId), reports: readReports()[post.id] ?? 0, reported: Boolean(readReports()[post.id]) })) : await deskList();
-    if (list) { setPosts(list); setOnline(demo ? new Set(["bot-2", me.id]) : await deskOnline([...new Set(list.filter((post) => !post.admin).map((post) => post.userId))])); }
+    if (list) { setPosts(list); if (demo) setOnline(new Set(["bot-2", me.id])); else { const here = await deskHere(); if (here) setOnline(here); } }
     setMuteUntil(demo ? readMuted().find((item) => item.userId === me.id)?.until ?? null : await deskMyMute());
     setMutedList(demo ? readMuted().sort((a, b) => a.until - b.until) : await deskMutedList());
     setDmUnread(demo ? window.localStorage.getItem("skull-dm-demo-unread") !== "0" : await deskDmUnread(me.id, [...NO_GIFT_IDS]));
@@ -95,19 +116,22 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
     const body = voice ? "" : text.trim().slice(0, 500);
     if ((!body && !image && !voice) || busy) return;
     if (silenced) return;
+    if (!admin && Date.now() - lastSent.current < 5000) { setNote(L(`${Math.ceil((5000 - (Date.now() - lastSent.current)) / 1000)} saniyə gözləyin`, "დაელოდეთ 5 წამი", "Подождите 5 секунд", "Wait 5 seconds")); return; }
     setBusy(true);
     if (demo) {
       const post: DeskPost = { id: String(Date.now()), userId: admin ? "admin" : me.id, name: admin ? "Admin" : me.name, avatar: admin ? null : me.avatar, text: body, image: voice ? null : image, audio: voice ? await blobToDataUrl(voice) : null, replyTo: replyTo?.id ?? null, replyName: replyTo?.name ?? null, at: Date.now(), admin, muted: false, reports: 0, reported: false };
       const next = [...readDemo(), post];
       try { window.localStorage.setItem(DEMO_KEY, JSON.stringify(next)); } catch { /* full storage: the demo keeps it on screen only */ }
       setPosts(next);
+      lastSent.current = Date.now();
       if (admin && replyTo) setNote(L(`${replyTo.name} bildiriş aldı: “Admin sizə cavab verdi”`, "შეტყობინება გაიგზავნა", "Уведомление отправлено", "Notification sent"));
       else setNote("");
     } else {
       const result = await deskPost(body, voice ? null : image, voice, replyTo?.id ?? null);
-      if (result === null || result === -1) setNote(L("Göndərilmədi", "ვერ გაიგზავნა", "Не отправлено", "Not sent"));
+      if (result === -3) setNote(L("5 saniyə gözləyin", "დაელოდეთ 5 წამი", "Подождите 5 секунд", "Wait 5 seconds"));
+      else if (result === null || result === -1) setNote(L("Göndərilmədi", "ვერ გაიგზავნა", "Не отправлено", "Not sent"));
       else if (result === -2) await load();
-      else { setNote(""); await load(); }
+      else { lastSent.current = Date.now(); setNote(""); await load(); }
     }
     if (!voice) { setText(""); setImage(null); }
     setReplyTo(null); setBusy(false);
@@ -150,20 +174,19 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
           {onDm ? <button onClick={() => { if (demo) window.localStorage.setItem("skull-dm-demo-unread", "0"); setDmUnread(false); onDm(); }} aria-label={dmUnread ? `${L("Mesaj yaz", "მიწერა", "Написать", "Message")} (!)` : undefined} className="relative mt-3 flex items-center gap-2 rounded-full bg-[#1D9BF0] px-5 py-2 text-[14px] font-semibold text-white active:brightness-90"><Mail size={17} />{L("Mesaj yaz", "მიწერა", "Написать", "Message")}{dmUnread ? <span aria-hidden="true" className="absolute -right-1 -top-1 flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-[#020617] bg-[#E03D1F] text-[11px] font-black leading-none text-white">!</span> : null}</button> : null}
           {demo ? <label className="mt-3 flex items-center gap-2 text-[11px] text-white/70"><input type="checkbox" checked={demoAdmin} onChange={(event) => setDemoAdmin(event.target.checked)} />{L("Demo: admin kimi bax", "დემო: ადმინად", "Демо: как админ", "Demo: view as admin")}</label> : null}
         </div>
-        <p className="flex shrink-0 items-center border-b border-[#F2F2F2] px-4 py-2 text-[14px] font-bold">{L("Onlayn çat", "ონლაინ ჩატი", "Онлайн-чат", "Online chat")}<span className="ml-auto flex items-center gap-1.5 text-[12px] font-semibold text-[#1D9BF0]"><span aria-hidden="true" className="desk-online inline-block h-2 w-2 rounded-full bg-[#1D9BF0]" />{L("Onlayn", "ონლაინ", "В сети", "Online")}: {online.size}</span>{admin ? <button type="button" onClick={() => setShowMuted(true)} className="ml-3 flex items-center gap-1 rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[12px] font-semibold text-[#374151] hover:bg-[#E5E7EB]"><MicOff size={12} />{L("Susdurulanlar", "დადუმებულები", "Заглушённые", "Muted")} ({mutedList.filter((item) => item.until > now).length})</button> : null}</p>
+        <p className="flex shrink-0 items-center border-b border-[#F2F2F2] px-4 py-2 text-[14px] font-bold">{L("Onlayn çat", "ონლაინ ჩატი", "Онлайн-чат", "Online chat")}<span className="ml-auto flex items-center gap-1.5 text-[12px] font-semibold text-[#1D9BF0]"><span aria-hidden="true" className="desk-online inline-block h-2 w-2 rounded-full bg-[#1D9BF0]" />{L("Onlayn", "ონლაინ", "В сети", "Online")}: {online.size}</span><button type="button" onClick={flipSound} aria-pressed={!sound} aria-label={sound ? L("Səsi bağla", "ხმის გამორთვა", "Выключить звук", "Mute sound") : L("Səsi aç", "ხმის ჩართვა", "Включить звук", "Unmute sound")} title={sound ? L("Səsi bağla", "ხმის გამორთვა", "Выключить звук", "Mute sound") : L("Səsi aç", "ხმის ჩართვა", "Включить звук", "Unmute sound")} className={`ml-2 flex h-7 w-7 items-center justify-center rounded-full ${sound ? "text-[#1D9BF0] hover:bg-[#E0F2FE]" : "bg-[#FEE2E2] text-[#DC2626]"}`}>{sound ? <Bell size={16} /> : <BellOff size={16} />}</button>{admin ? <button type="button" onClick={() => setShowMuted(true)} className="ml-3 flex items-center gap-1 rounded-full bg-[#F3F4F6] px-2 py-0.5 text-[12px] font-semibold text-[#374151] hover:bg-[#E5E7EB]"><MicOff size={12} />{L("Susdurulanlar", "დადუმებულები", "Заглушённые", "Muted")} ({mutedList.filter((item) => item.until > now).length})</button> : null}</p>
         <div ref={listRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#F8FAFC] px-3 py-3">
           {posts.length ? posts.map((post) => (
             <div key={post.id} className="flex items-start gap-2">
               {post.admin ? <AdminNeonAvatar className="h-8 w-8 shrink-0" /> : <button type="button" onClick={() => setPeek({ id: post.userId, name: post.name })} aria-label={post.name} className="shrink-0"><img src={post.avatar || "/custom/profile/nophoto.svg"} alt="" className="h-8 w-8 rounded-full object-cover" /></button>}
               <div className={`min-w-0 max-w-[85%] rounded-2xl rounded-tl-md px-3 py-2 text-[13px] shadow-sm ${post.admin ? "bg-[#E0F2FE]" : "bg-white"}`}>
-                <p className="flex items-center gap-1 font-bold">{post.admin ? <>Admin<VerifiedMark /></> : <button type="button" onClick={() => setPeek({ id: post.userId, name: post.name })} className="font-bold hover:underline">{post.name}</button>}{!post.admin && online.has(post.userId) ? <span role="img" aria-label={L("onlayn", "ონლაინ", "в сети", "online")} title={L("onlayn", "ონლაინ", "в сети", "online")} className="desk-online ml-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-[#1D9BF0]" /> : null}{admin && post.muted ? <MicOff size={12} className="text-[#DC2626]" aria-label="muted" /> : null}<span className="ml-1 text-[10px] font-normal text-[#9CA3AF]">{clock(post.at)}</span></p>
-                {post.replyName ? <p className="mb-0.5 text-[11px] text-[#1D9BF0]">↩ {post.replyName}</p> : null}
+                <p className="flex items-center gap-1 font-bold">{post.admin ? <>Admin<VerifiedMark /></> : <button type="button" onClick={() => setPeek({ id: post.userId, name: post.name })} className="font-bold hover:underline">{post.name}</button>}{post.replyName ? <span className="font-bold text-[#1D9BF0]">&nbsp;➜ {posts.find((item) => item.id === post.replyTo)?.admin ? "Admin" : post.replyName}</span> : null}{!post.admin && online.has(post.userId) ? <span role="img" aria-label={L("onlayn", "ონლაინ", "в сети", "online")} title={L("onlayn", "ონლაინ", "в сети", "online")} className="desk-online ml-0.5 inline-block h-2 w-2 shrink-0 rounded-full bg-[#1D9BF0]" /> : null}{admin && post.muted ? <MicOff size={12} className="text-[#DC2626]" aria-label="muted" /> : null}<span className="ml-1 text-[10px] font-normal text-[#9CA3AF]">{clock(post.at)}</span></p>
                 {post.image ? <a href={post.image} target="_blank" rel="noopener noreferrer"><img src={post.image} alt="" className="mt-1 max-h-56 rounded-lg object-contain" /></a> : null}
                 {post.audio ? <audio src={post.audio} controls preload="metadata" className="mt-1 h-9 w-[220px] max-w-full" /> : null}
                 {post.text ? <p className="whitespace-pre-wrap break-words leading-5">{post.text}</p> : null}
                 {admin && post.reports ? <p className="mt-1 inline-flex items-center gap-1 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-bold text-[#B45309]"><Flag size={10} />{L(`${post.reports} şikayət`, `${post.reports} საჩივარი`, `Жалоб: ${post.reports}`, `${post.reports} reports`)}</p> : null}
-                {!admin && !post.admin && post.userId !== me.id ? (
-                  <div className="mt-1 text-[11px] font-semibold">{post.reported ? <span className="text-[#9CA3AF]">{L("Şikayət edildi", "გასაჩივრებულია", "Жалоба отправлена", "Reported")}</span> : <button onClick={() => void report(post)} className="flex items-center gap-1 text-[#9CA3AF] hover:text-[#DC2626]"><Flag size={11} />{L("Şikayət et", "გასაჩივრება", "Пожаловаться", "Report")}</button>}</div>
+                {!admin && post.userId !== me.id ? (
+                  <div className="mt-1 flex gap-3 text-[11px] font-semibold">{silenced ? null : <button onClick={() => setReplyTo(post)} className="flex items-center gap-1 text-[#1D9BF0]"><Reply size={11} />{L("Cavab ver", "პასუხი", "Ответить", "Reply")}</button>}{post.admin ? null : post.reported ? <span className="text-[#9CA3AF]">{L("Şikayət edildi", "გასაჩივრებულია", "Жалоба отправлена", "Reported")}</span> : <button onClick={() => void report(post)} className="flex items-center gap-1 text-[#9CA3AF] hover:text-[#DC2626]"><Flag size={11} />{L("Şikayət et", "გასაჩივრება", "Пожаловаться", "Report")}</button>}</div>
                 ) : null}
                 {admin ? (
                   <div className="mt-1 flex gap-3 text-[11px] font-semibold">
@@ -176,18 +199,18 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
               </div>
             </div>
           )) : <p className="py-10 text-center text-[13px] text-[#9CA3AF]">{L("Hələ yazı yoxdur", "ჯერ არაფერია", "Пока пусто", "Nothing yet")}</p>}
-          {/* The system note every player gets on entering the chat: only on this screen, never stored or seen by others. */}
-          <div role="note" className="mx-auto max-w-[94%] rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-3 py-2 text-[12px] leading-[17px] text-[#78350F] shadow-sm">
+          {/* The system note: 5 s on entering the chat after more than a minute away; only on this screen, never stored or seen by others. */}
+          {rules ? <div role="note" className="mx-auto max-w-[94%] rounded-xl border border-[#FCD34D] bg-[#FFFBEB] px-3 py-2 text-[12px] leading-[17px] text-[#78350F] shadow-sm">
             <p className="mb-1 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#B45309]"><ShieldAlert size={14} />{L("Sistem mesajı", "სისტემური შეტყობინება", "Системное сообщение", "System message")}</p>
             {L("Onlayn çata xoş gəlmisiniz! Zəhmət olmasa etik qaydalara əməl edin: təhqir, söyüş, nifrət dili, spam və reklam, başqalarının şəxsi məlumatlarını paylaşmaq qadağandır. Qaydaları pozanlar susdurulacaq, ağır hallarda isə hesabları bloklanacaq.",
                "კეთილი იყოს თქვენი მობრძანება ონლაინ ჩატში! გთხოვთ, დაიცვათ ეთიკის წესები: შეურაცხყოფა, გინება, სიძულვილის ენა, სპამი და რეკლამა, სხვისი პირადი მონაცემების გავრცელება აკრძალულია. წესების დამრღვევები დადუმდებიან, მძიმე შემთხვევებში კი მათი ანგარიში დაიბლოკება.",
                "Добро пожаловать в онлайн-чат! Пожалуйста, соблюдайте этические правила: оскорбления, мат, язык вражды, спам и реклама, публикация чужих личных данных запрещены. Нарушители будут заглушены, а в серьёзных случаях их аккаунт будет заблокирован.",
                "Welcome to the online chat! Please follow the rules of conduct: insults, swearing, hate speech, spam and advertising, and sharing other people's personal data are not allowed. Those who break the rules will be muted, and in serious cases their account will be blocked.")}
-          </div>
+          </div> : null}
         </div>
         {silenced ? <p className="shrink-0 border-t border-[#E5E7EB] bg-[#FEF2F2] px-3 py-3 text-center text-[13px] font-semibold text-[#B91C1C]">{L("Admin sizi bu çatda susdurub", "ადმინმა აქ დაგადუმათ", "Админ заглушил вас в этом чате", "An admin has muted you in this chat")}{muteUntil ? <span className="mt-0.5 block text-[12px] font-medium">{L("Qalan vaxt", "დარჩენილი დრო", "Осталось", "Time left")}: {leftLabel(muteUntil)}</span> : null}</p> : (
         <div className="shrink-0 border-t border-[#E5E7EB] bg-white px-3 pb-3 pt-2">
-          {replyTo ? <p className="mb-1 flex items-center gap-2 text-[12px] text-[#1D9BF0]">↩ {replyTo.name}<button onClick={() => setReplyTo(null)} aria-label="x" className="text-[#9CA3AF]"><X size={13} /></button></p> : null}
+          {replyTo ? <p className="mb-1 flex items-center gap-2 text-[12px] text-[#1D9BF0]">↩ {replyTo.admin ? "Admin" : replyTo.name}<button onClick={() => setReplyTo(null)} aria-label="x" className="text-[#9CA3AF]"><X size={13} /></button></p> : null}
           {image ? <div className="relative mb-2 inline-block"><img src={image} alt="" className="h-20 rounded-lg" /><button onClick={() => setImage(null)} aria-label="x" className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white"><X size={12} /></button></div> : null}
           <form onSubmit={(event) => { event.preventDefault(); void send(); }} className="flex items-end gap-2">
             {recording ? null : <><button type="button" onClick={() => fileRef.current?.click()} aria-label={L("Foto", "ფოტო", "Фото", "Photo")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[#475569]"><ImagePlus size={19} /></button>
