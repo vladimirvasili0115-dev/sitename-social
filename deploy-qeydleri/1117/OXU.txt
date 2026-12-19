@@ -1,0 +1,30 @@
+﻿DEPLOY 1117 — VIP+ masada səssiz
+Əvvəlki deploy: 1116. Bu zip yalnız 1116-dən sonra gəlir.
+
+İÇİNDƏ NƏ VAR:
+  • VIP+ masa sahibi oyunçunu 10 dəqiqəlik səssizə atır: 50 ❤ (admin və kəllə hesabı susdurulmur).
+  • Susdurulan oyunçu 100 ❤ ödəyib dərhal səssizdən çıxa bilər; 10 dəqiqədən sonra özü açılır.
+  • Yazı: "Masa sahibi sizi 10 dəqiqəlik səssizə atıb".
+
+SQL (Supabase SQL Editor, bu sıra ilə, hər biri ayrıca: Ctrl+A, Run):
+  1. paket-RF.sql
+  Fayllar: Downloads\deploy-1117\ qovluğunda və zipin içində deploy-qeydleri/1117\
+
+QAYDA:
+  1. SQL fayllarını yuxarıdakı sıra ilə işlədin.
+  2. Claude-a yazın: "SQL işlədi" — canlı bazada yoxlayır.
+  3. Deploy: powershell -ExecutionPolicy Bypass -File C:\Users\andro\deploy.ps1 1117 "VIP+ masada səssiz"
+  4. Saytda yoxlayın, sonra növbəti zip.
+
+SAYT FAYLLARI (9):
+  src/components/bottle/BottleGame.tsx
+  src/components/bottle2/BottleGame.tsx
+  src/i18n/locales/az.ts
+  src/i18n/locales/en.ts
+  src/i18n/locales/ka.ts
+  src/i18n/locales/ru.ts
+  src/i18n/locales/tr.ts
+  src/lib/bottle2Sync.ts
+  src/lib/bottleSync.ts
+
+Yoxlanıb: tip yoxlaması (tsc). Brauzerdə, telefonda və canlı saytda sınanmayıb.
