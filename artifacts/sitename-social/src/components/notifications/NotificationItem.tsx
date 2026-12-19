@@ -26,6 +26,8 @@ const meta: Record<NoticeType, { icon: LucideIcon; text: TranslationKey; href: (
   repost: { icon: Repeat2, text: "notif.repost", href: toPost },
   photo_like: { icon: Heart, text: "notif.photoLike", href: () => "/photos" },
   photo_comment: { icon: ImageIcon, text: "notif.photoComment", href: () => "/photos" },
+  // (paket-RA) an admin answered my post in the skull account's "Şikayət və təkliflər" chat inside the game
+  admin_reply: { icon: Reply, text: "notif.adminReply", href: () => "/bottle2" },
 };
 type Props = { notice: Notice; pendingRequest: boolean; actions: FriendActions; onRead: () => void; onRemove?: () => void; onNavigate?: () => void };
 
@@ -46,7 +48,7 @@ export function NotificationItem({ notice, pendingRequest, actions, onRead, onRe
         <span className="absolute -bottom-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full border-2 border-surface bg-accent text-bg"><Icon size={11} strokeWidth={2.5} /></span>
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[13px] leading-5 text-text"><span className="font-semibold">{person.user.name}</span> {t(text)}{notice.giftId ? `: ${t(giftNames[notice.giftId])}` : ""}</p>
+        <p className="text-[13px] leading-5 text-text"><span className="font-semibold">{notice.type === "admin_reply" ? "Admin" : person.user.name}</span> {t(text)}{notice.giftId ? `: ${t(giftNames[notice.giftId])}` : ""}</p>
         <p className="mt-0.5 flex items-center gap-2 text-[11px] text-muted">{when}{notice.read ? null : <span className="h-1.5 w-1.5 rounded-full bg-accent" />}</p>
         {notice.type === "request" && pendingRequest ? (
           <div className="relative mt-2 flex gap-2">

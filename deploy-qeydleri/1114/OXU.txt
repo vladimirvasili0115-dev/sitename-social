@@ -1,0 +1,46 @@
+﻿DEPLOY 1114 — Kəllə hesabı, Onlayn çat və Dəstək
+Əvvəlki deploy: 1112. Bu zip yalnız 1112-dən sonra gəlir.
+
+İÇİNDƏ NƏ VAR:
+  • Kəllə hesabı (@robot2_d68b): sadə kart (yaş, statistika və bürc gizli), adı "Admin" + mavi nişan, "Bizimlə əlaqə" düyməsi, "!" menyusu (Profilə keçid, əlaqə linki).
+  • Masada adını yazanda "Admin," kimi yazılır; çatda "Admin" mavi görünür.
+  • Admin səhifəsi → Onlayn çat: foto, səs, onlayn sayı, sistem mesajı; susdurma 15 dəq / 10 saat / 24 saat, "Susdurulanlar" siyahısı.
+  • Masada Dəstək emblemi (Onlayn çatı açır).
+  • Dəstək DM (V1 və V2): mövzu düymələri, "Seçimi dəyiş", "🔒 Müzakirə bağlıdır" (yalnız admin bağlayır), foto, səs mesajı, "Tərcümə et".
+  • Sayt mesajlarında kəllə hesabı "Admin" + mavi nişan; bildiriş: "Admin sizə Şikayət və təkliflərdə cavab verdi".
+
+SQL (Supabase SQL Editor, bu sıra ilə, hər biri ayrıca: Ctrl+A, Run):
+  1. paket-QX.sql
+  2. paket-QY.sql
+  3. paket-QZ.sql
+  4. paket-RA.sql
+  Fayllar: Downloads\deploy-1114\ qovluğunda və zipin içində deploy-qeydleri/1114\
+
+QAYDA:
+  1. SQL fayllarını yuxarıdakı sıra ilə işlədin.
+  2. Claude-a yazın: "SQL işlədi" — canlı bazada yoxlayır.
+  3. Deploy: powershell -ExecutionPolicy Bypass -File C:\Users\andro\deploy.ps1 1114 "Kəllə hesabı, Onlayn çat və Dəstək"
+  4. Saytda yoxlayın, sonra növbəti zip.
+
+SAYT FAYLLARI (19):
+  src/components/bottle/BottleGame.tsx
+  src/components/bottle2/AdminDesk.tsx
+  src/components/bottle2/BottleGame.tsx
+  src/components/bottle2/DeskEmblem.tsx
+  src/components/bottle2/GlitchText.tsx
+  src/components/bottle2/SkullContact.tsx
+  src/components/bottle2/SupportDm.tsx
+  src/components/messages/ChatPane.tsx
+  src/components/messages/ConversationList.tsx
+  src/components/notifications/NotificationItem.tsx
+  src/components/notifications/useNotifications.ts
+  src/i18n/locales/az.ts
+  src/i18n/locales/en.ts
+  src/i18n/locales/ka.ts
+  src/i18n/locales/ru.ts
+  src/i18n/locales/tr.ts
+  src/lib/skullContact.ts
+  src/lib/skullDesk.ts
+  src/types/index.ts
+
+Yoxlanıb: tip yoxlaması (tsc). Brauzerdə, telefonda və canlı saytda sınanmayıb.
