@@ -1,0 +1,23 @@
+﻿DEPLOY 1125 — Xəbərdarlıq sualı, çatda "!" və robot2 adı
+Əvvəlki deploy: 1121. Bu zip yalnız 1121-in üstünə gəlir.
+
+İÇİNDƏ NƏ VAR (V1 və V2):
+  • Onlayn çat: ⚠ "Xəbərdarlıq et" basanda dərhal getmir — "⚠️ <ad> xəbərdarlıq alsın?" + Göndər / Ləğv et (yalnız admin və moderator görür).
+  • Oyun çatı: "!" və "Şikayət et / Blok et" menyusu başqa mesaja (və ya boş yerə) toxunanda və ya 5 saniyə sonra bağlanır.
+  • Robot2 (@robot2_d68b): kartda, masada və hədiyyə başlığında öz profil adı + mavi təsdiq nişanı (tac yoxdur).
+  • Robot2 masa çatında yazanda: "Admin ✓" — mavi, sadə, effektsiz (rəng, səviyyə, VIP, çərçivə, "Moderator" yoxdur). Ona yazılan "Admin," da "Admin ✓" görünür.
+  • Robot2 kartındakı "Mesaj yaz": başqası basanda çata "Admin, " yazır; robot2 özü basanda heç nə olmur.
+  • Yalnız yerli demoda: "Demo: oyunçu kimi bax" və "Demo: robot2 mənəm" qutuları (canlı saytda görünmür).
+
+SQL: bu deployda SQL yoxdur.
+
+QAYDA:
+  1. Deploy: powershell -ExecutionPolicy Bypass -File C:\Users\andro\deploy.ps1 1125 "Xeberdarliq suali, cat ve robot2 adi"
+  2. Saytda yoxlayın.
+
+SAYT FAYLLARI (3):
+  src/components/bottle/BottleGame.tsx
+  src/components/bottle2/AdminDesk.tsx
+  src/components/bottle2/BottleGame.tsx
+
+Yoxlanıb: tip yoxlaması (tsc), V2 demoda brauzer (V1 qismən). Telefonda və canlı saytda sınanmayıb.

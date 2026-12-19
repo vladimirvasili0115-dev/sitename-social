@@ -83,6 +83,8 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
   useEffect(() => { const timer = window.setInterval(() => setNow(Date.now()), 20_000); return () => window.clearInterval(timer); }, []);
   // Admin: the mute length picker for a post, and the list of muted players.
   const [muteAsk, setMuteAsk] = useState<DeskPost | null>(null);
+  // ⚠ Xəbərdarlıq asks first: the post whose "Göndər / Ləğv et" is open.
+  const [warnAsk, setWarnAsk] = useState<string | null>(null);
   const [mutedList, setMutedList] = useState<DeskMuted[]>([]);
   const [showMuted, setShowMuted] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -184,6 +186,15 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
                 {post.image ? <a href={post.image} target="_blank" rel="noopener noreferrer"><img src={post.image} alt="" className="mt-1 max-h-56 rounded-lg object-contain" /></a> : null}
                 {post.audio ? <audio src={post.audio} controls preload="metadata" className="mt-1 h-9 w-[220px] max-w-full" /> : null}
                 {post.text ? <p className="whitespace-pre-wrap break-words leading-5">{post.text}</p> : null}
+                {admin && warnAsk === post.id ? (
+                  <div role="alertdialog" className="mt-1.5 rounded-lg border border-[#FCD34D] bg-[#FFFBEB] px-2 py-1.5 text-[12px]">
+                    <p className="mb-1.5 font-semibold text-[#92400E]">⚠️ {L(`${post.name} xəbərdarlıq alsın?`, `${post.name} — გაფრთხილება?`, `Предупредить ${post.name}?`, `Warn ${post.name}?`)}</p>
+                    <div className="flex gap-2">
+                      <button onClick={() => { setWarnAsk(null); void staffWarn(post.userId, demo).then((result) => setNote(`⚠️ ${post.name}: ${warnResultText(locale, result)}`)); }} className="rounded-full bg-[#D97706] px-3 py-1 font-semibold text-white active:brightness-90">{L("Göndər", "გაგზავნა", "Отправить", "Send")}</button>
+                      <button onClick={() => setWarnAsk(null)} className="rounded-full border border-[#D1D5DB] bg-white px-3 py-1 font-semibold text-[#374151] active:brightness-90">{L("Ləğv et", "გაუქმება", "Отмена", "Cancel")}</button>
+                    </div>
+                  </div>
+                ) : null}
                 {admin && post.reports ? <p className="mt-1 inline-flex items-center gap-1 rounded bg-[#FEF3C7] px-1.5 py-0.5 text-[10px] font-bold text-[#B45309]"><Flag size={10} />{L(`${post.reports} şikayət`, `${post.reports} საჩივარი`, `Жалоб: ${post.reports}`, `${post.reports} reports`)}</p> : null}
                 {!admin && post.userId !== me.id ? (
                   <div className="mt-1 flex gap-3 text-[11px] font-semibold">{silenced ? null : <button onClick={() => setReplyTo(post)} className="flex items-center gap-1 text-[#1D9BF0]"><Reply size={11} />{L("Cavab ver", "პასუხი", "Ответить", "Reply")}</button>}{post.admin ? null : post.reported ? <span className="text-[#9CA3AF]">{L("Şikayət edildi", "გასაჩივრებულია", "Жалоба отправлена", "Reported")}</span> : <button onClick={() => void report(post)} className="flex items-center gap-1 text-[#9CA3AF] hover:text-[#DC2626]"><Flag size={11} />{L("Şikayət et", "გასაჩივრება", "Пожаловаться", "Report")}</button>}</div>
@@ -192,7 +203,7 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
                   <div className="mt-1 flex gap-3 text-[11px] font-semibold">
                     {!post.admin ? <button onClick={() => setReplyTo(post)} className="flex items-center gap-1 text-[#1D9BF0]"><Reply size={12} />{L("Cavab ver", "პასუხი", "Ответить", "Reply")}</button> : null}
                     {!post.admin ? <button onClick={() => (post.muted ? void mute(post, 0) : setMuteAsk(post))} className={`flex items-center gap-1 ${post.muted ? "text-[#16A34A]" : "text-[#6B7280]"}`}>{post.muted ? <Mic size={12} /> : <MicOff size={12} />}{post.muted ? L("Səsini aç", "ხმის ჩართვა", "Вернуть голос", "Unmute") : L("Sustur", "დადუმება", "Заглушить", "Mute")}</button> : null}
-                    {!post.admin && post.userId !== me.id ? <button onClick={() => void staffWarn(post.userId, demo).then((result) => setNote(`⚠️ ${post.name}: ${warnResultText(locale, result)}`))} className="flex items-center gap-1 text-[#D97706]"><AlertTriangle size={12} />{warnLabel(locale)}</button> : null}
+                    {!post.admin && post.userId !== me.id ? <button onClick={() => setWarnAsk(warnAsk === post.id ? null : post.id)} aria-expanded={warnAsk === post.id} className="flex items-center gap-1 text-[#D97706]"><AlertTriangle size={12} />{warnLabel(locale)}</button> : null}
                     <button onClick={() => void remove(post)} className="flex items-center gap-1 text-[#DC2626]"><Trash2 size={12} />{L("Sil", "წაშლა", "Удалить", "Delete")}</button>
                   </div>
                 ) : null}
