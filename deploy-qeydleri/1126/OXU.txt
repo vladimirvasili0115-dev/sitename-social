@@ -1,0 +1,18 @@
+﻿DEPLOY 1126 — Onlayn çat düyməsinin rəngi
+Əvvəlki deploy: 1125. Bu zip yalnız 1125-in üstünə gəlir.
+
+İÇİNDƏ NƏ VAR (V1 və V2):
+  • Onlayn çat düyməsi digər düymələr kimi narıncı oldu (tünd göy fon və mavi parıltı silindi).
+  • Çat işarəsi ağdır və yanıb-sönür (1,6 saniyə).
+  • Yeni mesaj gələndə qırmızı "!" əvvəlki kimi qalır.
+
+SQL: bu deployda SQL yoxdur.
+
+QAYDA:
+  1. Deploy: powershell -ExecutionPolicy Bypass -File C:\Users\andro\deploy.ps1 1126 "Onlayn cat duymesi"
+  2. Saytda yoxlayın.
+
+SAYT FAYLLARI (1):
+  src/components/bottle2/DeskEmblem.tsx
+
+Yoxlanıb: tip yoxlaması (tsc), demoda brauzer. Telefonda və canlı saytda sınanmayıb.

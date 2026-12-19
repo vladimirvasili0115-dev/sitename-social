@@ -46,8 +46,8 @@ export function DeskEmblem({ locale, demo, meId, open, className, onPing, onOpen
 
   const label = L("Onlayn çat", "ონლაინ ჩატი", "Онлайн-чат", "Online chat");
   return (
-    <button type="button" onClick={() => { markSeen(); onOpen(); }} aria-label={unread ? `${label} (!)` : label} title={label} className={`desk-emblem relative !bg-[#020617] !text-[#7DD3FC] ${className}`}>
-      <style>{`.desk-emblem { box-shadow: 0 0 5px 1px rgba(56,189,248,.45); animation: deskEmblem 2.4s ease-in-out infinite } @keyframes deskEmblem { 50% { box-shadow: 0 0 9px 3px rgba(56,189,248,.75) } } @media (prefers-reduced-motion: reduce) { .desk-emblem { animation: none } }`}</style>
+    <button type="button" onClick={() => { markSeen(); onOpen(); }} aria-label={unread ? `${label} (!)` : label} title={label} className={`desk-blink relative ${className}`}>
+      <style>{`.desk-blink svg { animation: deskBlink 1.6s ease-in-out infinite } @keyframes deskBlink { 50% { opacity: .2 } } @media (prefers-reduced-motion: reduce) { .desk-blink svg { animation: none } }`}</style>
       <MessagesSquare size={17} />
       {unread ? <span aria-hidden="true" className="absolute -right-0.5 -top-0.5 flex h-[15px] w-[15px] items-center justify-center rounded-full bg-[#E03D1F] text-[10px] font-black leading-none text-white">!</span> : null}
     </button>
