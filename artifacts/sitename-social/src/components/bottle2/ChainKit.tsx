@@ -63,7 +63,7 @@ export function ChainStyle() {
 @keyframes ckbT{0%,38%{transform:translate(-50%,-50%) rotate(90deg);opacity:1}80%,100%{transform:translate(-40%,-160%) rotate(100deg);opacity:0}}
 @keyframes ckbD{0%,38%{transform:translate(-50%,-50%) rotate(90deg);opacity:1}80%,100%{transform:translate(-40%,60%) rotate(80deg);opacity:0}}
 .ckb-p{position:absolute;inset:0;animation-name:ckbRise;animation-timing-function:linear}
-@keyframes ckbRise{0%{transform:translateY(80%);animation-timing-function:cubic-bezier(.2,.8,.3,1.1)}17%{transform:translateY(0)}36%{transform:translateY(0)}39%{transform:translateY(-3%)}43%{transform:translateY(0)}68%{transform:translateY(0);opacity:1;animation-timing-function:ease-in}86%,100%{transform:translateY(85%);opacity:0}}
+@keyframes ckbRise{0%{transform:translateY(120%);animation-timing-function:cubic-bezier(.2,.8,.3,1.1)}17%{transform:translateY(0)}36%{transform:translateY(0)}39%{transform:translateY(-3%)}43%{transform:translateY(0)}68%{transform:translateY(0);opacity:1;animation-timing-function:ease-in}86%,100%{transform:translateY(120%);opacity:0}}
 .ckb-p svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .ckb-ja{animation-name:ckbJawA}.ckb-jb{animation-name:ckbJawA}
 @keyframes ckbJawA{0%{transform:rotate(-4deg)}14%,22%{transform:rotate(-16deg)}36%,100%{transform:rotate(1deg);animation-timing-function:ease-in}}
@@ -103,7 +103,7 @@ export function ChainOverlay({ left, canCut, self, onCut, fresh = true }: { left
   );
 }
 
-/** A one-shot effect on the photo when the chain is cut: the red-handled cutter comes up from below, bites the chains in the
+/** A one-shot effect on the photo when the chain is cut: the red-handled cutter comes up from under the photo (not clipped by it), bites the chains in the
  *  middle (flash and sparks), the crossing chains and the edge chains fly apart and the cutter drops away (about 2 s). */
 export const CHAIN_BURST_MS = 2200;
 const CKB_SPARKS = Array.from({ length: 12 }, (_, i) => ({ a: `${Math.round(i * 30 + (i % 3) * 7)}deg`, d: `${180 + ((i * 53) % 140)}%`, delay: `${(i % 4) * 0.02}s` }));
@@ -115,8 +115,8 @@ function CutterArm() {
       <path d="M-4.6 -18.1 L0 -18.5" stroke="#F8FAFC" strokeWidth=".7" strokeLinecap="round" />
       <path d="M-2 1 C0 5 1.8 10 2.6 15 L7 14.4 C5.8 9 4 4 2.4 -0.8 Z" fill="url(#ckbSteel)" stroke="#020617" strokeWidth=".5" />
       <path d="M1.8 2.6 C2.8 6 3.8 10 4.4 13.5" fill="none" stroke="#94A3B8" strokeWidth=".6" opacity=".8" />
-      <path d="M2.4 13.5 C3.4 24 4.2 34 5 46 Q7.8 49.6 10.6 46 C10 34 9.2 24 7.6 12.8 Z" fill="url(#ckbRed)" stroke="#450A0A" strokeWidth=".5" />
-      <path d="M4.4 16 C5.2 26 5.8 35 6.4 44" fill="none" stroke="#FECACA" strokeWidth="1" strokeLinecap="round" opacity=".7" />
+      <path d="M2.4 13.5 C3.6 30 4.6 48 5.6 66 Q8.6 69.8 11.6 66 C11 48 9.8 30 7.6 12.8 Z" fill="url(#ckbRed)" stroke="#450A0A" strokeWidth=".5" />
+      <path d="M4.4 16 C5.4 32 6.2 48 6.9 63" fill="none" stroke="#FECACA" strokeWidth="1" strokeLinecap="round" opacity=".7" />
     </>
   );
 }
@@ -130,7 +130,8 @@ export function ChainBurst() {
         <div className="ckb-x ckb-x2"><div className="ckb-s ckb-up" /><div className="ckb-s ckb-dn" /></div>
         <div className="ckb-fl" />
         {CKB_SPARKS.map((spark, i) => <span key={i} className="ckb-sp" style={{ "--a": spark.a, "--d": spark.d, animationDelay: spark.delay } as React.CSSProperties} />)}
-        <div className="ckb-p">
+      </div>
+      <div className="ckb-p" aria-hidden="true">
           <svg viewBox="0 0 100 100">
             <defs>
               <linearGradient id="ckbSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#64748B" /><stop offset=".35" stopColor="#1E293B" /><stop offset=".7" stopColor="#0F172A" /><stop offset="1" stopColor="#334155" /></linearGradient>
@@ -143,7 +144,6 @@ export function ChainBurst() {
               <circle r="2.8" fill="#475569" stroke="#020617" strokeWidth=".6" /><circle r="1" fill="#CBD5E1" />
             </g>
           </svg>
-        </div>
       </div>
     </div>
   );

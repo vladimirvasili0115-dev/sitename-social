@@ -1,0 +1,5 @@
+Deploy 1150 - Butulka V2: uzun kelbetin
+
+- Kelbetinin qirmizi saplari uzadildi.
+- Kelbetin profil kartinin asagisindan cixir (kart onu kesmir), sonra yene asagi gedir.
+- SQL yoxdur. Kohne Butulkaya toxunulmayib.
