@@ -157,7 +157,7 @@ export const bottlePassBuy = () => call<{ hearts?: number; error?: string }>("bo
 export const bottlePassChest = () => call<{ hearts?: number; prize?: number; error?: string }>("bottle2_pass_chest");
 
 // Bonus market: crystals are bought with hearts, an effect (a week) with crystals; others ask who has one when somebody sits down.
-export type BottleFxInfo = { crystals: number; rate: number; effects: { effect: string; expires_at: string; chosen?: boolean }[] };
+export type BottleFxInfo = { crystals: number; rate: number; effects: { effect: string; expires_at: string; chosen?: boolean; muted?: boolean }[] };
 export const bottleEffectsInfo = () => call<BottleFxInfo>("bottle2_effects_info");
 // Premium gift "Arkana" (paket-HO): 1000 crystals from the sender, 500 to the receiver, a chat row with a short video for the whole table.
 export const bottleGiftArkana = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" }>("bottle2_gift_arkana", { p_to: to });
@@ -184,6 +184,8 @@ export const bottleBuyEffect = (effect: string) => call<{ crystals?: number; exp
 export const bottleEffectOf = (user: string) => call<string | null>("bottle2_effect_of", { p_user: user });
 // Animation market (paket-IK): which owned effect plays on entrance.
 export const bottleSetEffect = (effect: string) => call<{ ok?: boolean; effect?: string; error?: "bad" | "none" }>("bottle2_set_effect", { p_effect: effect });
+// paket-RK: the owner turns an animation off (it plays for nobody, the days still run out) or back on.
+export const bottleMuteEffect = (effect: string, muted: boolean) => call<{ ok?: boolean; effect?: string; muted?: boolean; error?: "bad" | "none" }>("bottle2_mute_effect", { p_effect: effect, p_muted: muted });
 
 // YouTube searches are shared between all players through the database, so one search is paid from the daily YouTube limit once, not once per player.
 export type BottleYtTrack = { id: string; title: string; duration?: string };

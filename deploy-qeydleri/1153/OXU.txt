@@ -1,0 +1,7 @@
+Deploy 1153 - Butulka V2: Enigma qisa video, animasiya sondur/yandir
+
+EVVELCE SQL: deploy-qeydleri/1153/paket-RK.sql -> Supabase SQL Editor, Ctrl+A, Run. Son setir true/true/true olmalidir. SONRA deploy.ps1.
+
+- Enigma videosu 6.4 saniyede kesildi (ENIGMA yazisi ve ad cixdi). Yalniz V2: yeni fayl public/bottle2/video/enigma-v2.mp4. Kohne Butulka kohne videonu saxlayir.
+- Animasiya marketinde her aktiv animasiyada Sondur / Yandir duymesi. Sondurulen animasiya masaya girende hec kime oynamir, muddeti yene axir.
+- Kohne Butulkaya (bottle_effects) toxunulmayib.
