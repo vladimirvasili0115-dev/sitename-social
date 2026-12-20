@@ -1,0 +1,7 @@
+1143 - Butulka V2
+
+Yeni premium video hediyye "Demir Lord" - 1111 kristal.
+
+EVVELCE SQL: deploy-qeydleri/1143/paket-JD.sql faylini Supabase SQL Editor-da Ctrl+A, Run edin.
+Son setirde her iki deyer true olmalidir. Sonra deploy.
+(paket-JB Joker artiq islenmis olmalidir.)
