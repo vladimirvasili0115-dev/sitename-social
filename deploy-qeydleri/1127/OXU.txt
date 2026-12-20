@@ -1,0 +1,3 @@
+1127: Kohne Butulka - tinatinapaqidze_aa0a hesabinin gurcu bayraqli MOD lenti silindi (yalniz gorunus idi).
+Deyisen fayl: artifacts/sitename-social/src/components/bottle/BottleGame.tsx
+SQL yoxdur.

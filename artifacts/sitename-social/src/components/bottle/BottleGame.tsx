@@ -507,8 +507,6 @@ function LeagueBadge({ league, className }: { league: number; className?: string
 }
 // IMPARATOR: this player shows a small yellow SUV after his name in every table chat (instead of the VIP+ owner crown on his own table) and after his name under his photo at the table. The mark follows his account id, so a changed name keeps it.
 const SPECIAL_MARK_USER = "015c0753-f296-4ff9-8483-f10ef997f1d2";
-// Visual only (no moderator rights): this account wears the MOD ribbon with a waving Georgian flag instead of the gem.
-const GE_MOD_USER = "aa0a5cbb-0288-4102-a0fd-db4f5083d54c";
 // VIP+ table #555 (owner @p267faf32fac82c31bd9f_bd3e, paket-IN) shows a waving Georgian flag after its number in the table list. In the local demo the first VIP+ table shows it.
 const GE_FLAG_TABLE = 1000555;
 // The owner of a VIP+ table gets a small crown after the name in that table's chat: pink for girls, blue for boys.
@@ -3657,7 +3655,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const outVip = outside && online && outBadges?.id === player.id && outBadges.vip;
           const showTop = topIds.has(player.id) || outTop;
           // The owner and the moderators wear their own ribbon instead of VIP (ADMIN for the owner, MOD for a moderator), also under TOP.
-          const staffLabel = (player.me ? net?.me : player.id) === GE_MOD_USER ? "label_mod_ge.svg" : online && isAdminPlayer(player) ? (ownerIds.includes(player.me ? net?.me ?? "" : player.id) ? "label_admin_purple.svg" : "label_mod_purple.svg") : null;
+          const staffLabel = online && isAdminPlayer(player) ? (ownerIds.includes(player.me ? net?.me ?? "" : player.id) ? "label_admin_purple.svg" : "label_mod_purple.svg") : null;
           // The flaming skull label belongs to ONE account (@robot2_d68b, owner 18.12.2026), as in V2: on that player's card only
           // the skull, never TOP, MOD / ADMIN or VIP. The local demo shows it on every card.
           const hideStats = noGifts(player);
