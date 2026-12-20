@@ -38,6 +38,20 @@ export function LvStyle() {
       @media (prefers-reduced-motion: reduce) { .gift-neon-gold, .gift-neon-spark { animation: none; } .gift-neon-spark { opacity: 0; } }
       .lv-vip-row { background: linear-gradient(90deg,#2E1065,#7E22CE,#BE185D,#B45309,#BE185D,#7E22CE,#2E1065); background-size: 300% 100%; animation: lvFlow 4s linear infinite, lvGlow 1.6s ease-in-out infinite }
       .lv-pop { animation: lvPop .5s ease-out }
+      .lvm-row { position: relative; overflow: hidden; border-radius: 14px; background: linear-gradient(90deg,#0B0618,#25082F 60%,#3A0A10); border: 1px solid #FF5A1F; animation: lvPop .5s ease-out }
+      .lvm-big { box-shadow: 0 0 22px rgba(255,80,0,.85) }
+      .lvm-meteor { position: absolute; z-index: 2; top: 50%; left: -80px; width: 90px; height: 14px; margin-top: -7px; border-radius: 999px; background: linear-gradient(90deg,rgba(255,90,0,0),#FF8A00 60%,#FFF3B0); box-shadow: 0 0 14px #FF6A00; animation: lvmFly 1.1s .2s cubic-bezier(.5,0,.9,.6) forwards }
+      @keyframes lvmFly { to { left: calc(100% - 70px); opacity: 0 } }
+      .lvm-boom { position: absolute; z-index: 2; right: 10px; top: 50%; width: 70px; height: 70px; margin-top: -35px; border-radius: 50%; background: radial-gradient(circle,#FFF3B0 0%,#FF8A00 35%,rgba(255,60,0,0) 70%); opacity: 0; transform: scale(0); animation: lvmBoom .7s 1.2s ease-out forwards }
+      @keyframes lvmBoom { 0% { transform: scale(.2); opacity: 1 } 100% { transform: scale(2.2); opacity: 0 } }
+      .lvm-ember { position: absolute; z-index: 2; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #FFD27A; box-shadow: 0 0 6px 2px #FF6A00; animation: lvmRise 2s linear infinite }
+      @keyframes lvmRise { 0% { transform: translate(0,0); opacity: 1 } 100% { transform: translate(10px,-80px); opacity: 0 } }
+      .lvm-num { position: relative; z-index: 3; flex-shrink: 0; font-size: 34px; font-weight: 900; font-style: italic; line-height: 1; padding-right: 2px;
+        background: linear-gradient(0deg,#FF2A00 0%,#FF8A00 45%,#FFE45C 80%,#FFFFFF 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
+        filter: drop-shadow(0 0 6px rgba(255,100,0,.95)) drop-shadow(0 0 14px rgba(255,60,0,.6)); opacity: 0; animation: lvmShow .3s 1.25s forwards, lvmFlick .18s steps(2) infinite alternate }
+      @keyframes lvmShow { to { opacity: 1 } }
+      @keyframes lvmFlick { to { filter: drop-shadow(0 0 9px rgba(255,140,0,1)) drop-shadow(0 0 18px rgba(255,60,0,.8)) } }
+      @media (prefers-reduced-motion: reduce) { .lvm-meteor, .lvm-boom, .lvm-ember { display: none } .lvm-num { opacity: 1; animation: none } }
       .lv-slide { animation: lvSlide .45s ease-out }
     `}</style>
   );

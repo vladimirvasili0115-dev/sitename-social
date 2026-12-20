@@ -1,0 +1,7 @@
+1140 - Butulka V2
+
+1. Seviyye qalxanda chatda yeni "meteor" setri: od topu ucur, partlayir, alovlu reqem cixir. Her 5-ci seviyyede "BOYUK SEVIYYE".
+2. Video hediyye setrinde play isaresi silindi, sekle basanda video yeniden acilmir.
+
+SQL yoxdur.
+Deyisen fayllar: bottle2/BottleGame.tsx, bottle2/GifterLevel.tsx
