@@ -1,0 +1,4 @@
+Deploy 1154 - Butulka V2: 2 saatliq VIP+ carxi legv
+
+- V2-de VIP+ gundelik carx (masada 2 saat, "68/120 deq" duymesi) artiq gorunmur.
+- SQL yoxdur. Server funksiyalarina ve kohne Butulkaya toxunulmayib.

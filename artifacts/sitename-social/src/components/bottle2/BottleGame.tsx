@@ -72,7 +72,6 @@ import { refreshGifts } from "@/lib/giftsSync";
 import { bottleGiftArkana, bottleGiftKralAslan, bottleGiftKingAslan, bottleGiftVideo, bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleBuyCrystals, bottleBuyHeartsCrystals, bottleEffectsInfo, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusNameColor, bottlePlusLook, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
-import { VipWheel } from "./VipWheel";
 import { BonusMarket, DaisyEffect, EnigmaEffect, arrivalLabel, marketLabel } from "./BonusMarket";
 import { PLUS_BGS, PLUS_STYLES, PlusStyleCss, plusBgSrc, plusStyleVars } from "./PlusLook";
 import { GemBadge, GemStyle, LEVEL_MAX, LEVEL_PREMIUM, LvBadge, LvStyle, lookFor, type PremiumLook } from "./GifterLevel";
@@ -4344,7 +4343,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
 
         {weekOpen ? <WeeklyPanel locale={locale} onClose={() => setWeekOpen(false)} /> : null}
         <WeekPrizePopup locale={locale} online={online} onHearts={(value) => { heartsRef.current = value; setHearts(value); }} />
-        <VipWheel online={online} isPlus={Boolean(net?.is_plus)} onHearts={(value) => { heartsRef.current = value; setHearts(value); }} />
         <PromoPopup locale={locale} online={online} wide={wide} onBuy={() => { setPayNote(false); setPanel("shop"); }} onPct={(pct, end) => setPromo(pct ? { pct, end } : null)} />
 
         {panel ? panelHost(
