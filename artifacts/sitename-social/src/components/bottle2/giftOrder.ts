@@ -543,6 +543,7 @@ export const PREMIUM_ORDER_V2: readonly string[] = [
   "king",
   "hobo",
   "neondrift",
+  "esreftek",
   "alovejdaha",
   "pegas",
   "denizkral",

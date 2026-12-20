@@ -1,0 +1,16 @@
+Deploy 1137 — Butulka V2: yeni premium video hediyye "Esref Tek" (6000 kristal)
+
+ONCE SQL: deploy-qeydleri/1137/paket-IZ.sql (Supabase SQL Editor, Ctrl+A, Run).
+paket-IY (Neon Drift) evvelce islemis olmalidir.
+Netice: qiymet_6000 = true, seviyye_sayilir = true olmalidir. SONRA deploy.
+
+Fayllar:
+- src/components/bottle2/ArkanaVideo.tsx  (esreftek hediyyesi)
+- src/components/bottle2/giftOrder.ts     (Premium-da Neon Drift ile Alov Ejdaha arasinda)
+- src/lib/bottle2Sync.ts                  (chat novu "esreftek")
+- public/bottle2/video/esreftek.mp4       (576x352 H.264, 0.8 MB, 19 s; qara zolaqlar kesilib)
+- public/bottle2/gifts/g_esreftek.webp    (sekil)
+
+Gorunus: buludlu kart, ufuqi oldugu ucun chatin icinde.
+Yoxlama: tsc kecdi; demoda telefon olcusunde gonderildi.
+Real telefonda ve canli saytda sinanmayib.

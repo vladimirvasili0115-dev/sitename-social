@@ -44,6 +44,8 @@ export const VIDEO_GIFTS = {
   hobo: { name: "HOBO", price: 8000, video: "/bottle2/video/hobo.mp4", thumb: "/bottle2/gifts/g_hobo.webp", color: "#92400E", light: "#FCD34D" },
   // Neon Drift (7000): a black sports car drifting in smoke under neon lights, wide video.
   neondrift: { name: "Neon Drift", price: 7000, video: "/bottle2/video/neondrift.mp4", thumb: "/bottle2/gifts/g_neondrift.webp", color: "#7C3AED", light: "#C4B5FD" },
+  // Esref Tek (6000): a black-and-white series edit, wide video (the black bars of the source are cut off).
+  esreftek: { name: "Esref Tek", price: 6000, video: "/bottle2/video/esreftek.mp4", thumb: "/bottle2/gifts/g_esreftek.webp", color: "#1F2937", light: "#D1D5DB" },
 } satisfies Record<string, { name: string; price: number; video: string; thumb: string; color: string; light: string; contain?: boolean; sky?: boolean }>;
 export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 // Premium tab order: the dearest first.
