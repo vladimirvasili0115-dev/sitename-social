@@ -5172,7 +5172,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 <button onClick={() => setChosen(picked !== null && !players[picked].me && !players[picked].empty ? [players[picked].id] : [])} aria-label={t("bottle.pickProfile")} title={t("bottle.pickProfile")} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#5CC93B] text-white hover:bg-[#4DB52E]"><UserCheck size={15} strokeWidth={2.6} /></button>
                 <button onClick={() => chooseMode(false)} aria-label={t("photos.close")} title={t("photos.close")} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#EF2D2D] text-white hover:bg-[#D81F1F]"><X size={15} strokeWidth={3} /></button>
               </div>
-            ) : picked !== null ? (
+            ) : picked !== null && players[picked].me ? (
             <div className="flex items-center gap-2 bg-white px-3 py-1.5">
               <button onClick={() => setCard(true)} aria-label={`${players[picked].name}, ${players[picked].age}`} className="shrink-0"><img src={players[picked].avatar} alt="" className="h-7 w-7 rounded-full object-cover" /></button>
               {players[picked].me ? <p className="min-w-0 flex-1 truncate text-[14px] font-bold text-[#9AA3AE]">{t("bottle.gestures")}</p> : <p className="min-w-0 flex-1 text-[12px] leading-[1.15] text-[#B4B9C2]">{t("bottle.giftFor")}<span className="block truncate text-[13px] font-bold text-[#9AA3AE]">{players[picked].name}</span></p>}
@@ -5210,8 +5210,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const newest = new Set(shown.filter(([gift]) => !gift.startsWith("song:") && !gift.startsWith("z:") && !BONUS[gift] && !isSuper(gift) && GIFT_SHOP_RANK[gift] === undefined && !GIFT_PINNED_RANK.has(gift)).slice(-16).map(([gift]) => gift));
                 // Zip gifts (paket-HI) carry their own premium flag — their prices are 1–3 ürək, so the PREMIUM_FROM threshold would miss them.
                 const zipPremium = (gift: string) => ZIP_BY_ID.get(gift)?.premium ?? false;
-                const inTab = ([gift, price]: [string, number, number]) => gift.startsWith("song:") || BONUS[gift] ? giftTab === "standard" : gift.startsWith("z:") ? (giftTab === "premium" ? zipPremium(gift) : giftTab === "standard" ? !zipPremium(gift) : false) : giftTab === "new" ? newest.has(gift) : giftTab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM && !newest.has(gift);
-                const tabCount = (tab: typeof giftTab) => shown.filter(([gift, price]) => (gift.startsWith("song:") || BONUS[gift] ? tab === "standard" : gift.startsWith("z:") ? (tab === "premium" ? zipPremium(gift) : tab === "standard" ? !zipPremium(gift) : false) : tab === "new" ? newest.has(gift) : tab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM && !newest.has(gift))).length;
+                const inTab = ([gift, price]: [string, number, number]) => gift.startsWith("song:") || BONUS[gift] ? giftTab === "standard" : gift.startsWith("z:") ? (giftTab === "premium" ? zipPremium(gift) : giftTab === "standard" ? !zipPremium(gift) : false) : giftTab === "new" ? newest.has(gift) : giftTab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM;
+                const tabCount = (tab: typeof giftTab) => shown.filter(([gift, price]) => (gift.startsWith("song:") || BONUS[gift] ? tab === "standard" : gift.startsWith("z:") ? (tab === "premium" ? zipPremium(gift) : tab === "standard" ? !zipPremium(gift) : false) : tab === "new" ? newest.has(gift) : tab === "premium" ? price >= PREMIUM_FROM : price < PREMIUM_FROM)).length;
                 const open = byShop(shown.filter((item) => inTab(item) && !isLocked(item[2])));
                 const locked = byShop(shown.filter((item) => inTab(item) && isLocked(item[2])).sort((x, y) => (x[2] === -2 ? 2e12 : x[2] === -1 ? 1e12 : x[2]) - (y[2] === -2 ? 2e12 : y[2] === -1 ? 1e12 : y[2])));
                 const tile = ([gift, price, need]: [string, number, number], order: number) => {
@@ -5254,13 +5254,18 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const head = (text: string, count: number) => <p className="sticky top-0 z-[1] flex items-center gap-2 bg-white/95 px-1.5 py-1.5 text-[12px] font-bold uppercase tracking-wide text-[#6B7280] backdrop-blur-sm"><span>{text}</span><span className="rounded-full bg-[#F3F4F6] px-1.5 text-[11px] tabular-nums">{count}</span><span className="h-px flex-1 bg-[#EEEEEE]" /></p>;
                 const tabLabel = { standard: "Standart", premium: "Premium", new: locale === "az" ? "Yeni" : locale === "ka" ? "ახალი" : "New" } as const;
                 return <>
-                  <div role="tablist" className="sticky top-0 z-[2] flex gap-1 bg-white px-1 pb-1 pt-0.5">
-                    {(["standard", "premium", "new"] as const).map((tab) => (
+                  {/* The "gift for <name>" line is gone (owner's choice): the tabs sit on top, with the + (dedicate) and ✕ buttons on their right. */}
+                  <div role="tablist" className="sticky top-0 z-[2] flex items-center gap-1 bg-white px-1 pb-1 pt-0.5">
+                    {(["standard", "premium"] as const).map((tab) => (
                       <button key={tab} role="tab" type="button" aria-selected={giftTab === tab} onClick={() => { setGiftTab(tab); giftListRef.current?.scrollTo({ top: 0 }); }}
                         className={cn("flex-1 rounded-full py-1 text-[12px] font-bold", giftTab === tab ? "bg-[#7C3AED] text-white" : "bg-[#F3F4F6] text-[#6B7280] hover:bg-[#E5E7EB]")}>
                         {tabLabel[tab]} <span className="font-normal opacity-70">{tabCount(tab) + (tab === "premium" && !alone ? VIDEO_GIFT_KINDS.length : 0)}</span>
                       </button>
                     ))}
+                    {!dedicate && picked !== null && !players[picked].me ? <>
+                      <button onClick={() => chooseMode(true)} aria-label={t("bottle.dedicate")} title={t("bottle.dedicate")} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#5CC93B] text-white hover:bg-[#4DB52E]"><Plus size={17} strokeWidth={3} /></button>
+                      <button onClick={() => setPicked(null)} aria-label={t("photos.close")} title={t("photos.close")} className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#B4B9C2] text-white hover:bg-[#9AA3AE]"><X size={15} strokeWidth={3} /></button>
+                    </> : null}
                   </div>
                   {giftTab === "premium" && !alone ? (
                     <div className={grid}>
@@ -5272,7 +5277,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                       </button>)}
                     </div>
                   ) : null}
-                  {head(t("bottle.giftsOpen"), open.length)}
                   <div className={grid}>{(() => {
                     // The chain and the leash sit where the owner put them in the order (right after the dynamite when they are not in it).
                     const extra = open.some(([gift]) => gift === "z:dynamite") ? ([["chainset", chainTile], ["leash", leashTile]] as const).map(([id, node], k) => ({ rank: GIFT_ORDER_RANK.get(id) ?? (GIFT_ORDER_RANK.get("z:dynamite") ?? -1e9) + 0.1 + k * 0.01, node })) : [];

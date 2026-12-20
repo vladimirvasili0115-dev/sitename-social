@@ -1,0 +1,7 @@
+1144 - Butulka V2
+
+Hediyye gonderme paneli: ust setir ("ucun hediyye gonder / ad") silindi, Standart/Premium yuxari qalxdi, + ve X onlarin saginda.
+"Yeni" duymesi silindi (yeni hediyyeler Standart-da gorunur). "ACIQ HEDIYYELER" basligi silindi.
+
+SQL yoxdur.
+Deyisen fayl: bottle2/BottleGame.tsx
