@@ -1,0 +1,16 @@
+Deploy 1139 — Butulka V2: yeni premium video hediyye "Joker" (2000 kristal)
+
+ONCE SQL: deploy-qeydleri/1139/paket-JB.sql (Supabase SQL Editor, Ctrl+A, Run).
+paket-JA (Boss) evvelce islemis olmalidir.
+Netice: qiymet_2000 = true, seviyye_sayilir = true olmalidir. SONRA deploy.
+
+Fayllar:
+- src/components/bottle2/ArkanaVideo.tsx  (joker hediyyesi)
+- src/components/bottle2/giftOrder.ts     (Premium-da Goy Balina ile Melek Doyusu arasinda)
+- src/lib/bottle2Sync.ts                  (chat novu "joker")
+- public/bottle2/video/joker.mp4          (576x576 H.264, 1.6 MB, 20 s)
+- public/bottle2/gifts/g_joker.webp       (sekil)
+
+Gorunus: buludlu kart.
+Yoxlama: tsc kecdi; demoda telefon olcusunde gonderildi.
+Real telefonda ve canli saytda sinanmayib.

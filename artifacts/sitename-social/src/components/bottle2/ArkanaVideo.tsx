@@ -48,6 +48,8 @@ export const VIDEO_GIFTS = {
   esreftek: { name: "Esref Tek", price: 6000, video: "/bottle2/video/esreftek.mp4", thumb: "/bottle2/gifts/g_esreftek.webp", color: "#1F2937", light: "#D1D5DB" },
   // Boss (3333): men in suits meeting round a big table in a dark room, portrait video.
   boss: { name: "Boss", price: 3333, video: "/bottle2/video/boss.mp4", thumb: "/bottle2/gifts/g_boss.webp", color: "#78350F", light: "#FDE68A" },
+  // Joker (2000): a film edit of the Joker, square video.
+  joker: { name: "Joker", price: 2000, video: "/bottle2/video/joker.mp4", thumb: "/bottle2/gifts/g_joker.webp", color: "#15803D", light: "#BBF7D0" },
 } satisfies Record<string, { name: string; price: number; video: string; thumb: string; color: string; light: string; contain?: boolean; sky?: boolean }>;
 export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 // Premium tab order: the dearest first.
