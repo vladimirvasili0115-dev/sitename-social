@@ -1,0 +1,6 @@
+1146 - Butulka V2
+
+"VIP+ masami idare et" duymesi Butulka V2-de "Premium masani idare et" oldu. Kohne Butulka deyismeyib.
+
+SQL yoxdur.
+Deyisen fayl: bottle2/BottleGame.tsx
