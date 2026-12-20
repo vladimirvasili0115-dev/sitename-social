@@ -27,6 +27,18 @@ export function ChainSetIcon({ className }: { className?: string }) {
   return <img src={`${CK_DIR}set.webp`} alt="" aria-hidden="true" draggable={false} className={`inline-block rounded-[18%] object-cover ${className ?? ""}`} />;
 }
 
+// The six chains on a photo, in the order they lock on (| X | _ ‾) and the order they snap when cut ("şak-şak").
+// css: the chain's place and turn; long: the crossing ones (longer, they reach the corners); lock / snap: seconds; flash: where it snaps.
+type CkStrip = { key: string; css: string; long?: boolean; lock: number; snap: number; flash: [number, number]; pieces: number };
+const CK_STRIPS: CkStrip[] = [
+  { key: "l", css: "left:4.5%;transform:translate(-50%,-50%)", lock: 0, snap: 1.0, flash: [4.5, 50], pieces: 4 },
+  { key: "x1", css: "transform:translate(-50%,-50%) rotate(-45deg)", long: true, lock: 0.32, snap: 0.78, flash: [50, 50], pieces: 5 },
+  { key: "x2", css: "transform:translate(-50%,-50%) rotate(45deg)", long: true, lock: 0.52, snap: 0.86, flash: [50, 50], pieces: 5 },
+  { key: "r", css: "left:95.5%;transform:translate(-50%,-50%)", lock: 0.8, snap: 1.1, flash: [95.5, 50], pieces: 4 },
+  { key: "d", css: "top:95.5%;transform:translate(-50%,-50%) rotate(90deg)", lock: 1.06, snap: 1.2, flash: [50, 95.5], pieces: 4 },
+  { key: "t", css: "top:4.5%;transform:translate(-50%,-50%) rotate(90deg)", lock: 1.32, snap: 1.3, flash: [50, 4.5], pieces: 4 },
+];
+
 export function ChainStyle() {
   return (
     <style>{`
@@ -36,61 +48,49 @@ export function ChainStyle() {
 @keyframes cutterSnap{0%{transform:translate(-50%,-50%) scale(.4) rotate(-40deg);opacity:0}35%{transform:translate(-50%,-50%) scale(1.15) rotate(0);opacity:1}55%{transform:translate(-50%,-50%) scale(1) rotate(0)}100%{transform:translate(-50%,-50%) scale(1.1);opacity:0}}
 @keyframes linkFly{0%{transform:translate(-50%,-50%) rotate(0);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r));opacity:0}}
 @keyframes chainFlash{0%{opacity:.9}100%{opacity:0}}
-.ckr-strip{position:absolute;left:50%;top:50%;width:15%;height:150%;background:url(${CK_DIR}links.webp) center top/100% auto repeat-y;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.55))}
-.ckr-a{transform:translate(-50%,-50%) rotate(45deg)}.ckr-b{transform:translate(-50%,-50%) rotate(-45deg)}
-.ckr-e{height:100%}.ckr-l{left:4.5%;transform:translate(-50%,-50%)}.ckr-r{left:95.5%;transform:translate(-50%,-50%)}.ckr-t{top:4.5%;transform:translate(-50%,-50%) rotate(90deg)}.ckr-d{top:95.5%;transform:translate(-50%,-50%) rotate(90deg)}
+.ck-st{position:absolute;left:50%;top:50%;width:15%;height:100%}.ck-st.ck-long{height:150%}
+.ck-st i{position:absolute;left:0;top:0;width:100%;height:100%;background:url(${CK_DIR}links.webp) center top/100% auto repeat-y;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.55))}
 .ckr-fresh .ckr-dim{animation:ckrDim .5s ease-out both}
-.ckr-fresh .ckr-e{animation:ckrEdge .45s ease-out both}
-.ckr-fresh .ckr-a{animation:ckrA .55s cubic-bezier(.2,.9,.3,1.2) both}.ckr-fresh .ckr-b{animation:ckrB .55s .18s cubic-bezier(.2,.9,.3,1.2) both}
+.ckr-fresh .ck-st{animation:ckrRun .26s ease-in var(--d) both}
+.ckr-fresh .ck-st i{animation:ckrClick .22s calc(var(--d) + .24s) both}
+.ckr-fresh .ckr-shake{animation:ckrShake .14s .25s,ckrShake .14s .57s,ckrShake .14s .77s,ckrShake .14s 1.05s,ckrShake .14s 1.31s,ckrShake .14s 1.57s}
 @keyframes ckrDim{0%{opacity:0}100%{opacity:.35}}
-@keyframes ckrEdge{0%{opacity:0}100%{opacity:1}}
-@keyframes ckrA{0%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(1.8)}100%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1)}}
-@keyframes ckrB{0%{opacity:0;transform:translate(-50%,-50%) rotate(-45deg) scale(1.8)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-45deg) scale(1)}}
-.ckb{position:absolute;inset:0;overflow:hidden;border-radius:14%;pointer-events:none}
-.ckb *{animation-duration:2.1s;animation-fill-mode:both;animation-timing-function:ease-out}
-.ckb-dim{position:absolute;inset:0;background:#111827;opacity:.35;animation-name:ckbDim}
-@keyframes ckbDim{0%,36%{opacity:.35}62%,100%{opacity:0}}
-.ckb-s{position:absolute;left:50%;width:15%;background:url(${CK_DIR}links.webp) center top/100% auto repeat-y;filter:drop-shadow(1px 2px 2px rgba(0,0,0,.55))}
-.ckb-x{position:absolute;inset:0}.ckb-x1{transform:rotate(45deg)}.ckb-x2{transform:rotate(-45deg)}
-.ckb-up{top:-25%;height:75%;background-position:center bottom;transform:translateX(-50%);transform-origin:50% 100%;animation-name:ckbUp;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-.ckb-dn{top:50%;height:75%;transform:translateX(-50%);transform-origin:50% 0;animation-name:ckbDn;animation-timing-function:cubic-bezier(.2,.7,.3,1)}
-@keyframes ckbUp{0%,36%{transform:translateX(-50%);opacity:1}78%,100%{transform:translate(-50%,-75%) rotate(-28deg);opacity:0}}
-@keyframes ckbDn{0%,36%{transform:translateX(-50%);opacity:1}78%,100%{transform:translate(-50%,75%) rotate(28deg);opacity:0}}
-.ckb-e{top:50%;height:100%}
-.ckb-l{left:4.5%;animation-name:ckbL}.ckb-r{left:95.5%;animation-name:ckbR}.ckb-t{top:4.5%;animation-name:ckbT}.ckb-d{top:95.5%;animation-name:ckbD}
-@keyframes ckbL{0%,38%{transform:translate(-50%,-50%);opacity:1}80%,100%{transform:translate(-160%,-40%) rotate(-12deg);opacity:0}}
-@keyframes ckbR{0%,38%{transform:translate(-50%,-50%);opacity:1}80%,100%{transform:translate(60%,-40%) rotate(12deg);opacity:0}}
-@keyframes ckbT{0%,38%{transform:translate(-50%,-50%) rotate(90deg);opacity:1}80%,100%{transform:translate(-40%,-160%) rotate(100deg);opacity:0}}
-@keyframes ckbD{0%,38%{transform:translate(-50%,-50%) rotate(90deg);opacity:1}80%,100%{transform:translate(-40%,60%) rotate(80deg);opacity:0}}
-.ckb-p{position:absolute;inset:0;animation-name:ckbRise;animation-timing-function:linear}
+@keyframes ckrRun{0%{clip-path:inset(0 0 100% 0)}100%{clip-path:inset(0 0 0 0)}}
+@keyframes ckrClick{0%,100%{filter:drop-shadow(1px 2px 2px rgba(0,0,0,.55)) brightness(1)}45%{filter:drop-shadow(1px 2px 2px rgba(0,0,0,.55)) brightness(1.9)}}
+@keyframes ckrShake{0%,100%{transform:translate(0,0)}33%{transform:translate(-2%,1%)}66%{transform:translate(2%,-1%)}}
+.ckb{position:absolute;inset:0;clip-path:inset(0% round 14%);pointer-events:none;animation:ckbOpen 2.1s both}
+@keyframes ckbOpen{0%,36%{clip-path:inset(0% round 14%)}36.5%,100%{clip-path:inset(-300% round 0%)}}
+.ckb-dim{position:absolute;inset:0;border-radius:14%;background:#111827;opacity:.35;animation:ckbDim 2.1s both}
+@keyframes ckbDim{0%,45%{opacity:.35}80%,100%{opacity:0}}
+.ckb .ck-st{overflow:visible}.ckb .ck-pc{position:absolute;left:0;width:100%;overflow:hidden;animation:ckbPiece .75s cubic-bezier(.15,.7,.35,1) var(--d) both}
+@keyframes ckbPiece{0%{transform:translate(0,0) rotate(0);opacity:1}35%{transform:translate(calc(var(--dx) * .35),calc(var(--dy) * .35)) rotate(calc(var(--r) * .4));opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
+.ckb-snap{position:absolute;width:28%;height:28%;border-radius:50%;background:radial-gradient(circle,#FFF7D6 0,#FDE68A 30%,rgba(251,191,36,0) 70%);transform:translate(-50%,-50%) scale(.1);opacity:0;animation:ckbSnap .4s var(--d) both}
+@keyframes ckbSnap{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}15%{transform:translate(-50%,-50%) scale(.7);opacity:1}100%{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
+.ckb-sp{position:absolute;left:50%;top:48%;width:2.2%;height:9%;border-radius:2px;background:linear-gradient(#FFF,#FBBF24 40%,#F97316);transform-origin:50% 100%;opacity:0;animation:ckbSpark 2.1s cubic-bezier(.1,.7,.3,1) both}
+@keyframes ckbSpark{0%,36%{opacity:0;transform:translate(-50%,-100%) rotate(var(--a)) translateY(0) scaleY(.4)}40%{opacity:1}70%,100%{opacity:0;transform:translate(-50%,-100%) rotate(var(--a)) translateY(calc(-1 * var(--dd))) scaleY(1)}}
+.ckb-p{position:absolute;inset:0;pointer-events:none;animation:ckbRise 2.1s linear both}
 @keyframes ckbRise{0%{transform:translateY(120%);animation-timing-function:cubic-bezier(.2,.8,.3,1.1)}17%{transform:translateY(0)}36%{transform:translateY(0)}39%{transform:translateY(-3%)}43%{transform:translateY(0)}68%{transform:translateY(0);opacity:1;animation-timing-function:ease-in}86%,100%{transform:translateY(120%);opacity:0}}
 .ckb-p svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.ckb-ja{animation-name:ckbJawA}.ckb-jb{animation-name:ckbJawA}
-@keyframes ckbJawA{0%{transform:rotate(-4deg)}14%,22%{transform:rotate(-16deg)}36%,100%{transform:rotate(1deg);animation-timing-function:ease-in}}
-.ckb-fl{position:absolute;left:50%;top:50%;width:70%;height:70%;border-radius:50%;background:radial-gradient(circle,#FFF7D6 0,#FDE68A 30%,rgba(251,191,36,0) 70%);transform:translate(-50%,-50%) scale(0);opacity:0;animation-name:ckbFlash}
-@keyframes ckbFlash{0%,35%{transform:translate(-50%,-50%) scale(.1);opacity:0}38%{transform:translate(-50%,-50%) scale(.6);opacity:1}60%,100%{transform:translate(-50%,-50%) scale(1.3);opacity:0}}
-.ckb-sp{position:absolute;left:50%;top:48%;width:2.2%;height:9%;border-radius:2px;background:linear-gradient(#FFF,#FBBF24 40%,#F97316);transform-origin:50% 100%;opacity:0;animation-name:ckbSpark;animation-timing-function:cubic-bezier(.1,.7,.3,1)}
-@keyframes ckbSpark{0%,36%{opacity:0;transform:translate(-50%,-100%) rotate(var(--a)) translateY(0) scaleY(.4)}40%{opacity:1}70%,100%{opacity:0;transform:translate(-50%,-100%) rotate(var(--a)) translateY(calc(-1 * var(--d))) scaleY(1)}}
-@media (prefers-reduced-motion:reduce){.ckb *{animation-duration:.01s}}
-@media (prefers-reduced-motion:reduce){.ckr-fresh .ckr-dim,.ckr-fresh .ckr-e,.ckr-fresh .ckr-a,.ckr-fresh .ckr-b{animation:none}}
+.ckb-ja,.ckb-jb{animation:ckbJaw 2.1s ease-out both}
+@keyframes ckbJaw{0%{transform:rotate(-4deg)}14%,22%{transform:rotate(-16deg)}36%,100%{transform:rotate(1deg);animation-timing-function:ease-in}}
+@media (prefers-reduced-motion:reduce){.ckr-fresh .ckr-dim,.ckr-fresh .ck-st,.ckr-fresh .ck-st i,.ckr-fresh .ckr-shake{animation:none}}
 `}</style>
   );
 }
 
+const ckCss = (css: string) => Object.fromEntries(css.split(";").map((rule) => { const [k, v] = rule.split(":"); return [k.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()), v]; })) as React.CSSProperties;
+
 /** On a photo while the chain is on: real chains round the photo's edge and two across it, the seconds and (when allowed) the cutter button.
- *  fresh: it was just put on (the chains slam in); an older chain (the player came to the table later) is drawn at once. */
+ *  fresh: it was just put on (the chains lock on one by one: | X | _ ‾); an older chain (the player came to the table later) is drawn at once. */
 export function ChainOverlay({ left, canCut, self, onCut, fresh = true }: { left: number; canCut: boolean; self: boolean; onCut: () => void; fresh?: boolean }) {
   const L = useKa();
   return (
     <div className="pointer-events-none absolute left-0 top-0 z-[3] aspect-square w-full">
       <div aria-hidden="true" className={`absolute inset-0 overflow-hidden rounded-[14%] ${fresh ? "ckr-fresh" : ""}`}>
         <div className="ckr-dim absolute inset-0 bg-[#111827] opacity-[.35]" />
-        <div className="ckr-strip ckr-e ckr-l" />
-        <div className="ckr-strip ckr-e ckr-r" />
-        <div className="ckr-strip ckr-e ckr-t" />
-        <div className="ckr-strip ckr-e ckr-d" />
-        <div className="ckr-strip ckr-a" />
-        <div className="ckr-strip ckr-b" />
+        <div className="ckr-shake absolute inset-0">
+          {CK_STRIPS.map((strip) => <div key={strip.key} className={`ck-st ${strip.long ? "ck-long" : ""}`} style={{ ...ckCss(strip.css), "--d": `${strip.lock}s` } as React.CSSProperties}><i /></div>)}
+        </div>
       </div>
       <span className="absolute left-1/2 top-[24%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-black/55 px-[1.2cqmin] text-[3.6cqmin] font-black tabular-nums text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{left}</span>
       {canCut ? (
@@ -103,10 +103,15 @@ export function ChainOverlay({ left, canCut, self, onCut, fresh = true }: { left
   );
 }
 
-/** A one-shot effect on the photo when the chain is cut: the red-handled cutter comes up from under the photo (not clipped by it), bites the chains in the
- *  middle (flash and sparks), the crossing chains and the edge chains fly apart and the cutter drops away (about 2 s). */
+/** A one-shot effect on the photo when the chain is cut: the red-handled cutter comes up from under the photo, bites the middle, then the
+ *  chains snap one by one ("şak-şak": X, left, right, bottom, top), each breaking into pieces that fly off past the photo; the cutter drops away (about 2 s). */
 export const CHAIN_BURST_MS = 2200;
-const CKB_SPARKS = Array.from({ length: 12 }, (_, i) => ({ a: `${Math.round(i * 30 + (i % 3) * 7)}deg`, d: `${180 + ((i * 53) % 140)}%`, delay: `${(i % 4) * 0.02}s` }));
+const CKB_SPARKS = Array.from({ length: 12 }, (_, i) => ({ a: `${Math.round(i * 30 + (i % 3) * 7)}deg`, d: `${180 + ((i * 53) % 140)}%` }));
+const CKB_PIECES = CK_STRIPS.map((strip) => Array.from({ length: strip.pieces }, (_, i) => {
+  const mid = (strip.pieces - 1) / 2, side = i < mid ? -1 : 1, far = Math.abs(i - mid) + 0.6;
+  const dx = Math.sin(i * 12.9 + strip.snap * 7) * 60 + side * 15, dy = side * (70 + far * 55), r = Math.sin(i * 4.1 + strip.snap * 3) * 260;
+  return { dx: `${dx.toFixed(1)}%`, dy: `${dy.toFixed(1)}%`, r: `${r.toFixed(0)}deg`, d: `${(strip.snap + 0.02 + i * 0.015).toFixed(3)}s` };
+}));
 function CutterArm() {
   return (
     <>
@@ -122,28 +127,34 @@ function CutterArm() {
 }
 export function ChainBurst() {
   return (
-    <div className="pointer-events-none absolute left-0 top-0 z-[4] aspect-square w-full">
-      <div className="ckb" aria-hidden="true">
+    <div className="pointer-events-none absolute left-0 top-0 z-[4] aspect-square w-full" aria-hidden="true">
+      <div className="ckb">
         <div className="ckb-dim" />
-        <div className="ckb-s ckb-e ckb-l" /><div className="ckb-s ckb-e ckb-r" /><div className="ckb-s ckb-e ckb-t" /><div className="ckb-s ckb-e ckb-d" />
-        <div className="ckb-x ckb-x1"><div className="ckb-s ckb-up" /><div className="ckb-s ckb-dn" /></div>
-        <div className="ckb-x ckb-x2"><div className="ckb-s ckb-up" /><div className="ckb-s ckb-dn" /></div>
-        <div className="ckb-fl" />
-        {CKB_SPARKS.map((spark, i) => <span key={i} className="ckb-sp" style={{ "--a": spark.a, "--d": spark.d, animationDelay: spark.delay } as React.CSSProperties} />)}
+        {CK_STRIPS.map((strip, s) => (
+          <div key={strip.key} className={`ck-st ${strip.long ? "ck-long" : ""}`} style={ckCss(strip.css)}>
+            {CKB_PIECES[s].map((piece, i) => (
+              <div key={i} className="ck-pc" style={{ top: `${(i * 100) / strip.pieces}%`, height: `${100 / strip.pieces + 0.6}%`, "--dx": piece.dx, "--dy": piece.dy, "--r": piece.r, "--d": piece.d } as React.CSSProperties}>
+                <i style={{ top: `-${i * 100}%`, height: `${strip.pieces * 100}%` }} />
+              </div>
+            ))}
+          </div>
+        ))}
+        {CK_STRIPS.map((strip) => <span key={strip.key} className="ckb-snap" style={{ left: `${strip.flash[0]}%`, top: `${strip.flash[1]}%`, "--d": `${strip.snap}s` } as React.CSSProperties} />)}
+        {CKB_SPARKS.map((spark, i) => <span key={i} className="ckb-sp" style={{ "--a": spark.a, "--dd": spark.d } as React.CSSProperties} />)}
       </div>
-      <div className="ckb-p" aria-hidden="true">
-          <svg viewBox="0 0 100 100">
-            <defs>
-              <linearGradient id="ckbSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#64748B" /><stop offset=".35" stopColor="#1E293B" /><stop offset=".7" stopColor="#0F172A" /><stop offset="1" stopColor="#334155" /></linearGradient>
-              <linearGradient id="ckbRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7F1D1D" /><stop offset=".35" stopColor="#DC2626" /><stop offset=".6" stopColor="#EF4444" /><stop offset="1" stopColor="#991B1B" /></linearGradient>
-              <filter id="ckbSh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx=".8" dy="1.4" stdDeviation="1" floodColor="#000" floodOpacity=".6" /></filter>
-            </defs>
-            <g transform="translate(50 74) scale(1.3)" filter="url(#ckbSh)">
-              <g transform="scale(-1 1)"><g className="ckb-jb"><CutterArm /></g></g>
-              <g className="ckb-ja"><CutterArm /></g>
-              <circle r="2.8" fill="#475569" stroke="#020617" strokeWidth=".6" /><circle r="1" fill="#CBD5E1" />
-            </g>
-          </svg>
+      <div className="ckb-p">
+        <svg viewBox="0 0 100 100">
+          <defs>
+            <linearGradient id="ckbSteel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#64748B" /><stop offset=".35" stopColor="#1E293B" /><stop offset=".7" stopColor="#0F172A" /><stop offset="1" stopColor="#334155" /></linearGradient>
+            <linearGradient id="ckbRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#7F1D1D" /><stop offset=".35" stopColor="#DC2626" /><stop offset=".6" stopColor="#EF4444" /><stop offset="1" stopColor="#991B1B" /></linearGradient>
+            <filter id="ckbSh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx=".8" dy="1.4" stdDeviation="1" floodColor="#000" floodOpacity=".6" /></filter>
+          </defs>
+          <g transform="translate(50 74) scale(1.3)" filter="url(#ckbSh)">
+            <g transform="scale(-1 1)"><g className="ckb-jb"><CutterArm /></g></g>
+            <g className="ckb-ja"><CutterArm /></g>
+            <circle r="2.8" fill="#475569" stroke="#020617" strokeWidth=".6" /><circle r="1" fill="#CBD5E1" />
+          </g>
+        </svg>
       </div>
     </div>
   );

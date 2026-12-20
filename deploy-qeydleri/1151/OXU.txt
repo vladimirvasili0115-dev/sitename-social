@@ -1,0 +1,5 @@
+Deploy 1151 - Butulka V2: zencir sira ile kilid, sak-sak dagilma
+
+- Zencir vurulanda zencirler sira ile kilidlenir: sol | , carpaz X, sag | , alt _ , ust (her biri parlayib oturur, kart silkelenir).
+- Kelbetinle qirilanda zencirler bir-bir qirilir (X, sol, sag, alt, ust), her biri parcalara bolunub kartdan kenara sepelenir.
+- SQL yoxdur. Kohne Butulkaya toxunulmayib.
