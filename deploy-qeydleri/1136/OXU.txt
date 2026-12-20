@@ -1,0 +1,16 @@
+Deploy 1136 — Butulka V2: yeni premium video hediyye "Neon Drift" (7000 kristal)
+
+ONCE SQL: deploy-qeydleri/1136/paket-IY.sql (Supabase SQL Editor, Ctrl+A, Run).
+paket-IX (King, HOBO) evvelce islemis olmalidir.
+Netice: qiymet_7000 = true, seviyye_sayilir = true olmalidir. SONRA deploy.
+
+Fayllar:
+- src/components/bottle2/ArkanaVideo.tsx  (neondrift hediyyesi)
+- src/components/bottle2/giftOrder.ts     (Premium-da HOBO ile Alov Ejdaha arasinda)
+- src/lib/bottle2Sync.ts                  (chat novu "neondrift")
+- public/bottle2/video/neondrift.mp4      (960x720 H.264, 1.7 MB, 12 s)
+- public/bottle2/gifts/g_neondrift.webp   (sekil)
+
+Gorunus: buludlu kart, ufuqi oldugu ucun chatin icinde.
+Yoxlama: tsc kecdi; demoda telefon olcusunde gonderildi.
+Real telefonda ve canli saytda sinanmayib.

@@ -42,6 +42,8 @@ export const VIDEO_GIFTS = {
   // King (8000): a masked king in a white veil, square video. HOBO (8000): a man in a hat in the dark.
   king: { name: "King", price: 8000, video: "/bottle2/video/king.mp4", thumb: "/bottle2/gifts/g_king.webp", color: "#374151", light: "#E5E7EB" },
   hobo: { name: "HOBO", price: 8000, video: "/bottle2/video/hobo.mp4", thumb: "/bottle2/gifts/g_hobo.webp", color: "#92400E", light: "#FCD34D" },
+  // Neon Drift (7000): a black sports car drifting in smoke under neon lights, wide video.
+  neondrift: { name: "Neon Drift", price: 7000, video: "/bottle2/video/neondrift.mp4", thumb: "/bottle2/gifts/g_neondrift.webp", color: "#7C3AED", light: "#C4B5FD" },
 } satisfies Record<string, { name: string; price: number; video: string; thumb: string; color: string; light: string; contain?: boolean; sky?: boolean }>;
 export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 // Premium tab order: the dearest first.

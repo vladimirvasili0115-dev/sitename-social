@@ -542,6 +542,7 @@ export const GIFT_ORDER_V2: readonly string[] = [
 export const PREMIUM_ORDER_V2: readonly string[] = [
   "king",
   "hobo",
+  "neondrift",
   "alovejdaha",
   "pegas",
   "denizkral",
