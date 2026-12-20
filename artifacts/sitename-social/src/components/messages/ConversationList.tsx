@@ -8,6 +8,8 @@ import { useTranslation } from "@/i18n/useTranslation";
 import { Avatar } from "@/components/ui/Avatar";
 import { cn } from "@/lib/utils";
 import type { Chat } from "./useMessages";
+import { NO_GIFT_IDS } from "@/components/bottle2/giftBlock";
+import { VerifiedMark as SkullTick } from "@/components/bottle2/GlitchText";
 
 export function ConversationList({ chats, activeId, onOpen, onNew, className }: { chats: Chat[]; activeId: string | null; onOpen: (userId: string) => void; onNew: () => void; className?: string }) {
   const { t } = useTranslation();
@@ -36,7 +38,7 @@ export function ConversationList({ chats, activeId, onOpen, onNew, className }: 
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
-                    <span className="truncate text-sm font-semibold text-text">{user.name}<VerifiedMark userId={user.id} size={13} /></span>
+                    <span className="truncate text-sm font-semibold text-text">{NO_GIFT_IDS.has(user.id) ? <>Admin<SkullTick className="ml-1" /></> : <>{user.name}<VerifiedMark userId={user.id} size={13} /></>}</span>
                     {last ? <span className="shrink-0 text-[11px] text-muted">{dayDiff(last.at) === 0 ? formatClock(last.at) : formatDay(last.at).slice(0, 5)}</span> : null}
                   </span>
                   <span className="mt-0.5 flex items-center justify-between gap-2">

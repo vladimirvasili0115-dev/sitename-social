@@ -14,3 +14,13 @@ export function missing(rule: [RuleKind, number] | undefined, progress: Progress
   if (rule[0] === "plus") return progress.plus ? 0 : -2; // VIP+ only: -2 (the lock shows the VIP+ window)
   return Math.max(0, rule[1] - (progress[rule[0]] ?? 0));
 }
+
+// What a smiley costs from the smiley balance (paket-RH has the same list): most cost 1, some 3, 5 or 20, and two cost 50.
+export const SMILE_PRICE: Record<string, number> = {
+  bunchofmoney: 50, dikaprio: 50,
+  rich: 20, braggingvip: 20, selfie: 20, monkey: 20, parrot: 20,
+  kiss: 5, vomiting: 5, cool: 5, angel: 5, devil: 5, facepalm: 5, heartface: 5, explode: 5,
+  gm_reqs: 3, gm_sevinc: 3, gm_gulus: 3, gm_qezeb: 3, dance: 3, handround: 3, love: 3, dj: 3, party: 3, music: 3,
+  star: 3, gentleman: 3, driving: 3, smoking: 3, michael: 3, elvis: 3, dragon: 3, jedi: 3,
+};
+export const smilePrice = (id: string) => SMILE_PRICE[id] ?? 1;

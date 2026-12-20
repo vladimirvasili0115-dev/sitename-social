@@ -10,7 +10,11 @@ import { useAuth } from "@/components/auth/AuthProvider";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { userHref } from "@/lib/links";
 import { dayDiff, formatClock, formatDay } from "@/lib/datetime";
+import { NO_GIFT_IDS } from "@/components/bottle2/giftBlock";
+import { VerifiedMark as SkullTick, skullGreeting } from "@/components/bottle2/GlitchText";
+import { SUPPORT_CLOSED, supportCloseLabel, supportState } from "@/components/bottle2/SupportDm";
 import { resizeImage } from "@/lib/profile";
+import { chatReportText, messageMutedText, messageReportLabel, myMessageMute, reportMessage } from "@/lib/chatReport";
 import { useTranslation } from "@/i18n/useTranslation";
 import { Avatar } from "@/components/ui/Avatar";
 import { EmojiPicker } from "@/components/ui/EmojiPicker";
@@ -49,6 +53,8 @@ const chatWords = {
 export function ChatPane({ chat, onBack, onSend, onHide, onDeleteAll, onClear, className }: Props) {
   const { t, locale } = useTranslation();
   const w = chatWords[locale === "az" || locale === "tr" || locale === "ru" ? locale : "en"];
+  // A chat with the skull account (@robot2_d68b): a local hello on top, a blue tick in front of its messages, no "read" ticks.
+  const skull = NO_GIFT_IDS.has(chat.userId);
   const [text, setText] = useState("");
   const [image, setImage] = useState<string | null>(null);
   // Long press on a message opens its menu (reply / copy / delete / select); "select" turns on multi-select.
@@ -139,7 +145,15 @@ export function ChatPane({ chat, onBack, onSend, onHide, onDeleteAll, onClear, c
     setPicked([]);
     if (everyone) onDeleteAll(ids); else onHide(ids);
   };
-  const send = (input: MessageInput) => { onSend(replyTo ? { ...input, replyTo } : input); setReplyTo(null); };
+  const send = (input: MessageInput) => { onSend(replyTo ? { ...input, replyTo } : input); setReplyTo(null); window.setTimeout(() => void myMessageMute().then(setMuteUntil), 1500); };
+  // (paket-RD) "!" next to the other side's message: that one message goes to the admin panel; the note fades after a few seconds.
+  const [reportNote, setReportNote] = useState("");
+  const reportOne = async (id: string) => { const result = await reportMessage(id); setReportNote(`⚑ ${chatReportText(locale, result)}`); window.setTimeout(() => setReportNote(""), 3500); };
+  // (paket-RD) an admin blocked me from writing messages for a while: a red bar instead of the composer until it ends.
+  const [muteUntil, setMuteUntil] = useState<number | null>(null);
+  const [, setMuteTick] = useState(0);
+  useEffect(() => { let alive = true; void myMessageMute().then((at) => { if (alive) setMuteUntil(at); }); return () => { alive = false; }; }, [chat.userId]);
+  useEffect(() => { if (!muteUntil) return; const timer = window.setInterval(() => { if (Date.now() >= muteUntil) setMuteUntil(null); else setMuteTick((value) => value + 1); }, 30000); return () => window.clearInterval(timer); }, [muteUntil]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -177,11 +191,12 @@ export function ChatPane({ chat, onBack, onSend, onHide, onDeleteAll, onClear, c
         <IconButton aria-label={t("messages.back")} onClick={onBack} className="md:hidden"><ArrowLeft size={18} /></IconButton>
         <Link href={userHref(user.id)} className="shrink-0"><Avatar user={user} /></Link>
         <div className="min-w-0">
-          <Link href={userHref(user.id)} className="block truncate text-sm font-semibold hover:underline">{user.name}<VerifiedMark userId={user.id} size={14} /></Link>
+          <Link href={userHref(user.id)} className="block truncate text-sm font-semibold hover:underline">{skull ? <>Admin<SkullTick className="ml-1" /></> : <>{user.name}<VerifiedMark userId={user.id} size={14} /></>}</Link>
           <div className={cn("text-xs", typing || user.online ? "text-accent" : "text-muted")}>{typing ? t("messages.typing") : user.online ? t("common.onlineNow") : lastSeenText(user.lastSeen, t)}</div>
         </div>
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <ChatThemeButton theme={theme} />
+          {myId && NO_GIFT_IDS.has(myId) && !skull && supportState(chat.messages.map((message) => ({ mine: message.from === "me", text: message.text })), false).open ? <button type="button" onClick={() => send({ text: SUPPORT_CLOSED })} className="flex h-8 items-center rounded-full bg-surface-2 px-3 text-xs font-semibold text-text hover:bg-border">🔒 {supportCloseLabel(locale)}</button> : null}
           {onClear && count > 0 ? <IconButton aria-label={t("messages.clear")} title={t("messages.clear")} onClick={() => { if (window.confirm(t("messages.clearConfirm"))) onClear(); }}><Trash2 size={17} /></IconButton> : null}
           {supabase ? <>
             <IconButton aria-label={t("call.voice")} title={t("call.voice")} onClick={() => void startCall({ id: user.id, name: user.name, avatar: user.avatar }, false)}><Phone size={18} /></IconButton>
@@ -193,6 +208,7 @@ export function ChatPane({ chat, onBack, onSend, onHide, onDeleteAll, onClear, c
       <div className="relative min-h-0 flex-1 overflow-hidden">
       <ChatBackdrop look={theme.look} />
       <div ref={listRef} className="absolute inset-0 space-y-2 overflow-y-auto px-3 py-4 sm:px-5">
+        {skull ? <div className="flex justify-start"><p className={cn("max-w-[80%] whitespace-pre-wrap break-words rounded-2xl rounded-bl-md px-3.5 py-2 text-sm leading-5", themed ? "bg-white/90 text-slate-800 shadow-sm" : "bg-surface-2 text-text")}><SkullTick className="mr-1" />{skullGreeting(locale)}</p></div> : null}
         {count ? chat.messages.map((message, index) => {
           const previous = chat.messages[index - 1];
           const newDay = !previous || dayDiff(previous.at, message.at) !== 0;
@@ -246,14 +262,17 @@ export function ChatPane({ chat, onBack, onSend, onHide, onDeleteAll, onClear, c
                   {message.image ? <button type="button" onClick={(event) => { event.stopPropagation(); if (selecting) { toggle(message.id); return; } if (press.current.fired) { press.current.fired = false; return; } setViewing(message.image ?? null); }} aria-label={t("photos.view")} className="block w-full cursor-zoom-in"><img src={message.image} alt="" className="max-h-[260px] w-full object-cover" /></button> : null}
                   {message.audio ? <audio src={message.audio} controls preload="metadata" onClick={(event) => event.stopPropagation()} className="mx-2 mt-2 h-10 w-[230px] max-w-full" /> : null}
                   <div className="px-3.5 py-2">
-                    {message.text ? <p className="whitespace-pre-wrap break-words text-sm leading-5">{linkParts(message.text)}</p> : null}
-                    <p className={cn("mt-0.5 flex items-center justify-end gap-1 text-[10px]", mine ? "text-bg" : themed ? "text-slate-500" : "text-muted")}>{formatClock(message.at)}{mine && message.read !== undefined ? (message.read ? <CheckCheck size={15} strokeWidth={2.4} aria-label={t("messages.read")} className="text-[#34B7F1]" /> : message.delivered ? <CheckCheck size={15} strokeWidth={2.4} aria-label={t("messages.delivered")} className="opacity-80" /> : <Check size={15} strokeWidth={2.4} aria-label={t("messages.sent")} className="opacity-80" />) : null}</p>
+                    {message.text ? <p className="whitespace-pre-wrap break-words text-sm leading-5">{!mine && skull ? <SkullTick className="mr-1" /> : null}{linkParts(message.text)}</p> : null}
+                    {/* Support chats (with the support account, or the support account itself): a translate link under the other side's text. */}
+                    {!mine && message.text && (skull || (myId && NO_GIFT_IDS.has(myId))) ? <a href={`https://translate.google.com/?sl=auto&tl=${locale}&text=${encodeURIComponent(message.text)}`} target="_blank" rel="noopener noreferrer" onClick={(event) => event.stopPropagation()} className={cn("mt-0.5 block text-[11px] underline-offset-2 hover:underline", themed ? "text-slate-500" : "text-muted")}>🌐 {t("bottle.translate")}</a> : null}
+                    <p className={cn("mt-0.5 flex items-center justify-end gap-1 text-[10px]", mine ? "text-bg" : themed ? "text-slate-500" : "text-muted")}>{formatClock(message.at)}{mine && message.read !== undefined ? (message.read && !skull ? <CheckCheck size={15} strokeWidth={2.4} aria-label={t("messages.read")} className="text-[#34B7F1]" /> : message.delivered ? <CheckCheck size={15} strokeWidth={2.4} aria-label={t("messages.delivered")} className="opacity-80" /> : <Check size={15} strokeWidth={2.4} aria-label={t("messages.sent")} className="opacity-80" />) : null}</p>
                   </div>
                 </div>
+                {!mine && !skull && !selecting && !message.id.startsWith("tmp-") ? <button type="button" onClick={(event) => { event.stopPropagation(); void reportOne(message.id); }} aria-label={messageReportLabel(locale)} title={messageReportLabel(locale)} className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-[#E03D1F] text-[11px] font-black leading-none text-white opacity-80 hover:opacity-100">!</button> : null}
               </div>
             </div>
           );
-        }) : <p className={cn("flex h-full items-center justify-center text-sm", themed ? "text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,.5)]" : "text-muted")}>{t("messages.noMessages")}</p>}
+        }) : skull ? null : <p className={cn("flex h-full items-center justify-center text-sm", themed ? "text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,.5)]" : "text-muted")}>{t("messages.noMessages")}</p>}
       </div>
       </div>
       {replyTo && !selecting ? (() => {
@@ -274,6 +293,8 @@ export function ChatPane({ chat, onBack, onSend, onHide, onDeleteAll, onClear, c
           <button onClick={() => setImage(null)} aria-label={t("feed.removeImage")} title={t("feed.removeImage")} className="flex h-8 w-8 items-center justify-center rounded-full border border-border text-muted hover:text-text"><X size={14} /></button>
         </div>
       ) : null}
+      {reportNote ? <p role="status" className="border-t border-border px-3 pt-2 text-center text-xs font-semibold text-[#22C55E]">{reportNote}</p> : null}
+      {muteUntil && muteUntil > Date.now() ? <p role="alert" className="m-3 rounded-xl border border-[#E03D1F] bg-[#E03D1F]/10 px-3 py-2.5 text-center text-xs font-semibold text-[#E03D1F]">⛔ {messageMutedText(locale, muteUntil)}</p> : (
       <form onSubmit={handleSubmit} className={cn("flex items-center gap-1 p-3", image ? "" : "border-t border-border")}>
         {recording ? null : <><label className={tool} title={t("messages.attach")}><ImagePlus size={19} /><input type="file" accept="image/*" className="sr-only" aria-label={t("messages.attach")} onChange={handleImage} /></label>
         <EmojiPicker up label={t("messages.emoji")} trigger={<Smile size={19} />} triggerClassName={tool} onPick={(emoji) => setText((value) => value + emoji)} onMedia={(url) => send({ text: "", image: url })} /></>}
@@ -281,6 +302,7 @@ export function ChatPane({ chat, onBack, onSend, onHide, onDeleteAll, onClear, c
         {recording ? null : <><input ref={inputRef} value={text} onChange={(event) => { setText(event.target.value); if (event.target.value) noteTyping(); }} aria-label={t("messages.placeholder")} placeholder={t("messages.placeholder")} autoComplete="off" className="ml-1 h-11 min-w-0 flex-1 rounded-xl border border-border bg-surface-2 px-4 text-sm text-text outline-none placeholder:text-muted focus:border-accent" />
         <button type="submit" disabled={!ready} aria-label={t("messages.send")} className="ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent text-bg disabled:opacity-40"><SendHorizontal size={18} /></button></>}
       </form>
+      )}
       {viewing ? <ImageViewer src={viewing} onClose={() => setViewing(null)} /> : null}
       {confirm ? (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-6" onClick={() => setConfirm(null)}>

@@ -54,6 +54,15 @@ import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { VipWheel } from "./VipWheel";
 import { BonusMarket, EnigmaEffect, DaisyEffect, arrivalLabel, marketLabel } from "./BonusMarket";
 import { SkullLabel, SKULL_LABEL_ID } from "../bottle2/SkullLabel";
+import { LockMark, VerifiedMark } from "../bottle2/GlitchText";
+import { VoiceRecorder } from "@/components/messages/VoiceRecorder";
+import { SUPPORT_CLOSED, SupportAutoLine, SupportChangeButton, SupportChoices, SupportClosedLine, SupportPhotoButton, supportCloseLabel, supportState } from "../bottle2/SupportDm";
+import { SkullContactMenu } from "../bottle2/SkullContact";
+import { centerReportText, chatReportLabel, reportChatLine } from "@/lib/chatReport";
+import { AdminDesk } from "../bottle2/AdminDesk";
+import { DeskEmblem } from "../bottle2/DeskEmblem";
+import { WarningPopup } from "../bottle2/WarningPopup";
+import { staffWarn, warnLabel, warnResultText } from "@/lib/staffWarn";
 import { NO_GIFT_IDS, noGiftText } from "../bottle2/giftBlock";
 // V1: the Bonus market is gone from the menus and nobody's arrival animation plays (owner, 18.12.2026). V2 is untouched.
 const BONUS_MARKET_OFF = true;
@@ -756,6 +765,14 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const decorOf = (id: string): string | null => { const seat = net?.seats.find((item) => item.id === (id === "me" ? net.me : id)); if (!seat) return null; const frame = seat.frame ?? 0; return frameStone(frame) ?? (frame > 0 || seat.pass ? "💎" : null); };
   // Long press / double click on a chat message opens a small menu (reply, translate, report).
   const [lineMenu, setLineMenu] = useState<number | null>(null);
+  // The red "!" after a chat line opens "Şikayət et" / "Blok et"; the result shows for 3 s in the middle of the table, to me only.
+  const [bangMenu, setBangMenu] = useState<number | null>(null);
+  // Admin / moderator: warn a player (paket-RE). The demo sends it back to me so the owner sees what the player gets.
+  const warnPlayer = (id: string) => { setBangMenu(null); void staffWarn(id, !online).then((result) => flashCenter(`⚠️ ${warnResultText(locale, result)}`)); };
+  const [bangAt, setBangAt] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [centerNote, setCenterNote] = useState<string | null>(null);
+  const centerTimer = useRef(0);
+  const flashCenter = (text: string) => { window.clearTimeout(centerTimer.current); setCenterNote(text); centerTimer.current = window.setTimeout(() => setCenterNote(null), 3000); };
   const pressTimer = useRef(0);
   // Changes with every table: gifts still in the air when you move to another table never land there (the new table starts clean).
   const tableGen = useRef(0);
@@ -968,13 +985,23 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // "Reject" online is the site block: it is saved (the blocks table), hides the player's chat lines, ends the friendship and hides both people from each other's friends and suggestions.
   const { settings: siteSettings, update: updateSettings } = useSettings();
   const [localMuted, setLocalMuted] = useState<string[]>([]);
-  const muted = online ? siteSettings.blocked : localMuted;
+  // The game's "Blok et" is an in-game ignore list of its own (gameIgnored), apart from the site blacklist; players already on the
+  // blacklist stay hidden here too, and "Blokdan çıxar" on one of them takes them off the blacklist as before.
+  const muted = online ? [...new Set([...siteSettings.blocked, ...(siteSettings.gameIgnored ?? [])])] : localMuted;
+  // Blocking hides only what the player writes after the block: the newest chat line at that moment is kept per player
+  // (this device, localStorage); lines up to it stay visible. A player blocked without a record (older blocks) stays fully hidden.
+  const [blockFrom, setBlockFrom] = useState<Record<string, number>>(() => { if (typeof window === "undefined") return {}; try { return JSON.parse(window.localStorage.getItem("bottle-block-from") ?? "{}") ?? {}; } catch { return {}; } });
+  const hiddenLine = (line: { id: number; from: string }) => muted.includes(line.from) && line.id > (blockFrom[line.from] ?? -Infinity);
   const toggleMuted = (id: string) => {
+    const top = lines.reduce((max, line) => Math.max(max, line.id), 0);
+    setBlockFrom((map) => { const next = { ...map }; if (muted.includes(id)) delete next[id]; else next[id] = top; try { window.localStorage.setItem("bottle-block-from", JSON.stringify(next)); } catch { /* full storage: kept for this visit */ } return next; });
     const flip = (list: string[]) => (list.includes(id) ? list.filter((item) => item !== id) : [...list, id]);
-    if (online) updateSettings((current) => ({ ...current, blocked: flip(current.blocked) }));
+    if (online) updateSettings((current) => { const ignored = current.gameIgnored ?? []; return ignored.includes(id) ? { ...current, gameIgnored: ignored.filter((item) => item !== id) } : current.blocked.includes(id) ? { ...current, blocked: current.blocked.filter((item) => item !== id) } : { ...current, gameIgnored: [...ignored, id] }; });
     else setLocalMuted(flip);
   };
   const [flagMenu, setFlagMenu] = useState(false);
+  // The in-game admin page of the skull account (its card's "Profilə keçid et"); holds that account's seat for "Mesaj yaz".
+  const [deskFor, setDeskFor] = useState<Player | null>(null);
   const [signOpen, setSignOpen] = useState(false);
   const meTap = useRef(0);
   const [songFor, setSongFor] = useState<number | null>(null);
@@ -1000,7 +1027,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   useEffect(() => { if (!boughtToast) return; const timer = window.setTimeout(() => setBoughtToast(null), 9000); return () => window.clearTimeout(timer); }, [boughtToast]);
   useEffect(() => { if (!lostToast) return; const timer = window.setTimeout(() => setLostToast(null), 9000); return () => window.clearTimeout(timer); }, [lostToast]);
   const [dmDraft, setDmDraft] = useState("");
-  const [dms, setDms] = useState<Record<string, { mine: boolean; text: string }[]>>({});
+  const [dms, setDms] = useState<Record<string, { mine: boolean; text: string; image?: string; audio?: string }[]>>({});
+  const [dmRecording, setDmRecording] = useState(false);
+  // The support account's private chat: topic buttons until one is picked (each opening), then an automatic "we will answer soon" line.
+  const [supportPicked, setSupportPicked] = useState(false);
+  const [supportChoosing, setSupportChoosing] = useState(false);
   const [cardNote, setCardNote] = useState<string | null>(null);
   // The owner / a moderator picks how long a player is muted in the chat (paket-KG).
   const [staffMute, setStaffMute] = useState<{ id: string; name: string } | null>(null);
@@ -1328,6 +1359,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [emojiCat, setEmojiCat] = useState(0);
   // Chat lines are a low-priority update: in a gift storm the page can draw the flying gifts first and the list right after.
   const say = useCallback((line: Omit<Line, "id">) => { const id = lineId.current++; startTransition(() => setLines((list) => mergeLines(list, [{ ...line, id }]))); }, []);
+  // "!" at the end of someone's chat message (paket-RB): it goes to the admin panel's reports and the Admin account is notified.
+  const reportLine = (id: number) => { setLineMenu(null); setBangMenu(null); setGiftNote(null); if (!online) { flashCenter(`⚑ ${centerReportText(locale, 1)}`); return; } void reportChatLine(false, id).then((result) => flashCenter(`⚑ ${centerReportText(locale, result)}`)); };
   const nextTurn = useCallback(() => {
     setTarget(null);
     setTurn((current) => {
@@ -1727,7 +1760,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const timer = window.setTimeout(() => setDmToast(null), 15000); // the "new message" card stays 15 seconds
     return () => window.clearTimeout(timer);
   }, [dmToast]);
-  const dmLines = dm ? (online ? (chats.find((chat) => chat.userId === dm.id)?.messages ?? []).map((item) => ({ mine: item.from === "me", text: item.text })) : dms[dm.id] ?? []) : [];
+  const dmLines = dm ? (online ? (chats.find((chat) => chat.userId === dm.id)?.messages ?? []).map((item) => ({ mine: item.from === "me", text: item.text, image: item.image, audio: item.audio, read: item.read })) : dms[dm.id] ?? []) : [];
+  // The support request in this private chat (support account side or player side): open or closed, and where its "Sistem" line goes.
+  const iAmSupport = online ? NO_GIFT_IDS.has(net?.me ?? "") : false;
+  const support = supportState(dmLines, true);
+  // Once my picked topic is in the list the buttons stay hidden by the open request; a close brings them back at once.
+  useEffect(() => { if (support.open) setSupportPicked(false); }, [support.open]);
   // The private chat box opens at its newest message and follows new ones; a small arrow shows when it was scrolled up to read.
   const dmListRef = useRef<HTMLDivElement>(null);
   const [dmAway, setDmAway] = useState(false);
@@ -1783,7 +1821,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Everyone in the room hears whoever has the microphone on. A muted player cannot speak. Nothing is recorded.
   // One voice channel per room: its own number (paket-OO, sent the same way to every player, admins too); before paket-OO, owner + name.
   const voiceRoom = online && net?.room ? (net.room.id ? `bottle-room-${net.room.id}` : `bottle-room-${net.room.owner}-${net.room.name}`) : null;
-  // VIP+ table mute (paket-OY): after 15 minutes the muted player can pay 100 crystals to speak again.
+  // VIP+ table mute (paket-RF): 10 minutes (50 hearts of the owner); the muted player can pay 100 hearts to speak again at once.
   const tableMuted = Boolean(online && net?.muted);
   const [muteUntil, setMuteUntil] = useState<number | null>(null);
   const [, setMuteTick] = useState(0);
@@ -1795,13 +1833,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   }, [tableMuted, net?.table]);
   useEffect(() => {
     if (!muteUntil) return undefined;
-    const timer = window.setInterval(() => { setMuteTick((v) => v + 1); if (Date.now() >= muteUntil) window.clearInterval(timer); }, 1000);
+    const timer = window.setInterval(() => { setMuteTick((v) => v + 1); if (Date.now() >= muteUntil) { window.clearInterval(timer); void bottleMuteInfo().then(() => pullRef.current()); } }, 1000);
     return () => window.clearInterval(timer);
   }, [muteUntil]);
   const muteLeft = muteUntil ? Math.max(0, Math.ceil((muteUntil - Date.now()) / 1000)) : 0;
   const payUnmute = () => {
     void bottleMutePay().then((result) => {
-      if (result?.error === "crystals") flashRefusal("Kristal çatmır (100 💎 lazımdır). Bonus marketdə ürəyi kristala dəyiş.");
+      if (result?.error === "hearts") flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 100 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 100 ❤)." : locale === "en" ? "Not enough hearts (100 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (100 ❤ gerekli)." : "Ürək çatmır (100 ❤ lazımdır)."));
+      else if (typeof result?.hearts === "number") { heartsRef.current = result.hearts; setHearts(result.hearts); }
+      else if (result?.error === "crystals") flashRefusal("Kristal çatmır (100 💎 lazımdır). Bonus marketdə ürəyi kristala dəyiş.");
       else if (result?.error === "wait") setMuteUntil(Date.now() + (result.left ?? 0) * 1000);
       pullRef.current();
     });
@@ -2660,7 +2700,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const sendTo = mention && mention.id !== "me" && draft.trim().startsWith(`${mention.name},`) ? mention.id : null;
     if (sendTo) metNow.current.add(sendTo);
     if (online) void bottleSay(draft.trim().slice(0, 200), sendTo).then(pullRef.current);
-    else say({ from: "me", text: draft.trim().slice(0, 200) });
+    else say({ from: "me", text: draft.trim().slice(0, 200), ...(sendTo ? { to: sendTo } : {}) });
     setDraft("");
   }
   // The site is a static export (no server), so YouTube is asked straight from the browser.
@@ -2897,14 +2937,47 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (!dm || !dmDraft.trim()) return;
     // Free private messages are for players registered as girls (a gender changed later does not count).
     const regFemale = details.regGender ? details.regGender === "female" : players[meIndex].female;
-    if (!regFemale && !vip) return setDmNote(true);
+    // Writing to the support account ("Dəstək xidməti", @robot2_d68b) is free for everybody, VIP or not.
+    if (!regFemale && !vip && !skullDm(dm.id)) return setDmNote(true);
     const text = dmDraft.trim().slice(0, 300);
     setDmDraft("");
     bumpStat("dm");
     if (online) return void sendRemoteMessage(dm.id, { text });
     const id = dm.id;
     setDms((value) => ({ ...value, [id]: [...(value[id] ?? []), { mine: true, text }] }));
-    window.setTimeout(() => setDms((value) => ({ ...value, [id]: [...(value[id] ?? []), { mine: false, text: smallTalk[Math.floor(Math.random() * smallTalk.length)] }] })), 1600);
+    // The demo answers with small talk, but never in the support chat: there nothing answers by itself.
+    if (!skullDm(id)) window.setTimeout(() => setDms((value) => ({ ...value, [id]: [...(value[id] ?? []), { mine: false, text: smallTalk[Math.floor(Math.random() * smallTalk.length)] }] })), 1600);
+  }
+  // A topic button in the support chat: sent to the admin as my message, then the automatic answer shows (on this screen only).
+  function pickSupport(text: string) {
+    if (!dm) return;
+    const id = dm.id;
+    setSupportPicked(true);
+    setSupportChoosing(false);
+    if (online) void sendRemoteMessage(id, { text });
+    else setDms((value) => ({ ...value, [id]: [...(value[id] ?? []), { mine: true, text }] }));
+  }
+  // The support account closes the request (the demo: the owner tries it on the skull chat as if the admin closed it).
+  function closeSupport() {
+    if (!dm) return;
+    const id = dm.id;
+    if (online) void sendRemoteMessage(id, { text: SUPPORT_CLOSED });
+    else setDms((value) => ({ ...value, [id]: [...(value[id] ?? []), { mine: false, text: SUPPORT_CLOSED }] }));
+    setSupportPicked(false);
+  }
+  // A photo to the support account (only that private chat in the game takes photos).
+  // A voice message to the support account (only that private chat in the game takes voice).
+  function sendSupportVoice(audio: Blob) {
+    if (!dm) return;
+    const id = dm.id;
+    if (online) void sendRemoteMessage(id, { text: "", audio });
+    else setDms((value) => ({ ...value, [id]: [...(value[id] ?? []), { mine: true, text: "", audio: URL.createObjectURL(audio) }] }));
+  }
+  function sendSupportPhoto(image: string) {
+    if (!dm) return;
+    const id = dm.id;
+    if (online) void sendRemoteMessage(id, { text: "", image });
+    else setDms((value) => ({ ...value, [id]: [...(value[id] ?? []), { mine: true, text: "", image }] }));
   }
   function openDm(person: { id: string; name: string; avatar: string }) {
     setCard(false);
@@ -2912,6 +2985,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     setDmNote(false);
     setDmToast(null);
     setDm(person);
+    setSupportPicked(false);
+    setSupportChoosing(false);
+    setDmRecording(false);
     if (online) void openRemoteChat(person.id);
   }
   // The wheel. Online the database draws the sector; in the demo the same odds are rolled here.
@@ -3210,6 +3286,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const giftSound = (gift: string, moment: "send" | "land") => { if (silentRef.current) return; const now = performance.now(); if (now - soundAt.current < 70) return; soundAt.current = now; playGiftSound(SOUND_LIKE[gift] ?? gift, moment); };
   // paket-IM: this player takes no in-game heart gifts; sending one shows a red "!" note for a few seconds.
   const noGifts = (player: Player) => online ? NO_GIFT_IDS.has(player.me ? net?.me ?? "" : player.id) : process.env.NODE_ENV === "development" && player.id === players.find((item) => !item.empty)?.id;
+  // The skull account is written to as "Admin" in the table chat (owner, 19.12.2026).
+  const mentionName = (player: Player) => (noGifts(player) ? "Admin" : player.name);
+  // A private chat with the skull account (by user id; in the local demo: the first player, like noGifts).
+  const skullDm = (id: string) => (online ? NO_GIFT_IDS.has(id) : process.env.NODE_ENV === "development" && id === players.find((item) => !item.empty)?.id);
   const [giftRefused, setGiftRefused] = useState(0);
   useEffect(() => { if (!giftRefused) return; const timer = window.setTimeout(() => setGiftRefused(0), 3500); return () => window.clearTimeout(timer); }, [giftRefused]);
   const refusedNote = giftRefused ? <p role="alert" key={giftRefused} className="flex items-center justify-center gap-1.5 border-t border-[#FCA5A5] bg-[#FEE2E2] px-3 py-2 text-center text-[13px] font-bold text-[#DC2626]"><span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DC2626] text-[13px] font-black leading-none text-white">!</span>{noGiftText(locale)}</p> : null;
@@ -3523,15 +3603,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const small = land ? window.innerWidth <= 692 : window.innerWidth <= 400;
           const actions = [
             ...(player.me || outside ? [] : [{ key: "kick", label: t("bottle.kick"), bg: "rgb(255,97,66)", icon: "act_kick.svg", size: !small ? "42px 35px" : "38px 32px", go: () => askKick(player) }]),
-            ...(net && online && (net.is_plus || net.table === GE_FLAG_TABLE) && net.plus?.owner === net.me && !player.me && !outside ? (() => { const seatMuted = Boolean(net.seats.find((seat) => seat.id === player.id)?.muted); return [{ key: "mute", label: seatMuted ? t("bottle.plusUnmute") : t("bottle.plusMute"), bg: "rgb(107,114,128)", icon: "", size: "", emoji: seatMuted ? "🔊" : "🔇", go: () => { setCard(false); void bottlePlusMute(player.id, !seatMuted).then(() => pullRef.current()); } }]; })() : []),
-            ...(iAmAdmin && online && !player.me && !outside && !adminIds.includes(player.id) ? [{ key: "smute", label: locale === "az" ? "Çatda sustur" : "Mute in chat", bg: "rgb(17,24,39)", icon: "", size: "", emoji: "🤐", go: () => { setCard(false); setStaffMute({ id: player.id, name: player.name }); } }] : []),
+            ...(net && online && (net.is_plus || net.table === GE_FLAG_TABLE) && net.plus?.owner === net.me && !player.me && !outside ? (() => { const seatMuted = Boolean(net.seats.find((seat) => seat.id === player.id)?.muted); return adminIds.includes(player.id) || NO_GIFT_IDS.has(player.id) ? [] : [{ key: "mute", label: seatMuted ? t("bottle.plusUnmute") : `${t("bottle.plusMute")} · 50 ❤`, bg: "rgb(107,114,128)", icon: "", size: "", emoji: seatMuted ? "🔊" : "🔇", go: () => { setCard(false); if (!seatMuted && heartsRef.current < 50) { flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 50 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 50 ❤)." : locale === "en" ? "Not enough hearts (50 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (50 ❤ gerekli)." : "Ürək çatmır (50 ❤ lazımdır).")); return; } void bottlePlusMute(player.id, !seatMuted).then((result) => { if (result === "hearts") flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 50 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 50 ❤)." : locale === "en" ? "Not enough hearts (50 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (50 ❤ gerekli)." : "Ürək çatmır (50 ❤ lazımdır).")); pullRef.current(); }); } }]; })() : []),
+            ...(((iAmAdmin && online && !adminIds.includes(player.id)) || !online) && !player.me && !outside ? [{ key: "smute", label: locale === "az" ? "Çatda sustur" : "Mute in chat", bg: "rgb(17,24,39)", icon: "", size: "", emoji: "🤐", go: () => { setCard(false); setStaffMute({ id: player.id, name: player.name }); } }] : []),
             ...(profileHref ? [{ key: "social", label: t("bottle.openProfile"), bg: "rgb(241,138,0)", icon: "", size: "", go: () => { window.open(profileHref, "_blank"); } }] : []),
             player.me
               ? { key: "music", label: t("bottle.statSongs"), bg: "rgb(177,89,137)", icon: "act_music.svg", size: !small ? "28px 28px" : "26px 26px", go: () => { setCard(false); openSong(meIndex); } }
               : outside ? null : { key: "gift", label: t("gifts.send"), bg: "rgb(249,116,43)", icon: "act_gift.svg", size: !small ? "30px 28px" : "28px 26px", go: () => setCard(false) },
             { key: "ach", label: t("bottle.achievements"), bg: "rgb(252,165,41)", icon: "act_ach.svg", size: !small ? "30px 30px" : "28px 28px", go: () => { setCard(false); if (!player.me) { setAchOf({ id: player.id, name: player.name, values: null }); if (online) pullAchOf(player.id); } setPanel("achievements"); } },
-            ...(player.me || outside ? [] : [{ key: "chat", label: t("bottle.chatMention"), bg: "rgb(89,175,225)", icon: "act_msg.svg", size: !small ? "30px 22px" : "28px 21px", go: () => { (mentionRef.current = { id: player.id, name: player.name }, setDraft(`${player.name}, `)); setCard(false); setPicked(null); window.setTimeout(() => { chatRef.current?.focus(); const end = chatRef.current?.value.length ?? 0; chatRef.current?.setSelectionRange(end, end); }, 60); } }]),
-          ].filter((item): item is NonNullable<typeof item> => Boolean(item));
+            ...(player.me || outside ? [] : [{ key: "chat", label: t("bottle.chatMention"), bg: "rgb(89,175,225)", icon: "act_msg.svg", size: !small ? "30px 22px" : "28px 21px", go: () => { (mentionRef.current = { id: player.id, name: mentionName(player) }, setDraft(`${mentionName(player)}, `)); setCard(false); setPicked(null); window.setTimeout(() => { chatRef.current?.focus(); const end = chatRef.current?.value.length ?? 0; chatRef.current?.setSelectionRange(end, end); }, 60); } }]),
+          ].filter((item): item is NonNullable<typeof item> => Boolean(item)).filter((item) => !noGifts(player) || item.key === "chat"); // the skull account's card: only the chat button
           const info = loaded;
           const harem = online ? info?.harem ?? 0 : Object.entries(suitors).filter(([target, item]) => item.by === (player.me ? "me" : player.id) && target !== player.id).reduce((sum, [, item]) => sum + item.amount, 0);
           const cup = online ? info?.league ?? null : player.me && (kisses.me ?? 0) >= 100 ? 0 : null;
@@ -3542,7 +3622,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const statRow = (key: string, icon: string, color: string, value: number, rank: number | null | undefined) => (
             <div key={key} className={cn("flex h-[17px] items-center", big ? "mb-[10px] first:mt-[10px]" : "mb-1 last:mb-0")} title={t(`bottle.${key}` as "bottle.price")}>
               <span aria-hidden="true" className="mr-[7px] h-[17px] w-[23px] shrink-0 bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${P}${icon})` }} />
-              <b className="mr-[10px] whitespace-nowrap text-[14px] tabular-nums" style={{ color }}>{hideStats ? "?" : online && !net ? "…" : value.toLocaleString("ru-RU")}</b>
+              <b className="mr-[10px] whitespace-nowrap text-[14px] tabular-nums" style={{ color }}>{hideStats ? null : online && !net ? "…" : value.toLocaleString("ru-RU")}</b>
               {!hideStats && rank && rank <= 50 ? <span className="truncate text-[11px] tracking-[-0.24px] text-[#A7A7A7]">{t("bottle.rankOf").replace("{n}", rank.toLocaleString("ru-RU"))}</span> : null}
               <span className="sr-only">{t(`bottle.${key}` as "bottle.price")}</span>
             </div>
@@ -3556,7 +3636,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           // the skull, never TOP, MOD / ADMIN or VIP. The local demo shows it on every card.
           const hideStats = noGifts(player);
           const skullCard = online ? (player.me ? net?.me ?? "" : player.id) === SKULL_LABEL_ID : process.env.NODE_ENV === "development";
-          const labels = skullCard ? ["skull"] : [showTop ? "label_top_gold.svg" : null, staffLabel ?? (!showTop && ((online ? seat?.vip_badge : player.me && vip) || outVip) ? "label_vip.svg" : null)].filter((item): item is string => Boolean(item));
+          const labels = skullCard ? [] : [showTop ? "label_top_gold.svg" : null, staffLabel ?? (!showTop && ((online ? seat?.vip_badge : player.me && vip) || outVip) ? "label_vip.svg" : null)].filter((item): item is string => Boolean(item));
           // On the phone the card goes straight into the page body: the board has [container-type:size] + overflow-hidden, and iPhone
           // Safari makes that box the frame of a "fixed" child, so the card was cut at the board's bottom, under the smile/gift sheet.
           const cardNode = (
@@ -3570,15 +3650,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <img src={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} alt="" className="h-full w-full object-cover object-top" />
                   <div aria-hidden="true" className="pointer-events-none absolute bottom-0 h-[30%] w-full bg-[linear-gradient(transparent,rgba(0,0,0,0.7))]" />
                   <div className="absolute bottom-1 left-1/2 flex w-[70%] -translate-x-1/2 flex-col items-center text-center text-[14px] text-white">
-                    <p className="mx-auto mb-1.5 max-w-full truncate font-bold leading-4">{/* plain white name for everybody, me too: no TOP / admin colours on the card (owner, 19.12.2026) */}{isAdminPlayer(player) ? "👑 " : ""}{player.name}{player.age ? `, ${player.age}` : ""}</p>
+                    <p className="mx-auto mb-1.5 max-w-full truncate font-bold leading-4">{/* plain white name for everybody, me too: no TOP / admin colours on the card (owner, 19.12.2026) */}{isAdminPlayer(player) ? "👑 " : ""}{player.name}{player.age && !noGifts(player) ? `, ${player.age}` : ""}{noGifts(player) ? <VerifiedMark className="ml-1" /> : null}</p>
                   </div>
-                  {zodiacIcon !== null ? <button onClick={() => setSignOpen(!signOpen)} aria-expanded={signOpen} aria-label={t("bottle.zodiac")} title={t(`bottle.sign${player.zodiac}` as "bottle.sign0")} className="absolute bottom-[6px] left-3 h-7 w-7 bg-contain bg-center bg-no-repeat active:brightness-75" style={{ backgroundImage: `url(${P}z${zodiacIcon}.svg)`, backgroundSize: "23px auto" }} /> : null}
-                  {signOpen && sign ? <span role="status" className="absolute left-1/2 top-[17px] z-[1] w-max -translate-x-1/2 rounded-full bg-black/85 px-3 pb-[9px] pt-[7px] text-[14px] text-white">{t(`bottle.sign${player.zodiac}` as "bottle.sign0")}</span> : null}
-                  {player.me ? <button onClick={() => { setCard(false); setFramePick(null); setFrameNote(null); setPanel("frames"); }} aria-label={t("bottle.frames")} title={t("bottle.frames")} className="absolute bottom-[9px] right-[11px] h-5 w-5 bg-contain bg-no-repeat active:brightness-75" style={{ backgroundImage: `url(${P}decor.svg)` }} /> : <button onClick={() => setFlagMenu(!flagMenu)} aria-expanded={flagMenu} aria-label={t("bottle.more")} title={t("bottle.more")} className="absolute bottom-[13px] right-[14px] h-[14px] w-[14px] bg-contain bg-no-repeat active:brightness-75" style={{ backgroundImage: `url(${P}claim.svg)` }} />}
-                  {flagMenu && !player.me ? (
+                  {zodiacIcon !== null && !hideStats ? <button onClick={() => setSignOpen(!signOpen)} aria-expanded={signOpen} aria-label={t("bottle.zodiac")} title={t(`bottle.sign${player.zodiac}` as "bottle.sign0")} className="absolute bottom-[6px] left-3 h-7 w-7 bg-contain bg-center bg-no-repeat active:brightness-75" style={{ backgroundImage: `url(${P}z${zodiacIcon}.svg)`, backgroundSize: "23px auto" }} /> : null}
+                  {signOpen && sign && !hideStats ? <span role="status" className="absolute left-1/2 top-[17px] z-[1] w-max -translate-x-1/2 rounded-full bg-black/85 px-3 pb-[9px] pt-[7px] text-[14px] text-white">{t(`bottle.sign${player.zodiac}` as "bottle.sign0")}</span> : null}
+                  {player.me && !noGifts(player) ? <button onClick={() => { setCard(false); setFramePick(null); setFrameNote(null); setPanel("frames"); }} aria-label={t("bottle.frames")} title={t("bottle.frames")} className="absolute bottom-[9px] right-[11px] h-5 w-5 bg-contain bg-no-repeat active:brightness-75" style={{ backgroundImage: `url(${P}decor.svg)` }} /> : <button onClick={() => setFlagMenu(!flagMenu)} aria-expanded={flagMenu} aria-label={t("bottle.more")} title={t("bottle.more")} className="absolute bottom-[13px] right-[14px] h-[14px] w-[14px] bg-contain bg-no-repeat active:brightness-75" style={{ backgroundImage: `url(${P}claim.svg)` }} />}
+                  {flagMenu && noGifts(player) ? <SkullContactMenu locale={locale} demo={!online} canEdit={online ? Boolean(player.me) || iAmAdmin : process.env.NODE_ENV === "development"} onProfile={() => { setCard(false); setDeskFor(player); }} onContact={player.me ? null : () => openDm(player)} onClose={() => setFlagMenu(false)} /> : flagMenu && !player.me ? (
                     <div role="menu" className="absolute bottom-9 right-1.5 z-10 w-44 overflow-hidden rounded-lg bg-white py-1 text-left text-xs font-semibold text-[#1F2937] shadow-xl">
                       <button role="menuitem" onClick={() => { toggleMuted(player.id); setFlagMenu(false); setCardNote(t(muted.includes(player.id) ? "bottle.unrejected" : "bottle.rejected")); }} className="block w-full px-3 py-2 text-left hover:bg-black/5">{t(muted.includes(player.id) ? "bottle.unreject" : "bottle.reject")}</button>
-                      <button role="menuitem" onClick={() => { (mentionRef.current = { id: player.id, name: player.name }, setDraft(`${player.name}, `)); setFlagMenu(false); setCard(false); setPicked(null); window.setTimeout(() => chatRef.current?.focus(), 50); }} className="block w-full px-3 py-2 text-left hover:bg-black/5">{t("bottle.mention")}</button>
+                      <button role="menuitem" onClick={() => { (mentionRef.current = { id: player.id, name: mentionName(player) }, setDraft(`${mentionName(player)}, `)); setFlagMenu(false); setCard(false); setPicked(null); window.setTimeout(() => chatRef.current?.focus(), 50); }} className="block w-full px-3 py-2 text-left hover:bg-black/5">{t("bottle.mention")}</button>
                       <button role="menuitem" onClick={() => { setFlagMenu(false); setCardNote(t("bottle.reportSent")); }} className="block w-full px-3 py-2 text-left hover:bg-black/5">{t("bottle.report")}</button>
                       {iAmAdmin ? <button role="menuitem" onClick={() => { setFlagMenu(false); void openIp(player.name, player.id); }} className="block w-full px-3 py-2 text-left font-bold text-[#B45309] hover:bg-black/5">IP</button> : null}
                       <button role="menuitem" onClick={() => { setFlagMenu(false); sendFriend(player); }} className="block w-full px-3 py-2 text-left hover:bg-black/5">{t("bottle.addFriend")}</button>
@@ -3598,24 +3678,24 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                       {cup !== null ? <button onClick={() => { setCard(false); setPanel("league"); }} title={leagueName(locale, cup)} className="ml-2 shrink-0 self-center"><LeagueBadge league={cup} className="h-[78px] w-[80px]" /></button> : null}
                     </div>
                     <div className="flex shrink-0 py-[10px]">
-                      {by && !by.self && !hideStats ? <button type="button" onClick={() => openAdmirerCard(by)} aria-label={by.name} title={by.name} className="mr-[11px] h-16 w-16 shrink-0 overflow-hidden rounded-[10px] active:brightness-75"><img src={by.avatar || NO_PHOTO} alt="" className="h-full w-full object-cover object-top" /></button> : <span aria-hidden="true" className="mr-[11px] flex h-16 w-16 shrink-0 items-end justify-center overflow-hidden rounded-[10px] bg-[#EEF1F5]"><UserRound size={56} className="-mb-2 text-[#C3CAD4]" fill="#DDE2E9" strokeWidth={1.2} /></span>}
+                      {by && !by.self && !hideStats ? <button type="button" onClick={() => openAdmirerCard(by)} aria-label={by.name} title={by.name} className="mr-[11px] h-16 w-16 shrink-0 overflow-hidden rounded-[10px] active:brightness-75"><img src={by.avatar || NO_PHOTO} alt="" className="h-full w-full object-cover object-top" /></button> : <span aria-hidden="true" className="mr-[11px] flex h-16 w-16 shrink-0 items-end justify-center overflow-hidden rounded-[10px] bg-[#EEF1F5]">{hideStats ? <span className="self-center"><LockMark big /></span> : <UserRound size={56} className="-mb-2 text-[#C3CAD4]" fill="#DDE2E9" strokeWidth={1.2} />}</span>}
                       <div className="flex min-w-0 flex-1 flex-col justify-start gap-1.5">
-                        <p className="flex shrink-0 text-[14px] leading-4 text-[#4A4A4A]">{hideStats ? <>{t("bottle.admirer")}<b className="ml-[5px] font-bold text-[#1F49D6]">?</b></> : by && !by.self ? <>{t("bottle.admirer")}<button type="button" onClick={() => openAdmirerCard(by)} className="ml-[5px] truncate font-bold text-[#1F49D6] hover:underline">{by.me ? t("common.you") : by.name}</button></> : t("bottle.noAdmirer")}</p>
-                        <p className="flex h-[17px] items-center text-[14px] font-bold tabular-nums"><span aria-hidden="true" className="mr-[6px] h-[14px] w-[18px] bg-contain bg-no-repeat" style={{ backgroundImage: `url(${P}heart.svg)` }} />{hideStats ? "?" : suitor ? suitor.amount : 0}{!hideStats && info?.price_rank && info.price_rank <= 50 ? <span className="ml-[10px] truncate text-[11px] font-normal text-[#A7A7A7]">{t("bottle.rankOf").replace("{n}", info.price_rank.toLocaleString("ru-RU"))}</span> : null}</p>
+                        <p className="flex shrink-0 text-[14px] leading-4 text-[#4A4A4A]">{hideStats ? null : by && !by.self ? <>{t("bottle.admirer")}<button type="button" onClick={() => openAdmirerCard(by)} className="ml-[5px] truncate font-bold text-[#1F49D6] hover:underline">{by.me ? t("common.you") : by.name}</button></> : t("bottle.noAdmirer")}</p>
+                        <p className="flex h-[17px] items-center text-[14px] font-bold tabular-nums">{hideStats ? null : <span aria-hidden="true" className="mr-[6px] h-[14px] w-[18px] bg-contain bg-no-repeat" style={{ backgroundImage: `url(${P}heart.svg)` }} />}{hideStats ? null : suitor ? suitor.amount : 0}{!hideStats && info?.price_rank && info.price_rank <= 50 ? <span className="ml-[10px] truncate text-[11px] font-normal text-[#A7A7A7]">{t("bottle.rankOf").replace("{n}", info.price_rank.toLocaleString("ru-RU"))}</span> : null}</p>
                         {player.me ? (suitor && !suitor.self ? <button onClick={() => court(player)} title={`${suitor.amount + 1} ❤`} className="h-6 w-fit rounded-[3px] bg-[#8DC63F] px-[11px] text-[14px] text-white hover:brightness-105">{t("bottle.freeSelf")}</button> : null)
-                          : suitor?.me ? null : <button onClick={() => court(player)} title={`${(suitor?.amount ?? 0) + 1} ❤`} className="h-6 w-fit rounded-[3px] bg-[#8DC63F] px-[11px] text-[14px] text-white hover:brightness-105">{t("bottle.beAdmirer")}</button>}
+                          : suitor?.me ? null : hideStats ? null : <button onClick={() => court(player)} title={`${(suitor?.amount ?? 0) + 1} ❤`} className="h-6 w-fit rounded-[3px] bg-[#8DC63F] px-[11px] text-[14px] text-white hover:brightness-105">{t("bottle.beAdmirer")}</button>}
                       </div>
                     </div>
                   </div>
                   {cardNote ? <p role="status" className="mb-2 rounded-md bg-[#FEF3C7] px-2 py-1 text-center text-xs font-semibold text-[#92400E]">{cardNote}</p> : null}
-                  <div className={cn("flex min-h-[50px] shrink-0 border-t border-[#F2F2F2] pt-[10px]", actions.length > 3 ? "justify-between" : "gap-[30px]")}>
+                  <div className={cn("flex min-h-[50px] shrink-0 border-t border-[#F2F2F2] pt-[10px]", noGifts(player) ? "justify-center" : actions.length > 3 ? "justify-between" : "gap-[30px]")}>
                     {actions.map((item) => (
                       <button key={item.key} onClick={item.go} aria-label={item.label} title={item.label} className={cn("flex shrink-0 items-center justify-center rounded-full bg-center bg-no-repeat text-white active:brightness-75", small ? "h-[46px] w-[46px]" : "h-[50px] w-[50px]")} style={{ backgroundColor: item.bg, backgroundImage: item.icon ? `url(${P}${item.icon})` : undefined, backgroundSize: item.size || undefined }}>
                         {item.icon ? null : "emoji" in item && item.emoji ? <span aria-hidden="true" className="text-[22px] leading-none">{item.emoji}</span> : <UserRound size={land ? 26 : 24} strokeWidth={2.6} />}
                       </button>
                     ))}
                   </div>
-                  {player.me ? null : <button onClick={() => openDm(player)} className="mt-[10px] flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[#59AFE1] text-[14px] font-semibold text-[#2D8FCC] hover:bg-[#EEF7FD] active:brightness-90"><Mail size={17} strokeWidth={2.2} />{t("bottle.privateMsg")}</button>}
+                  {player.me ? null : <button onClick={() => openDm(player)} className="mt-[10px] flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[#59AFE1] text-[14px] font-semibold text-[#2D8FCC] hover:bg-[#EEF7FD] active:brightness-90"><Mail size={17} strokeWidth={2.2} />{noGifts(player) ? (locale === "az" ? "Bizimlə əlaqə" : locale === "ka" ? "დაგვიკავშირდით" : locale === "ru" ? "Связаться с нами" : "Contact us") : t("bottle.privateMsg")}</button>}
                 </div>
                 </div>
               </div>
@@ -3768,6 +3848,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {wide && !pixiOn ? <WoodTable src={woodSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
         {pixiOn ? <PixiTable wood={wide ? woodSrc ?? "/bottle/table2.jpg" : null} onFail={pixiFail} /> : null}
+        {centerNote ? <div role="status" className="pointer-events-none absolute inset-0 z-[45] flex items-center justify-center"><span className="max-w-[80%] animate-[bottle-pop_0.25s_ease-out] rounded-xl bg-black/75 px-4 py-2 text-center text-[max(13px,3.2cqmin)] font-bold text-white shadow-lg">{centerNote}</span></div> : null}
         <div className={cn("absolute flex items-center", menuOpen ? "z-[44]" : "z-10", wide ? "inset-y-0 left-0 w-[13%] flex-col gap-[2.2cqmin] py-[2.2cqmin]" : "inset-x-0 top-0 h-[10%] gap-[1.3cqmin] px-[2cqmin]")} onClick={(event) => event.stopPropagation()}>
           <button ref={balanceRef} key={balancePulse} type="button" onClick={() => { setPayNote(false); setPanel("shop"); }} aria-label={`${t("bottle.shop")}: ${hearts}`} className={cn("flex items-center text-white hover:brightness-110", balancePulse > 0 && "motion-safe:animate-[balance-pulse_0.45s_ease-out]", wide ? "flex-col" : "gap-1.5")} title={t("bottle.shop")}>
             {/* The original balance button: an orange heart with a white rim (bottle-html5 btn_gold_add_heart_up). */}
@@ -3784,6 +3865,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           <button onClick={openPrivate} aria-label={t("bottle.rooms")} title={t("bottle.rooms")} className={tool}><DoorOpen size={19} /></button>
           {!wide || (online && net && !net.wheel) ? null : <button onClick={() => { setWheelPrize(null); setPayNote(false); setPanel("wheel"); }} aria-label={t("bottle.wheel")} title={t("bottle.wheel")} className={tool}><LifeBuoy size={19} /></button>}
           <button onClick={() => setPanel("league")} aria-label={t("bottle.league")} title={t("bottle.league")} className={tool}><Trophy size={18} /></button>
+          <DeskEmblem locale={locale} demo={!online} meId={online ? net?.me ?? "" : "me"} open={Boolean(deskFor)} className={tool} onPing={playPing} onOpen={() => setDeskFor(players.find((item) => !item.empty && noGifts(item)) ?? { id: [...NO_GIFT_IDS][0], name: "Admin", age: 0, female: false, avatar: "" })} />
           <span className="relative flex">
             <button onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label={t("bottle.menu")} title={t("bottle.menu")} className={tool}><Menu size={18} /></button>
             {menuOpen ? (
@@ -3824,8 +3906,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           <div className="absolute inset-0 z-[60] flex items-center justify-center bg-black/45" onClick={() => setStaffMute(null)}>
             <div role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()} className="w-[min(300px,80cqmin)] rounded-2xl bg-white p-4 text-center text-[#1F2937] shadow-2xl">
               <p className="text-sm font-bold">🤐 {locale === "az" ? <><b>{staffMute.name}</b> çatda susdurulsun</> : <>Mute <b>{staffMute.name}</b> in the chat</>}</p>
-              <div className="mt-3 grid grid-cols-3 gap-2">
+              <div className="mt-3 grid grid-cols-4 gap-2">
                 {([[15, locale === "az" ? "15 dəq" : "15 min"], [600, locale === "az" ? "10 saat" : "10 h"], [1440, locale === "az" ? "24 saat" : "24 h"]] as const).map(([mins, label]) => <button key={mins} type="button" onClick={() => { const who = staffMute; setStaffMute(null); void bottleStaffMute(who.id, mins).then(() => pullRef.current()); }} className="rounded-xl bg-[#111827] py-2 text-sm font-bold text-white hover:brightness-125">{label}</button>)}
+                <button type="button" onClick={() => { const who = staffMute; setStaffMute(null); warnPlayer(who.id); }} title={warnLabel(locale)} aria-label={warnLabel(locale)} className="flex items-center justify-center rounded-xl bg-[#D97706] py-2 text-white hover:brightness-110"><svg viewBox="0 0 64 56" className="h-5 w-6" aria-hidden="true"><path d="M32 3 61 53H3Z" fill="#fff" /><rect x="29" y="18" width="6" height="20" rx="3" fill="#D97706" /><circle cx="32" cy="45" r="3.4" fill="#D97706" /></svg></button>
               </div>
               <button type="button" onClick={() => { const who = staffMute; setStaffMute(null); void bottleStaffMute(who.id, 0).then(() => pullRef.current()); }} className="mt-2 w-full rounded-xl border border-[#D1D5DB] py-2 text-sm font-semibold">{locale === "az" ? "Susdurmanı aç" : "Lift the mute"}</button>
               <button type="button" onClick={() => setStaffMute(null)} className="mt-1 w-full py-1.5 text-xs text-[#6B7280]">{locale === "az" ? "Bağla" : "Close"}</button>
@@ -3916,7 +3999,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           return (
             <div key={`name-${player.id}`} aria-hidden="true" className={cn("pointer-events-none absolute z-[31] -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatJumped(player.id, index) ? "duration-0" : "duration-[1100ms] ease-in-out motion-reduce:duration-0", seatW)} style={staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` }}>
               <div className="aspect-square w-full" />
-              <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: player.name }, setDraft((value) => (value.startsWith(`${player.name}, `) ? value : `${player.name}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", oldLook
+              <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: mentionName(player) }, setDraft((value) => (value.startsWith(`${mentionName(player)}, `) ? value : `${mentionName(player)}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", oldLook
                 // the butulka name look, like V2 (Arial, 2.1cqmin, thin 25% dark outline 0.33cqmin, never wider than the photo: 16cqmin);
                 // in V1 the age stays, so a name that does not fit ends with "…" and a long name shows its first word
                 ? "max-w-[16cqmin] text-[2.1cqmin] font-normal leading-snug [font-family:Arial,Helvetica,sans-serif] [text-shadow:none] [-webkit-text-stroke:0.33cqmin_rgba(0,0,0,0.25)] [paint-order:stroke_fill]" : "text-[2.4cqmin] font-semibold leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]", !player.me && "pointer-events-auto cursor-pointer hover:underline", !framed ? "mt-0" : frameOf(player) >= FIRST_ORIGINAL ? "mt-[1.2cqmin]" : "mt-[0.9cqmin]", !oldLook && isAdminPlayer(player) ? "text-[#FFD54A]" : "text-white")}><span className={oldLook ? undefined : vipName(player)}>{/* test (owner, moderators): every name on the table plain white and thin; colours only in the chat */}{framed ? <FrameMark id={frameOf(player)} className="mr-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}{isAdminPlayer(player) ? "👑 " : ""}{oldLook && player.name.length > 10 && player.name.includes(" ") ? player.name.split(" ")[0] : player.name}{!player.me && nameSuffix(player) ? ` [${nameSuffix(player)}]` : ""}{player.age ? `, ${player.age}` : ""}{(player.me ? net?.me : player.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-[0.7cqmin] inline h-[2.8cqmin] w-auto align-[-0.5cqmin] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))]" /> : null}{framed ? <FrameMark id={frameOf(player)} className="ml-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}</span></p>
@@ -4884,7 +4967,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             const myNameLower = (names.current[net?.me ?? ""]?.name ?? "").toLowerCase(); // a message that starts with my name is written to me: darker bubble
             const nameColor = (player: Player) => (player.female ? "#D6336C" : "#2F6FD6");
             const info = "flex min-h-[30px] max-w-full items-center px-[7px]";
-            return lines.filter((line) => !line.text || !muted.includes(line.from)).map((line) => {
+            return lines.map((line) => {
             const from = lineWho(line.from);
             const to = line.to ? lineWho(line.to) : null;
             if (line.smute) {
@@ -4964,19 +5047,40 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             );
             const receivers = (line.tos ?? (line.to ? [line.to] : [])).map((id) => lineWho(id)).filter((player): player is Player => Boolean(player));
             const fromIndex = players.findIndex((player) => player.id === line.from);
+            // A line from a player I blocked in the game: the text stays hidden; its "!" offers "Blokdan çıxart".
+            if (line.text && !from.me && hiddenLine(line)) return (
+              <div key={line.id} className="relative flex max-w-full items-center gap-[9px] px-[7px]">
+                {photo(from)}
+                <span className="text-[12px] italic text-[#9CA3AF]">🚫 {locale === "ka" ? "დაბლოკილი მოთამაშის შეტყობინება დამალულია" : locale === "ru" ? "Сообщение заблокированного игрока скрыто" : locale === "en" ? "Message from a blocked player is hidden" : "Bloklanmış oyunçunun mesajı gizlədildi"}</span>
+                <button type="button" onClick={(event) => { event.stopPropagation(); setLineMenu(null); const box = event.currentTarget.getBoundingClientRect(); setBangAt({ x: Math.min(box.left, window.innerWidth - 184), y: box.top }); setBangMenu(bangMenu === line.id ? null : line.id); }} aria-expanded={bangMenu === line.id} aria-label={locale === "ka" ? "განბლოკვა" : locale === "ru" ? "Разблокировать" : locale === "en" ? "Unblock" : "Blokdan çıxart"} className="inline-flex h-[15px] w-[15px] shrink-0 items-center justify-center rounded-full bg-[#E03D1F] text-[10px] font-black leading-none text-white hover:bg-[#b92f15]">!</button>
+                {bangMenu === line.id && typeof document !== "undefined" ? createPortal(
+                  <div role="menu" onClick={(event) => event.stopPropagation()} onMouseLeave={() => setBangMenu(null)} style={{ left: bangAt.x, top: bangAt.y > 120 ? bangAt.y - 42 : bangAt.y + 20 }} className="fixed z-[200] w-44 overflow-hidden rounded-xl bg-white text-[13px] text-[#1F2937] shadow-xl">
+                    <button role="menuitem" onClick={() => { setBangMenu(null); if (muted.includes(line.from)) toggleMuted(line.from); flashCenter(`✅ ${t("bottle.unrejected")}`); }} className="block w-full px-3 py-2 text-left text-[#16A34A] hover:bg-[#F3F4F6]">✅ {locale === "ka" ? "განბლოკვა" : locale === "ru" ? "Разблокировать" : locale === "en" ? "Unblock" : "Blokdan çıxart"}</button>
+                  </div>, document.body
+                ) : null}
+              </div>
+            );
             if (line.text) return (
               <div key={line.id} className="relative flex max-w-full items-start gap-[9px] px-[7px]">
                 {photo(from)}
                 <div onDoubleClick={() => !from.me && setLineMenu(line.id)} onContextMenu={(event) => { if (from.me) return; event.preventDefault(); setLineMenu(line.id); }} onTouchStart={() => { if (from.me) return; window.clearTimeout(pressTimer.current); pressTimer.current = window.setTimeout(() => setLineMenu(line.id), 500); }} onTouchEnd={() => window.clearTimeout(pressTimer.current)} onTouchMove={() => window.clearTimeout(pressTimer.current)}
                   className={cn("group relative min-h-[17px] min-w-[100px] rounded-[5px] px-2 pb-1.5 pt-[7px] font-[Arial,Helvetica,sans-serif] text-[14px] leading-[17px] before:absolute before:-left-1.5 before:top-[9px] before:border-y-[6px] before:border-r-[6px] before:border-y-transparent before:content-['']", lineMenu === line.id ? "bg-[#498FE1] text-white before:border-r-[#498FE1]" : line.role ? "bg-[linear-gradient(90deg,#0f172a,#1e3a8a)] text-white before:border-r-[#0f172a]" /* owner / moderator: night-blue bubble */ : !from.me && (line.mention ? line.mention === "me" : myNameLower && players.filter((player) => player.name.toLowerCase() === myNameLower).length <= 1 && (line.text ?? "").toLowerCase().startsWith(myNameLower)) ? "bg-[#A9C9F2] before:border-r-[#A9C9F2]" : "bg-white before:border-r-white")}>
-                  {line.role ? <span className="mr-1 inline-block rounded bg-[#38bdf8] px-1 align-[1px] text-[9px] font-bold leading-[13px] text-[#0f172a]">{line.role === "owner" ? "♛ Sahib" : "Moderator"}</span> : null}<button type="button" onClick={(event) => { event.stopPropagation(); if (from.me) return; window.clearTimeout(pressTimer.current); (mentionRef.current = { id: from.id, name: from.name }, setDraft((value) => (value.startsWith(`${from.name}, `) ? value : `${from.name}, ${value}`))); window.setTimeout(() => { chatRef.current?.focus(); const end = chatRef.current?.value.length ?? 0; chatRef.current?.setSelectionRange(end, end); }, 30); }} onTouchStart={(event) => event.stopPropagation()} className={cn("font-bold", line.role ? "text-white [text-shadow:0_0_8px_#38bdf8]" : topNameClass(from.me ? net?.me ?? "" : from.id) || nameColorClass(nameColors[from.me ? net?.me ?? "" : from.id]) || (isAdminPlayer(from) && "bg-[linear-gradient(rgb(240,208,51),rgb(217,131,0))] bg-clip-text text-transparent"))} style={lineMenu === line.id || isAdminPlayer(from) || topNameClass(from.me ? net?.me ?? "" : from.id) || nameColors[from.me ? net?.me ?? "" : from.id] ? undefined : { color: nameColor(from) }}>{from.name}</button>{(from.me ? net?.me : from.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-1 inline h-[15px] w-auto align-[-3px]" /> : net?.plus?.owner && (from.me ? net.me : from.id) === net.plus.owner ? <TableOwnerMark female={from.female} title={t("bottle.plusOwner")} /> : null}{(() => { const decor = decorOf(line.from); return decor ? decor.startsWith("/") ? <img src={decor} alt="" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /> : <span title="VIP" className="ml-0.5 text-[11px]">💎</span> : null; })()}<span className={cn("font-bold", line.role ? "text-white [text-shadow:0_0_8px_#38bdf8]" : topNameClass(from.me ? net?.me ?? "" : from.id) || nameColorClass(nameColors[from.me ? net?.me ?? "" : from.id]) || (isAdminPlayer(from) && "bg-[linear-gradient(rgb(240,208,51),rgb(217,131,0))] bg-clip-text text-transparent"))} style={lineMenu === line.id || isAdminPlayer(from) || topNameClass(from.me ? net?.me ?? "" : from.id) || nameColors[from.me ? net?.me ?? "" : from.id] ? undefined : { color: nameColor(from) }}>: </span><span className={cn("[word-break:break-word]", line.role && "text-[#f0f9ff] [text-shadow:0_0_6px_rgba(56,189,248,0.8)]")}>{line.text}</span>
+                  {line.role ? <span className="mr-1 inline-block rounded bg-[#38bdf8] px-1 align-[1px] text-[9px] font-bold leading-[13px] text-[#0f172a]">{line.role === "owner" ? "♛ Sahib" : "Moderator"}</span> : null}<button type="button" onClick={(event) => { event.stopPropagation(); if (from.me) return; window.clearTimeout(pressTimer.current); (mentionRef.current = { id: from.id, name: mentionName(from) }, setDraft((value) => (value.startsWith(`${mentionName(from)}, `) ? value : `${mentionName(from)}, ${value}`))); window.setTimeout(() => { chatRef.current?.focus(); const end = chatRef.current?.value.length ?? 0; chatRef.current?.setSelectionRange(end, end); }, 30); }} onTouchStart={(event) => event.stopPropagation()} className={cn("font-bold", line.role ? "text-white [text-shadow:0_0_8px_#38bdf8]" : topNameClass(from.me ? net?.me ?? "" : from.id) || nameColorClass(nameColors[from.me ? net?.me ?? "" : from.id]) || (isAdminPlayer(from) && "bg-[linear-gradient(rgb(240,208,51),rgb(217,131,0))] bg-clip-text text-transparent"))} style={lineMenu === line.id || isAdminPlayer(from) || topNameClass(from.me ? net?.me ?? "" : from.id) || nameColors[from.me ? net?.me ?? "" : from.id] ? undefined : { color: nameColor(from) }}>{from.name}</button>{(from.me ? net?.me : from.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-1 inline h-[15px] w-auto align-[-3px]" /> : net?.plus?.owner && (from.me ? net.me : from.id) === net.plus.owner ? <TableOwnerMark female={from.female} title={t("bottle.plusOwner")} /> : null}{(() => { const decor = decorOf(line.from); return decor ? decor.startsWith("/") ? <img src={decor} alt="" className="ml-0.5 inline h-3.5 w-3.5 align-[-2px]" /> : <span title="VIP" className="ml-0.5 text-[11px]">💎</span> : null; })()}<span className={cn("font-bold", line.role ? "text-white [text-shadow:0_0_8px_#38bdf8]" : topNameClass(from.me ? net?.me ?? "" : from.id) || nameColorClass(nameColors[from.me ? net?.me ?? "" : from.id]) || (isAdminPlayer(from) && "bg-[linear-gradient(rgb(240,208,51),rgb(217,131,0))] bg-clip-text text-transparent"))} style={lineMenu === line.id || isAdminPlayer(from) || topNameClass(from.me ? net?.me ?? "" : from.id) || nameColors[from.me ? net?.me ?? "" : from.id] ? undefined : { color: nameColor(from) }}>: </span><span className={cn("[word-break:break-word]", line.role && "text-[#f0f9ff] [text-shadow:0_0_6px_rgba(56,189,248,0.8)]")}>{receivers.some((player) => noGifts(player)) && line.text.startsWith("Admin,") ? <><b className="font-bold text-[#1D9BF0]">Admin</b><VerifiedMark className="ml-[3px]" />{line.text.slice(5)}</> : line.text}</span>
+                  {from.me ? null : <button type="button" onClick={(event) => { event.stopPropagation(); setLineMenu(null); const box = event.currentTarget.getBoundingClientRect(); setBangAt({ x: Math.min(box.left, window.innerWidth - 184), y: box.top }); setBangMenu(bangMenu === line.id ? null : line.id); }} aria-expanded={bangMenu === line.id} aria-label={chatReportLabel(locale)} title={chatReportLabel(locale)} className="ml-1.5 inline-flex h-[15px] w-[15px] items-center justify-center rounded-full bg-[#E03D1F] align-[-2px] text-[10px] font-black leading-none text-white hover:bg-[#b92f15]">!</button>}
+                  {!from.me && bangMenu === line.id && typeof document !== "undefined" ? createPortal(
+                    <div role="menu" onClick={(event) => event.stopPropagation()} onMouseLeave={() => setBangMenu(null)} style={{ left: bangAt.x, top: bangAt.y > 160 ? bangAt.y - (iAmAdmin || !online ? 112 : 76) : bangAt.y + 20 }} className="fixed z-[200] w-44 overflow-hidden rounded-xl bg-white text-[13px] text-[#1F2937] shadow-xl">
+                      <button role="menuitem" onClick={() => reportLine(line.id)} className="block w-full px-3 py-2 text-left text-[#E03D1F] hover:bg-[#F3F4F6]">⚑ {locale === "ka" ? "გასაჩივრება" : locale === "ru" ? "Пожаловаться" : locale === "en" ? "Report" : locale === "tr" ? "Şikayet et" : "Şikayət et"}</button>
+                      {muted.includes(line.from) ? <button role="menuitem" onClick={() => { setBangMenu(null); toggleMuted(line.from); flashCenter(`✅ ${t("bottle.unrejected")}`); }} className="block w-full px-3 py-2 text-left text-[#16A34A] hover:bg-[#F3F4F6]">✅ {locale === "ka" ? "განბლოკვა" : locale === "ru" ? "Разблокировать" : locale === "en" ? "Unblock" : "Blokdan çıxart"}</button> : <button role="menuitem" onClick={() => { setBangMenu(null); toggleMuted(line.from); flashCenter(`⛔ ${t("bottle.rejected")}`); }} className="block w-full px-3 py-2 text-left hover:bg-[#F3F4F6]">⛔ {t("bottle.reject")}</button>}
+                      {iAmAdmin || !online ? <button role="menuitem" onClick={() => warnPlayer(line.from)} className="block w-full px-3 py-2 text-left font-semibold text-[#D97706] hover:bg-[#F3F4F6]">⚠️ {warnLabel(locale)}</button> : null}
+                    </div>, document.body
+                  ) : null}
                   {!from.me && /[а-яёА-ЯЁ]|[؀-ۿ]|[Ⴀ-ჿ]/.test(line.text) ? <a href={`https://translate.google.com/?sl=auto&tl=${lang}&text=${encodeURIComponent(line.text)}`} target="_blank" rel="noreferrer" className={cn("block text-[12px]", lineMenu === line.id ? "text-white" : "text-[#808080]")}>{t("bottle.translate")}</a> : null}
                   {from.me ? null : <button type="button" onClick={() => setLineMenu(line.id)} aria-label={t("bottle.report")} className="absolute -right-[11px] -top-[11px] z-[1] hidden h-[25px] w-[25px] items-center justify-center group-hover:flex"><span className="h-3.5 w-3.5 rounded-full bg-[#498FE1] bg-contain bg-center bg-no-repeat" style={{ backgroundImage: `url(${O}chat_message_action.svg)` }} /></button>}
                   {lineMenu === line.id ? (
                     <div role="menu" className="absolute left-0 top-full z-30 mt-1 w-44 overflow-hidden rounded-xl bg-white text-[13px] text-[#1F2937] shadow-xl" onMouseLeave={() => setLineMenu(null)}>
-                      <button role="menuitem" onClick={() => { (mentionRef.current = { id: from.id, name: from.name }, setDraft(`${from.name}, `)); setLineMenu(null); }} className="block w-full px-3 py-2 text-left hover:bg-[#F3F4F6]">↩ {t("bottle.reply")}</button>
+                      <button role="menuitem" onClick={() => { (mentionRef.current = { id: from.id, name: mentionName(from) }, setDraft(`${mentionName(from)}, `)); setLineMenu(null); }} className="block w-full px-3 py-2 text-left hover:bg-[#F3F4F6]">↩ {t("bottle.reply")}</button>
                       <a role="menuitem" href={`https://translate.google.com/?sl=auto&tl=${lang}&text=${encodeURIComponent(line.text)}`} target="_blank" rel="noreferrer" onClick={() => setLineMenu(null)} className="block w-full px-3 py-2 text-left hover:bg-[#F3F4F6]">🌐 {t("bottle.translate")}</a>
-                      <button role="menuitem" onClick={() => { setLineMenu(null); setGiftNote(null); say({ from: "me", text: `⚑ ${t("bottle.reportSent")}` }); }} className="block w-full px-3 py-2 text-left text-[#E03D1F] hover:bg-[#F3F4F6]">⚑ {t("bottle.report")}</button>
+                      <button role="menuitem" onClick={() => reportLine(line.id)} className="block w-full px-3 py-2 text-left text-[#E03D1F] hover:bg-[#F3F4F6]">⚑ {t("bottle.report")}</button>
                     </div>
                   ) : null}
                 </div>
@@ -5014,7 +5118,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           })()}
         </div>
         <form onSubmit={handleChat} className={cn("relative flex h-[39px] shrink-0 items-center bg-white shadow-[0_0_4px_rgba(0,0,0,0.07)]", picked !== null && "hidden")}>
-          {iMuted && !staffBanLeft && tableMuted ? <button type="button" onClick={payUnmute} disabled={muteLeft > 0} title={muteLeft > 0 ? "15 dəqiqə dolandan sonra 100 💎 ilə aça bilərsən" : "100 💎 ödə, səsini aç"} className="ml-2 h-[27px] shrink-0 rounded-full bg-[#7C3AED] px-3 text-[12px] font-bold tabular-nums text-white disabled:opacity-70">{muteLeft > 0 ? `🔇 ${Math.floor(muteLeft / 60)}:${String(muteLeft % 60).padStart(2, "0")}` : "100 💎 ilə səsi aç"}</button> : null}
+          {iMuted && !staffBanLeft && tableMuted ? <button type="button" onClick={payUnmute} title={locale === "ka" ? "გადაიხადე 100 ❤ და ჩართე ხმა" : locale === "ru" ? "Заплати 100 ❤ и снова пиши" : locale === "en" ? "Pay 100 ❤ to speak again" : "100 ❤ ödə, səssizdən çıx"} className="ml-2 h-[27px] shrink-0 rounded-full bg-[#7C3AED] px-3 text-[12px] font-bold tabular-nums text-white">{muteLeft > 0 ? `🔇 ${Math.floor(muteLeft / 60)}:${String(muteLeft % 60).padStart(2, "0")} · ` : ""}{locale === "ka" ? "🔊 100 ❤" : locale === "ru" ? "🔊 Выйти · 100 ❤" : locale === "en" ? "🔊 Unmute · 100 ❤" : "🔊 Çıx · 100 ❤"}</button> : null}
           <input ref={chatRef} data-hint="chat-input" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} aria-label={t("messages.placeholder")} placeholder={staffBanText || (iMuted ? t("bottle.plusMuted") : t("messages.placeholder"))} disabled={iMuted} autoComplete="off" className={cn(tour === 5 && "ring-4 ring-[#FFD84D]", "ml-[13px] h-full min-w-[100px] flex-1 border-0 bg-transparent text-[14px] text-black outline-none placeholder:text-[#CFCFCF]")} />
           {online && net?.room ? <button type="button" onClick={() => { if (!voiceRoom || !voice.supported) { flashRefusal("Bu brauzerdə səsli danışıq işləmir. Chrome-u yeniləyin və ya saytı Chrome-da açın."); return; } void voice.toggle(); }} disabled={voiceMuted} aria-pressed={voice.micOn} aria-label="Mikrofon" title={voice.error === "mic" ? "Mikrofona icazə verilmədi" : voice.micOn ? "Mikrofon açıqdır (bağla)" : "Mikrofonu aç"} className={cn("ml-1 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40", voice.micOn && !voiceMuted ? "bg-[#22C55E] shadow-[0_0_0_3px_rgba(34,197,94,0.3)]" : voice.error === "mic" ? "bg-[#E5484D]" : "bg-[#9CA3AF]", voice.micOn && voice.speaking.includes(net?.me ?? "") && "animate-pulse")}>{voice.micOn && !voiceMuted ? <Mic size={15} strokeWidth={2.5} /> : <MicOff size={15} strokeWidth={2.5} />}</button> : null}
           <button type="button" onClick={() => setEmojiOpen((value) => !value)} aria-expanded={emojiOpen} aria-label={t("messages.placeholder")} title="😊" className="ml-1 mr-1.5 h-[26px] w-[26px] shrink-0 rounded-full bg-contain bg-center bg-no-repeat active:brightness-75" style={{ backgroundImage: "url(/custom/orig/chat_btn_emoji.svg)" }} />
@@ -5244,6 +5348,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           <button onClick={() => setDmToast(null)} aria-label={t("photos.close")} title={t("photos.close")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:text-text"><X size={16} /></button>
         </div>
       ) : null}
+      <WarningPopup locale={locale} demo={!online} enabled={!online || (Boolean(net?.me) && !iAmAdmin)} onSound={() => { playPing(); }} />
+      {deskFor ? (() => { const self = players.find((item) => item.me); return <AdminDesk locale={locale} demo={!online} me={{ id: online ? net?.me ?? "" : "me", name: self?.name ?? "", avatar: self?.avatar ?? null }} isAdmin={iAmAdmin} onDm={deskFor.me ? null : () => { const target = deskFor; setDeskFor(null); openDm(target); }} onClose={() => setDeskFor(null)} />; })() : null}
       {dm ? (
         <div role="dialog" aria-label={`${t("bottle.write")}: ${dm.name}`} style={{ width: dmSize.w, height: dmSize.h }} className="absolute bottom-0 right-3 z-[55] flex max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-2xl">
           <div className="flex h-11 shrink-0 items-center gap-1.5 bg-[#3B9EDD] pl-1 pr-2 text-white">
@@ -5257,17 +5363,22 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               <svg viewBox="0 0 14 14" aria-hidden="true" className="h-3.5 w-3.5"><path d="M1 9L9 1M1 5l4-4M1 13L13 1" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
             </button>
             <img src={dm.avatar} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" />
-            <span className="min-w-0 flex-1 truncate text-sm font-bold">{dm.name}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-bold">{skullDm(dm.id) ? <>Admin<VerifiedMark className="ml-1 rounded-full bg-white" /></> : dm.name}</span>
+            {dm && ((iAmSupport && !skullDm(dm.id) && supportState(dmLines, false).open) || (!online && process.env.NODE_ENV === "development" && skullDm(dm.id) && support.open)) ? <button type="button" onClick={() => closeSupport()} title={supportCloseLabel(locale)} className="shrink-0 rounded-full bg-white/20 px-2 py-1 text-[11px] font-semibold hover:bg-white/30">🔒 {!online ? "Demo: " : ""}{supportCloseLabel(locale)}</button> : null}
             {online ? <button onClick={() => void startCall({ id: dm.id, name: dm.name, avatar: dm.avatar }, false)} aria-label={t("call.voice")} title={t("call.voice")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/20"><Phone size={16} /></button> : null}
             <button onClick={() => setDm(null)} aria-label={t("photos.close")} title={t("photos.close")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full hover:bg-white/20"><X size={17} /></button>
           </div>
           <div ref={dmListRef} onScroll={(event) => { const el = event.currentTarget; setDmAway(el.scrollHeight - el.scrollTop - el.clientHeight > 80); }} className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto p-2">
-            {dmLines.map((item, index) => { const call = parseCallLog(item.text); return <p key={index} className={cn("max-w-[80%] break-words rounded-2xl px-3 py-1.5 text-sm", item.mine ? "self-end bg-[#3B9EDD] text-white" : "self-start bg-surface-2 text-text")}>{call ? `📞 ${t(`call.log_${call.kind === "missed" && item.mine ? "noanswer" : call.kind}` as "call.log_done")}${call.kind === "done" ? ` · ${callClock(call.secs)}` : ""}` : item.text}</p>; })}
+            {dmLines.map((item, index) => { if (dm && (skullDm(dm.id) || iAmSupport) && item.text === SUPPORT_CLOSED) return <SupportClosedLine key={index} locale={locale} />; const call = parseCallLog(item.text); return <p key={index} className={cn("max-w-[80%] break-words rounded-2xl px-3 py-1.5 text-sm", item.mine ? "self-end bg-[#3B9EDD] text-white" : "self-start bg-surface-2 text-text")}>{item.audio ? <audio src={item.audio} controls preload="metadata" className="mb-1 h-9 w-[200px] max-w-full" /> : null}{item.image ? <a href={item.image} target="_blank" rel="noopener noreferrer"><img src={item.image} alt="" className="mb-1 max-h-40 rounded-lg object-contain" /></a> : null}{!item.mine && dm && skullDm(dm.id) ? <VerifiedMark className="mr-1" /> : null}{call ? `📞 ${t(`call.log_${call.kind === "missed" && item.mine ? "noanswer" : call.kind}` as "call.log_done")}${call.kind === "done" ? ` · ${callClock(call.secs)}` : ""}` : item.text}{!call && !item.mine && item.text && dm && (skullDm(dm.id) || iAmSupport) ? <a href={`https://translate.google.com/?sl=auto&tl=${lang}&text=${encodeURIComponent(item.text)}`} target="_blank" rel="noopener noreferrer" className="mt-0.5 block text-[11px] text-muted underline-offset-2 hover:underline">🌐 {t("bottle.translate")}</a> : null}</p>; })}
+            {dm && skullDm(dm.id) && support.open && support.unread ? <SupportAutoLine locale={locale} /> : null}
+            {dm && skullDm(dm.id) && ((!supportPicked && !support.open) || supportChoosing) ? <SupportChoices locale={locale} onPick={pickSupport} /> : dm && skullDm(dm.id) && support.open ? <SupportChangeButton locale={locale} onClick={() => setSupportChoosing(true)} /> : null}
           </div>
           {dmNote ? <button onClick={() => { setPayNote(false); setPanel("vip"); }} className="border-t border-border bg-[#FEF3C7] px-2 py-1.5 text-left text-xs font-semibold text-[#92400E]">👑 {t("bottle.dmVipWrite")}</button> : null}
           <form onSubmit={sendDm} className="flex items-center gap-1.5 border-t border-border p-1.5">
-            <input value={dmDraft} onChange={(event) => { setDmDraft(event.target.value); setDmNote(false); }} maxLength={300} aria-label={t("messages.placeholder")} placeholder={t("messages.placeholder")} autoComplete="off" className="h-9 min-w-0 flex-1 rounded-full border border-border bg-surface-2 px-3 text-sm text-text outline-none placeholder:text-muted focus:border-accent" />
-            <button type="submit" disabled={!dmDraft.trim()} aria-label={t("messages.send")} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3B9EDD] text-white disabled:opacity-40"><SendHorizontal size={15} /></button>
+            {dm && skullDm(dm.id) && !dmRecording ? <SupportPhotoButton locale={locale} demo={!online} onPhoto={sendSupportPhoto} /> : null}
+            {dmRecording ? null : <input value={dmDraft} onChange={(event) => { setDmDraft(event.target.value); setDmNote(false); }} maxLength={300} aria-label={t("messages.placeholder")} placeholder={t("messages.placeholder")} autoComplete="off" className="h-9 min-w-0 flex-1 rounded-full border border-border bg-surface-2 px-3 text-sm text-text outline-none placeholder:text-muted focus:border-accent" />}
+            {dmRecording ? null : <button type="submit" disabled={!dmDraft.trim()} aria-label={t("messages.send")} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#3B9EDD] text-white disabled:opacity-40"><SendHorizontal size={15} /></button>}
+            {dm && skullDm(dm.id) && !dmDraft.trim() ? <VoiceRecorder onActiveChange={setDmRecording} onRecorded={sendSupportVoice} /> : null}
           </form>
           {dmAway ? <button type="button" onClick={() => dmListRef.current?.scrollTo({ top: dmListRef.current.scrollHeight, behavior: "smooth" })} aria-label={locale === "az" ? "Ən sonuncu mesaja get" : "Go to the newest message"} title={locale === "az" ? "Ən sonuncu mesaja get" : "Go to the newest message"} className="absolute bottom-14 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-[#3B9EDD] text-white shadow-lg"><ChevronDown size={18} /></button> : null}
         </div>

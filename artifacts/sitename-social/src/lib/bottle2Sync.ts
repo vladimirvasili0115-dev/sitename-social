@@ -84,7 +84,8 @@ export const bottlePlusNameColor = (color: string) => call<boolean>("bottle2_plu
 // VIP+ owner (paket-IB): one look for the whole table. kind bg 0..6 / style 0..5 (level n*10 needed), ncolor = a name colour id or "".
 export type PlusLook = { ok?: boolean; error?: "plus" | "owner" | "bad" | "level"; need?: number; left?: number };
 export const bottlePlusLook = (kind: "bg" | "style" | "ncolor", value: string) => call<PlusLook>("bottle2_plus_look", { p_kind: kind, p_value: value });
-export const bottlePlusMute = (user: string, on: boolean) => call<boolean>("bottle2_plus_mute", { p_user: user, p_on: on });
+// VIP+ table mute (paket-RF): 10 minutes for 50 hearts of the owner; 'hearts' = the owner has too few hearts.
+export const bottlePlusMute = (user: string, on: boolean) => call<"ok" | "hearts" | "bad" | boolean>("bottle2_plus_mute", { p_user: user, p_on: on });
 export const bottleUnmuteSelf = () => call<"ok" | "bad" | "plus" | "hearts">("bottle2_unmute_self");
 // After a dropped connection: back to the last table (or its queue) for 5 minutes.
 export const bottleRejoin = () => call<BottleMove | null>("bottle2_rejoin");
@@ -210,7 +211,8 @@ export const bottleVipWheelState = () => call<VipWheelState>("bottle2_vipwheel_s
 export const bottleVipWheelSpin = () => call<{ sector?: number; prize?: number; hearts?: number; error?: string; secs?: number }>("bottle2_vipwheel_spin");
 // VIP+ table mute (paket-OY): 15 minutes after being muted the player can pay 100 crystals to speak again.
 export const bottleMuteInfo = () => call<{ left: number; price: number } | null>("bottle2_mute_info");
-export const bottleMutePay = () => call<{ crystals?: number; error?: "bad" | "none" | "wait" | "crystals"; left?: number }>("bottle2_mute_pay");
+// paket-RF: the muted player pays 100 hearts (burnt) to speak again at once; the mute ends by itself after 10 minutes.
+export const bottleMutePay = () => call<{ hearts?: number; crystals?: number; error?: "bad" | "none" | "wait" | "crystals" | "hearts"; left?: number }>("bottle2_mute_pay");
 
 // Butulka v2: only the owner and the testers in bottle2_testers may play (paket-PA / PE).
 export const bottle2Can = () => call<boolean>("bottle2_can");

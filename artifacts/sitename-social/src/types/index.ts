@@ -58,8 +58,10 @@ export type SettingsState = {
   twoFactor: boolean;
   endedSessions: string[];
   blocked: string[];
+  // Players I ignore in the Butulka game only (its "Blok et"); not the site blacklist, the profile stays open (19.12.2026).
+  gameIgnored?: string[];
 };
-export type NoticeType = "message" | "request" | "like" | "comment" | "gift" | "guest" | "mention" | "reply" | "wall" | "repost" | "photo_like" | "photo_comment";
+export type NoticeType = "message" | "request" | "like" | "comment" | "gift" | "guest" | "mention" | "reply" | "wall" | "repost" | "photo_like" | "photo_comment" | "admin_reply" | "chat_report" | "message_report" | "unmute_site" | "unmute_game";
 export type Notice = { id: string; type: NoticeType; userId: string; at: number; read: boolean; giftId?: GiftId; user?: User; postId?: string };
 export type PostComment = { id: string; userId: string; text: string; at: number; author?: User; parentId?: string };
 export type StoredPost = { id: string; text: string; image?: string; video?: string; at: number; groupId?: string };

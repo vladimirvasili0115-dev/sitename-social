@@ -327,6 +327,12 @@ export function playSuperSound(names: string[]) {
 
 // "It xaltası": the dog sound of the leash (put on, and every minute on a leashed player) is the dog gift's own recording,
 // /bottle2/sfx/dog.mp3 (the owner asked: the same sound as the "z:petdog" gift, instead of the old synthesized bark, which is gone).
+// one "hav": dog1.mp3 is the first bark of dog.mp3 (that file has three barks in a row)
 export function playBark() {
-  playZipSound("dog");
+  playZipSound("dog1");
+}
+
+// The puppy whimpers ("zingildəmə") when a stone hits its leashed player: whimper.mp3 (1.5 s, cut from the sound the owner sent).
+export function playWhimper() {
+  playZipSound("whimper");
 }

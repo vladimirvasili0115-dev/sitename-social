@@ -10,9 +10,37 @@ export const LEASH_PRICE_CRYSTALS = 200;
 export const LEASH_FREE_CRYSTALS = 200; // the leashed player or anybody else
 export const LEASH_FREE_HEARTS = 400; // only the leashed player frees himself with hearts
 export const LEASH_TABLE_MAX = 3; // at most 3 collars at one table
-export const LEASH_BARK_EVERY = 60; // seconds: a leashed player barks (dog.mp3) every minute
 
 export type Leash = { by: string; to: string; at: number };
+
+// "It sümüyü" (DEMO): 50 crystals, thrown only at a leashed player: the bone flies (bigger than a gift) into the puppy's mouth
+// with a hop, the puppy barks once and holds the bone for 1 minute; then the bone is gone.
+export const BONE_PRICE_CRYSTALS = 50;
+export const BONE_BARK_MS = 1000; // a bone: the puppy barks once
+export const BONE_BARK_SHORT_MS = 1000; // a bone while it still holds one: it barks once
+export const BONE_HOLD_MS = 60_000; // the bone stays in the mouth 1 minute
+export const BONE_CHEW_EVERY_MS = 25_000; // all the time the player is leashed, every 25 s the puppy growls ("Mırr…"); with a bone it also chews it
+const BONE_CHEW_MS = 2500;
+// Where the puppy's mouth is on a photo (offset from the photo centre, in photo widths): the bone flies there.
+export const DOG_MOUTH = { x: -0.21, y: 0.25 };
+// The bone as a picture for the gift flight (it flies from the sender's photo like the tomato does).
+const BONE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><g transform="rotate(-35 32 32)"><g stroke="#A8895A" stroke-width="2.2" fill="#F5EDDA"><circle cx="14" cy="25" r="7"/><circle cx="14" cy="39" r="7"/><circle cx="50" cy="25" r="7"/><circle cx="50" cy="39" r="7"/><rect x="13" y="25" width="38" height="14" rx="5"/></g><g fill="#F5EDDA"><circle cx="14" cy="25" r="5.9"/><circle cx="14" cy="39" r="5.9"/><circle cx="50" cy="25" r="5.9"/><circle cx="50" cy="39" r="5.9"/><rect x="14" y="26.1" width="36" height="11.8" rx="4"/></g><path d="M20 29 H44" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/></g></svg>';
+export const BONE_URL = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(BONE_SVG)}`;
+export function BoneIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 64 64" className={className} aria-hidden="true">
+      <defs><linearGradient id="bone-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFFDF5" /><stop offset=".6" stopColor="#F1E6CC" /><stop offset="1" stopColor="#D6C29A" /></linearGradient></defs>
+      <g transform="rotate(-35 32 32)">
+        <g stroke="#A8895A" strokeWidth="2.2" fill="url(#bone-fill)">
+          <circle cx="14" cy="25" r="7" /><circle cx="14" cy="39" r="7" /><circle cx="50" cy="25" r="7" /><circle cx="50" cy="39" r="7" />
+          <rect x="13" y="25" width="38" height="14" rx="5" />
+        </g>
+        <g fill="url(#bone-fill)"><circle cx="14" cy="25" r="5.9" /><circle cx="14" cy="39" r="5.9" /><circle cx="50" cy="25" r="5.9" /><circle cx="50" cy="39" r="5.9" /><rect x="14" y="26.1" width="36" height="11.8" rx="4" /></g>
+        <path d="M20 29 H44" stroke="#FFFFFF" strokeWidth="2" strokeLinecap="round" opacity=".85" />
+      </g>
+    </svg>
+  );
+}
 export type LeashTarget = { mode: "put" | "free"; id?: string; name?: string; avatar?: string; blocked?: string; self?: boolean };
 // A seat in the table box: x / y in % of the box, dx in cqmin (the two kissing players stand off the centre), size in cqmin.
 export type LeashSeat = { x: number; y: number; dx: number; size: number };
@@ -41,10 +69,80 @@ export const DOG_RING = { x: -0.21, y: 0.35 };
 // The chained dog on a leashed photo: a sad puppy sitting in the lower-left corner, a red studded collar with the ring the
 // leash hangs from; it blinks, its ears sway and a tear rolls while it waits to be freed.
 // button: "Qurtul" for the leashed player, "Azad et" for the others (null: no button).
-export function CollarOverlay({ button, onFree }: { button: string | null; onFree: () => void }) {
+// fresh: the collar was just thrown on (not one that was already there): 3 s later the puppy laughs, lifts a hind leg and pees
+// on the photo for 10 seconds (a yellow spot stays a moment), then sits as before.
+export const PEE_DELAY_MS = 3000;
+const PEE_MS = 10_000; // the puppy pees for 10 seconds
+export function CollarOverlay({ button, onFree, fresh = false, boneAt, boneShort = false, onBark }: { button: string | null; onFree: () => void; fresh?: boolean; boneAt?: number; boneShort?: boolean; onBark?: (times: number) => void }) {
+  const [chew, setChew] = useState(false);
+  // the collar was just thrown on: the puppy barks twice ("Hav! Hav!", 2 s); onBark plays the two barks
+  const [twice, setTwice] = useState(false);
+  const barkSound = useRef(onBark);
+  barkSound.current = onBark;
+  const [pee, setPee] = useState(false);
+  // a bone was thrown at this player (boneAt = when it landed): it hops into the puppy's mouth, the puppy barks for 3 s,
+  // then holds the bone for 1 minute (it fades out at the end). A new bone starts all of it again.
+  const [bark, setBark] = useState<number | null>(null);
+  const [hold, setHold] = useState<number | null>(null);
+  const [holdEnd, setHoldEnd] = useState(false);
+  useEffect(() => {
+    if (!boneAt) return undefined;
+    const left = boneAt + BONE_HOLD_MS - Date.now();
+    if (left <= 0) { setHold(null); setBark(null); return undefined; }
+    const barkLeft = boneAt + (boneShort ? BONE_BARK_SHORT_MS : BONE_BARK_MS) - Date.now();
+    setHold(boneAt); setHoldEnd(false); setBark(barkLeft > 0 ? boneAt : null);
+    const timers = [
+      window.setTimeout(() => setBark(null), Math.max(0, barkLeft)),
+      window.setTimeout(() => setHoldEnd(true), Math.max(0, left - 800)),
+      window.setTimeout(() => { setHold(null); setHoldEnd(false); }, left),
+    ];
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, [boneAt]); // eslint-disable-line react-hooks/exhaustive-deps
+  // every minute while leashed, a puppy with no bone in its mouth barks once ("Hav!")
+  const holdNow = useRef(hold);
+  holdNow.current = hold;
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      if (holdNow.current) return;
+      const at = Date.now();
+      setBark(at); setTwice(false); barkSound.current?.(1);
+      window.setTimeout(() => setBark((value) => (value === at ? null : value)), BONE_BARK_MS);
+    }, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
+  // while the player is leashed (this overlay is shown): every 25 s the puppy shows "Mırr… mırr…" for 2.5 s (no sound)
+  useEffect(() => {
+    let off = 0;
+    const timer = window.setInterval(() => {
+      setChew(true);
+      window.clearTimeout(off);
+      off = window.setTimeout(() => setChew(false), BONE_CHEW_MS);
+    }, BONE_CHEW_EVERY_MS);
+    return () => { window.clearInterval(timer); window.clearTimeout(off); };
+  }, []);
+  const [spot, setSpot] = useState(false);
+  const freshAtMount = useRef(fresh);
+  useEffect(() => {
+    if (!freshAtMount.current) return undefined;
+    const at = Date.now();
+    setBark(at); setTwice(true); barkSound.current?.(2);
+    const timers = [
+      window.setTimeout(() => { setTwice(false); setBark((value) => (value === at ? null : value)); }, BONE_BARK_MS * 2),
+      window.setTimeout(() => setPee(true), PEE_DELAY_MS),
+      window.setTimeout(() => setSpot(true), PEE_DELAY_MS + 700),
+      window.setTimeout(() => setPee(false), PEE_DELAY_MS + PEE_MS),
+      window.setTimeout(() => setSpot(false), PEE_DELAY_MS + PEE_MS + 2500),
+    ];
+    return () => timers.forEach((id) => window.clearTimeout(id));
+  }, []);
   return (
     <div className="dog-pop pointer-events-none absolute left-0 top-0 z-[4] aspect-square w-full">
-      <svg viewBox="0 0 100 100" className="dog-breathe absolute left-[-6%] top-[36%] h-[70%] w-[70%] overflow-visible" aria-hidden="true">
+      {spot ? <span className="pee-spot absolute left-[44%] top-[44%] h-[24%] w-[30%] rounded-[50%] bg-[radial-gradient(ellipse_at_center,rgba(250,204,21,0.75),rgba(234,179,8,0.45)_55%,rgba(234,179,8,0)_75%)]" aria-hidden="true" /> : null}
+      {bark ? <>
+        <span key={`hav-${bark}`} className="dog-hav absolute left-[30%] top-[22%] whitespace-nowrap rounded-full bg-white px-[1.2cqmin] py-[0.2cqmin] text-[2.6cqmin] font-black text-[#7C2D12] shadow-[0_1px_4px_rgba(0,0,0,0.4)]" style={{ animationDuration: twice ? "2s" : "1s" }}>{twice ? "Hav! Hav!" : "Hav!"}</span>
+      </> : null}
+      {chew && !bark && !pee ? <span className="dog-hav absolute left-[30%] top-[22%] whitespace-nowrap rounded-full bg-white px-[1.2cqmin] py-[0.2cqmin] text-[2.6cqmin] font-black italic text-[#78350F] shadow-[0_1px_4px_rgba(0,0,0,0.4)]">Mırr… mırr…</span> : null}
+      <svg viewBox="0 0 100 100" className={cn("absolute left-[-6%] top-[36%] h-[70%] w-[70%] overflow-visible", pee ? "dog-giggle" : bark ? "dog-bark" : chew && hold ? "dog-chew" : "dog-breathe")} aria-hidden="true">
         <defs>
           <radialGradient id="dog-fur" cx=".4" cy=".35" r=".7"><stop offset="0" stopColor="#E2A970" /><stop offset=".7" stopColor="#C0824A" /><stop offset="1" stopColor="#8E5A2E" /></radialGradient>
           <radialGradient id="dog-muzzle" cx=".5" cy=".4" r=".6"><stop offset="0" stopColor="#FFF1DC" /><stop offset="1" stopColor="#E9C79C" /></radialGradient>
@@ -53,6 +151,10 @@ export function CollarOverlay({ button, onFree }: { button: string | null; onFre
           <linearGradient id="dog-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FEF3C7" /><stop offset=".45" stopColor="#F5C542" /><stop offset="1" stopColor="#B45309" /></linearGradient>
         </defs>
         <ellipse cx="50" cy="97" rx="32" ry="4" fill="rgba(0,0,0,0.3)" />
+        {pee ? <>
+          <path className="dog-leg-up" d="M66 84 C74 76 86 70 94 72 C98 74 97 80 92 81 C84 81 76 86 72 92 Z" fill="#B47A45" />
+          <ellipse cx="95" cy="75.5" rx="4.2" ry="3.4" fill="#F3D2A6" />
+        </> : null}
         {/* body and front legs */}
         <path d="M24 96 C20 74 30 60 50 60 C70 60 80 74 76 96 Z" fill="url(#dog-fur)" />
         <path d="M38 96 C36 80 42 68 50 68 C58 68 64 80 62 96 Z" fill="#F3D2A6" />
@@ -64,6 +166,28 @@ export function CollarOverlay({ button, onFree }: { button: string | null; onFre
         {/* head */}
         <circle cx="50" cy="38" r="23" fill="url(#dog-fur)" />
         <ellipse cx="50" cy="50" rx="14" ry="10.5" fill="url(#dog-muzzle)" />
+        {pee ? <>
+          {/* laughing: eyes squeezed shut, a wide open mouth with the tongue out */}
+          <path d="M34 36 Q41 29 48 36" fill="none" stroke="#2B1B12" strokeWidth="2.8" strokeLinecap="round" />
+          <path d="M52 36 Q59 29 66 36" fill="none" stroke="#2B1B12" strokeWidth="2.8" strokeLinecap="round" />
+          <ellipse cx="33" cy="43" rx="4" ry="2.4" fill="#F87171" opacity=".45" /><ellipse cx="67" cy="43" rx="4" ry="2.4" fill="#F87171" opacity=".45" />
+          <ellipse cx="50" cy="46" rx="4.8" ry="3.4" fill="#2B1B12" /><ellipse cx="48.6" cy="44.9" rx="1.5" ry=".9" fill="#fff" opacity=".6" />
+          <path d="M41 51 Q50 64 59 51 Z" fill="#5B1A1A" stroke="#2B1B12" strokeWidth="1.2" strokeLinejoin="round" />
+          <path d="M45.5 56.5 Q50 62.5 54.5 56.5 Q50 54.5 45.5 56.5 Z" fill="#F472B6" />
+        </> : <>
+        {hold ? <>
+          {/* happy with the bone: brows raised in an arch, shining eyes looking ahead, pink cheeks */}
+          <path d="M34 25 Q40 19 46 24" fill="none" stroke="#5B3416" strokeWidth="2.2" strokeLinecap="round" />
+          <path d="M54 24 Q60 19 66 25" fill="none" stroke="#5B3416" strokeWidth="2.2" strokeLinecap="round" />
+          <ellipse cx="41" cy="36" rx="6.4" ry="7" fill="#fff" /><ellipse cx="59" cy="36" rx="6.4" ry="7" fill="#fff" />
+          <circle cx="41" cy="37" r="4.6" fill="#2B1B12" /><circle cx="59" cy="37" r="4.6" fill="#2B1B12" />
+          <circle cx="42.6" cy="35" r="1.8" fill="#fff" /><circle cx="60.6" cy="35" r="1.8" fill="#fff" />
+          <circle cx="39.6" cy="38.8" r=".9" fill="#fff" opacity=".85" /><circle cx="57.6" cy="38.8" r=".9" fill="#fff" opacity=".85" />
+          <path d="M36 42.5 Q41 45.5 46 42.5" fill="none" stroke="#5B3416" strokeWidth="1.1" strokeLinecap="round" opacity=".55" />
+          <path d="M54 42.5 Q59 45.5 64 42.5" fill="none" stroke="#5B3416" strokeWidth="1.1" strokeLinecap="round" opacity=".55" />
+          <ellipse cx="32" cy="45" rx="4" ry="2.4" fill="#F87171" opacity=".5" /><ellipse cx="68" cy="45" rx="4" ry="2.4" fill="#F87171" opacity=".5" />
+          <g className="dog-blink"><ellipse cx="41" cy="36" rx="6.8" ry="7.4" fill="#C0824A" /><ellipse cx="59" cy="36" rx="6.8" ry="7.4" fill="#C0824A" /></g>
+        </> : <>
         {/* sad brows: the inner ends raised */}
         <path d="M33 27 Q39 27 45 23" fill="none" stroke="#5B3416" strokeWidth="2.2" strokeLinecap="round" />
         <path d="M67 27 Q61 27 55 23" fill="none" stroke="#5B3416" strokeWidth="2.2" strokeLinecap="round" />
@@ -75,15 +199,40 @@ export function CollarOverlay({ button, onFree }: { button: string | null; onFre
         <path d="M35.5 41.5 Q41 44 46.5 41.5" fill="none" stroke="#93C5FD" strokeWidth="1.2" opacity=".8" />
         <g className="dog-blink"><ellipse cx="41" cy="36" rx="6.8" ry="7.8" fill="#C0824A" /><ellipse cx="59" cy="36" rx="6.8" ry="7.8" fill="#C0824A" /></g>
         <path className="dog-tear" d="M37 44 q-1.6 3 0 4.2 q1.6 -1.2 0 -4.2 z" fill="#7DD3FC" />
+        </>}
         {/* nose and a small frown */}
         <ellipse cx="50" cy="47" rx="4.8" ry="3.4" fill="#2B1B12" /><ellipse cx="48.6" cy="45.9" rx="1.5" ry=".9" fill="#fff" opacity=".6" />
         <path d="M50 50.4 V53" stroke="#2B1B12" strokeWidth="1.2" strokeLinecap="round" />
-        <path d="M44.5 56.5 Q50 53 55.5 56.5" fill="none" stroke="#2B1B12" strokeWidth="1.4" strokeLinecap="round" />
+        {bark ? (
+          <g className="dog-jaw">
+            <path d="M40 52 Q50 67 60 52 Z" fill="#5B1A1A" stroke="#2B1B12" strokeWidth="1.3" strokeLinejoin="round" />
+            <path d="M44.5 58 Q50 63.5 55.5 58 Q50 56 44.5 58 Z" fill="#F472B6" />
+            <path d="M42 52.6 l2 2.6 l2 -2.4 M54 52.6 l2 2.6 l2 -2.4" fill="#FFFFFF" stroke="#E5E7EB" strokeWidth=".4" />
+          </g>
+        ) : <path d="M44.5 56.5 Q50 53 55.5 56.5" fill="none" stroke="#2B1B12" strokeWidth="1.4" strokeLinecap="round" />}
+        </>}
+        {hold && !pee ? (
+          <g key={`hold-${hold}`} className={holdEnd ? "bone-out" : "bone-hop"}><g className={chew && !bark ? "bone-chew" : undefined}>
+            <g stroke="#A8895A" strokeWidth="1.6" fill="#F5EDDA">
+              <circle cx="31" cy="51" r="4.6" /><circle cx="31" cy="59" r="4.6" /><circle cx="69" cy="51" r="4.6" /><circle cx="69" cy="59" r="4.6" />
+              <rect x="31" y="51" width="38" height="8" rx="3" />
+            </g>
+            <g fill="#F5EDDA"><circle cx="31" cy="51" r="3.8" /><circle cx="31" cy="59" r="3.8" /><circle cx="69" cy="51" r="3.8" /><circle cx="69" cy="59" r="3.8" /><rect x="31.5" y="51.8" width="37" height="6.4" rx="2.6" /></g>
+            <path d="M36 53.5 H64" stroke="#FFFFFF" strokeWidth="1.3" strokeLinecap="round" opacity=".85" />
+          </g></g>
+        ) : null}
         {/* the collar with studs and the ring */}
         <path d="M30 62 Q50 72 70 62" fill="none" stroke="#450A0A" strokeOpacity=".35" strokeWidth="7.5" strokeLinecap="round" transform="translate(0 1.2)" />
         <path d="M30 62 Q50 72 70 62" fill="none" stroke="url(#dog-band)" strokeWidth="7" strokeLinecap="round" />
         {[35, 42, 58, 65].map((x) => { const t = (x - 30) / 40; return <circle key={x} cx={x} cy={(1 - t) * (1 - t) * 62 + 2 * (1 - t) * t * 72 + t * t * 62} r="1.6" fill="url(#dog-gold)" />; })}
         <circle cx="50" cy="70" r="3.6" fill="none" stroke="url(#dog-gold)" strokeWidth="2.2" />
+        {pee ? (
+          <g>
+            <path d="M93 78 Q112 40 104 14" fill="none" stroke="#FACC15" strokeOpacity=".35" strokeWidth="5" strokeLinecap="round" />
+            <path className="pee-stream" d="M93 78 Q112 40 104 14" fill="none" stroke="#FDE047" strokeWidth="2.6" strokeLinecap="round" strokeDasharray="7 4" />
+            {[0, 1, 2, 3, 4].map((i) => <circle key={i} className="pee-drop" style={{ animationDelay: `${i * 0.16}s` }} cx={100 + (i % 3) * 3} cy={16} r={1.5} fill="#FDE047" />)}
+          </g>
+        ) : null}
       </svg>
       {button ? (
         <button type="button" onClick={(event) => { event.stopPropagation(); onFree(); }} className="pointer-events-auto absolute right-[3%] top-[4%] whitespace-nowrap rounded-full bg-[linear-gradient(180deg,#F59E0B,#B45309)] px-[1.4cqmin] py-[0.3cqmin] text-[2.2cqmin] font-black text-white shadow-[0_1px_4px_rgba(0,0,0,0.45)] ring-1 ring-white/70 active:scale-95">{button}</button>
@@ -360,7 +509,32 @@ export function LeashStyle() {
       .dog-blink { transform-box: fill-box; transform-origin: 50% 0; animation: dogBlink 4s ease-in-out infinite }
       @keyframes dogTear { 0%, 30% { opacity: 0; transform: translateY(0) } 45% { opacity: 1 } 100% { opacity: 0; transform: translateY(9px) } }
       .dog-tear { animation: dogTear 3.2s ease-in infinite }
-      @media (prefers-reduced-motion: reduce) { .dog-breathe, .dog-ear-l, .dog-ear-r, .dog-blink, .dog-tear { animation: none } .dog-blink { transform: scaleY(0) } }
+      @keyframes dogGiggle { 0%, 100% { transform: rotate(-2deg) translateY(0) } 25% { transform: rotate(2deg) translateY(-1.5%) } 50% { transform: rotate(-2deg) translateY(0) } 75% { transform: rotate(2deg) translateY(-1%) } }
+      .dog-giggle { transform-origin: 50% 100%; animation: dogGiggle .45s ease-in-out infinite }
+      @keyframes dogLegUp { from { transform: rotate(35deg) } to { transform: rotate(0) } }
+      .dog-leg-up { transform-box: fill-box; transform-origin: 0% 100%; animation: dogLegUp .3s ease-out both }
+      @keyframes peeFlow { from { stroke-dashoffset: 22 } to { stroke-dashoffset: 0 } }
+      @keyframes peeIn { from { opacity: 0 } to { opacity: 1 } }
+      .pee-stream { animation: peeFlow .25s linear infinite, peeIn .3s ease-out both }
+      @keyframes peeDrop { 0% { opacity: 0; transform: translate(0, 0) } 20% { opacity: 1 } 100% { opacity: 0; transform: translate(var(--dx, 4px), 14px) } }
+      .pee-drop { animation: peeDrop .8s ease-in infinite }
+      @keyframes peeSpot { from { opacity: 0; transform: scale(.3) } 30% { opacity: 1 } to { opacity: .9; transform: scale(1) } }
+      .pee-spot { animation: peeSpot 1.6s ease-out both }
+      @keyframes boneHop { 0% { transform: translateY(-14px) rotate(-12deg) scale(1.15) } 35% { transform: translateY(0) rotate(4deg) scale(1) } 55% { transform: translateY(-6px) rotate(-3deg) } 75% { transform: translateY(0) rotate(1deg) } 88% { transform: translateY(-2px) } 100% { transform: translateY(0) rotate(0) } }
+      .bone-hop { transform-box: fill-box; transform-origin: 50% 50%; animation: boneHop .7s ease-out both }
+      @keyframes boneOut { to { opacity: 0; transform: translateY(4px) } }
+      .bone-out { transform-box: fill-box; animation: boneOut .8s ease-in both }
+      @keyframes boneChew { 0%, 100% { transform: rotate(0) translateY(0) } 25% { transform: rotate(-7deg) translateY(1px) } 50% { transform: rotate(0) translateY(-1px) } 75% { transform: rotate(7deg) translateY(1px) } }
+      .bone-chew { transform-box: fill-box; transform-origin: 50% 50%; animation: boneChew .28s ease-in-out infinite }
+      @keyframes dogChew { 0%, 100% { transform: rotate(0) } 50% { transform: rotate(-2deg) translateY(1%) } }
+      .dog-chew { transform-origin: 50% 100%; animation: dogChew .28s ease-in-out infinite }
+      @keyframes dogBark { 0%, 100% { transform: rotate(0) translateY(0) } 25% { transform: rotate(-4deg) translateY(-2%) } 50% { transform: rotate(0) translateY(0) } 75% { transform: rotate(4deg) translateY(-2%) } }
+      .dog-bark { transform-origin: 50% 100%; animation: dogBark .35s ease-in-out infinite }
+      @keyframes dogJaw { 0%, 100% { transform: scaleY(.35) } 50% { transform: scaleY(1) } }
+      .dog-jaw { transform-box: fill-box; transform-origin: 50% 0; animation: dogJaw .35s ease-in-out infinite }
+      @keyframes dogHav { 0% { opacity: 0; transform: scale(.4) } 15% { opacity: 1; transform: scale(1.1) } 25%, 85% { opacity: 1; transform: scale(1) } 100% { opacity: 0; transform: scale(.9) translateY(-30%) } }
+      .dog-hav { z-index: 3; animation: dogHav 3s ease-out both }
+      @media (prefers-reduced-motion: reduce) { .dog-breathe, .dog-ear-l, .dog-ear-r, .dog-blink, .dog-tear, .dog-giggle, .pee-stream, .pee-drop, .dog-bark, .dog-jaw { animation: none } .dog-blink { transform: scaleY(0) } }
     `}</style>
   );
 }

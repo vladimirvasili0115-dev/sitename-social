@@ -77,7 +77,8 @@ export const bottlePlusCreate = (num: number, password: string) => call<PlusCrea
 export const bottlePlusPass = (password: string) => call<boolean>("bottle_plus_pass", { p_password: password });
 export const bottlePlusNumColor = (color: string) => call<boolean>("bottle_plus_numcolor", { p_color: color });
 export const bottlePlusNameColor = (color: string) => call<boolean>("bottle_plus_name_color", { p_color: color });
-export const bottlePlusMute = (user: string, on: boolean) => call<boolean>("bottle_plus_mute", { p_user: user, p_on: on });
+// VIP+ table mute (paket-RF): 10 minutes for 50 hearts of the owner; 'hearts' = the owner has too few hearts.
+export const bottlePlusMute = (user: string, on: boolean) => call<"ok" | "hearts" | "bad" | boolean>("bottle_plus_mute", { p_user: user, p_on: on });
 export const bottleUnmuteSelf = () => call<"ok" | "bad" | "plus" | "hearts">("bottle_unmute_self");
 // After a dropped connection: back to the last table (or its queue) for 5 minutes.
 export const bottleRejoin = () => call<BottleMove | null>("bottle_rejoin");
@@ -183,4 +184,5 @@ export const bottleVipWheelState = () => call<VipWheelState>("bottle_vipwheel_st
 export const bottleVipWheelSpin = () => call<{ sector?: number; prize?: number; hearts?: number; error?: string; secs?: number }>("bottle_vipwheel_spin");
 // VIP+ table mute (paket-OY): 15 minutes after being muted the player can pay 100 crystals to speak again.
 export const bottleMuteInfo = () => call<{ left: number; price: number } | null>("bottle_mute_info");
-export const bottleMutePay = () => call<{ crystals?: number; error?: "bad" | "none" | "wait" | "crystals"; left?: number }>("bottle_mute_pay");
+// paket-RF: the muted player pays 100 hearts (burnt) to speak again at once; the mute ends by itself after 10 minutes.
+export const bottleMutePay = () => call<{ hearts?: number; crystals?: number; error?: "bad" | "none" | "wait" | "crystals" | "hearts"; left?: number }>("bottle_mute_pay");
