@@ -1,0 +1,7 @@
+Deploy 1158 - Admin panel 2 (Butulka V2): 2-ci hisse + kristal
+
+EVVELCE SQL: deploy-qeydleri/1158/paket-RQ.sql -> Supabase SQL Editor, Ctrl+A, Run. Son setirde hamisi true olmalidir. SONRA deploy.ps1.
+
+- Oyuncular: kristal ver / sil.
+- Yeni bolmeler: Oyun ayarlari (jestler hamiya, VIP hamiya), Otaqlar (V2 sexsi otaq parolu, Plus masani legv et), Xercler (V2 hediyye ve uxaj), Yuklemeler (yalniz sahib: moderatorlarin V2 urek ve kristal yuklemeleri).
+- V2 uxajlari xerc jurnalina ayrica admire2 adi ile yazilir (bottle2_admirers trigger). Kohne Butulka triggerine toxunulmayib.

@@ -178,9 +178,10 @@ export function Admin2Players() {
   );
 }
 
-type AmountKey = "hearts" | "kisses" | "smiles" | "dj" | "chances" | "kiss_fire" | "refuse_slap" | "price" | "influence";
+type AmountKey = "hearts" | "crystals" | "kisses" | "smiles" | "dj" | "chances" | "kiss_fire" | "refuse_slap" | "price" | "influence";
 const AMOUNTS: { key: AmountKey; label: string; color: string; have: (s: State2 | null, f?: Flags2) => number | undefined }[] = [
   { key: "hearts", label: "❤️ Ürək", color: "#F4511E", have: (s) => s?.hearts },
+  { key: "crystals", label: "💎 Kristal", color: "#0EA5E9", have: (s) => s?.crystals },
   { key: "kisses", label: "💋 Öpüş", color: "#DB3100", have: (s) => s?.kisses },
   { key: "smiles", label: "😊 Gülüş", color: "#FC8300", have: (s) => s?.smiles },
   { key: "dj", label: "🎵 DJ mahnı", color: "#B45D8C", have: (s) => s?.dj },
@@ -190,7 +191,7 @@ const AMOUNTS: { key: AmountKey; label: string; color: string; have: (s: State2 
   { key: "kiss_fire", label: "🔥 Atəşli öpüş", color: "#E2401F", have: (s) => s?.kiss_fire },
   { key: "refuse_slap", label: "🖐 Rədd şilləsi", color: "#7C4DDB", have: (s) => s?.refuse_slap },
 ];
-const DEFAULTS: Record<AmountKey, string> = { hearts: "100", kisses: "100", smiles: "100", dj: "10", chances: "5", kiss_fire: "5", refuse_slap: "5", price: "100", influence: "10" };
+const DEFAULTS: Record<AmountKey, string> = { hearts: "100", crystals: "10", kisses: "100", smiles: "100", dj: "10", chances: "5", kiss_fire: "5", refuse_slap: "5", price: "100", influence: "10" };
 
 function GamePanel2({ id, onDone }: { id: string; onDone: () => void }) {
   const [data, setData] = useState<State2 | null>(null);
@@ -223,7 +224,7 @@ function GamePanel2({ id, onDone }: { id: string; onDone: () => void }) {
   );
   return (
     <div className="mt-3 space-y-2 rounded-xl border border-border bg-surface-2/40 p-3">
-      <p className="text-xs font-semibold">Butulka V2 hesabı{data ? ` · 💎 ${num(data.crystals ?? 0)} kristal` : ""}</p>
+      <p className="text-xs font-semibold">Butulka V2 hesabı</p>
       {AMOUNTS.map(({ key, label, color, have }) => (
         <form key={key} onSubmit={(event) => { event.preventDefault(); const value = Math.trunc(Number(drafts[key])); if (!value) return; if (Math.abs(value) > MAX) { setNote({ ok: false, text: "Məbləğ çox böyükdür." }); return; } void apply(key, value); }} className="flex flex-wrap items-center gap-1.5">
           <span className="w-28 shrink-0 text-xs font-semibold" style={{ color }}>{label}</span>
