@@ -1,0 +1,7 @@
+Deploy 1148 - Butulka V2: real zencir ve kelbetin
+
+- Zencir fotonun kenarinda ve carpaz (X), videodaki real polad halqalar, nazik.
+- Kelbetinle qirilanda fotonun ustunde 3 saniyelik video oynayir.
+- Magaza, pencere ve duyme ikonlari videodan goturulub.
+- Yeni fayllar: public/bottle2/chain/ (links.webp, cut.mp4, chain.webp, cutter.webp, set.webp).
+- SQL yoxdur. Kohne Butulkaya toxunulmayib.
