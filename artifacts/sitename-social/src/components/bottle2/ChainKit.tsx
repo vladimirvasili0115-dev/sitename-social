@@ -27,16 +27,16 @@ export function ChainSetIcon({ className }: { className?: string }) {
   return <img src={`${CK_DIR}set.webp`} alt="" aria-hidden="true" draggable={false} className={`inline-block rounded-[18%] object-cover ${className ?? ""}`} />;
 }
 
-// The six chains on a photo, in the order they lock on (| X | _ ‾) and the order they snap when cut ("şak-şak").
-// css: the chain's place and turn; long: the crossing ones (longer, they reach the corners); lock / snap: seconds; flash: where it snaps.
-type CkStrip = { key: string; css: string; long?: boolean; lock: number; snap: number; flash: [number, number]; pieces: number };
+// The six chains on a photo, in the order they lock on (| X | _ ‾).
+// css: the chain's place and turn; long: the crossing ones (longer, they reach the corners); lock: seconds; flash: its middle on the photo (%).
+type CkStrip = { key: string; css: string; long?: boolean; lock: number; flash: [number, number] };
 const CK_STRIPS: CkStrip[] = [
-  { key: "l", css: "left:4.5%;transform:translate(-50%,-50%)", lock: 0, snap: 1.0, flash: [4.5, 50], pieces: 4 },
-  { key: "x1", css: "transform:translate(-50%,-50%) rotate(-45deg)", long: true, lock: 0.32, snap: 0.78, flash: [50, 50], pieces: 5 },
-  { key: "x2", css: "transform:translate(-50%,-50%) rotate(45deg)", long: true, lock: 0.52, snap: 0.86, flash: [50, 50], pieces: 5 },
-  { key: "r", css: "left:95.5%;transform:translate(-50%,-50%)", lock: 0.8, snap: 1.1, flash: [95.5, 50], pieces: 4 },
-  { key: "d", css: "top:95.5%;transform:translate(-50%,-50%) rotate(90deg)", lock: 1.06, snap: 1.2, flash: [50, 95.5], pieces: 4 },
-  { key: "t", css: "top:4.5%;transform:translate(-50%,-50%) rotate(90deg)", lock: 1.32, snap: 1.3, flash: [50, 4.5], pieces: 4 },
+  { key: "l", css: "left:4.5%;transform:translate(-50%,-50%)", lock: 0, flash: [4.5, 50] },
+  { key: "x1", css: "transform:translate(-50%,-50%) rotate(-45deg)", long: true, lock: 0.32, flash: [50, 50] },
+  { key: "x2", css: "transform:translate(-50%,-50%) rotate(45deg)", long: true, lock: 0.52, flash: [50, 50] },
+  { key: "r", css: "left:95.5%;transform:translate(-50%,-50%)", lock: 0.8, flash: [95.5, 50] },
+  { key: "d", css: "top:95.5%;transform:translate(-50%,-50%) rotate(90deg)", lock: 1.06, flash: [50, 95.5] },
+  { key: "t", css: "top:4.5%;transform:translate(-50%,-50%) rotate(90deg)", lock: 1.32, flash: [50, 4.5] },
 ];
 
 export function ChainStyle() {
@@ -62,10 +62,14 @@ export function ChainStyle() {
 @keyframes ckbOpen{0%,36%{clip-path:inset(0% round 14%)}36.5%,100%{clip-path:inset(-300% round 0%)}}
 .ckb-dim{position:absolute;inset:0;border-radius:14%;background:#111827;opacity:.35;animation:ckbDim 2.1s both}
 @keyframes ckbDim{0%,45%{opacity:.35}80%,100%{opacity:0}}
-.ckb .ck-st{overflow:visible}.ckb .ck-pc{position:absolute;left:0;width:100%;overflow:hidden;animation:ckbPiece .75s cubic-bezier(.15,.7,.35,1) var(--d) both}
-@keyframes ckbPiece{0%{transform:translate(0,0) rotate(0);opacity:1}35%{transform:translate(calc(var(--dx) * .35),calc(var(--dy) * .35)) rotate(calc(var(--r) * .4));opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r));opacity:0}}
-.ckb-snap{position:absolute;width:28%;height:28%;border-radius:50%;background:radial-gradient(circle,#FFF7D6 0,#FDE68A 30%,rgba(251,191,36,0) 70%);transform:translate(-50%,-50%) scale(.1);opacity:0;animation:ckbSnap .4s var(--d) both}
-@keyframes ckbSnap{0%{transform:translate(-50%,-50%) scale(.1);opacity:0}15%{transform:translate(-50%,-50%) scale(.7);opacity:1}100%{transform:translate(-50%,-50%) scale(1.2);opacity:0}}
+.ckb .ck-st{overflow:visible}.ckb .ck-pc{position:absolute;left:0;width:100%;overflow:hidden;animation:ckbPiece .6s cubic-bezier(.05,.8,.3,1) var(--d) both}
+@keyframes ckbPiece{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.3);opacity:0}}
+.ckb-white{position:absolute;inset:0;border-radius:14%;background:#fff;opacity:0;animation:ckbWhite .35s .78s both}
+@keyframes ckbWhite{0%{opacity:0}10%{opacity:.85}100%{opacity:0}}
+.ckb-ring{position:absolute;left:50%;top:50%;width:30%;height:30%;border-radius:50%;border:3px solid rgba(255,236,170,.95);box-shadow:0 0 12px rgba(253,230,138,.9);transform:translate(-50%,-50%) scale(.2);opacity:0;animation:ckbRing .6s .78s ease-out both}
+@keyframes ckbRing{0%{transform:translate(-50%,-50%) scale(.2);opacity:0}10%{opacity:1}100%{transform:translate(-50%,-50%) scale(5);opacity:0}}
+.ckb-shake{animation:ckbShake .3s .78s}
+@keyframes ckbShake{0%,100%{transform:translate(0,0)}20%{transform:translate(-4%,2%)}40%{transform:translate(4%,-2%)}60%{transform:translate(-3%,-1%)}80%{transform:translate(2%,1%)}}
 .ckb-sp{position:absolute;left:50%;top:48%;width:2.2%;height:9%;border-radius:2px;background:linear-gradient(#FFF,#FBBF24 40%,#F97316);transform-origin:50% 100%;opacity:0;animation:ckbSpark 2.1s cubic-bezier(.1,.7,.3,1) both}
 @keyframes ckbSpark{0%,36%{opacity:0;transform:translate(-50%,-100%) rotate(var(--a)) translateY(0) scaleY(.4)}40%{opacity:1}70%,100%{opacity:0;transform:translate(-50%,-100%) rotate(var(--a)) translateY(calc(-1 * var(--dd))) scaleY(1)}}
 .ckb-p{position:absolute;inset:0;pointer-events:none;animation:ckbRise 2.1s linear both}
@@ -104,14 +108,25 @@ export function ChainOverlay({ left, canCut, self, onCut, fresh = true }: { left
 }
 
 /** A one-shot effect on the photo when the chain is cut: the red-handled cutter comes up from under the photo, bites the middle, then the
- *  chains snap one by one ("şak-şak": X, left, right, bottom, top), each breaking into pieces that fly off past the photo; the cutter drops away (about 2 s). */
+ *  a white flash, a shock ring and a shake: every chain bursts at once into pieces that fly far off past the photo; the cutter drops away (about 2 s). */
 export const CHAIN_BURST_MS = 2200;
 const CKB_SPARKS = Array.from({ length: 12 }, (_, i) => ({ a: `${Math.round(i * 30 + (i % 3) * 7)}deg`, d: `${180 + ((i * 53) % 140)}%` }));
-const CKB_PIECES = CK_STRIPS.map((strip) => Array.from({ length: strip.pieces }, (_, i) => {
-  const mid = (strip.pieces - 1) / 2, side = i < mid ? -1 : 1, far = Math.abs(i - mid) + 0.6;
-  const dx = Math.sin(i * 12.9 + strip.snap * 7) * 60 + side * 15, dy = side * (70 + far * 55), r = Math.sin(i * 4.1 + strip.snap * 3) * 260;
-  return { dx: `${dx.toFixed(1)}%`, dy: `${dy.toFixed(1)}%`, r: `${r.toFixed(0)}deg`, d: `${(strip.snap + 0.02 + i * 0.015).toFixed(3)}s` };
-}));
+const CKB_N = 6, CKB_AT = 0.78;
+const ckbRnd = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+const CKB_PIECES = CK_STRIPS.map((strip, si) => {
+  const deg = Number(/rotate\((-?\d+)deg\)/.exec(strip.css)?.[1] ?? 0), th = (deg * Math.PI) / 180, len = strip.long ? 1.5 : 1;
+  const [cx, cy] = [strip.flash[0] / 100, strip.flash[1] / 100];
+  return Array.from({ length: CKB_N }, (_, i) => {
+    const k = si * 31 + i, oy = ((i + 0.5) / CKB_N - 0.5) * len;
+    // where this piece sits on the photo (0..1) and its way out from the middle
+    const px = cx - oy * Math.sin(th) - 0.5, py = cy + oy * Math.cos(th) - 0.5, dl = Math.hypot(px, py);
+    const ang = dl > 0.02 ? Math.atan2(py, px) : ckbRnd(k + 9) * Math.PI * 2, dist = 1.1 + ckbRnd(k) * 0.7;
+    const gx = Math.cos(ang) * dist, gy = Math.sin(ang) * dist;
+    // the same move inside the turned chain, as % of the piece's own size
+    const lx = gx * Math.cos(th) + gy * Math.sin(th), ly = -gx * Math.sin(th) + gy * Math.cos(th);
+    return { dx: `${((lx / 0.15) * 100).toFixed(1)}%`, dy: `${((ly / (len / CKB_N)) * 100).toFixed(1)}%`, r: `${((ckbRnd(k + 5) - 0.5) * 1080).toFixed(0)}deg`, d: `${(CKB_AT + 0.02 + ckbRnd(k) * 0.05).toFixed(3)}s` };
+  });
+});
 function CutterArm() {
   return (
     <>
@@ -127,19 +142,20 @@ function CutterArm() {
 }
 export function ChainBurst() {
   return (
-    <div className="pointer-events-none absolute left-0 top-0 z-[4] aspect-square w-full" aria-hidden="true">
+    <div className="ckb-shake pointer-events-none absolute left-0 top-0 z-[4] aspect-square w-full" aria-hidden="true">
       <div className="ckb">
         <div className="ckb-dim" />
         {CK_STRIPS.map((strip, s) => (
           <div key={strip.key} className={`ck-st ${strip.long ? "ck-long" : ""}`} style={ckCss(strip.css)}>
             {CKB_PIECES[s].map((piece, i) => (
-              <div key={i} className="ck-pc" style={{ top: `${(i * 100) / strip.pieces}%`, height: `${100 / strip.pieces + 0.6}%`, "--dx": piece.dx, "--dy": piece.dy, "--r": piece.r, "--d": piece.d } as React.CSSProperties}>
-                <i style={{ top: `-${i * 100}%`, height: `${strip.pieces * 100}%` }} />
+              <div key={i} className="ck-pc" style={{ top: `${(i * 100) / CKB_N}%`, height: `${100 / CKB_N + 0.6}%`, "--dx": piece.dx, "--dy": piece.dy, "--r": piece.r, "--d": piece.d } as React.CSSProperties}>
+                <i style={{ top: `-${i * 100}%`, height: `${CKB_N * 100}%` }} />
               </div>
             ))}
           </div>
         ))}
-        {CK_STRIPS.map((strip) => <span key={strip.key} className="ckb-snap" style={{ left: `${strip.flash[0]}%`, top: `${strip.flash[1]}%`, "--d": `${strip.snap}s` } as React.CSSProperties} />)}
+        <div className="ckb-white" />
+        <div className="ckb-ring" />
         {CKB_SPARKS.map((spark, i) => <span key={i} className="ckb-sp" style={{ "--a": spark.a, "--dd": spark.d } as React.CSSProperties} />)}
       </div>
       <div className="ckb-p">

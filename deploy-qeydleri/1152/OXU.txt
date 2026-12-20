@@ -1,0 +1,6 @@
+Deploy 1152 - Butulka V2: zerbe dalgasi ile qirilma
+
+- Kelbetin zenciri sixanda: ag parilti, dalga halqasi, kart silkelenir.
+- Butun zencirler birden 6 parcaya bolunub kartdan uzaga ucur.
+- Zencirin sira ile kilidlenmesi deyismeyib.
+- SQL yoxdur. Kohne Butulkaya toxunulmayib.
