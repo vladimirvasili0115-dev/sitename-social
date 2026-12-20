@@ -1702,7 +1702,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         for (const item of all) if (item.fname && item.from && item.from !== data!.me && !names.current[item.from]) names.current[item.from] = { name: gameName(item.fname) || "?", avatar: item.favatar ?? "" };
         // Somebody moved again at this table (paket-JJ): their gifts go on my screen too.
         if (!first) all.filter((item) => item.kind === "fresh" && item.from && item.from !== data!.me).forEach((item) => clearPlayer(item.from!));
-        const fresh = entered ? [] : all.filter((item) => item.kind !== "fresh" && item.kind !== "compliment" && item.kind !== "kiss" && (item.kind !== "admire_lost" || item.to === data!.me) && (item.kind !== "gift" || (first && item.from !== data!.me)));
+        // Coming in, the chat starts clean, but my own "joined the table" line (the newest one) stays, so I see my own entrance too.
+        const fresh = entered ? all.filter((item) => (item.kind === "lvl_join" || item.kind === "vip_join") && item.from === data!.me).slice(-1) : all.filter((item) => item.kind !== "fresh" && item.kind !== "compliment" && item.kind !== "kiss" && (item.kind !== "admire_lost" || item.to === data!.me) && (item.kind !== "gift" || (first && item.from !== data!.me)));
         // A new Arkana (paket-HO): its video covers the whole chat on every screen at the table, the sender's too.
         if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); }
         if (all.length) lastChat.current = all[all.length - 1].id;

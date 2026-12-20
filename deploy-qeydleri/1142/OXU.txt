@@ -1,0 +1,6 @@
+1142 - Butulka V2
+
+Masaya giren oyuncu oz "masaya daxil oldu" setrini de gorur (evvel chat temizlenende silinirdi).
+
+SQL yoxdur.
+Deyisen fayl: bottle2/BottleGame.tsx
