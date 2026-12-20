@@ -31,6 +31,8 @@ export const VIDEO_GIFTS = {
   kralayi: { name: "Kral Ayı", price: 1600, video: "/bottle2/video/kralayi.mp4", thumb: "/bottle2/gifts/g_kralayi.webp", color: "#B45309", light: "#FDE68A" },
   // Mələk (600): a wide video, shown whole a little above the middle under a pink cloudy sky (sky: true).
   melek: { name: "Mələk", price: 600, video: "/bottle2/video/melek.mp4", thumb: "/bottle2/gifts/g_melek.webp", color: "#DB2777", light: "#FBCFE8", sky: true },
+  // Gepard (999): a wide video of a cheetah running through a forest.
+  gepard: { name: "Gepard", price: 999, video: "/bottle2/video/gepard.mp4", thumb: "/bottle2/gifts/g_gepard.webp", color: "#B45309", light: "#FCD34D" },
 } satisfies Record<string, { name: string; price: number; video: string; thumb: string; color: string; light: string; contain?: boolean; sky?: boolean }>;
 export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 // Premium tab order: the dearest first.

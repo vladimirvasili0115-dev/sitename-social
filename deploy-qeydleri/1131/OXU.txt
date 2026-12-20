@@ -1,0 +1,15 @@
+Deploy 1131 — Butulka V2: yeni premium video hediyye "Gepard" (999 kristal)
+
+ONCE SQL: deploy-qeydleri/1131/paket-IT.sql (Supabase SQL Editor, Ctrl+A, Run).
+Netice: qiymet_999 = true, seviyye_sayilir = true olmalidir. SONRA deploy.
+
+Fayllar:
+- src/components/bottle2/ArkanaVideo.tsx  (gepard hediyyesi)
+- src/components/bottle2/giftOrder.ts     (Premium-da Arkana-dan sonra)
+- src/lib/bottle2Sync.ts                  (chat novu "gepard")
+- public/bottle2/video/gepard.mp4         (960x720 H.264, 1 MB, 7.3 s)
+- public/bottle2/gifts/g_gepard.webp      (sekil)
+
+Gorunus: 1130-daki buludlu kart, chatin icinde.
+Yoxlama: tsc kecdi; demoda telefon olcusunde gonderildi.
+Real telefonda ve canli saytda sinanmayib.
