@@ -10,6 +10,9 @@ import { VerifiedMark } from "./GlitchText";
 import { NO_GIFT_IDS } from "./giftBlock";
 import { DESK_SOUND } from "./DeskEmblem";
 
+// Sending photos in the online chat is switched off for now; set to false to bring the photo button back.
+const PHOTO_OFF = true;
+
 // When I was last in the Onlayn çat (ms): the system note shows again only after more than a minute away.
 const DESK_LEFT = "skull-desk-left";
 
@@ -224,8 +227,8 @@ export function AdminDesk({ locale, demo, me, isAdmin, onDm, onClose }: { locale
           {replyTo ? <p className="mb-1 flex items-center gap-2 text-[12px] text-[#1D9BF0]">↩ {replyTo.admin ? "Admin" : replyTo.name}<button onClick={() => setReplyTo(null)} aria-label="x" className="text-[#9CA3AF]"><X size={13} /></button></p> : null}
           {image ? <div className="relative mb-2 inline-block"><img src={image} alt="" className="h-20 rounded-lg" /><button onClick={() => setImage(null)} aria-label="x" className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white"><X size={12} /></button></div> : null}
           <form onSubmit={(event) => { event.preventDefault(); void send(); }} className="flex items-end gap-2">
-            {recording ? null : <><button type="button" onClick={() => fileRef.current?.click()} aria-label={L("Foto", "ფოტო", "Фото", "Photo")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[#475569]"><ImagePlus size={19} /></button>
-            <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { void pick(event.target.files?.[0]); event.target.value = ""; }} />
+            {recording ? null : <>{PHOTO_OFF ? null : <button type="button" onClick={() => fileRef.current?.click()} aria-label={L("Foto", "ფოტო", "Фото", "Photo")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#F1F5F9] text-[#475569]"><ImagePlus size={19} /></button>}
+            {PHOTO_OFF ? null : <input ref={fileRef} type="file" accept="image/*" hidden onChange={(event) => { void pick(event.target.files?.[0]); event.target.value = ""; }} />}
             <textarea value={text} onChange={(event) => { setText(event.target.value); setNote(""); }} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} maxLength={500} rows={1} placeholder={L("Xoş söhbətlər arzu edirik…", "სასიამოვნო საუბარს გისურვებთ…", "Желаем приятного общения…", "Have a nice chat…")} className="max-h-24 min-h-10 flex-1 resize-none rounded-2xl border border-[#D1D5DB] bg-white px-3 py-2 text-[13px] text-[#1F2937] outline-none focus:border-[#1D9BF0]" />
             {text.trim() || image ? <button type="submit" disabled={busy} aria-label={L("Göndər", "გაგზავნა", "Отправить", "Send")} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1D9BF0] text-white disabled:opacity-40"><SendHorizontal size={18} /></button> : null}</>}
             {text.trim() || image ? null : <VoiceRecorder onActiveChange={setRecording} onRecorded={(audio) => void send(audio)} />}

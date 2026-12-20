@@ -1,0 +1,4 @@
+Deploy 1156 - Butulka V2: onlayn catda foto muveqqeti sonduruldu
+
+- Destek xidmeti / Onlayn cat: foto gonderme duymesi gizledildi (PHOTO_OFF = true, AdminDesk.tsx). Geri qaytarmaq ucun false edin.
+- Kohne gonderilmis fotolar yerinde qalir. SQL yoxdur.
