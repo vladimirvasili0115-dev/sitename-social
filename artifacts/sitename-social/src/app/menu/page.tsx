@@ -2,7 +2,7 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, ShieldAlert } from "lucide-react";
+import { Bell, ShieldAlert, Wine } from "lucide-react";
 import { useIsAdmin } from "@/components/report/useIsAdmin";
 import { navigation } from "@/config/navigation";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -28,6 +28,7 @@ export default function MenuPage() {
         {navigation.map(({ key, href, icon: Icon }) => <li key={key}><Link href={href} className={tile}><Icon size={20} className="text-accent" />{t(key as TranslationKey)}</Link></li>)}
         <li><Link href="/notifications" className={tile}><Bell size={20} className="text-accent" />{t("header.notifications")}</Link></li>
         {admin ? <li><Link href="/admin" className={tile}><ShieldAlert size={20} className="text-accent" />{t("nav.admin")}</Link></li> : null}
+        {admin ? <li><Link href="/admin2" className={tile}><Wine size={20} className="text-accent" />Admin panel 2</Link></li> : null}
       </ul>
     </div>
   );

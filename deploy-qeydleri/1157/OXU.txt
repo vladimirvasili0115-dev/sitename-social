@@ -1,0 +1,8 @@
+Deploy 1157 - Admin panel 2 (Butulka V2): Oyuncular ve Balanslar
+
+EVVELCE SQL: deploy-qeydleri/1157/paket-RN.sql -> Supabase SQL Editor, Ctrl+A, Run. Son setirde hamisi true olmalidir. SONRA deploy.ps1.
+
+- Yeni sehife /admin2 (yalniz sahib ve moderator). Menyuda "Admin panel 2" kecidi.
+- Oyuncular: saytdaki butun profiller, V2 ureyine gore. Urek, opus, gulus, DJ, sans, uxaj qiymeti, nufuz, atesli opus, redd sillesi; VIP / VIP+ / TOP gun; ad rengi; reytinq dondurma; uxaj bloku; kokteyl icazesi; jestler.
+- Balanslar: V2 urek sirasi.
+- Yalniz yeni admin2_* funksiyalari. Kohne admin panele ve kohne Butulkaya toxunulmayib. Jurnalda "v2_..." adlari ile yazilir.

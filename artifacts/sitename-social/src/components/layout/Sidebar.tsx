@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { wideLayout } from "./wide";
 import { useNavBadges } from "./useNavBadges";
 import { useInvisible } from "@/components/invisible/useInvisible";
-import { ShieldAlert } from "lucide-react";
+import { ShieldAlert, Wine } from "lucide-react";
 import { useIsAdmin } from "@/components/report/useIsAdmin";
 import { LogoMark } from "@/components/ui/LogoMark";
 import { Wordmark } from "@/components/ui/Logo";
@@ -47,6 +47,7 @@ export function Sidebar() {
               : <Link key={`${key}-${index}`} href={href} aria-current={active ? "page" : undefined} className={className}>{content}</Link>;
           })}
           {admin ? <Link href="/admin" aria-current={pathname === "/admin" ? "page" : undefined} className={itemClass(pathname === "/admin")}>{pathname === "/admin" ? activeBar : null}<span className={cn("flex h-7 w-7 shrink-0 items-center justify-center", pathname === "/admin" ? "text-[#F4511E]" : "")}><ShieldAlert size={19} strokeWidth={1.75} /></span><span className="flex-1 truncate">{t("nav.admin")}</span></Link> : null}
+          {admin ? <Link href="/admin2" aria-current={pathname === "/admin2" ? "page" : undefined} className={itemClass(pathname === "/admin2")}>{pathname === "/admin2" ? activeBar : null}<span className={cn("flex h-7 w-7 shrink-0 items-center justify-center", pathname === "/admin2" ? "text-[#F4511E]" : "")}><Wine size={19} strokeWidth={1.75} /></span><span className="flex-1 truncate">Admin panel 2</span></Link> : null}
         </nav>
       </Card>
     </aside>
