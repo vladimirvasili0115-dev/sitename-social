@@ -1,0 +1,5 @@
+Deploy 1155 - Butulka V2: qisa giris setri, toz kimi dagilma
+
+- "Masaya daxil oldu" (adi oyuncu, qlitc) setri artiq butun cat enini tutmur, yazi qeder genislikdedir.
+- 5 saniye sonra setir soldan saga yeyilir, toz zerreleri yuxari sovrulur, catdaki yeri baglanir.
+- SQL yoxdur. Kohne Butulkaya toxunulmayib.

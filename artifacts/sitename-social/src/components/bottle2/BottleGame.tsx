@@ -74,7 +74,7 @@ import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { BonusMarket, DaisyEffect, EnigmaEffect, arrivalLabel, marketLabel } from "./BonusMarket";
 import { PLUS_BGS, PLUS_STYLES, PlusStyleCss, plusBgSrc, plusStyleVars } from "./PlusLook";
-import { GemBadge, GemStyle, LEVEL_MAX, LEVEL_PREMIUM, LvBadge, LvStyle, lookFor, type PremiumLook } from "./GifterLevel";
+import { GemBadge, GemStyle, JoinDust, LEVEL_MAX, LEVEL_PREMIUM, LvBadge, LvStyle, lookFor, type PremiumLook } from "./GifterLevel";
 import { ArkanaOverlay, VIDEO_GIFTS, VIDEO_GIFT_KINDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
 import { GIFT_ORDER_V2, PREMIUM_ORDER_V2, GIFT_HIDDEN_V2 } from "./giftOrder";
 const GIFT_ORDER_RANK = new Map(GIFT_ORDER_V2.map((id, index) => [id, index]));
@@ -5316,11 +5316,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             }
             if (line.join && line.join.lv < LEVEL_PREMIUM) return (
               // Ordinary player joined, "glitch" look: dark strip, the name flickers in like a broken screen with a cyan/pink split.
-              <div key={line.id} className="lvg-row mx-[7px] flex items-center gap-2.5 rounded-[10px] border-l-[3px] border-[#F0F] bg-[#0A0A0F] px-3 py-[7px] text-white">
+              // Only as wide as its text; 5 s later it turns to dust and its place closes (JoinDust).
+              <JoinDust key={line.id} id={line.id}><div className="lvg-row flex items-center gap-2.5 rounded-[10px] border-l-[3px] border-[#F0F] bg-[#0A0A0F] px-3 py-[7px] text-white">
                 <span className="shrink-0">{photo(from)}</span>
                 <span className="lvg-name min-w-0 truncate" data-t={line.join.name}>{line.join.name}</span>
-                <span className="min-w-0 flex-1 text-[12.5px] leading-[16px] text-[#C4B5FD]"><LvBadge level={line.join.lv} className="mr-1 align-[1px]" />{locale === "ka" ? "მაგიდასთან შემოვიდა" : "masaya daxil oldu"}</span>
-              </div>
+                <span className="min-w-0 text-[12.5px] leading-[16px] text-[#C4B5FD]"><LvBadge level={line.join.lv} className="mr-1 align-[1px]" />{locale === "ka" ? "მაგიდასთან შემოვიდა" : "masaya daxil oldu"}</span>
+              </div></JoinDust>
             );
             if (line.join) { const prem = line.join.lv >= LEVEL_PREMIUM; const look = line.join.look; return (
               <div key={line.id} className={cn("lv-slide mx-[7px] flex items-center gap-2 rounded-lg px-2 py-1.5", prem ? (look === 3 ? "lv-vip-row text-white" : look === 1 ? "bg-[linear-gradient(90deg,#7F1D1D,#C2410C)] text-white" : look === 2 ? "bg-[linear-gradient(90deg,#0B0B12,#312E81)] text-white ring-1 ring-[#FCD34D]" : "bg-[linear-gradient(90deg,#78350F,#D97706,#78350F)] text-[#FEF3C7]") : "border border-[#BFDBFE] bg-[#EFF6FF] text-[#1E3A8A]")}>

@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 import { useTranslation } from "@/i18n/useTranslation";
 // Gifter level (TikTok-like): a small 💎 badge with a number next to the name, rising with the gifts a player sends.
 // The level is kept on the server (paket-HU: bottle2_gifter, crystal gifts only) and comes with each seat in bottle2_sync.
@@ -63,6 +63,15 @@ export function LvStyle() {
       @keyframes lvgA { 0%, 88% { transform: translate(-2px,0) } 90% { transform: translate(-6px,1px) } 94% { transform: translate(3px,-1px) } }
       @keyframes lvgB { 0%, 86% { transform: translate(2px,0) } 89% { transform: translate(6px,-1px) } 93% { transform: translate(-3px,1px) } }
       @media (prefers-reduced-motion: reduce) { .lvg-name, .lvg-name::before, .lvg-name::after { animation: none } }
+      .lvd-on > .lvg-row { animation: lvdEat 1.1s ease-in forwards }
+      @keyframes lvdEat { 0% { clip-path: inset(0 0 0 0) } 100% { clip-path: inset(0 0 0 100%) } }
+      .lvd-on { animation: lvdShut .35s ease-in 1.5s forwards }
+      @keyframes lvdShut { 0% { max-height: 64px } 100% { max-height: 0; opacity: 0 } }
+      .lvd-dust { position: absolute; inset: 0; pointer-events: none }
+      .lvd-dust i { position: absolute; border-radius: 1px; opacity: 0; animation: lvdFly .9s ease-out var(--d) both }
+      @keyframes lvdFly { 0% { transform: translate(0,0); opacity: 0 } 5% { transform: translate(0,0); opacity: 1 } 100% { transform: translate(var(--dx),var(--dy)) rotate(var(--r)); opacity: 0 } }
+      @keyframes lvdFade { to { opacity: 0 } }
+      @media (prefers-reduced-motion: reduce) { .lvd-dust { display: none } .lvd-on > .lvg-row { animation: lvdFade .6s ease-in forwards } }
       @media (prefers-reduced-motion: reduce) { .lvm-meteor, .lvm-boom, .lvm-ember { display: none } .lvm-num { opacity: 1; animation: none } }
       .lv-slide { animation: lvSlide .45s ease-out }
     `}</style>
@@ -165,5 +174,35 @@ export function GemStyle() {
 @keyframes gemVip{to{background-position:200% 0}}
 @media (prefers-reduced-motion:reduce){.gem-b .gem-shine,.gem-b .gem-spark,.gem-b .gem-pulse,.gem-b .gem-n{animation:none}}
 `}</style>
+  );
+}
+
+// The "joined the table" line of an ordinary player (glitch look) turns to dust 5 s after it appears: it is eaten from left to
+// right while grains drift up and away, then its place in the chat closes. A line that has gone stays gone (also after re-renders).
+const joinGone = new Set<number>();
+const dustRnd = (n: number) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+const DUST_COLORS = ["#0A0A0F", "#1F1F2E", "#F0F", "#0FF", "#C4B5FD", "#9CA3AF"];
+const DUST = Array.from({ length: 80 }, (_, i) => {
+  const x = dustRnd(i) * 100, size = 2 + dustRnd(i + 5) * 4;
+  return { left: `${x.toFixed(1)}%`, top: `${(dustRnd(i + 3) * 100).toFixed(1)}%`, size, color: DUST_COLORS[i % DUST_COLORS.length], dx: `${(30 + dustRnd(i + 7) * 70).toFixed(0)}px`, dy: `${(-30 - dustRnd(i + 9) * 60).toFixed(0)}px`, r: `${(dustRnd(i) * 360).toFixed(0)}deg`, d: `${(x / 100).toFixed(2)}s` };
+});
+export const JOIN_SHOW_MS = 5000;
+export function JoinDust({ id, children }: { id: number; children: ReactNode }) {
+  const [phase, setPhase] = useState<"show" | "dust" | "gone">(() => (joinGone.has(id) ? "gone" : "show"));
+  useEffect(() => {
+    if (phase === "show") { const timer = window.setTimeout(() => setPhase("dust"), JOIN_SHOW_MS); return () => window.clearTimeout(timer); }
+    if (phase === "dust") { joinGone.add(id); const timer = window.setTimeout(() => setPhase("gone"), 1900); return () => window.clearTimeout(timer); }
+    return undefined;
+  }, [phase, id]);
+  if (phase === "gone") return null;
+  return (
+    <div className={`relative mx-[7px] w-fit max-w-[calc(100%-14px)] ${phase === "dust" ? "lvd-on" : ""}`}>
+      {children}
+      {phase === "dust" ? (
+        <span aria-hidden="true" className="lvd-dust">
+          {DUST.map((grain, i) => <i key={i} style={{ left: grain.left, top: grain.top, width: grain.size, height: grain.size, background: grain.color, "--dx": grain.dx, "--dy": grain.dy, "--r": grain.r, "--d": grain.d } as CSSProperties} />)}
+        </span>
+      ) : null}
+    </div>
   );
 }
