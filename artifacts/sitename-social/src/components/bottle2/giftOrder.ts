@@ -547,6 +547,7 @@ export const PREMIUM_ORDER_V2: readonly string[] = [
   "alovejdaha",
   "pegas",
   "denizkral",
+  "boss",
   "kingaslan",
   "kralaslan",
   "goybalina",

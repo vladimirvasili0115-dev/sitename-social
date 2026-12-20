@@ -1,0 +1,16 @@
+Deploy 1138 — Butulka V2: yeni premium video hediyye "Boss" (3333 kristal)
+
+ONCE SQL: deploy-qeydleri/1138/paket-JA.sql (Supabase SQL Editor, Ctrl+A, Run).
+paket-IZ (Esref Tek) evvelce islemis olmalidir.
+Netice: qiymet_3333 = true, seviyye_sayilir = true olmalidir. SONRA deploy.
+
+Fayllar:
+- src/components/bottle2/ArkanaVideo.tsx  (boss hediyyesi)
+- src/components/bottle2/giftOrder.ts     (Premium-da Deniz Krali ile King Aslan arasinda)
+- src/lib/bottle2Sync.ts                  (chat novu "boss")
+- public/bottle2/video/boss.mp4           (576x768 H.264, 1.1 MB, 12 s)
+- public/bottle2/gifts/g_boss.webp        (sekil)
+
+Gorunus: buludlu kart, saquli oldugu ucun chat xettinden bir az yuxari qalxir.
+Yoxlama: tsc kecdi; demoda telefon olcusunde gonderildi.
+Real telefonda ve canli saytda sinanmayib.
