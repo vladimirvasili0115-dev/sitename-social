@@ -1,0 +1,14 @@
+Deploy 1130 — Butulka V2: butun video hediyyeler buludlu kartda
+
+Deyisen fayl (yalniz 1):
+- artifacts/sitename-social/src/components/bottle2/ArkanaVideo.tsx
+
+Ne deyisdi:
+- Butun video hediyyeler (Alov Ejdaha, Arkana, Melek ve s.) oval, enli buludlu kenarli kartda acilir.
+- Kart chat eninde (telefonda ekranin sol-sag kenarina qeder), alti chatin yazi yerinin ustunde.
+- Saquli videolar chat xettinden yuxari, masanin ustune qalxir; ufuqi (Melek) chatin icinde qalir.
+- Yuxaridaki "X -> Y ... Kristal deyerinde ..." yazisi ve X (bagla) duymesi yoxdur. Video bitende ozu baglanir.
+
+SQL: yoxdur.
+Yoxlama: tsc kecdi; demoda telefon (375x812) ve komputer olcusunde baxildi.
+Real telefonda ve canli saytda sinanmayib.

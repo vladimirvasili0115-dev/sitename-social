@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "@/i18n/useTranslation";
 // Georgian next to the Azerbaijani text: L(az, ka) gives the Georgian one when the site is in Georgian, otherwise the Azerbaijani one as before.
 const useKa = () => { const { locale } = useTranslation(); return (az: string, ka: string) => (locale === "ka" ? ka : az); };
@@ -37,22 +37,38 @@ export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 export const VIDEO_GIFT_KINDS = (Object.keys(VIDEO_GIFTS) as VideoGiftKind[]).sort((x, y) => VIDEO_GIFTS[y].price - VIDEO_GIFTS[x].price);
 export const isVideoGift = (kind: string | null | undefined): kind is VideoGiftKind => !!kind && Object.prototype.hasOwnProperty.call(VIDEO_GIFTS, kind);
 
-// The cloud frame of a "sky" card: small misty puffs along its edge — [x %, y %, width % of the card].
+// The cloud ring of the card: soft misty puffs on an oval round the video — [x %, y %, width % of the card].
 const CARD_PUFFS: [number, number, number][] = (() => {
   const sizes = [16.5, 12.4, 14.9, 10.8, 14.1];
   const out: [number, number, number][] = [];
-  let k = 0;
-  for (let x = 5; x <= 95; x += 7.5) { out.push([x, 6 + (k % 2 ? 1 : -1), sizes[k++ % 5]]); out.push([x, 94 + (k % 2 ? -1 : 1), sizes[k++ % 5]]); }
-  for (let y = 16; y <= 84; y += 9) { out.push([5 + (k % 2 ? 1 : -1), y, sizes[k++ % 5]]); out.push([95 + (k % 2 ? -1 : 1), y, sizes[k++ % 5]]); }
+  for (let i = 0; i < 26; i++) {
+    const a = (i / 26) * Math.PI * 2;
+    const r = 50 + (i % 3) * 3;
+    out.push([50 + Math.cos(a) * r, 50 + Math.sin(a) * r, sizes[i % 5] * 2.3]);
+  }
   return out;
 })();
+// Room kept free under the card (the chat input) and over it (the game's top buttons), in px.
+const INPUT_ROOM = 52;
+const TOP_ROOM = 56;
+// The card reaches a little past both sides of the chat, so its cloudy edges meet the screen edges.
+const SIDE_BLEED = 20;
+// Card height = video shape x this part of the chat width (the width itself is the whole chat).
+const CARD_TALL = 0.77;
 
+// Every video gift plays in an oval card with wide, see-through cloud edges (no frame, no title, no ✕).
+// The card is as wide as the chat; its bottom sits just above the chat input and a tall (portrait) video
+// rises above the chat line, over the table. The chat stays usable around it; the video closes by itself.
 export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { kind?: VideoGiftKind; from: string; to: string; amount: number; onClose: () => void }) {
   const L = useKa();
-  const gift: { name: string; video: string; thumb: string; light: string; contain?: boolean; sky?: boolean } = VIDEO_GIFTS[kind];
+  const gift: { name: string; video: string; thumb: string; light: string } = VIDEO_GIFTS[kind];
   const ref = useRef<HTMLVideoElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
   const [muted, setMuted] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  // height / width of the video: most are portrait 360x640 until the file says otherwise
+  const [shape, setShape] = useState(640 / 360);
+  const [box, setBox] = useState<{ clipTop: number; left: number; width: number; top: number; height: number } | null>(null);
   const close = useRef(onClose);
   close.current = onClose;
 
@@ -70,48 +86,70 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
     video.addEventListener("ended", end);
     // never stays forever (a video that does not load): 17 s, or the video length + 3 s once it is known (Kral Ayı is 30 s)
     let guard = window.setTimeout(end, 17000);
-    const fit = () => { if (Number.isFinite(video.duration) && video.duration > 0) { window.clearTimeout(guard); guard = window.setTimeout(end, video.duration * 1000 + 3000); } };
+    const fit = () => {
+      if (video.videoWidth > 0 && video.videoHeight > 0) setShape(video.videoHeight / video.videoWidth);
+      if (Number.isFinite(video.duration) && video.duration > 0) { window.clearTimeout(guard); guard = window.setTimeout(end, video.duration * 1000 + 3000); }
+    };
     video.addEventListener("loadedmetadata", fit);
     return () => { gone = true; video.removeEventListener("ended", end); video.removeEventListener("loadedmetadata", fit); window.clearTimeout(guard); };
   }, []);
 
+  // Place the card: full chat width, bottom above the input, as tall as the video wants but never above the game's top buttons.
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const place = () => {
+      const chat = root.getBoundingClientRect();
+      const frame = root.closest('[aria-modal="true"]')?.getBoundingClientRect();
+      const width = chat.width + SIDE_BLEED * 2;
+      const bottom = chat.height - INPUT_ROOM;
+      const room = bottom + (chat.top - (frame ? frame.top : 0)) - TOP_ROOM;
+      // As tall as in the approved preview: the video shape on about 3/4 of the chat width (portrait ones rise over the lower table).
+      const height = Math.max(120, Math.min(chat.width * CARD_TALL * shape, room));
+      // The clip box runs from the top of the game window down to the bottom of the chat, as wide as the chat:
+      // the cloud edges are cut there, so nothing sticks out of the game window (it would make the window scroll).
+      const clipTop = frame ? frame.top - chat.top : 0;
+      setBox({ clipTop, left: -SIDE_BLEED, width, top: bottom - height - clipTop, height });
+    };
+    place();
+    const watch = new ResizeObserver(place);
+    watch.observe(root);
+    window.addEventListener("resize", place);
+    return () => { watch.disconnect(); window.removeEventListener("resize", place); };
+  }, [shape]);
+
   return (
-    <div role="dialog" aria-label={gift.name} className={`absolute inset-0 z-[40] flex flex-col overflow-hidden ${gift.sky ? "pointer-events-none" : "bg-black"} ${leaving ? "arkana-out" : "arkana-in"}`}>
+    <div ref={rootRef} role="dialog" aria-label={gift.name} className={`pointer-events-none absolute inset-0 z-[40] ${leaving ? "arkana-out" : "arkana-in"}`}>
       <style>{`
-        .arkana-card { position: absolute; left: 4%; right: 4%; top: 7%; aspect-ratio: 290 / 240; pointer-events: none; }
-        .arkana-haze { position: absolute; inset: -2%; border-radius: 40px; background: radial-gradient(ellipse 55% 55% at 50% 50%, rgba(253,232,237,0.75) 0%, rgba(255,243,246,0.45) 70%, rgba(255,245,247,0) 100%);
+        .arkana-card { position: absolute; pointer-events: none; }
+        .arkana-haze { position: absolute; inset: -16%; border-radius: 50%; background: radial-gradient(ellipse 55% 55% at 50% 50%, rgba(253,232,237,0.75) 0%, rgba(255,243,246,0.45) 70%, rgba(255,245,247,0) 100%);
           -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
-          -webkit-mask-image: radial-gradient(ellipse 52% 52% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 52% 52% at 50% 50%, #000 70%, transparent 100%); }
-        .arkana-card-video { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; object-fit: cover; border-radius: 30px;
-          -webkit-mask-image: radial-gradient(ellipse 56% 56% at 50% 50%, #000 66%, transparent 100%); mask-image: radial-gradient(ellipse 56% 56% at 50% 50%, #000 66%, transparent 100%); }
-        .arkana-puff { position: absolute; aspect-ratio: 1; border-radius: 50%; filter: blur(4px); opacity: 0.55; transform: translate(-50%, -50%);
+          -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); }
+        .arkana-card-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+          -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,0.55) 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,0.55) 62%, transparent 100%); }
+        .arkana-puff { position: absolute; aspect-ratio: 1; border-radius: 50%; filter: blur(12px); opacity: 0.45; transform: translate(-50%, -50%);
           background: radial-gradient(circle at 45% 42%, rgba(255,255,255,0.95) 0%, rgba(255,246,248,0.7) 35%, rgba(253,232,238,0.35) 60%, rgba(253,232,238,0) 75%); }
         .arkana-spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #FFF6C8; box-shadow: 0 0 6px 2px rgba(255,220,120,0.8); animation: arkanaTw 2.4s ease-in-out infinite; pointer-events: none; }
         @keyframes arkanaTw { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
-        @keyframes arkanaIn { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: scale(1); } }
-        @keyframes arkanaOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.92); } }
-        @keyframes arkanaBanner { 0% { opacity: 0; transform: translateY(-14px); } 15%, 100% { opacity: 1; transform: translateY(0); } }
+        @keyframes arkanaIn { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
+        @keyframes arkanaOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.96); } }
         .arkana-in { animation: arkanaIn .35s ease-out both; }
         .arkana-out { animation: arkanaOut .35s ease-in both; }
-        .arkana-banner { animation: arkanaBanner 1.2s ease-out both; }
       `}</style>
-      {gift.sky ? (
-        // A card near the top of the chat with soft see-through cloud edges; the chat stays visible around it (and blurred behind it).
-        <div aria-hidden="true" className="arkana-card">
-          <div className="arkana-haze" />
-          <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className="arkana-card-video" />
-          {CARD_PUFFS.map(([x, y, s], n) => <div key={n} className="arkana-puff" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%` }} />)}
-          {[[6, 10, 0], [90, 14, 0.8], [12, 86, 1.4], [86, 84, 0.4]].map(([x, y, d], n) => <span key={n} className="arkana-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
-        </div>
-      ) : (
-        <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className={`absolute inset-0 h-full w-full ${gift.contain ? "object-contain" : "object-cover"}`} />
-      )}
-      <div className="arkana-banner relative m-2 self-center rounded-full bg-black/55 px-3 py-1.5 text-center text-[12px] leading-[15px] text-white shadow-[0_2px_10px_rgba(124,58,237,0.6)] backdrop-blur-sm">
-        {L("az", "ka") === "ka" ? <><b>{from}</b> → <b>{to}</b>: გაიგზავნა საჩუქარი <b style={{ color: gift.light }}>{KA_NAMES[kind] ?? gift.name}</b>, ღირებულება {amount} კრისტალი</> : <><b>{from}</b> → <b>{to}</b> adlı oyunçuya {amount} Kristal dəyərində <b style={{ color: gift.light }}>{gift.name}</b> hədiyyə göndərildi</>}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden" style={box ? { top: box.clipTop } : { visibility: "hidden" }}>
+      <div className="arkana-card" style={box ? { left: box.left, width: box.width, top: box.top, height: box.height } : undefined}>
+        <div className="arkana-haze" />
+        <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className="arkana-card-video" />
+        {CARD_PUFFS.map(([x, y, s], n) => <div key={n} className="arkana-puff" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%` }} />)}
+        {[[6, 8, 0], [90, 12, 0.8], [10, 90, 1.4], [88, 88, 0.4]].map(([x, y, d], n) => <span key={n} className="arkana-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
       </div>
-      <button type="button" aria-label={L("Bağla", "დახურვა")} onClick={() => { setLeaving(true); window.setTimeout(() => close.current(), 350); }} className="pointer-events-auto absolute right-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[14px] text-white">✕</button>
+      </div>
+      {/* No title on screen (the chat row says who sent what); kept for screen readers only. */}
+      <p className="sr-only">
+        {L("az", "ka") === "ka" ? `${from} → ${to}: გაიგზავნა საჩუქარი ${KA_NAMES[kind] ?? gift.name}, ღირებულება ${amount} კრისტალი` : `${from} → ${to} adlı oyunçuya ${amount} Kristal dəyərində ${gift.name} hədiyyə göndərildi`}
+      </p>
       {muted ? (
-        <button type="button" aria-label={L("Səsi aç", "ხმის ჩართვა")} onClick={() => { const video = ref.current; if (video) { video.muted = false; setMuted(false); } }} className="pointer-events-auto absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-[16px] text-white">🔊</button>
+        <button type="button" aria-label={L("Səsi aç", "ხმის ჩართვა")} onClick={() => { const video = ref.current; if (video) { video.muted = false; setMuted(false); } }} className="pointer-events-auto absolute bottom-[60px] right-3 rounded-full bg-black/60 px-2.5 py-1 text-[16px] text-white">🔊</button>
       ) : null}
     </div>
   );
