@@ -1828,8 +1828,14 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const az = locale === "az";
     const ka = locale === "ka";
     const gift = VIDEO_GIFTS[kind];
-    if (!online) return setGiftNote(az ? `${gift.name} yalnız onlayn masada göndərilir` : ka ? `${gift.name} იგზავნება მხოლოდ ონლაინ მაგიდასთან` : `${gift.name} works only at an online table`);
     const list = targets.map((index) => players[index]).filter((player) => player && !player.me && !player.empty);
+    // Local demo only (no Supabase): show the chat row and the video right here, nothing is paid or sent anywhere.
+    if (!online) {
+      if (!list.length) return setGiftNote(az ? "Əvvəl oyunçu seçin" : ka ? "ჯერ აირჩიე მოთამაშე" : "Pick a player first");
+      for (const player of list) say({ from: "me", to: player.id, arkana: { kind, amount: gift.price, auto: false } });
+      setGiftNote(null);
+      return setArkanaShow({ id: Date.now(), kind, from: "me", to: list[list.length - 1].id, amount: gift.price });
+    }
     if (!list.length) return setGiftNote(az ? "Əvvəl oyunçu seçin" : ka ? "ჯერ აირჩიე მოთამაშე" : "Pick a player first");
     setArkanaBusy(true);
     try {

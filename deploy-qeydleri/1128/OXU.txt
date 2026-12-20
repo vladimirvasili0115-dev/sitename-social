@@ -1,0 +1,8 @@
+1128: Butulka V2 - yeni premium video hediyye "Melek", 600 kristal.
+ƏVVƏL paket-IQ.sql-i Supabase SQL Editor-da işlədin (Ctrl+A, Run), yoxlama sətrində iki true olmalıdır. SONRA deploy.
+- Premium bolmesinde Arfa Perisi (800) ile Qar Bebiri (500) arasinda.
+- Gonderilende chatin ustunde cehrayi buludlu sema, video yuxarida kesilmeden oynayir.
+- Alana 300 kristal gedir, hediyye seviyye sayğacina yazilir.
+- Video H.264-e cevrilib (orijinal HEVC idi).
+- Lokal demoda video hediyyeler serversiz gosterilir (canli saytda tesiri yoxdur).
+Fayllar: bottle2/ArkanaVideo.tsx, bottle2/BottleGame.tsx, bottle2/giftOrder.ts, lib/bottle2Sync.ts, public/bottle2/video/melek.mp4, public/bottle2/gifts/g_melek.webp, paket-IQ.sql

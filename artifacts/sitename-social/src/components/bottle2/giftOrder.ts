@@ -550,6 +550,7 @@ export const PREMIUM_ORDER_V2: readonly string[] = [
   "kosmikgul",
   "arkana",
   "arfaperisi",
+  "melek",
   "qarbebiri",
   "buludpisik",
   "kicikdost",
