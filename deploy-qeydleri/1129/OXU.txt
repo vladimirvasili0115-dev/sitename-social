@@ -1,0 +1,3 @@
+1129: Butulka V2 - "Melek" hediyyesinin gorunusu (C variant).
+Video artiq butun chati ortmur: chatin yuxarisinda kenarlari seffaf buludlu kart, etrafda chat gorunur (arxasi yungul bulanir).
+Yalniz bottle2/ArkanaVideo.tsx deyisir. SQL yoxdur. Diger video hediyyelere toxunmur.

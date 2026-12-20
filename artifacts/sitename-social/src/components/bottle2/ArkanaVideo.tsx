@@ -37,6 +37,16 @@ export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 export const VIDEO_GIFT_KINDS = (Object.keys(VIDEO_GIFTS) as VideoGiftKind[]).sort((x, y) => VIDEO_GIFTS[y].price - VIDEO_GIFTS[x].price);
 export const isVideoGift = (kind: string | null | undefined): kind is VideoGiftKind => !!kind && Object.prototype.hasOwnProperty.call(VIDEO_GIFTS, kind);
 
+// The cloud frame of a "sky" card: small misty puffs along its edge — [x %, y %, width % of the card].
+const CARD_PUFFS: [number, number, number][] = (() => {
+  const sizes = [16.5, 12.4, 14.9, 10.8, 14.1];
+  const out: [number, number, number][] = [];
+  let k = 0;
+  for (let x = 5; x <= 95; x += 7.5) { out.push([x, 6 + (k % 2 ? 1 : -1), sizes[k++ % 5]]); out.push([x, 94 + (k % 2 ? -1 : 1), sizes[k++ % 5]]); }
+  for (let y = 16; y <= 84; y += 9) { out.push([5 + (k % 2 ? 1 : -1), y, sizes[k++ % 5]]); out.push([95 + (k % 2 ? -1 : 1), y, sizes[k++ % 5]]); }
+  return out;
+})();
+
 export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { kind?: VideoGiftKind; from: string; to: string; amount: number; onClose: () => void }) {
   const L = useKa();
   const gift: { name: string; video: string; thumb: string; light: string; contain?: boolean; sky?: boolean } = VIDEO_GIFTS[kind];
@@ -66,12 +76,16 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
   }, []);
 
   return (
-    <div role="dialog" aria-label={gift.name} className={`absolute inset-0 z-[40] flex flex-col overflow-hidden ${gift.sky ? "arkana-sky" : "bg-black"} ${leaving ? "arkana-out" : "arkana-in"}`}>
+    <div role="dialog" aria-label={gift.name} className={`absolute inset-0 z-[40] flex flex-col overflow-hidden ${gift.sky ? "pointer-events-none" : "bg-black"} ${leaving ? "arkana-out" : "arkana-in"}`}>
       <style>{`
-        .arkana-sky { background: linear-gradient(180deg, #F7D9DF 0%, #F4C9D3 30%, #F6DBE0 60%, #FFF0F3 100%); }
-        .arkana-cloud { position: absolute; border-radius: 50%; background: radial-gradient(circle at 40% 40%, #FFFFFF 0%, #FDE8EC 45%, rgba(248,214,222,0) 70%); filter: blur(2px); pointer-events: none; }
-        .arkana-rays { position: absolute; left: 50%; top: -6%; width: 70%; height: 50%; transform: translateX(-50%); pointer-events: none; background: radial-gradient(ellipse at 50% 0%, rgba(255,236,170,0.75), rgba(255,236,170,0) 70%); }
-        .arkana-sky-video { -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, transparent 0%, #000 22%, #000 80%, transparent 100%); }
+        .arkana-card { position: absolute; left: 4%; right: 4%; top: 7%; aspect-ratio: 290 / 240; pointer-events: none; }
+        .arkana-haze { position: absolute; inset: -2%; border-radius: 40px; background: radial-gradient(ellipse 55% 55% at 50% 50%, rgba(253,232,237,0.75) 0%, rgba(255,243,246,0.45) 70%, rgba(255,245,247,0) 100%);
+          -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+          -webkit-mask-image: radial-gradient(ellipse 52% 52% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 52% 52% at 50% 50%, #000 70%, transparent 100%); }
+        .arkana-card-video { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; object-fit: cover; border-radius: 30px;
+          -webkit-mask-image: radial-gradient(ellipse 56% 56% at 50% 50%, #000 66%, transparent 100%); mask-image: radial-gradient(ellipse 56% 56% at 50% 50%, #000 66%, transparent 100%); }
+        .arkana-puff { position: absolute; aspect-ratio: 1; border-radius: 50%; filter: blur(4px); opacity: 0.55; transform: translate(-50%, -50%);
+          background: radial-gradient(circle at 45% 42%, rgba(255,255,255,0.95) 0%, rgba(255,246,248,0.7) 35%, rgba(253,232,238,0.35) 60%, rgba(253,232,238,0) 75%); }
         .arkana-spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #FFF6C8; box-shadow: 0 0 6px 2px rgba(255,220,120,0.8); animation: arkanaTw 2.4s ease-in-out infinite; pointer-events: none; }
         @keyframes arkanaTw { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
         @keyframes arkanaIn { from { opacity: 0; transform: scale(1.15); } to { opacity: 1; transform: scale(1); } }
@@ -82,29 +96,22 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
         .arkana-banner { animation: arkanaBanner 1.2s ease-out both; }
       `}</style>
       {gift.sky ? (
-        // Pink cloudy sky over the chat; the whole (wide) video sits a little above the middle and melts into the clouds.
-        <>
-          <div aria-hidden="true" className="arkana-rays" />
-          <div aria-hidden="true" className="arkana-cloud" style={{ left: "-16%", top: "-5%", width: "58%", height: "22%" }} />
-          <div aria-hidden="true" className="arkana-cloud" style={{ left: "32%", top: "-8%", width: "63%", height: "23%" }} />
-          <div aria-hidden="true" className="arkana-cloud" style={{ right: "-18%", top: "2%", width: "53%", height: "20%" }} />
-          <div aria-hidden="true" className="arkana-cloud" style={{ left: "-10%", top: "10%", width: "45%", height: "15%", opacity: 0.8 }} />
-          <div aria-hidden="true" className="arkana-cloud" style={{ right: "-8%", top: "12%", width: "42%", height: "15%", opacity: 0.8 }} />
-          <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className="arkana-sky-video absolute inset-x-0 top-[17%] block h-auto w-full" />
-          <div aria-hidden="true" className="arkana-cloud" style={{ left: "-13%", bottom: "7%", width: "63%", height: "22%" }} />
-          <div aria-hidden="true" className="arkana-cloud" style={{ right: "-16%", bottom: "3%", width: "68%", height: "23%" }} />
-          <div aria-hidden="true" className="arkana-cloud" style={{ left: "21%", bottom: "-7%", width: "68%", height: "22%" }} />
-          {[[10, 8, 0], [79, 7, 0.8], [47, 3, 1.4], [87, 20, 0.4], [8, 22, 1.9]].map(([x, y, d], n) => <span key={n} aria-hidden="true" className="arkana-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
-        </>
+        // A card near the top of the chat with soft see-through cloud edges; the chat stays visible around it (and blurred behind it).
+        <div aria-hidden="true" className="arkana-card">
+          <div className="arkana-haze" />
+          <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className="arkana-card-video" />
+          {CARD_PUFFS.map(([x, y, s], n) => <div key={n} className="arkana-puff" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%` }} />)}
+          {[[6, 10, 0], [90, 14, 0.8], [12, 86, 1.4], [86, 84, 0.4]].map(([x, y, d], n) => <span key={n} className="arkana-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
+        </div>
       ) : (
         <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className={`absolute inset-0 h-full w-full ${gift.contain ? "object-contain" : "object-cover"}`} />
       )}
       <div className="arkana-banner relative m-2 self-center rounded-full bg-black/55 px-3 py-1.5 text-center text-[12px] leading-[15px] text-white shadow-[0_2px_10px_rgba(124,58,237,0.6)] backdrop-blur-sm">
         {L("az", "ka") === "ka" ? <><b>{from}</b> → <b>{to}</b>: გაიგზავნა საჩუქარი <b style={{ color: gift.light }}>{KA_NAMES[kind] ?? gift.name}</b>, ღირებულება {amount} კრისტალი</> : <><b>{from}</b> → <b>{to}</b> adlı oyunçuya {amount} Kristal dəyərində <b style={{ color: gift.light }}>{gift.name}</b> hədiyyə göndərildi</>}
       </div>
-      <button type="button" aria-label={L("Bağla", "დახურვა")} onClick={() => { setLeaving(true); window.setTimeout(() => close.current(), 350); }} className="absolute right-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[14px] text-white">✕</button>
+      <button type="button" aria-label={L("Bağla", "დახურვა")} onClick={() => { setLeaving(true); window.setTimeout(() => close.current(), 350); }} className="pointer-events-auto absolute right-2 top-2 rounded-full bg-black/50 px-2 py-0.5 text-[14px] text-white">✕</button>
       {muted ? (
-        <button type="button" aria-label={L("Səsi aç", "ხმის ჩართვა")} onClick={() => { const video = ref.current; if (video) { video.muted = false; setMuted(false); } }} className="absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-[16px] text-white">🔊</button>
+        <button type="button" aria-label={L("Səsi aç", "ხმის ჩართვა")} onClick={() => { const video = ref.current; if (video) { video.muted = false; setMuted(false); } }} className="pointer-events-auto absolute bottom-3 right-3 rounded-full bg-black/60 px-2.5 py-1 text-[16px] text-white">🔊</button>
       ) : null}
     </div>
   );
