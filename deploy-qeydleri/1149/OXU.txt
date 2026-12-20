@@ -1,0 +1,5 @@
+Deploy 1149 - Butulka V2: kelbetin animasiyasi
+
+- Zencir qirilanda video evezine: qirmizi sapli kelbetin asagidan cixir, ortada zenciri sindirir (parilti, qigilcim), zencirler sepelenir, kelbetin asagi gedir (~2 san).
+- Kenar zencirler fotonun lap kenarina cekildi.
+- SQL yoxdur. Kohne Butulkaya toxunulmayib.
