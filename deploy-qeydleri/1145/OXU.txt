@@ -1,0 +1,7 @@
+1145 - Butulka V2
+
+"Masani deyis": "VIP+ masalar" -> "Premium masalar" (qizili, yanib-sonen), duymede ve siyahi basliginda.
+Masa setrinde VIP+ nisani yerine marketdeki firlanan kristal.
+
+SQL yoxdur.
+Deyisen fayllar: bottle2/BottleGame.tsx, bottle2/GifterLevel.tsx

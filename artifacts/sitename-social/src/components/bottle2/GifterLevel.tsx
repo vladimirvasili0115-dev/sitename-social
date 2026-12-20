@@ -51,6 +51,9 @@ export function LvStyle() {
         filter: drop-shadow(0 0 6px rgba(255,100,0,.95)) drop-shadow(0 0 14px rgba(255,60,0,.6)); opacity: 0; animation: lvmShow .3s 1.25s forwards, lvmFlick .18s steps(2) infinite alternate }
       @keyframes lvmShow { to { opacity: 1 } }
       @keyframes lvmFlick { to { filter: drop-shadow(0 0 9px rgba(255,140,0,1)) drop-shadow(0 0 18px rgba(255,60,0,.8)) } }
+      .prem-gold { background: linear-gradient(90deg,#B45309,#F59E0B,#FDE68A,#F59E0B,#B45309); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; animation: giftNeonGold 2s linear infinite, premBlink 1.4s ease-in-out infinite }
+      @keyframes premBlink { 0%, 100% { opacity: 1; filter: drop-shadow(0 0 3px rgba(245,158,11,.8)) } 50% { opacity: .45; filter: none } }
+      @media (prefers-reduced-motion: reduce) { .prem-gold { animation: none } }
       .lvg-row { animation: lvSlide .45s ease-out }
       .lvg-name { position: relative; font-weight: 900; font-size: 14px; letter-spacing: .5px; animation: lvgIn .9s steps(6) 1 both }
       .lvg-name::before, .lvg-name::after { content: attr(data-t); position: absolute; inset: 0; mix-blend-mode: screen; overflow: hidden; white-space: nowrap }
