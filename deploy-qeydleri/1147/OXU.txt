@@ -1,0 +1,6 @@
+1147 - Butulka V2
+
+Premium masa idare penceresinde VIP+ sozleri Premium oldu: basliq, tac yazisi, alt izah, xeta yazisi. Kohne Butulka deyismeyib.
+
+SQL yoxdur.
+Deyisen fayl: bottle2/BottleGame.tsx
