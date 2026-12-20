@@ -51,6 +51,15 @@ export function LvStyle() {
         filter: drop-shadow(0 0 6px rgba(255,100,0,.95)) drop-shadow(0 0 14px rgba(255,60,0,.6)); opacity: 0; animation: lvmShow .3s 1.25s forwards, lvmFlick .18s steps(2) infinite alternate }
       @keyframes lvmShow { to { opacity: 1 } }
       @keyframes lvmFlick { to { filter: drop-shadow(0 0 9px rgba(255,140,0,1)) drop-shadow(0 0 18px rgba(255,60,0,.8)) } }
+      .lvg-row { animation: lvSlide .45s ease-out }
+      .lvg-name { position: relative; font-weight: 900; font-size: 14px; letter-spacing: .5px; animation: lvgIn .9s steps(6) 1 both }
+      .lvg-name::before, .lvg-name::after { content: attr(data-t); position: absolute; inset: 0; mix-blend-mode: screen; overflow: hidden; white-space: nowrap }
+      .lvg-name::before { color: #0FF; clip-path: inset(0 0 55% 0); animation: lvgA 2.5s steps(1) infinite }
+      .lvg-name::after { color: #F0F; clip-path: inset(50% 0 0 0); animation: lvgB 2.5s steps(1) infinite }
+      @keyframes lvgIn { 0% { opacity: 0; transform: skewX(30deg) } 30% { opacity: 1; transform: skewX(-20deg) translateX(4px) } 60% { transform: skewX(8deg) translateX(-3px) } 100% { transform: none } }
+      @keyframes lvgA { 0%, 88% { transform: translate(-2px,0) } 90% { transform: translate(-6px,1px) } 94% { transform: translate(3px,-1px) } }
+      @keyframes lvgB { 0%, 86% { transform: translate(2px,0) } 89% { transform: translate(6px,-1px) } 93% { transform: translate(-3px,1px) } }
+      @media (prefers-reduced-motion: reduce) { .lvg-name, .lvg-name::before, .lvg-name::after { animation: none } }
       @media (prefers-reduced-motion: reduce) { .lvm-meteor, .lvm-boom, .lvm-ember { display: none } .lvm-num { opacity: 1; animation: none } }
       .lv-slide { animation: lvSlide .45s ease-out }
     `}</style>

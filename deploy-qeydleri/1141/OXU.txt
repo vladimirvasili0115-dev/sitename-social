@@ -1,0 +1,6 @@
+1141 - Butulka V2
+
+Adi oyuncularin "masaya daxil oldu" setri yeni "qlitc" gorunusunde: qara zolaq, ad sinmis ekran kimi titreyib gelir (mavi-cehrayi). Premium/VIP girisleri deyismeyib.
+
+SQL yoxdur.
+Deyisen fayllar: bottle2/BottleGame.tsx, bottle2/GifterLevel.tsx
