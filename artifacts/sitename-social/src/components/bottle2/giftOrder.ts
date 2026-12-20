@@ -548,6 +548,7 @@ export const PREMIUM_ORDER_V2: readonly string[] = [
   "melekdoyusu",
   "kralayi",
   "kosmikgul",
+  "qarsahzadesi",
   "arkana",
   "gepard",
   "agmaral",

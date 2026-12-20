@@ -1,0 +1,16 @@
+Deploy 1133 — Butulka V2: yeni premium video hediyye "Qar Sahzadesi" (1200 kristal)
+
+ONCE SQL: deploy-qeydleri/1133/paket-IV.sql (Supabase SQL Editor, Ctrl+A, Run).
+paket-IU (Ag Maral) evvelce islemis olmalidir.
+Netice: qiymet_1200 = true, seviyye_sayilir = true olmalidir. SONRA deploy.
+
+Fayllar:
+- src/components/bottle2/ArkanaVideo.tsx  (qarsahzadesi hediyyesi)
+- src/components/bottle2/giftOrder.ts     (Premium-da Kosmik Gul ile Arkana arasinda)
+- src/lib/bottle2Sync.ts                  (chat novu "qarsahzadesi")
+- public/bottle2/video/qarsahzadesi.mp4   (360x640 H.264, 1.6 MB, 16 s; orijinalin ilk 16 saniyesi)
+- public/bottle2/gifts/g_qarsahzadesi.webp (sekil)
+
+Gorunus: buludlu kart, saquli oldugu ucun chat xettinden yuxari qalxir.
+Yoxlama: tsc kecdi; demoda telefon olcusunde gonderildi.
+Real telefonda ve canli saytda sinanmayib.
