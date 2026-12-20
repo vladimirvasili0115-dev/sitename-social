@@ -1,0 +1,16 @@
+Deploy 1134 — Butulka V2: yeni premium video hediyye "Deniz Krali" (4000 kristal)
+
+ONCE SQL: deploy-qeydleri/1134/paket-IW.sql (Supabase SQL Editor, Ctrl+A, Run).
+paket-IV (Qar Sahzadesi) evvelce islemis olmalidir.
+Netice: qiymet_4000 = true, seviyye_sayilir = true olmalidir. SONRA deploy.
+
+Fayllar:
+- src/components/bottle2/ArkanaVideo.tsx  (denizkral hediyyesi)
+- src/components/bottle2/giftOrder.ts     (Premium-da Pegas-dan sonra)
+- src/lib/bottle2Sync.ts                  (chat novu "denizkral")
+- public/bottle2/video/denizkral.mp4      (960x720 H.264, 1.4 MB, 11.5 s)
+- public/bottle2/gifts/g_denizkral.webp   (sekil)
+
+Gorunus: buludlu kart, ufuqi oldugu ucun chatin icinde.
+Yoxlama: tsc kecdi; demoda telefon olcusunde gonderildi.
+Real telefonda ve canli saytda sinanmayib.

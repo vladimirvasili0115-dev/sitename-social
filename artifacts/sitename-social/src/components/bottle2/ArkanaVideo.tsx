@@ -37,6 +37,8 @@ export const VIDEO_GIFTS = {
   agmaral: { name: "Ağ Maral", price: 888, video: "/bottle2/video/agmaral.mp4", thumb: "/bottle2/gifts/g_agmaral.webp", color: "#047857", light: "#A7F3D0" },
   // Qar Şahzadəsi (1200): a snow princess with a white fox in an ice kingdom, portrait video (first 16 s of the source).
   qarsahzadesi: { name: "Qar Şahzadəsi", price: 1200, video: "/bottle2/video/qarsahzadesi.mp4", thumb: "/bottle2/gifts/g_qarsahzadesi.webp", color: "#1D4ED8", light: "#BFDBFE" },
+  // Dəniz Kralı (4000): a sea king with a trident under the water, wide video.
+  denizkral: { name: "Dəniz Kralı", price: 4000, video: "/bottle2/video/denizkral.mp4", thumb: "/bottle2/gifts/g_denizkral.webp", color: "#0E7490", light: "#A5F3FC" },
 } satisfies Record<string, { name: string; price: number; video: string; thumb: string; color: string; light: string; contain?: boolean; sky?: boolean }>;
 export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 // Premium tab order: the dearest first.
