@@ -1,0 +1,16 @@
+Deploy 1132 — Butulka V2: yeni premium video hediyye "Ag Maral" (888 kristal)
+
+ONCE SQL: deploy-qeydleri/1132/paket-IU.sql (Supabase SQL Editor, Ctrl+A, Run).
+paket-IT (Gepard) evvelce islemis olmalidir.
+Netice: qiymet_888 = true, seviyye_sayilir = true olmalidir. SONRA deploy.
+
+Fayllar:
+- src/components/bottle2/ArkanaVideo.tsx  (agmaral hediyyesi)
+- src/components/bottle2/giftOrder.ts     (Premium-da Gepard-dan sonra)
+- src/lib/bottle2Sync.ts                  (chat novu "agmaral")
+- public/bottle2/video/agmaral.mp4        (360x640 H.264, 1.6 MB, 15 s; orijinalin 10-cu saniyesinden sona)
+- public/bottle2/gifts/g_agmaral.webp     (sekil)
+
+Gorunus: buludlu kart, saquli oldugu ucun chat xettinden yuxari qalxir.
+Yoxlama: tsc kecdi; demoda telefon olcusunde gonderildi.
+Real telefonda ve canli saytda sinanmayib.
