@@ -1,0 +1,17 @@
+Deploy 1135 — Butulka V2: iki yeni premium video hediyye "King" ve "HOBO" (her biri 8000 kristal)
+
+ONCE SQL: deploy-qeydleri/1135/paket-IX.sql (Supabase SQL Editor, Ctrl+A, Run).
+paket-IW (Deniz Krali) evvelce islemis olmalidir.
+Netice: king_8000, hobo_8000, seviyye_sayilir — ucu de true olmalidir. SONRA deploy.
+
+Fayllar:
+- src/components/bottle2/ArkanaVideo.tsx  (king ve hobo hediyyeleri)
+- src/components/bottle2/giftOrder.ts     (Premium-un en basinda)
+- src/lib/bottle2Sync.ts                  (chat novleri "king", "hobo")
+- public/bottle2/video/king.mp4           (368x368, 1.8 MB, 22 s)
+- public/bottle2/video/hobo.mp4           (368x432, 1 MB, 16 s)
+- public/bottle2/gifts/g_king.webp, g_hobo.webp (sekiller)
+
+Gorunus: buludlu kart, chatin icinde.
+Yoxlama: tsc kecdi; demoda telefon olcusunde King gonderildi.
+Real telefonda ve canli saytda sinanmayib.

@@ -39,6 +39,9 @@ export const VIDEO_GIFTS = {
   qarsahzadesi: { name: "Qar Şahzadəsi", price: 1200, video: "/bottle2/video/qarsahzadesi.mp4", thumb: "/bottle2/gifts/g_qarsahzadesi.webp", color: "#1D4ED8", light: "#BFDBFE" },
   // Dəniz Kralı (4000): a sea king with a trident under the water, wide video.
   denizkral: { name: "Dəniz Kralı", price: 4000, video: "/bottle2/video/denizkral.mp4", thumb: "/bottle2/gifts/g_denizkral.webp", color: "#0E7490", light: "#A5F3FC" },
+  // King (8000): a masked king in a white veil, square video. HOBO (8000): a man in a hat in the dark.
+  king: { name: "King", price: 8000, video: "/bottle2/video/king.mp4", thumb: "/bottle2/gifts/g_king.webp", color: "#374151", light: "#E5E7EB" },
+  hobo: { name: "HOBO", price: 8000, video: "/bottle2/video/hobo.mp4", thumb: "/bottle2/gifts/g_hobo.webp", color: "#92400E", light: "#FCD34D" },
 } satisfies Record<string, { name: string; price: number; video: string; thumb: string; color: string; light: string; contain?: boolean; sky?: boolean }>;
 export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 // Premium tab order: the dearest first.
