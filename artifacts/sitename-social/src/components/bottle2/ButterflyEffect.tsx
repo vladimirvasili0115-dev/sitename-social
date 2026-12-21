@@ -14,13 +14,15 @@ declare global {
 }
 
 export const BFLIES_PRICE = 3000;
-const SRC = "/bottle2/wings/wings-v2.js?v=4";
+const SRC = "/bottle2/wings/wings-v2.js?v=5";
 const DURATION = 6.05;
 const SIZE = 720; // canvas pixels; the canvas is 4.36 seats wide, centred on the seat
 const SCALE = 3.17; // 35% smaller than at first (4.875): the butterflies and the ring they fly in
 // Wings (paket-RY): 40% smaller than in the zip videos, and each half moved a little outwards so the photo stays free between them.
 const WING_SCALE = 1.8;
 const WING_SPREAD = 22;
+// Wolves (paket-SB): 45% of the zip size (the wings above are 60%), drawn whole.
+const WOLF_SCALE = 1.35;
 
 let loading: Promise<Wings | null> | null = null;
 function loadWings(): Promise<Wings | null> {
@@ -59,6 +61,7 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
       // Wings play their own length (they open, stay and close: 6.2–8.8 s); a swarm is cut after 6 s as before.
       const scene = wing ? wings.scene(sceneKey, { seed }) : wings.scene(sceneKey, { seed, dur: 99999 });
       const shower = sceneKey.startsWith("fl_");
+      const wolf = sceneKey.startsWith("wf_");
       // feather wings (12 s) and flowers (16 s) are cut at 9 s
       const length = wing ? Math.min(sceneKey.startsWith("ag_") || shower ? 9 : 9.5, scene.dur || 6.2) : DURATION;
       // Flowers, hearts and brilliants land on the bottom edge of the photo frame (the seat is 92 units wide here, its bottom edge at +46),
@@ -78,8 +81,8 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
           if (!ctx) continue;
           ctx.clearRect(0, 0, SIZE, SIZE);
           try {
-            ctx.globalAlpha = shower ? Math.min(1, Math.max(0, (length - t) / 0.8)) : 1; // flowers fade out before the cut
-            if (!wing || shower) wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, shower ? WING_SCALE : SCALE, layer);
+            ctx.globalAlpha = shower || wolf ? Math.min(1, Math.max(0, (length - t) / 0.8)) : 1; // flowers and wolves fade out before the cut
+            if (!wing || shower || wolf) wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, wolf ? WOLF_SCALE : shower ? WING_SCALE : SCALE, layer);
             else for (const side of [-1, 1]) { // the left half moves left and the right half right
               ctx.save(); ctx.beginPath(); ctx.rect(side < 0 ? 0 : SIZE / 2, 0, SIZE / 2, SIZE); ctx.clip();
               wings.draw2d(ctx, scene, t, SIZE / 2 + side * WING_SPREAD, SIZE / 2, WING_SCALE, layer);

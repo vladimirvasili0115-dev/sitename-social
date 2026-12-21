@@ -45,10 +45,11 @@ export const swarmScene = (effect: string) => (effect === "bflies" ? "bf_pink" :
 
 // Wings of the animation market (paket-RY): butterfly wings (bm_*) and stained-glass wings (bw_*) open behind the photo on entrance.
 // Each one is an effect of its own, 3000 crystals for 7 days; the effect name is the WingsV2 scene name.
-export type Wing = { key: string; group: "butterfly" | "glass" | "feather" | "shower"; emoji: string; name: Record<string, string>; tint: [string, string] };
+export type Wing = { key: string; group: "butterfly" | "glass" | "feather" | "shower" | "wolf"; emoji: string; name: Record<string, string>; tint: [string, string] };
 const n = (az: string, en: string, ru: string, tr: string, ka: string) => ({ az, en, ru, tr, ka });
 const bm = (i: string, emoji: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `bm_${i}`, group: "butterfly", emoji, name, tint });
 const bw = (i: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `bw_${i}`, group: "glass", emoji: "🦋", name, tint });
+const wf = (i: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `wf_${i}`, group: "wolf", emoji: "🐺", name, tint });
 const fl = (i: string, emoji: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `fl_${i}`, group: "shower", emoji, name, tint });
 const ag = (i: string, emoji: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `ag_${i}`, group: "feather", emoji, name, tint });
 
@@ -84,6 +85,27 @@ export const WINGS: Wing[] = [
   bw("14", n("Sapfir-Gümüş", "Sapphire-Silver", "Сапфирово-серебряные", "Safir-Gümüş", "საფირონ-ვერცხლისფერი"), ["#1d4ed8", "#334155"]),
   bw("15", n("Çəhrayı Krujeva", "Pink Lace", "Розовое кружево", "Pembe Dantel", "ვარდისფერი მაქმანი"), ["#f472b6", "#500724"]),
   bw("16", n("Yeşim Qotaz", "Jade Tassel", "Нефритовая кисть", "Yeşim Püskül", "ნეფრიტის ფოჩი"), ["#10b981", "#022c22"]),
+  // Wolves (paket-SB): drawn at 45% of the zip size, whole (no gap between the halves); 10.8 s, cut at 9.5 s.
+  wf("01", n("Lava kölgəsi", "Lava shadow", "Лавовая тень", "Lav gölgesi", "ლავის ჩრდილი"), ["#ea580c", "#1c0a03"]),
+  wf("02", n("Buz", "Ice", "Ледяной", "Buz", "ყინულის"), ["#38bdf8", "#0c4a6e"]),
+  wf("03", n("İldırım", "Lightning", "Молниевый", "Yıldırım", "ელვის"), ["#3b82f6", "#0b1029"]),
+  wf("04", n("Zümrüd kristal", "Emerald crystal", "Изумрудный кристалл", "Zümrüt kristal", "ზურმუხტის კრისტალი"), ["#059669", "#022c22"]),
+  wf("05", n("Kosmos", "Cosmos", "Космический", "Kozmos", "კოსმოსის"), ["#7c3aed", "#020617"]),
+  wf("06", n("Od", "Fire", "Огненный", "Ateş", "ცეცხლის"), ["#dc2626", "#450a0a"]),
+  wf("07", n("Səhra küləyi", "Desert wind", "Ветер пустыни", "Çöl rüzgârı", "უდაბნოს ქარის"), ["#d97706", "#3f2a05"]),
+  wf("08", n("Obsidian qızıl", "Obsidian gold", "Обсидиан-золото", "Obsidyen altın", "ობსიდიან-ოქროს"), ["#a16207", "#0c0a09"]),
+  wf("09", n("Ay opalı", "Moon opal", "Лунный опал", "Ay opali", "მთვარის ოპალის"), ["#a5b4fc", "#312e81"]),
+  wf("10", n("Okean", "Ocean", "Океанский", "Okyanus", "ოკეანის"), ["#0284c7", "#082f49"]),
+  wf("11", n("Çəhrayı kvars", "Rose quartz", "Розовый кварц", "Pembe kuvars", "ვარდისფერი კვარცის"), ["#f472b6", "#500724"]),
+  wf("12", n("Mexanik", "Mechanical", "Механический", "Mekanik", "მექანიკური"), ["#64748b", "#0f172a"]),
+  wf("13", n("Payız", "Autumn", "Осенний", "Sonbahar", "შემოდგომის"), ["#c2410c", "#3f1d07"]),
+  wf("14", n("Tufan buludu", "Storm cloud", "Грозовая туча", "Fırtına bulutu", "ქარიშხლის ღრუბლის"), ["#475569", "#020617"]),
+  wf("15", n("Sapfir cəngavər", "Sapphire knight", "Сапфировый рыцарь", "Safir şövalye", "საფირონის რაინდი"), ["#1d4ed8", "#172554"]),
+  wf("16", n("Ruh", "Spirit", "Призрачный", "Ruh", "სულის"), ["#67e8f9", "#164e63"]),
+  wf("17", n("Meşə", "Forest", "Лесной", "Orman", "ტყის"), ["#15803d", "#052e16"]),
+  wf("18", n("Mavi alov kral", "Blue flame king", "Король синего пламени", "Mavi alev kral", "ლურჯი ალის მეფე"), ["#2563eb", "#0b1029"]),
+  wf("19", n("Maqma kəhrəba", "Magma amber", "Магма-янтарь", "Magma kehribar", "მაგმა-ქარვის"), ["#f59e0b", "#450a0a"]),
+  wf("20", n("Tutulma", "Eclipse", "Затмение", "Tutulma", "დაბნელების"), ["#6b21a8", "#000000"]),
   // Flowers, hearts and brilliants (paket-SA): they fall and stay on the bottom edge of the photo frame; cut at 9 s.
   fl("redrose", "🌹", n("Qırmızı qızılgül ləçəkləri", "Red rose petals", "Лепестки красной розы", "Kırmızı gül yaprakları", "წითელი ვარდის ფურცლები"), ["#dc2626", "#450a0a"]),
   fl("pinkrose", "🌸", n("Çəhrayı qızılgül ləçəkləri", "Pink rose petals", "Лепестки розовой розы", "Pembe gül yaprakları", "ვარდისფერი ვარდის ფურცლები"), ["#ec4899", "#500724"]),
@@ -123,11 +145,11 @@ export const WINGS: Wing[] = [
 ];
 
 const wingWord: Record<string, Record<Wing["group"], string>> = {
-  az: { butterfly: "kəpənək qanadı", glass: "qanadı", feather: "lələk qanadı", shower: "" },
-  en: { butterfly: "butterfly wings", glass: "wings", feather: "feather wings", shower: "" },
-  ru: { butterfly: "— крылья бабочки", glass: "— крылья", feather: "перьевые крылья", shower: "" },
-  tr: { butterfly: "kelebek kanatları", glass: "kanatları", feather: "tüy kanatlar", shower: "" },
-  ka: { butterfly: "— პეპლის ფრთები", glass: "— ფრთები", feather: "ბუმბულის ფრთები", shower: "" },
+  az: { butterfly: "kəpənək qanadı", glass: "qanadı", feather: "lələk qanadı", shower: "", wolf: "canavar" },
+  en: { butterfly: "butterfly wings", glass: "wings", feather: "feather wings", shower: "", wolf: "wolf" },
+  ru: { butterfly: "— крылья бабочки", glass: "— крылья", feather: "перьевые крылья", shower: "", wolf: "волк" },
+  tr: { butterfly: "kelebek kanatları", glass: "kanatları", feather: "tüy kanatlar", shower: "", wolf: "kurt" },
+  ka: { butterfly: "— პეპლის ფრთები", glass: "— ფრთები", feather: "ბუმბულის ფრთები", shower: "", wolf: "მგელი" },
 };
 export const wingName = (wing: Wing, locale: string) => {
   const lang = wingWord[locale] ? locale : "en";

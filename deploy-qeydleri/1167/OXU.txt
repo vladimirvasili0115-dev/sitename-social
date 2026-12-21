@@ -1,0 +1,7 @@
+Deploy 1167 - Butulka V2: animasiya marketinde canavarlar
+
+SQL VAR: paket-SB.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Animasiya marketinde yeni bolme: Canavarlar (20). Her biri 3000 kristal, 7 gun.
+- Olcu: zipdekinin 45%-i, butov (yarilari aralanmir). Animasiya 10.8 saniyedir, 9.5 saniyede yavas-yavas itir.
+- wings-v2.js: canavar sekillerinin yolu /bottle2/wings/wolf/ oldu. Yeni sekiller: public/bottle2/wings/wolf/ (20).
