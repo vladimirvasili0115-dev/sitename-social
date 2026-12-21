@@ -1,0 +1,6 @@
+Deploy 1178 - Butulka V2: masada profil fotolari geri
+
+SQL YOXDUR. TECILI.
+
+- 1176-da kartin uzerine qoyulan fon WebGL (Pixi) ile cekilen fotolari ortmusdu: fotolar gorunmurdu.
+- Indi fon yalniz qanad oynayanda var; Pixi masada o vaxt fotonun HTML surati kartin ustunde olur.
