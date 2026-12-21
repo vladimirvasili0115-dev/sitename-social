@@ -1,0 +1,6 @@
+Deploy 1161 - Telefonda Mesajlar siyahini acir
+
+SQL YOXDUR. (paket-RU.sql ayrica: bagli mesajlar duzelisi, deploy lazim deyil.)
+
+- Telefonun asagi menyusunda "Mesajlar" indi hemise yazanlarin siyahisini acir. Evvel oxunmamis mesaj olanda en yeni sohbete ozu girir ve mesaji oxunmus edirdi.
+- Kompyuterde yuxaridaki zerf deyismeyib.
