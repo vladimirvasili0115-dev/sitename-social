@@ -1,0 +1,5 @@
+Deploy 1179 - Butulka V2: marketde bolmeler ucun sag/sol duymeleri
+
+SQL YOXDUR.
+
+- Animasiya marketinde bolmeler sirasinin iki terefinde < > duymeleri: evvelki / novbeti bolme acilir, sira onu ortaya getirir.

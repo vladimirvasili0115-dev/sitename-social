@@ -205,6 +205,13 @@ export function BonusMarket({ locale, online, hearts, onHearts, avatar, name }: 
   const playMs = pickedFx === "enigma" ? 8400 : pickedFx === "daisy" ? 5200 : pickedFx === "bflies" || pickedFx.startsWith("bf_") || pickedFx === "sw_bfly" ? 7000 : 10800;
   useEffect(() => { const timer = window.setTimeout(() => setPlay((value) => value + 1), playMs); return () => window.clearTimeout(timer); }, [play, playMs]);
   const choose = (fx: string) => { setPickedFx(fx); setPlay((value) => value + 1); };
+  const tabRow = useRef<HTMLDivElement>(null);
+  const goTab = (index: number) => {
+    const next = Math.max(0, Math.min(sections.length - 1, index));
+    setTab(next);
+    choose(sections[next].items[0].fx);
+    tabRow.current?.querySelector<HTMLElement>(`[data-tab="${next}"]`)?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  };
   const pickedOwn = info?.effects.find((item) => item.effect === picked.fx);
   const pickedRest = pickedOwn ? left(pickedOwn.expires_at, w) : null;
   return (
@@ -224,8 +231,13 @@ export function BonusMarket({ locale, online, hearts, onHearts, avatar, name }: 
         </div>
         <button type="button" onClick={() => setPlay((value) => value + 1)} className="absolute bottom-1.5 right-2 z-20 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-black text-white">{w.again}</button>
       </div>
-      <div className="mt-2 flex shrink-0 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
-        {sections.map((item, index) => <button key={item.title} type="button" onClick={() => { setTab(index); choose(item.items[0].fx); }} className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-black ${index === tab ? "bg-[#7C3AED] text-white" : "bg-[#F3F4F6] text-[#6B7280]"}`}>{item.title}</button>)}
+      {/* the sections: ‹ › go to the one before / after (on a computer the row cannot be swiped) */}
+      <div className="mt-2 flex shrink-0 items-center gap-1">
+        <button type="button" aria-label="‹" disabled={tab === 0} onClick={() => goTab(tab - 1)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-lg font-black leading-none text-[#7C3AED] disabled:opacity-35">‹</button>
+      <div ref={tabRow} className="flex min-w-0 flex-1 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+        {sections.map((item, index) => <button key={item.title} type="button" data-tab={index} onClick={() => goTab(index)} className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-black ${index === tab ? "bg-[#7C3AED] text-white" : "bg-[#F3F4F6] text-[#6B7280]"}`}>{item.title}</button>)}
+      </div>
+        <button type="button" aria-label="›" disabled={tab === sections.length - 1} onClick={() => goTab(tab + 1)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#F3F4F6] text-lg font-black leading-none text-[#7C3AED] disabled:opacity-35">›</button>
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto">
         <p className="mb-1.5 text-[11px] leading-snug text-[#6B7280]">{section.blurb}</p>
