@@ -78,7 +78,7 @@ import { ButterflyEffect } from "./ButterflyEffect";
 import { isSwarmEffect, isWingEffect, isWingsFx, swarmScene } from "./butterflySwarms";
 import { PLUS_BGS, PLUS_STYLES, PlusStyleCss, plusBgSrc, plusStyleVars } from "./PlusLook";
 import { GemBadge, GemStyle, JoinDust, LEVEL_MAX, LEVEL_PREMIUM, LvBadge, LvStyle, lookFor, type PremiumLook } from "./GifterLevel";
-import { ArkanaOverlay, VIDEO_GIFTS, VIDEO_GIFT_KINDS, VIDEO_LOCK_SECONDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
+import { ArkanaOverlay, VIDEO_GIFTS, VIDEO_GIFT_KINDS, VIDEO_LOCK_SECONDS, isVideoGift, videoGiftName, type VideoGiftKind } from "./ArkanaVideo";
 import { GIFT_ORDER_V2, PREMIUM_ORDER_V2, GIFT_HIDDEN_V2 } from "./giftOrder";
 const GIFT_ORDER_RANK = new Map(GIFT_ORDER_V2.map((id, index) => [id, index]));
 const PREMIUM_RANK = new Map(PREMIUM_ORDER_V2.map((id, index) => [id, index]));
@@ -1863,7 +1863,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           setLockNow(Date.now());
           return setGiftNote(az ? `Növbəti kristal hədiyyəsi ${wait} saniyədən sonra` : ka ? `შემდეგი კრისტალის საჩუქარი ${wait} წამში` : `Next crystal gift in ${wait} s`);
         }
-        if (!result || result.error) return setGiftNote(result?.error === "crystals" ? (az ? `Kristal çatmır: ${gift.name} ${gift.price} 💎` : ka ? `კრისტალი არ გყოფნის: ${gift.name} ${gift.price} 💎` : `Not enough crystals: ${gift.name} costs ${gift.price} 💎`) : (az ? "Göndərmək olmadı" : ka ? "გაგზავნა ვერ მოხერხდა" : "Could not send"));
+        if (!result || result.error) return setGiftNote(result?.error === "crystals" ? (az ? `Kristal çatmır: ${gift.name} ${gift.price} 💎` : ka ? `კრისტალი არ გყოფნის: ${videoGiftName(kind, "ka", gift.name)} ${gift.price} 💎` : `Not enough crystals: ${gift.name} costs ${gift.price} 💎`) : (az ? "Göndərmək olmadı" : ka ? "გაგზავნა ვერ მოხერხდა" : "Could not send"));
       }
       setGiftNote(null);
     } finally {
@@ -3805,7 +3805,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             // "Profilə qonaq": second from the left; opens the site page over the game (the card stays under it).
             ...(profileHref ? [{ key: "social", label: t("bottle.openProfile"), bg: "#FF6F91", icon: "/favicon.svg", size: "cover", go: () => setPeek({ url: profileHref, name: player.name }) }] : []),
             ...(net && online && net.is_plus && net.plus?.owner === net.me && !player.me && !outside ? (() => { const seatMuted = Boolean(net.seats.find((seat) => seat.id === player.id)?.muted); return adminIds.includes(player.id) || NO_GIFT_IDS.has(player.id) ? [] : [{ key: "mute", label: seatMuted ? t("bottle.plusUnmute") : `${t("bottle.plusMute")} · 50 ❤`, bg: "rgb(107,114,128)", icon: "", size: "", emoji: seatMuted ? "🔊" : "🔇", go: () => { setCard(false); if (!seatMuted && heartsRef.current < 50) { flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 50 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 50 ❤)." : locale === "en" ? "Not enough hearts (50 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (50 ❤ gerekli)." : "Ürək çatmır (50 ❤ lazımdır).")); return; } void bottlePlusMute(player.id, !seatMuted).then((result) => { if (result === "hearts") flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 50 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 50 ❤)." : locale === "en" ? "Not enough hearts (50 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (50 ❤ gerekli)." : "Ürək çatmır (50 ❤ lazımdır).")); pullRef.current(); }); } }]; })() : []),
-            ...(filmOn && film && !player.me && !outside && !film.data.solo.includes(player.id) && !film.data.solo.includes(net?.me ?? "") ? [{ key: "swap", label: filmWords(locale).askTitle.split(" ").slice(0, 2).join(" "), bg: "#7C3AED", icon: "", size: "", emoji: "🔄", go: () => { setCard(false); void bottleFilmSwapAsk(player.id).then((result) => { if (result?.error === "solo") flashRefusal(locale === "ru" ? "С тем, кто в кресле, меняться нельзя" : locale === "en" ? "No swaps with a player in an armchair" : "Kresloda oturanla yer dəyişmək olmaz"); pullFilm(); }); } }] : []),
+            ...(filmOn && film && !player.me && !outside && !film.data.solo.includes(player.id) && !film.data.solo.includes(net?.me ?? "") ? [{ key: "swap", label: filmWords(locale).swap, bg: "#7C3AED", icon: "", size: "", emoji: "🔄", go: () => { setCard(false); void bottleFilmSwapAsk(player.id).then((result) => { if (result?.error === "solo") flashRefusal(filmWords(locale).soloNo); pullFilm(); }); } }] : []),
             ...(((iAmAdmin && online && !adminIds.includes(player.id)) || !online) && !player.me && !outside ? [{ key: "smute", label: locale === "az" ? "Çatda sustur" : locale === "ka" ? "ჩატში დადუმება" : "Mute in chat", bg: "rgb(17,24,39)", icon: "", size: "", emoji: "🤐", go: () => { setCard(false); setStaffMute({ id: player.id, name: player.name }); } }] : []),
             player.me
               ? { key: "music", label: t("bottle.statSongs"), bg: "rgb(177,89,137)", icon: "act_music.svg", size: !small ? "28px 28px" : "26px 26px", go: () => { setCard(false); openSong(meIndex); } }
@@ -4477,7 +4477,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                         </div>
                       </form>
                     ) : null}
-                    <div role="tablist" className="mb-2 grid grid-cols-3 gap-1 rounded-xl bg-[#F3F4F6] p-1">{(["normal", "plus", "film"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={tableTab === tab} onClick={() => setTableTab(tab)} className={cn("h-9 rounded-lg text-[13px] font-extrabold", tableTab === tab ? cn("bg-white shadow", tab === "plus" ? "text-[#7C3AED]" : tab === "film" ? "text-[#6D28D9]" : "text-[#EE8A2B]") : "text-[#6B7280]")}>{tab === "plus" ? <>👑 <span className="prem-gold">Premium</span></> : tab === "film" ? <>🎬 {locale === "ru" ? "Кино" : "Film"}</> : t("bottle.roomList")}</button>)}</div>
+                    <div role="tablist" className="mb-2 grid grid-cols-3 gap-1 rounded-xl bg-[#F3F4F6] p-1">{(["normal", "plus", "film"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={tableTab === tab} onClick={() => setTableTab(tab)} className={cn("h-9 rounded-lg text-[13px] font-extrabold", tableTab === tab ? cn("bg-white shadow", tab === "plus" ? "text-[#7C3AED]" : tab === "film" ? "text-[#6D28D9]" : "text-[#EE8A2B]") : "text-[#6B7280]")}>{tab === "plus" ? <>👑 <span className="prem-gold">Premium</span></> : tab === "film" ? <>🎬 {locale === "ru" ? "Кино" : locale === "ka" ? "ფილმი" : "Film"}</> : t("bottle.roomList")}</button>)}</div>
                     {tableTab === "film" ? <FilmTablesTab locale={locale} current={net?.table} onEntered={() => { bumpStat("roomsJoined"); enteredRoom(); }} /> : <>
                     {tableTab === "normal" ? <>
                     <button onClick={randomTable} className="h-11 w-full rounded-xl bg-[#EE8A2B] bg-[url(/custom/ui/table-btn-bg.svg)] bg-cover bg-center text-sm font-bold text-white hover:brightness-110">{t("bottle.roomRandom")}</button>
@@ -4494,10 +4494,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     {tableTab === "plus" && net?.is_plus ? <button onClick={() => { setPlusNote(null); setPanel("plus"); }} className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#EE8A2B] bg-[url(/custom/ui/table-btn-bg.svg)] bg-cover bg-center text-sm font-bold text-white hover:brightness-110">👑 {net.plus?.owner === net.me ? (locale === "ka" ? "ჩემი Premium მაგიდის მართვა" : "Premium masanı idarə et") : t("bottle.plusNew")}</button> : null}
                     {tableTab === "plus" ? <form onSubmit={(event) => { event.preventDefault(); const n = Number(plusFind.trim().replace(/^#/, "")); const room = Number.isInteger(n) && n > 0 ? list.find((item) => item.plus && shownTable(item.id) === n) : undefined; if (room) { setPlusFindNote(false); void moveTo(room.id); } else setPlusFindNote(true); }} className="mt-2 flex gap-2">
                       <input type="text" inputMode="numeric" value={plusFind} onChange={(event) => { setPlusFind(event.target.value.replace(/[^0-9#]/g, "")); setPlusFindNote(false); }} maxLength={8} placeholder={locale === "ka" ? "მაგიდის ნომერი" : "Masa nömrəsi"} aria-label={locale === "ka" ? "მაგიდის ნომერი" : "Masa nömrəsi"} className="h-10 min-w-0 flex-1 rounded-lg border border-[#E5E7EB] bg-white px-3 text-sm text-[#1F2937]" />
-                      <button type="submit" disabled={!plusFind.replace(/#/g, "")} className="h-10 rounded-lg bg-[#7C3AED] px-4 text-sm font-bold text-white hover:brightness-110 disabled:opacity-50">Get</button>
+                      <button type="submit" disabled={!plusFind.replace(/#/g, "")} className="h-10 rounded-lg bg-[#7C3AED] px-4 text-sm font-bold text-white hover:brightness-110 disabled:opacity-50">{locale === "ka" ? "ძებნა" : "Get"}</button>
                     </form> : null}
                     {tableTab === "plus" && plusFindNote ? <p role="status" className="mt-1.5 rounded-lg bg-[#FEE2E2] p-2 text-center text-xs font-semibold text-[#991B1B]">{locale === "ka" ? "ასეთი მაგიდა არ არსებობს" : "Belə masa mövcud deyil"}</p> : null}
-                    <p className="mb-1 mt-3 border-t border-[#E5E7EB] pt-2 font-[Arial,Helvetica,sans-serif] text-xs font-normal text-[#A6A6A6]">{tableTab === "plus" ? <span className="prem-gold font-bold">Premium masalar</span> : t("bottle.roomList")}</p>
+                    <p className="mb-1 mt-3 border-t border-[#E5E7EB] pt-2 font-[Arial,Helvetica,sans-serif] text-xs font-normal text-[#A6A6A6]">{tableTab === "plus" ? <span className="prem-gold font-bold">{locale === "ka" ? "Premium მაგიდები" : "Premium masalar"}</span> : t("bottle.roomList")}</p>
                     {!rooms ? <p className="py-2 text-center text-xs text-[#6B7280]">{t("bottle.songLoading")}</p> : null}
                     <ul>
                       {(() => {
@@ -4509,7 +4509,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                         return [...shownRooms, ...empty.slice(0, 5 - shownRooms.length)];
                       })().map((room) => (
                         <li key={room.id}><button onClick={() => void moveTo(room.id)} className={`flex w-full items-center rounded-lg px-1 text-left hover:bg-black/5 disabled:opacity-50 ${wide ? "min-h-[52px] gap-3 text-[15px]" : "min-h-11 gap-2 text-sm"}`}>
-                          <span className={`flex shrink-0 items-center justify-center rounded-md bg-[#E9A957] bg-[url(/custom/ui/table-bottle-bg.svg)] bg-cover bg-center ${wide ? "h-[46px] w-[46px]" : "h-9 w-9"}`}>{/* the bottle that is on that table (paket-JU); an old server without it shows the first one */}<span className={`flex rotate-[28deg] items-center ${wide ? "h-9" : "h-7"}`} style={{ filter: skinFilter((room.skin ?? 0) < SKIN_COUNT ? room.skin ?? 0 : 0) }}><SkinArt set={art} n={((room.skin ?? 0) < SKIN_COUNT ? room.skin ?? 0 : 0) + 1} className={wide ? "h-9" : "h-7"} /></span></span><span className={cn("min-w-0 flex-1 font-semibold tabular-nums", room.plus && room.color ? nameColorClass(room.color) : "")}>{room.plus ? <SpinGem size={18} glow={false} className="mr-1 inline-block align-[-3px]" /> : null}<span className={room.plus && room.color ? undefined : "font-[Arial,Helvetica,sans-serif] font-normal text-black"}>#{tableLabel(room.id)}{room.lock ? " 🔒" : ""}{wide ? "" : room.id === net?.table ? ` · ${t("bottle.roomHere")}` : room.boys + room.girls >= 12 ? ` · ${t("bottle.roomFullTag")}` : ""}</span>{room.ban && room.ban > 0 ? <span className="mt-0.5 block text-[11px] font-semibold text-[#DC2626]">{room.banwhy === "chain" ? `⛓ Zəncir qırılmadı: ${Math.ceil(room.ban / 60)} dəq sonra qayıda bilərsən` : t("bottle.banLeft").replace("{n}", String(Math.ceil(room.ban / 60)))}</span> : null}</span>{counts(room.id)}
+                          <span className={`flex shrink-0 items-center justify-center rounded-md bg-[#E9A957] bg-[url(/custom/ui/table-bottle-bg.svg)] bg-cover bg-center ${wide ? "h-[46px] w-[46px]" : "h-9 w-9"}`}>{/* the bottle that is on that table (paket-JU); an old server without it shows the first one */}<span className={`flex rotate-[28deg] items-center ${wide ? "h-9" : "h-7"}`} style={{ filter: skinFilter((room.skin ?? 0) < SKIN_COUNT ? room.skin ?? 0 : 0) }}><SkinArt set={art} n={((room.skin ?? 0) < SKIN_COUNT ? room.skin ?? 0 : 0) + 1} className={wide ? "h-9" : "h-7"} /></span></span><span className={cn("min-w-0 flex-1 font-semibold tabular-nums", room.plus && room.color ? nameColorClass(room.color) : "")}>{room.plus ? <SpinGem size={18} glow={false} className="mr-1 inline-block align-[-3px]" /> : null}<span className={room.plus && room.color ? undefined : "font-[Arial,Helvetica,sans-serif] font-normal text-black"}>#{tableLabel(room.id)}{room.lock ? " 🔒" : ""}{wide ? "" : room.id === net?.table ? ` · ${t("bottle.roomHere")}` : room.boys + room.girls >= 12 ? ` · ${t("bottle.roomFullTag")}` : ""}</span>{room.ban && room.ban > 0 ? <span className="mt-0.5 block text-[11px] font-semibold text-[#DC2626]">{room.banwhy === "chain" ? (locale === "ka" ? `⛓ ჯაჭვი ვერ გაწყდა: დაბრუნება შეგიძლია ${Math.ceil(room.ban / 60)} წუთში` : `⛓ Zəncir qırılmadı: ${Math.ceil(room.ban / 60)} dəq sonra qayıda bilərsən`) : t("bottle.banLeft").replace("{n}", String(Math.ceil(room.ban / 60)))}</span> : null}</span>{counts(room.id)}
                         </button></li>
                       ))}
                     </ul>
@@ -4633,7 +4633,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <button onClick={() => setPanel("wheel")} className="mt-2 w-full text-center text-xs font-bold text-white underline">{t("bottle.wheelBack")}</button>
                 </div>
               ) : panel === "shop" ? (
-                <ShopPanel onTableBg={() => { setBgPick(null); setBgNote(plusMine ? null : "Masa fonunu yalnız VIP+ masanın sahibi öz masasında dəyişə bilər"); setPanel("tablebg"); }} onAnimations={() => setPanel("market")} crystalMode={shopCrystal} onCrystalMarket={() => setShopCrystal((value) => !value)} crystals={shopCrystals} onCrystal={(pack) => void buyCrystalPack(pack)} hearts={hearts} coins={coins} activeSecs={activeSecs} payNote={payNote} onActive={() => setPanel("active")} onVip={() => { setPayNote(false); setPanel("vip"); }} onPlus={() => { setPayNote(false); setPanel("plusbuy"); }} onInvite={openInvite} onCompliments={() => setPanel("compliments")} onPack={(pack) => void buyHeartPack(pack)} packNote={packNote && packNote.kind !== "ok" ? <PackNote note={packNote} locale={locale} /> : null} onPass={openPass} promoPct={promo && Date.now() < promo.end ? promo.pct : null} />
+                <ShopPanel onTableBg={() => { setBgPick(null); setBgNote(plusMine ? null : (locale === "ka" ? "მაგიდის ფონის შეცვლა მხოლოდ VIP+ მაგიდის მფლობელს შეუძლია, საკუთარ მაგიდაზე" : "Masa fonunu yalnız VIP+ masanın sahibi öz masasında dəyişə bilər")); setPanel("tablebg"); }} onAnimations={() => setPanel("market")} crystalMode={shopCrystal} onCrystalMarket={() => setShopCrystal((value) => !value)} crystals={shopCrystals} onCrystal={(pack) => void buyCrystalPack(pack)} hearts={hearts} coins={coins} activeSecs={activeSecs} payNote={payNote} onActive={() => setPanel("active")} onVip={() => { setPayNote(false); setPanel("vip"); }} onPlus={() => { setPayNote(false); setPanel("plusbuy"); }} onInvite={openInvite} onCompliments={() => setPanel("compliments")} onPack={(pack) => void buyHeartPack(pack)} packNote={packNote && packNote.kind !== "ok" ? <PackNote note={packNote} locale={locale} /> : null} onPass={openPass} promoPct={promo && Date.now() < promo.end ? promo.pct : null} />
               ) : panel === "pass" ? (
                 <>
                   <PassPanel data={online ? passData : null} hearts={hearts} now={net?.now ?? Date.now()} onBuy={() => void passAction("buy")} onClaim={(level, premium) => void passAction({ level, premium })} onChest={() => void passAction("chest")} />
@@ -5033,13 +5033,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const choose = (id: number) => {
                   const need = PLUS_BGS[id]?.level ?? 0;
                   setBgPick(id);
-                  if (!plusMine) return setBgNote("Masa fonunu yalnız VIP+ masanın sahibi öz masasında dəyişə bilər");
-                  if (need > myLv) return setBgNote(`Bu fona çatmağınıza ${need - myLv} səviyyə qalıb`);
+                  if (!plusMine) return setBgNote((locale === "ka" ? "მაგიდის ფონის შეცვლა მხოლოდ VIP+ მაგიდის მფლობელს შეუძლია, საკუთარ მაგიდაზე" : "Masa fonunu yalnız VIP+ masanın sahibi öz masasında dəyişə bilər"));
+                  if (need > myLv) return setBgNote(locale === "ka" ? `ამ ფონამდე დაგრჩა ${need - myLv} დონე` : `Bu fona çatmağınıza ${need - myLv} səviyyə qalıb`);
                   setBgNote(null);
                   if (id === plusBg) return;
                   void bottlePlusLook("bg", String(id)).then((result) => {
-                    if (result?.ok) { setBgNote("Yadda saxlandı: masadakı hamı bu fonu görür"); pullRef.current(); }
-                    else setBgNote(result?.error === "level" ? `Bu fona çatmağınıza ${result.left ?? need - myLv} səviyyə qalıb` : t("bottle.frameFail"));
+                    if (result?.ok) { setBgNote(locale === "ka" ? "შენახულია: მაგიდასთან ყველა ამ ფონს ხედავს" : "Yadda saxlandı: masadakı hamı bu fonu görür"); pullRef.current(); }
+                    else setBgNote(result?.error === "level" ? (locale === "ka" ? `ამ ფონამდე დაგრჩა ${result.left ?? need - myLv} დონე` : `Bu fona çatmağınıza ${result.left ?? need - myLv} səviyyə qalıb`) : t("bottle.frameFail"));
                   });
                 };
                 return (
@@ -5047,8 +5047,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     <div className="flex items-center gap-4 border-b border-[#E5E7EB] px-4 pb-3 pt-1">
                       <WoodTable src={srcOf(pick)} className="h-20 w-28 shrink-0 overflow-hidden rounded-lg shadow-inner" />
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-bold leading-snug">{PLUS_BGS[pick]?.name}</p>
-                        <p className="text-xs leading-snug text-[#6B7280]">Sən seçirsən, masadakı hamı görür. Səviyyən: <b>{myLv}</b></p>
+                        <p className="text-sm font-bold leading-snug">{locale === "ka" ? PLUS_BGS[pick]?.ka : PLUS_BGS[pick]?.name}</p>
+                        <p className="text-xs leading-snug text-[#6B7280]">{locale === "ka" ? "შენ ირჩევ, მაგიდასთან ყველა ხედავს. შენი დონე: " : "Sən seçirsən, masadakı hamı görür. Səviyyən: "}<b>{myLv}</b></p>
                         {bgNote ? <p role="status" className="mt-1.5 text-xs font-semibold text-[#B45309]">{bgNote}</p> : null}
                       </div>
                     </div>
@@ -5057,12 +5057,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                         const locked = bg.level > myLv;
                         return (
                           <li key={bg.id}>
-                            <button onClick={() => choose(bg.id)} aria-pressed={pick === bg.id} aria-label={bg.name} className={cn("flex w-full flex-col items-center gap-0.5 rounded-xl border-2 bg-white p-1", pick === bg.id ? "border-[#F59E0B]" : "border-transparent")}>
+                            <button onClick={() => choose(bg.id)} aria-pressed={pick === bg.id} aria-label={locale === "ka" ? bg.ka : bg.name} className={cn("flex w-full flex-col items-center gap-0.5 rounded-xl border-2 bg-white p-1", pick === bg.id ? "border-[#F59E0B]" : "border-transparent")}>
                               <span className="relative block aspect-[8/5] w-full overflow-hidden rounded-lg">
                                 <WoodTable src={srcOf(bg.id)} className="absolute inset-0" />
-                                {locked ? <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-[10px] font-bold leading-tight text-white">🔒<span>Səviyyə {bg.level}</span></span> : null}
+                                {locked ? <span className="absolute inset-0 flex flex-col items-center justify-center bg-black/55 text-[10px] font-bold leading-tight text-white">🔒<span>{locale === "ka" ? "დონე" : "Səviyyə"} {bg.level}</span></span> : null}
                               </span>
-                              <span className="flex h-4 items-center gap-0.5 truncate text-[11px] font-bold">{bg.id === plusBg ? <Check size={13} strokeWidth={3} className="shrink-0 text-[#65A30D]" /> : null}{bg.name}</span>
+                              <span className="flex h-4 items-center gap-0.5 truncate text-[11px] font-bold">{bg.id === plusBg ? <Check size={13} strokeWidth={3} className="shrink-0 text-[#65A30D]" /> : null}{locale === "ka" ? bg.ka : bg.name}</span>
                             </button>
                           </li>
                         );
@@ -5321,9 +5321,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   {giftTab === "premium" && !alone ? (
                     <div className={grid}>
                       {lockLeft > 0 ? <p role="status" className="col-span-full rounded-lg bg-[#FEF3C7] px-2 py-1 text-center text-[12px] font-bold text-[#92400E]">⏳ {locale === "az" ? `Növbəti kristal hədiyyəsi: ${lockLeft} san` : locale === "ka" ? `შემდეგი კრისტალის საჩუქარი: ${lockLeft} წმ` : locale === "ru" ? `Следующий кристальный подарок: ${lockLeft} с` : locale === "tr" ? `Sonraki kristal hediye: ${lockLeft} sn` : `Next crystal gift: ${lockLeft} s`}</p> : null}
-                      {VIDEO_GIFT_ORDER.map((kind) => <button key={kind} type="button" role="menuitem" disabled={arkanaBusy || lockLeft > 0} onClick={() => void sendArkana(giftTargets, kind)} aria-label={`${VIDEO_GIFTS[kind].name} ${VIDEO_GIFTS[kind].price}`} className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1] disabled:opacity-60", wide ? "h-[95px]" : "h-[84px]")}>
+                      {VIDEO_GIFT_ORDER.map((kind) => <button key={kind} type="button" role="menuitem" disabled={arkanaBusy || lockLeft > 0} onClick={() => void sendArkana(giftTargets, kind)} aria-label={`${videoGiftName(kind, locale, VIDEO_GIFTS[kind].name)} ${VIDEO_GIFTS[kind].price}`} className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1] disabled:opacity-60", wide ? "h-[95px]" : "h-[84px]")}>
                         <span className={cn("relative flex items-center", wide ? "h-[60px]" : "h-[52px]")}>
-                          <img src={VIDEO_GIFTS[kind].thumb} alt={VIDEO_GIFTS[kind].name} className={cn("rounded-md object-cover transition-transform duration-150 group-hover:scale-110", wide ? "h-[60px] w-[42px]" : "h-[50px] w-[35px]")} />
+                          <img src={VIDEO_GIFTS[kind].thumb} alt={videoGiftName(kind, locale, VIDEO_GIFTS[kind].name)} className={cn("rounded-md object-cover transition-transform duration-150 group-hover:scale-110", wide ? "h-[60px] w-[42px]" : "h-[50px] w-[35px]")} />
                         </span>
                         <span className="flex items-center"><span aria-hidden="true" className="text-[12px] leading-none">💎</span><b className="ml-[3px] text-[14px] tabular-nums text-[#1F2937]">{VIDEO_GIFTS[kind].price}</b></span>
                       </button>)}
@@ -5360,7 +5360,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             const to = line.to ? lineWho(line.to) : null;
             if (line.smute) {
               const m = line.smute.minutes;
-              const span = m >= 60 ? `${m / 60} saatlıq` : `${m} dəqiqəlik`;
+              const span = locale === "ka" ? (m >= 60 ? `${m / 60} საათით` : `${m} წუთით`) : m >= 60 ? `${m / 60} saatlıq` : `${m} dəqiqəlik`;
               return (
                 <div key={line.id} className={cn(info, "gap-2")}>
                   <span aria-hidden="true" className="shrink-0 text-[18px] leading-none">{m ? "🤐" : "🔊"}</span>
@@ -5425,13 +5425,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               );
               return (
                 <div key={line.id} className="gift-neon relative mx-[7px] flex shrink-0 items-center gap-1.5 overflow-hidden rounded-[14px] border border-[#6D28D9] bg-[#0F0A1E] px-2 py-1.5 text-white shadow-[inset_0_0_18px_rgba(168,85,247,0.35)]">
-                  <span className="sr-only">{locale === "az" ? `${from?.name ?? "?"} → ${to?.name ?? "?"} adlı oyunçuya ${amount} Kristal dəyərində ${gift.name} hədiyyə göndərildi` : locale === "ka" ? `${from?.name ?? "?"} → ${to?.name ?? "?"}: გაიგზავნა საჩუქარი ${gift.name}, ღირებულება ${amount} კრისტალი` : `${from?.name ?? "?"} → ${to?.name ?? "?"} was sent a ${gift.name} gift worth ${amount} crystals`}</span>
+                  <span className="sr-only">{locale === "az" ? `${from?.name ?? "?"} → ${to?.name ?? "?"} adlı oyunçuya ${amount} Kristal dəyərində ${gift.name} hədiyyə göndərildi` : locale === "ka" ? `${from?.name ?? "?"} → ${to?.name ?? "?"}: გაიგზავნა საჩუქარი ${videoGiftName(line.arkana.kind, "ka", gift.name)}, ღირებულება ${amount} კრისტალი` : `${from?.name ?? "?"} → ${to?.name ?? "?"} was sent a ${gift.name} gift worth ${amount} crystals`}</span>
                   <span aria-hidden="true" className="gift-neon-spark left-[30%] top-[16%]" /><span aria-hidden="true" className="gift-neon-spark left-[64%] top-[72%] [animation-delay:0.5s]" /><span aria-hidden="true" className="gift-neon-spark left-[78%] top-[18%] [animation-delay:1s]" /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "8%", top: "30%", animationDelay: "0.2s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "18%", top: "78%", animationDelay: "1.3s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "24%", top: "12%", animationDelay: "0.8s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "40%", top: "60%", animationDelay: "0.1s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "47%", top: "15%", animationDelay: "1.5s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "55%", top: "85%", animationDelay: "0.6s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "70%", top: "45%", animationDelay: "1.1s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "86%", top: "80%", animationDelay: "0.3s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "92%", top: "35%", animationDelay: "0.9s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "12%", top: "55%", animationDelay: "1.7s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "60%", top: "25%", animationDelay: "0.4s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "35%", top: "88%", animationDelay: "1.2s" }} />
                   {face(from, false)}
                   <span className="flex min-w-0 flex-1 items-center justify-center gap-2">
                     <span aria-hidden="true" className="relative h-[46px] w-[32px] shrink-0 overflow-hidden rounded-md bg-black ring-2 ring-[#F5C542]/70"><img src={gift.thumb} alt="" className="h-full w-full object-cover" /></span>
                     <span aria-hidden="true" className="min-w-0">
-                      <span className="block truncate text-[11px] font-bold leading-[13px]" style={{ color: gift.light }}>{gift.name}</span>
+                      <span className="block truncate text-[11px] font-bold leading-[13px]" style={{ color: gift.light }}>{videoGiftName(line.arkana.kind, locale, gift.name)}</span>
                       <span className="flex items-center gap-1"><PremiumGem size={19} glow={false} /><span className="gift-neon-gold text-[19px] font-black tabular-nums leading-[22px]">{amount.toLocaleString("ru-RU")}</span></span>
                     </span>
                   </span>

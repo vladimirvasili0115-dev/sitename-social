@@ -6,14 +6,14 @@ import { NAME_COLORS } from "./nameColors";
 // VIP+ table look (paket-IB): the table owner picks one background and one name style (or colour) for everybody at the table.
 // Each background / style opens at the owner's gifter level n*10 (bottle2_gifter, paket-HU). Only VIP+ tables have them.
 
-export const PLUS_BGS: { id: number; name: string; level: number }[] = [
-  { id: 0, name: "Adi taxta", level: 0 },
-  { id: 1, name: "Zümrüd meşə", level: 10 },
-  { id: 2, name: "Gecə səması", level: 20 },
-  { id: 3, name: "Qızıl saray", level: 30 },
-  { id: 4, name: "Lava", level: 40 },
-  { id: 5, name: "Buz kristal", level: 50 },
-  { id: 6, name: "VIP saray", level: 60 },
+export const PLUS_BGS: { id: number; name: string; ka: string; level: number }[] = [
+  { id: 0, name: "Adi taxta", ka: "ჩვეულებრივი ხე", level: 0 },
+  { id: 1, name: "Zümrüd meşə", ka: "ზურმუხტის ტყე", level: 10 },
+  { id: 2, name: "Gecə səması", ka: "ღამის ცა", level: 20 },
+  { id: 3, name: "Qızıl saray", ka: "ოქროს სასახლე", level: 30 },
+  { id: 4, name: "Lava", ka: "ლავა", level: 40 },
+  { id: 5, name: "Buz kristal", ka: "ყინულის კრისტალი", level: 50 },
+  { id: 6, name: "VIP saray", ka: "VIP სასახლე", level: 60 },
 ];
 export const plusBgSrc = (id: number) => `/bottle2/bgl/l${id}.svg`;
 

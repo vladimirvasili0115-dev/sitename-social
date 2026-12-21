@@ -47,10 +47,10 @@ export default function Bottle2Page() {
   if (!can) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 bg-[#120B24] px-4 text-center text-white">
-        <p className="text-lg font-semibold">{locale === "az" ? "Butulka v2 hələ hazırlanır" : "Bottle v2 is not ready yet"}</p>
-        {invite === "login" ? <p className="max-w-sm text-sm text-white/80">{locale === "az" ? "Dəvət linki ilə oynamaq üçün əvvəl sayta daxil olun, sonra linki yenidən açın." : "To play with the invite link, sign in first, then open the link again."}</p> : null}
-        {invite === "expired" ? <p className="max-w-sm text-sm text-white/80">{locale === "az" ? "Bu dəvət linkinin vaxtı bitib." : "This invite link has expired."}</p> : null}
-        <button onClick={exit} className="rounded-lg bg-[#7C3AED] px-4 py-2 font-semibold">{locale === "az" ? "Oyunlara qayıt" : "Back to games"}</button>
+        <p className="text-lg font-semibold">{locale === "az" ? "Butulka v2 hələ hazırlanır" : locale === "ka" ? "ბოთლი v2 ჯერ მზადდება" : "Bottle v2 is not ready yet"}</p>
+        {invite === "login" ? <p className="max-w-sm text-sm text-white/80">{locale === "az" ? "Dəvət linki ilə oynamaq üçün əvvəl sayta daxil olun, sonra linki yenidən açın." : locale === "ka" ? "მოსაწვევი ბმულით სათამაშოდ ჯერ შედი საიტზე, შემდეგ ბმული ხელახლა გახსენი." : "To play with the invite link, sign in first, then open the link again."}</p> : null}
+        {invite === "expired" ? <p className="max-w-sm text-sm text-white/80">{locale === "az" ? "Bu dəvət linkinin vaxtı bitib." : locale === "ka" ? "ამ მოსაწვევი ბმულის ვადა ამოიწურა." : "This invite link has expired."}</p> : null}
+        <button onClick={exit} className="rounded-lg bg-[#7C3AED] px-4 py-2 font-semibold">{locale === "az" ? "Oyunlara qayıt" : locale === "ka" ? "თამაშებში დაბრუნება" : "Back to games"}</button>
       </div>
     );
   }

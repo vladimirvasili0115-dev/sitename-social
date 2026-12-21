@@ -12,12 +12,13 @@ import { bottleFilmCreate, bottleFilmCtl, bottleFilmJoin, bottleFilmList, bottle
 type Seat = { id: string; name: string; avatar: string; me?: boolean; empty?: boolean };
 
 const WORDS = {
-  az: { hall: "Film masası", locked: "Şifrəli", voice: "Səsli", none: "Sahib hələ film qoymayıb", noneOwner: "YouTube linkini yaz və «Qoy» düyməsinə bas", put: "Qoy", link: "YouTube linki", bad: "YouTube linki tanınmadı", ducked: "Film səsi azaldıldı", talks: "danışır", youTalk: "sən danışırsan", seated: "Masada", people: "nəfər", empty: "Boş yer", left: "Sol divan", right: "Sağ divan", chair: "Kreslo", solo: "Tək kreslo", soloSure: "100 ❤ ilə al", soloHas: "Kreslodasan", hearts: "Ürək çatmır (100 ❤ lazımdır)", ask: "sizinlə yer dəyişmək istəyir. Razılaşsanız yerləriniz dəyişəcək.", askTitle: "Yer dəyişmə sorğusu", yes: "Razıyam", no: "Yox", sent: "Yer dəyişmə sorğusu göndərildi, cavab gözlənilir", over: "Film masasının vaxtı bitib", sound: "Səsi açmaq üçün ekrana toxun" },
-  ru: { hall: "Кинозал", locked: "С паролем", voice: "Голос", none: "Владелец ещё не включил фильм", noneOwner: "Вставь ссылку YouTube и нажми «Вкл»", put: "Вкл", link: "Ссылка YouTube", bad: "Ссылка YouTube не распознана", ducked: "Звук фильма приглушён", talks: "говорит", youTalk: "ты говоришь", seated: "За столом", people: "чел.", empty: "Свободно", left: "Левый диван", right: "Правый диван", chair: "Кресло", solo: "Отдельное кресло", soloSure: "Купить за 100 ❤", soloHas: "Ты в кресле", hearts: "Не хватает сердец (нужно 100 ❤)", ask: "хочет поменяться с тобой местами. Если согласишься, места поменяются.", askTitle: "Обмен местами", yes: "Согласен", no: "Нет", sent: "Запрос на обмен отправлен, ждём ответа", over: "Срок кинозала закончился", sound: "Нажми на экран, чтобы включить звук" },
-  en: { hall: "Film table", locked: "Password", voice: "Voice", none: "The owner has not started a film yet", noneOwner: "Paste a YouTube link and press “Play”", put: "Play", link: "YouTube link", bad: "Not a YouTube link", ducked: "Film volume lowered", talks: "is talking", youTalk: "you are talking", seated: "At the table", people: "people", empty: "Free seat", left: "Left sofa", right: "Right sofa", chair: "Armchair", solo: "Single armchair", soloSure: "Buy for 100 ❤", soloHas: "You are in an armchair", hearts: "Not enough hearts (100 ❤ needed)", ask: "wants to swap seats with you. If you agree, your seats swap.", askTitle: "Seat swap request", yes: "Agree", no: "No", sent: "Seat swap request sent, waiting for an answer", over: "This film table has expired", sound: "Tap the screen for sound" },
+  az: { hall: "Film masası", locked: "Şifrəli", voice: "Səsli", none: "Sahib hələ film qoymayıb", noneOwner: "YouTube linkini yaz və «Qoy» düyməsinə bas", put: "Qoy", link: "YouTube linki", bad: "YouTube linki tanınmadı", ducked: "Film səsi azaldıldı", talks: "danışır", youTalk: "sən danışırsan", seated: "Masada", people: "nəfər", empty: "Boş yer", left: "Sol divan", right: "Sağ divan", chair: "Kreslo", solo: "Tək kreslo", soloSure: "100 ❤ ilə al", soloHas: "Kreslodasan", hearts: "Ürək çatmır (100 ❤ lazımdır)", ask: "sizinlə yer dəyişmək istəyir. Razılaşsanız yerləriniz dəyişəcək.", askTitle: "Yer dəyişmə sorğusu", yes: "Razıyam", no: "Yox", sent: "Yer dəyişmə sorğusu göndərildi, cavab gözlənilir", over: "Film masasının vaxtı bitib", sound: "Səsi açmaq üçün ekrana toxun", swap: "Yer dəyiş", soloNo: "Kresloda oturanla yer dəyişmək olmaz" },
+  ka: { hall: "კინო მაგიდა", locked: "პაროლით", voice: "ხმოვანი", none: "მფლობელს ჯერ ფილმი არ ჩაურთავს", noneOwner: "ჩასვი YouTube-ის ბმული და დააჭირე «ჩართვა»-ს", put: "ჩართვა", link: "YouTube-ის ბმული", bad: "YouTube-ის ბმული ვერ ამოვიცანით", ducked: "ფილმის ხმა დაწეულია", talks: "ლაპარაკობს", youTalk: "შენ ლაპარაკობ", seated: "მაგიდასთან", people: "კაცი", empty: "თავისუფალი", left: "მარცხენა დივანი", right: "მარჯვენა დივანი", chair: "სავარძელი", solo: "ცალკე სავარძელი", soloSure: "იყიდე 100 ❤-ად", soloHas: "სავარძელში ზიხარ", hearts: "გული არ გყოფნის (საჭიროა 100 ❤)", ask: "გთავაზობს ადგილების გაცვლას. თუ დათანხმდები, ადგილებს გაცვლით.", askTitle: "ადგილის გაცვლის მოთხოვნა", yes: "ვეთანხმები", no: "არა", sent: "ადგილის გაცვლის მოთხოვნა გაიგზავნა, ველოდებით პასუხს", over: "კინო მაგიდის ვადა ამოიწურა", sound: "ხმის ჩასართავად შეეხე ეკრანს", swap: "ადგილის გაცვლა", soloNo: "სავარძელში მჯდომთან ადგილს ვერ გაცვლი" },
+  ru: { hall: "Кинозал", locked: "С паролем", voice: "Голос", none: "Владелец ещё не включил фильм", noneOwner: "Вставь ссылку YouTube и нажми «Вкл»", put: "Вкл", link: "Ссылка YouTube", bad: "Ссылка YouTube не распознана", ducked: "Звук фильма приглушён", talks: "говорит", youTalk: "ты говоришь", seated: "За столом", people: "чел.", empty: "Свободно", left: "Левый диван", right: "Правый диван", chair: "Кресло", solo: "Отдельное кресло", soloSure: "Купить за 100 ❤", soloHas: "Ты в кресле", hearts: "Не хватает сердец (нужно 100 ❤)", ask: "хочет поменяться с тобой местами. Если согласишься, места поменяются.", askTitle: "Обмен местами", yes: "Согласен", no: "Нет", sent: "Запрос на обмен отправлен, ждём ответа", over: "Срок кинозала закончился", sound: "Нажми на экран, чтобы включить звук", swap: "Поменяться", soloNo: "С тем, кто в кресле, меняться нельзя" },
+  en: { hall: "Film table", locked: "Password", voice: "Voice", none: "The owner has not started a film yet", noneOwner: "Paste a YouTube link and press “Play”", put: "Play", link: "YouTube link", bad: "Not a YouTube link", ducked: "Film volume lowered", talks: "is talking", youTalk: "you are talking", seated: "At the table", people: "people", empty: "Free seat", left: "Left sofa", right: "Right sofa", chair: "Armchair", solo: "Single armchair", soloSure: "Buy for 100 ❤", soloHas: "You are in an armchair", hearts: "Not enough hearts (100 ❤ needed)", ask: "wants to swap seats with you. If you agree, your seats swap.", askTitle: "Seat swap request", yes: "Agree", no: "No", sent: "Seat swap request sent, waiting for an answer", over: "This film table has expired", sound: "Tap the screen for sound", swap: "Swap seats", soloNo: "No swaps with a player in an armchair" },
 };
 export type FilmWords = (typeof WORDS)["az"];
-export const filmWords = (locale: string): FilmWords => (locale === "az" || locale === "tr" ? WORDS.az : locale === "ru" ? WORDS.ru : WORDS.en);
+export const filmWords = (locale: string): FilmWords => (locale === "az" || locale === "tr" ? WORDS.az : locale === "ka" ? WORDS.ka : locale === "ru" ? WORDS.ru : WORDS.en);
 
 // A YouTube link (watch, youtu.be, shorts, live, embed) or a bare 11-character id.
 export const youtubeId = (text: string) => {
@@ -242,7 +243,8 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
 export function FilmTablesTab({ locale, current, onEntered, onCrystals }: { locale: string; current: number | null | undefined; onEntered: () => void; onCrystals?: (crystals: number) => void }) {
   const az = locale === "az" || locale === "tr";
   const ru = locale === "ru";
-  const tx = (a: string, r: string, e: string) => (az ? a : ru ? r : e);
+  const ka = locale === "ka";
+  const tx = (a: string, r: string, e: string, k?: string) => (az ? a : ka && k ? k : ru ? r : e);
   const [data, setData] = useState<{ plus: boolean; crystals: number; films: BottleFilmRow[] } | null>(null);
   const [askFor, setAskFor] = useState<BottleFilmRow | null>(null);
   const [pass, setPass] = useState("");
@@ -253,15 +255,15 @@ export function FilmTablesTab({ locale, current, onEntered, onCrystals }: { loca
   const load = useCallback(() => { void bottleFilmList().then((value) => setData(value ?? { plus: false, crystals: 0, films: [] })); }, []);
   useEffect(load, [load]);
   const errors: Record<string, string> = {
-    gone: tx("Bu film masası artıq yoxdur", "Этого кинозала больше нет", "This film table is gone"),
-    banned: tx("Bu masaya hələ girə bilməzsən", "Тебе пока нельзя за этот стол", "You cannot join this table yet"),
-    password: tx("Şifrə yanlışdır", "Неверный пароль", "Wrong password"),
-    full: tx("Masa doludur (12/12)", "Стол заполнен (12/12)", "The table is full (12/12)"),
-    plus: tx("Film masasını yalnız VIP+ aça bilər", "Кинозал может открыть только VIP+", "Only VIP+ can open a film table"),
-    name: tx("Masanın adı ən azı 2 hərf olmalıdır", "Название — минимум 2 буквы", "The name needs at least 2 letters"),
-    pass: tx("Şifrə yaz", "Введи пароль", "Enter a password"),
-    has: tx("Sənin artıq film masan var", "У тебя уже есть кинозал", "You already have a film table"),
-    crystals: tx("Kristal çatmır (5 000 💎 lazımdır)", "Не хватает кристаллов (нужно 5 000 💎)", "Not enough crystals (5,000 💎 needed)"),
+    gone: tx("Bu film masası artıq yoxdur", "Этого кинозала больше нет", "This film table is gone", "ეს კინო მაგიდა აღარ არსებობს"),
+    banned: tx("Bu masaya hələ girə bilməzsən", "Тебе пока нельзя за этот стол", "You cannot join this table yet", "ამ მაგიდასთან ჯერ ვერ შეხვალ"),
+    password: tx("Şifrə yanlışdır", "Неверный пароль", "Wrong password", "პაროლი არასწორია"),
+    full: tx("Masa doludur (12/12)", "Стол заполнен (12/12)", "The table is full (12/12)", "მაგიდა სავსეა (12/12)"),
+    plus: tx("Film masasını yalnız VIP+ aça bilər", "Кинозал может открыть только VIP+", "Only VIP+ can open a film table", "კინო მაგიდის გახსნა მხოლოდ VIP+-ს შეუძლია"),
+    name: tx("Masanın adı ən azı 2 hərf olmalıdır", "Название — минимум 2 буквы", "The name needs at least 2 letters", "სახელი მინიმუმ 2 ასო უნდა იყოს"),
+    pass: tx("Şifrə yaz", "Введи пароль", "Enter a password", "ჩაწერე პაროლი"),
+    has: tx("Sənin artıq film masan var", "У тебя уже есть кинозал", "You already have a film table", "შენ უკვე გაქვს კინო მაგიდა"),
+    crystals: tx("Kristal çatmır (5 000 💎 lazımdır)", "Не хватает кристаллов (нужно 5 000 💎)", "Not enough crystals (5,000 💎 needed)", "კრისტალი არ გყოფნის (საჭიროა 5 000 💎)"),
   };
   const join = (room: BottleFilmRow, password: string) => {
     setBusy(true); setError(null);
@@ -288,41 +290,41 @@ export function FilmTablesTab({ locale, current, onEntered, onCrystals }: { loca
       {data?.plus && !data.films.some((film) => film.mine) ? (
         creating ? (
           <form onSubmit={(event) => { event.preventDefault(); if (!busy) create(); }} className="mb-2 space-y-2 rounded-xl border border-[#DDD6FE] bg-[#F5F3FF] p-2.5">
-            <p className="text-center text-sm font-black text-[#6D28D9]">🎬 {tx("Film masası yarat", "Открыть кинозал", "Open a film table")}</p>
-            <p className="text-center text-[11px] text-[#6B7280]">{tx("VIP+ · 12 nəfərlik · şifrəli · səsli söhbət · 30 gün", "VIP+ · 12 мест · пароль · голосовой чат · 30 дней", "VIP+ · 12 seats · password · voice chat · 30 days")}</p>
-            <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} maxLength={30} placeholder={tx("Masanın adı", "Название", "Table name")} aria-label={tx("Masanın adı", "Название", "Table name")} className={box} />
-            <input type="password" value={form.pass} onChange={(event) => setForm({ ...form, pass: event.target.value })} maxLength={30} placeholder={tx("Şifrə", "Пароль", "Password")} aria-label={tx("Şifrə", "Пароль", "Password")} className={box} />
+            <p className="text-center text-sm font-black text-[#6D28D9]">🎬 {tx("Film masası yarat", "Открыть кинозал", "Open a film table", "კინო მაგიდის შექმნა")}</p>
+            <p className="text-center text-[11px] text-[#6B7280]">{tx("VIP+ · 12 nəfərlik · şifrəli · səsli söhbət · 30 gün", "VIP+ · 12 мест · пароль · голосовой чат · 30 дней", "VIP+ · 12 seats · password · voice chat · 30 days", "VIP+ · 12 ადგილი · პაროლით · ხმოვანი ჩატი · 30 დღე")}</p>
+            <input value={form.name} onChange={(event) => setForm({ ...form, name: event.target.value })} maxLength={30} placeholder={tx("Masanın adı", "Название", "Table name", "მაგიდის სახელი")} aria-label={tx("Masanın adı", "Название", "Table name", "მაგიდის სახელი")} className={box} />
+            <input type="password" value={form.pass} onChange={(event) => setForm({ ...form, pass: event.target.value })} maxLength={30} placeholder={tx("Şifrə", "Пароль", "Password", "პაროლი")} aria-label={tx("Şifrə", "Пароль", "Password", "პაროლი")} className={box} />
             <ul className="list-disc pl-5 text-[11px] text-[#374151]">
-              <li>{tx("YouTube videosunu yalnız sən idarə edirsən", "Видео YouTube управляешь только ты", "Only you control the YouTube video")}</li>
-              <li>{tx("Butulka yoxdur: film, yazılı və səsli söhbət", "Без бутылочки: фильм, чат и голос", "No bottle: film, text and voice chat")}</li>
-              <li>{tx("Bütün hədiyyələr: adi və kristal", "Все подарки: обычные и кристальные", "All gifts: ordinary and crystal")}</li>
-              <li>{tx("Yer dəyişmək: iki nəfər arasında sorğu ilə", "Обмен местами — по запросу между двумя", "Seat swaps: by a request between two players")}</li>
+              <li>{tx("YouTube videosunu yalnız sən idarə edirsən", "Видео YouTube управляешь только ты", "Only you control the YouTube video", "YouTube-ის ვიდეოს მხოლოდ შენ მართავ")}</li>
+              <li>{tx("Butulka yoxdur: film, yazılı və səsli söhbət", "Без бутылочки: фильм, чат и голос", "No bottle: film, text and voice chat", "ბოთლის გარეშე: ფილმი, წერილობითი და ხმოვანი ჩატი")}</li>
+              <li>{tx("Bütün hədiyyələr: adi və kristal", "Все подарки: обычные и кристальные", "All gifts: ordinary and crystal", "ყველა საჩუქარი: ჩვეულებრივი და კრისტალის")}</li>
+              <li>{tx("Yer dəyişmək: iki nəfər arasında sorğu ilə", "Обмен местами — по запросу между двумя", "Seat swaps: by a request between two players", "ადგილის გაცვლა: მოთხოვნით ორ მოთამაშეს შორის")}</li>
             </ul>
-            <button type="submit" disabled={busy} className="h-11 w-full rounded-xl bg-[linear-gradient(180deg,#A855F7,#6D28D9)] text-sm font-black text-white disabled:opacity-60">💎 5 000 — 30 {tx("gün", "дней", "days")}</button>
-            <p className="text-center text-[11px] text-[#6B7280]">{tx("Səndə", "У тебя", "You have")}: {(data.crystals ?? 0).toLocaleString("ru-RU")} 💎</p>
-            <button type="button" onClick={() => setCreating(false)} className="h-8 w-full rounded-lg text-xs font-bold text-[#6B7280]">{tx("Bağla", "Закрыть", "Close")}</button>
+            <button type="submit" disabled={busy} className="h-11 w-full rounded-xl bg-[linear-gradient(180deg,#A855F7,#6D28D9)] text-sm font-black text-white disabled:opacity-60">💎 5 000 — 30 {tx("gün", "дней", "days", "დღე")}</button>
+            <p className="text-center text-[11px] text-[#6B7280]">{tx("Səndə", "У тебя", "You have", "შენ გაქვს")}: {(data.crystals ?? 0).toLocaleString("ru-RU")} 💎</p>
+            <button type="button" onClick={() => setCreating(false)} className="h-8 w-full rounded-lg text-xs font-bold text-[#6B7280]">{tx("Bağla", "Закрыть", "Close", "დახურვა")}</button>
           </form>
         ) : (
-          <button type="button" onClick={() => { setError(null); setCreating(true); }} className="mb-2 h-11 w-full rounded-xl bg-[linear-gradient(180deg,#A855F7,#6D28D9)] text-sm font-black text-white hover:brightness-110">🎬 {tx("Film masası yarat", "Открыть кинозал", "Open a film table")}</button>
+          <button type="button" onClick={() => { setError(null); setCreating(true); }} className="mb-2 h-11 w-full rounded-xl bg-[linear-gradient(180deg,#A855F7,#6D28D9)] text-sm font-black text-white hover:brightness-110">🎬 {tx("Film masası yarat", "Открыть кинозал", "Open a film table", "კინო მაგიდის შექმნა")}</button>
         )
       ) : null}
       {askFor ? (
         <form onSubmit={(event) => { event.preventDefault(); if (pass && !busy) join(askFor, pass); }} className="mb-2 rounded-xl border border-[#F5C451] bg-[#FEF3C7] p-2.5 text-[#92400E]">
           <p className="text-xs font-semibold">🔒 {askFor.name}</p>
           <div className="mt-2 flex gap-2">
-            <input type="password" value={pass} onChange={(event) => setPass(event.target.value)} maxLength={30} autoFocus aria-label={tx("Şifrə", "Пароль", "Password")} className="h-9 min-w-0 flex-1 rounded-lg border border-[#E5E7EB] bg-white px-2 text-sm text-[#1F2937]" />
-            <button type="submit" disabled={busy || !pass} className="h-9 rounded-lg bg-[#7C3AED] px-3 text-xs font-bold text-white disabled:opacity-50">{tx("Gir", "Войти", "Enter")}</button>
+            <input type="password" value={pass} onChange={(event) => setPass(event.target.value)} maxLength={30} autoFocus aria-label={tx("Şifrə", "Пароль", "Password", "პაროლი")} className="h-9 min-w-0 flex-1 rounded-lg border border-[#E5E7EB] bg-white px-2 text-sm text-[#1F2937]" />
+            <button type="submit" disabled={busy || !pass} className="h-9 rounded-lg bg-[#7C3AED] px-3 text-xs font-bold text-white disabled:opacity-50">{tx("Gir", "Войти", "Enter", "შესვლა")}</button>
           </div>
         </form>
       ) : null}
-      {!data ? <p className="py-2 text-center text-xs text-[#6B7280]">…</p> : data.films.length === 0 ? <p className="py-3 text-center text-xs text-[#6B7280]">{tx("Hələ film masası yoxdur", "Кинозалов пока нет", "No film tables yet")}</p> : null}
+      {!data ? <p className="py-2 text-center text-xs text-[#6B7280]">…</p> : data.films.length === 0 ? <p className="py-3 text-center text-xs text-[#6B7280]">{tx("Hələ film masası yoxdur", "Кинозалов пока нет", "No film tables yet", "კინო მაგიდები ჯერ არ არის")}</p> : null}
       <ul>
         {(data?.films ?? []).map((film) => (
           <li key={film.id}><button type="button" disabled={busy || film.id === current} onClick={() => { setError(null); if (film.mine) join(film, ""); else { setPass(""); setAskFor(film); } }} className="flex min-h-12 w-full items-center gap-2.5 rounded-lg px-1 text-left hover:bg-black/5 disabled:opacity-50">
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1E1B4B] text-lg">🎬</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-bold text-[#1F2937]">{film.name} {film.locked ? "🔒" : ""}</span>
-              <span className="block truncate text-[11px] text-[#6B7280]">{film.owner?.name ?? ""}{film.mine ? ` · ${tx("sənin", "твой", "yours")} · ${days(film.until)} ${tx("gün qalıb", "дн. осталось", "days left")}` : ""}{film.title ? ` · ${film.title}` : ""}</span>
+              <span className="block truncate text-[11px] text-[#6B7280]">{film.owner?.name ?? ""}{film.mine ? ` · ${tx("sənin", "твой", "yours", "შენი")} · ${days(film.until)} ${tx("gün qalıb", "дн. осталось", "days left", "დღე დარჩა")}` : ""}{film.title ? ` · ${film.title}` : ""}</span>
             </span>
             <span className="shrink-0 text-xs font-bold tabular-nums text-[#6B7280]">{film.n}/12</span>
           </button></li>

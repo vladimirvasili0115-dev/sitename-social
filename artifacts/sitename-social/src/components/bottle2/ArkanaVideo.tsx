@@ -5,7 +5,9 @@ import { useTranslation } from "@/i18n/useTranslation";
 // Georgian next to the Azerbaijani text: L(az, ka) gives the Georgian one when the site is in Georgian, otherwise the Azerbaijani one as before.
 const useKa = () => { const { locale } = useTranslation(); return (az: string, ka: string) => (locale === "ka" ? ka : az); };
 // Georgian names of the video gifts (the Azerbaijani "name" stays for every other language).
-const KA_NAMES: Record<string, string> = { surprizqutu: "სიურპრიზ ყუთი", kicikdost: "პატარა მეგობარი", buludpisik: "ღრუბელა კატა", qarbebiri: "თოვლის ჯიქი", arfaperisi: "არფის ფერია", kosmikgul: "კოსმოსური ვარდი", goybalina: "ცისფერი ვეშაპი", alovejdaha: "ცეცხლოვანი დრაკონი", melekdoyusu: "ანგელოზების ბრძოლა", kralayi: "მეფე დათვი" };
+const KA_NAMES: Record<string, string> = { surprizqutu: "სიურპრიზ ყუთი", kicikdost: "პატარა მეგობარი", buludpisik: "ღრუბელა კატა", qarbebiri: "თოვლის ჯიქი", arfaperisi: "არფის ფერია", kosmikgul: "კოსმოსური ვარდი", goybalina: "ცისფერი ვეშაპი", alovejdaha: "ცეცხლოვანი დრაკონი", melekdoyusu: "ანგელოზების ბრძოლა", kralayi: "მეფე დათვი", kralaslan: "მეფე ლომი", pegas: "პეგასი", melek: "ანგელოზი", gepard: "გეპარდი", agmaral: "თეთრი ირემი", qarsahzadesi: "თოვლის პრინცესა", denizkral: "ზღვის მეფე", demirlord: "რკინის ლორდი" };
+// The name shown for a video gift: Georgian on the Georgian site, otherwise the Azerbaijani "name".
+export const videoGiftName = (kind: string, locale: string, name: string) => (locale === "ka" ? KA_NAMES[kind] ?? name : name);
 
 // Premium video gifts "Arkana" (paket-HO) and "Kral Aslan" (paket-HR), "King Aslan" (paket-HS) and nine more (paket-HT): the animation is a short video shown only over the table chat (like a TikTok gift), never on the table.
 // It covers the whole chat, plays once with sound and closes by itself; when the browser refuses sound without a tap it plays muted with a sound button.

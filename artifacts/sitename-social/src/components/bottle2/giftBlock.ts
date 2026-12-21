@@ -4,4 +4,4 @@
 export const NO_GIFT_IDS = new Set(["d68bc84b-22b5-4bf3-a4e7-60b984e7855e"]); // @robot2_d68b
 
 export const noGiftText = (locale: string) =>
-  locale === "ru" ? "Этот игрок не принимает подарки" : locale === "en" ? "This player does not accept gifts" : "Bu oyunçu hədiyyə qəbul etmir";
+  locale === "ka" ? "ეს მოთამაშე საჩუქრებს არ იღებს" : locale === "ru" ? "Этот игрок не принимает подарки" : locale === "en" ? "This player does not accept gifts" : "Bu oyunçu hədiyyə qəbul etmir";

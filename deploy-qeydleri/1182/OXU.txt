@@ -1,0 +1,9 @@
+Butulka V2: gurcu dili tamamlandi
+
+SQL yoxdur.
+
+- Kristal hediyye adlari gurcuce (Melek, Ag Maral, Qar Sahzadesi, Deniz Krali, Demir Lord, Kral Aslan, Pegas, Gepard).
+- Film masasinin butun metnleri gurcuce.
+- Masa fonu pencere, zencir qadagasi, susdurma muddeti, "Premium masalar", "Get" duymesi, hediyye qebul etmeyen oyuncu yazisi.
+- Profil penceresinin duymeleri, Butulka v2 giris sehifesinin metnleri.
+- Yoxlanib: tsc ve demoda gurcu dilinde masa siyahisi. Canli yoxlanmayib.
