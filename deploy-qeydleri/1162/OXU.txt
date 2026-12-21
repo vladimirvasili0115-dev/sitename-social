@@ -1,0 +1,7 @@
+Deploy 1162 - Butulka V2: animasiya marketinde Cehrayi kepenekler
+
+SQL VAR: paket-RW.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Animasiya marketinde 3-cu kart: Cehrayi kepenekler, 3000 kristal, 7 gun. Onizleme, Al/Uzat, Sec, Sondur/Yandir.
+- Masaya girende seklin etrafinda 6 saniye kepenekler ucur (WingsV2, bf_pink). Butun masa gorur.
+- Yeni fayllar: ButterflyEffect.tsx, public/bottle2/wings/wings-v2.js, public/bottle2/wings/bflies/b_pink.webp.

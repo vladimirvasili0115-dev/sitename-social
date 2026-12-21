@@ -1,0 +1,79 @@
+"use client";
+// "Pink butterflies" entrance effect of the animation market (paket-RW, effect name "bflies").
+// Drawn by WingsV2 (public/bottle2/wings/wings-v2.js, scene "bf_pink"): butterflies fly around the seat for about 6 s.
+// Two canvases: the "back" layer under the photo (the seat button is an isolated stacking context) and the "front" layer over it. Butterflies are drawn at 0.55 of their size
+// (window.__bfScale) while the ring keeps its width, so the photo stays visible. The effect removes itself when it is over.
+import { useEffect, useRef, useState } from "react";
+
+type WingsScene = unknown;
+type Wings = { has: (key: string) => boolean; scene: (key: string, opts: { seed: number; dur: number }) => WingsScene; draw2d: (ctx: CanvasRenderingContext2D, scene: WingsScene, t: number, x: number, y: number, scale: number, layer: "back" | "front") => void };
+declare global {
+  // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+  interface Window { WingsV2?: Wings; __bfScale?: number }
+}
+
+export const BFLIES_PRICE = 3000;
+const SRC = "/bottle2/wings/wings-v2.js?v=1";
+const DURATION = 6.05;
+const SIZE = 720; // canvas pixels; the canvas is 4.36 seats wide, centred on the seat
+const SCALE = 4.875;
+
+let loading: Promise<Wings | null> | null = null;
+function loadWings(): Promise<Wings | null> {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (window.WingsV2) return Promise.resolve(window.WingsV2);
+  if (!loading) {
+    loading = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = SRC;
+      script.async = true;
+      script.onload = () => resolve(window.WingsV2 ?? null);
+      script.onerror = () => { loading = null; resolve(null); };
+      document.head.appendChild(script);
+    });
+  }
+  return loading;
+}
+
+// Starts loading the engine early (when the market opens), so the first entrance does not wait for the file.
+export const preloadButterflies = () => { void loadWings(); };
+
+export function ButterflyEffect() {
+  const back = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    let gone = false;
+    const guard = window.setTimeout(() => setOver(true), (DURATION + 2) * 1000);
+    void loadWings().then((wings) => {
+      if (gone) return;
+      if (!wings || !wings.has("bf_pink")) { setOver(true); return; }
+      window.__bfScale = 0.55;
+      const scene = wings.scene("bf_pink", { seed: Math.floor(Math.random() * 1000), dur: 99999 });
+      const start = performance.now();
+      const draw = (now: number) => {
+        if (gone) return;
+        const t = (now - start) / 1000;
+        for (const [canvas, layer] of [[back.current, "back"], [front.current, "front"]] as const) {
+          const ctx = canvas?.getContext("2d");
+          if (!ctx) continue;
+          ctx.clearRect(0, 0, SIZE, SIZE);
+          try { wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, SCALE, layer); } catch { /* a broken frame is skipped */ }
+        }
+        if (t < DURATION) frame = requestAnimationFrame(draw);
+        else setOver(true);
+      };
+      frame = requestAnimationFrame(draw);
+    });
+    return () => { gone = true; cancelAnimationFrame(frame); window.clearTimeout(guard); };
+  }, []);
+  if (over) return null;
+  const box = "pointer-events-none absolute -inset-[168%] h-[436%] w-[436%] motion-reduce:hidden";
+  return (
+    <>
+      <canvas ref={back} aria-hidden="true" width={SIZE} height={SIZE} className={`${box} -z-[1]`} />
+      <canvas ref={front} aria-hidden="true" width={SIZE} height={SIZE} className={`${box} z-[8]`} />
+    </>
+  );
+}
