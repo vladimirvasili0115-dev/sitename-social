@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { BFLIES_PRICE, ButterflyEffect, preloadButterflies } from "./ButterflyEffect";
+import { BFLIES_PRICE, ButterflyEffect, WingsStill, preloadButterflies } from "./ButterflyEffect";
 import { SWARMS, WINGS, swarmName, swarmScene, wingName, type Wing } from "./butterflySwarms";
 import { bottleBuyEffect, bottleEffectsInfo, bottleMuteEffect, bottleSetEffect, type BottleFxInfo } from "@/lib/bottle2Sync";
 
@@ -230,7 +230,16 @@ export function BonusMarket({ locale, online, hearts, onHearts, avatar, name }: 
             const own = info?.effects.find((row) => row.effect === item.fx);
             return (
               <button key={item.fx} type="button" aria-pressed={item.fx === picked.fx} onClick={() => choose(item.fx)} className={`relative rounded-2xl border-[3px] p-2 text-left text-white shadow-[0_0_10px_rgba(0,0,0,0.2)] ${item.fx === picked.fx ? "border-[#FACC15]" : "border-transparent"}`} style={{ background: `radial-gradient(circle at 30% 20%, ${item.tint[0]} 0%, ${item.tint[1]} 100%)` }}>
-                <span className="block text-xl leading-none">{item.emoji}</span>
+                {/* a still frame of the effect round the player's own photo (the box is a seat: the photo is its middle 60 %) */}
+                <span aria-hidden="true" className="relative -mx-0.5 -mt-0.5 mb-1.5 block h-[96px] overflow-hidden rounded-[10px] bg-black/25">
+                  <span className="absolute left-1/2 top-1/2 isolate h-[68px] w-[68px] -translate-x-1/2 -translate-y-1/2">
+                    <img src={avatar || "/custom/profile/nophoto.svg"} alt="" loading="lazy" className="absolute inset-[20%] h-[60%] w-[60%] rounded-[14%] object-cover shadow-[0_2px_6px_rgba(0,0,0,0.45)]" />
+                    {item.fx === "enigma" ? <span className="absolute inset-[12%] z-[8] rounded-[18%] bg-[radial-gradient(circle,transparent_45%,rgba(124,58,237,0.75)_70%,transparent_78%)] shadow-[0_0_18px_6px_rgba(168,85,247,0.7)]" />
+                      : item.fx === "daisy" ? <span className="absolute inset-x-[-40%] bottom-[8%] z-[8] flex justify-center gap-0.5 text-[15px] leading-none">🌼<span className="-mt-2">🌼</span>🌼<span className="-mt-1">🌼</span>🌼</span>
+                      : <WingsStill scene={swarmScene(item.fx)} />}
+                  </span>
+                  <span className="absolute left-1.5 top-1 text-sm leading-none">{item.emoji}</span>
+                </span>
                 <span className="mt-1 block min-h-[2.4em] text-[12.5px] font-black leading-tight">{item.title}</span>
                 <span className="mt-0.5 block text-[11px] font-bold text-white/85">{own ? <span className="text-[#86EFAC]">✓ {w.active}</span> : <>💎 {item.price.toLocaleString()} · {w.week}</>}</span>
               </button>

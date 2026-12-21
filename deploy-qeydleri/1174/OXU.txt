@@ -1,0 +1,6 @@
+Deploy 1174 - Butulka V2: market kartlarinda animasiyanin oz kadri
+
+SQL YOXDUR.
+
+- Animasiya marketinde her kartda emoji yerine hemin animasiyanin donmus kadri, oyuncunun oz fotosu ile.
+- Enigma ve Cobanyastigi ucun sade sekil (benovseyi isiq, cicekler).

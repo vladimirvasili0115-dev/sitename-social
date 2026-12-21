@@ -157,3 +157,73 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
     </>
   );
 }
+
+// One still frame of an effect for the cards of the animation market: drawn once (and again when the engine's pictures have come),
+// on the same two canvases round a seat-like box as the real effect, so the player's own photo sits between the layers.
+const STILL_TIME = { swarm: 2.6, wing: 3.6, whole: 3.6, wolf: 4.2, shower: 6.5, legacy: 2.5 } as const;
+export function WingsStill({ scene: sceneKey }: { scene: string }) {
+  const back = useRef<HTMLCanvasElement>(null);
+  const front = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    let gone = false;
+    const timers: number[] = [];
+    const clear = () => { for (const canvas of [back.current, front.current]) canvas?.getContext("2d")?.clearRect(0, 0, SIZE, SIZE); };
+    if (sceneKey.startsWith("lw_")) {
+      const key = sceneKey.slice(3);
+      void loadLegacy().then((legacy) => {
+        if (gone || !legacy || !legacy.has(key)) return;
+        const ctx = back.current?.getContext("2d");
+        if (!ctx) return;
+        clear();
+        try {
+          legacy.wings(ctx, key, STILL_TIME.legacy, SIZE / 2, SIZE / 2, WHOLE_SCALE);
+          legacy.rain(ctx, key, STILL_TIME.legacy, SIZE / 2, SIZE / 2, WHOLE_SCALE, SIZE, SIZE);
+        } catch { /* nothing drawn */ }
+      });
+      return () => { gone = true; };
+    }
+    void loadWings().then((wings) => {
+      if (gone || !wings || !wings.has(sceneKey)) return;
+      const wing = isWingEffect(sceneKey);
+      const shower = sceneKey.startsWith("fl_");
+      const wolf = sceneKey.startsWith("wf_");
+      const whole = isWholeWing(sceneKey);
+      const kind = !wing ? "swarm" : shower ? "shower" : wolf ? "wolf" : whole ? "whole" : "wing";
+      window.__bfScale = wing ? 1 : 0.55;
+      const scene = wing ? wings.scene(sceneKey, { seed: 7 }) : wings.scene(sceneKey, { seed: 7, dur: 99999 });
+      if (shower) (scene.items ?? []).forEach((item, index) => {
+        if (item.rx === undefined || item.ry === undefined) return;
+        const u = ((index * 37) % 100) / 100;
+        item.rx = (item.rx / 37) * 46;
+        item.ry = 50 - 10 * u * u;
+      });
+      const t = STILL_TIME[kind];
+      const paint = () => {
+        if (gone) return;
+        clear();
+        for (const [canvas, layer] of [[back.current, "back"], [front.current, "front"]] as const) {
+          const ctx = canvas?.getContext("2d");
+          if (!ctx) continue;
+          try {
+            if (kind === "wing") for (const side of [-1, 1]) {
+              ctx.save(); ctx.beginPath(); ctx.rect(side < 0 ? 0 : SIZE / 2, 0, SIZE / 2, SIZE); ctx.clip();
+              wings.draw2d(ctx, scene, t, SIZE / 2 + side * WING_SPREAD, SIZE / 2, WING_SCALE, layer);
+              ctx.restore();
+            }
+            else wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, wolf ? WOLF_SCALE : whole ? WHOLE_SCALE : shower ? WING_SCALE : SCALE, layer);
+          } catch { /* nothing drawn */ }
+        }
+      };
+      paint();
+      timers.push(...[900, 2500, 5000, 9000].map((ms) => window.setTimeout(paint, ms))); // the engine's pictures load lazily
+    });
+    return () => { gone = true; timers.forEach((timer) => window.clearTimeout(timer)); };
+  }, [sceneKey]);
+  const box = "pointer-events-none absolute -inset-[168%] h-[436%] w-[436%]";
+  return (
+    <>
+      <canvas ref={back} aria-hidden="true" width={SIZE} height={SIZE} className={`${box} -z-[1]`} />
+      <canvas ref={front} aria-hidden="true" width={SIZE} height={SIZE} className={`${box} z-[8]`} />
+    </>
+  );
+}
