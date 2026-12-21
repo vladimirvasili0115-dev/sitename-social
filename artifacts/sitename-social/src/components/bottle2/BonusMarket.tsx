@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { BFLIES_PRICE, ButterflyEffect, WingsStill, preloadButterflies } from "./ButterflyEffect";
+import { WoodTable } from "./BottleArt";
 import { SWARMS, WINGS, swarmName, swarmScene, wingName, type Wing } from "./butterflySwarms";
 import { bottleBuyEffect, bottleEffectsInfo, bottleMuteEffect, bottleSetEffect, type BottleFxInfo } from "@/lib/bottle2Sync";
 
@@ -217,17 +218,18 @@ export function BonusMarket({ locale, online, hearts, onHearts, avatar, name }: 
   return (
     <div className="flex min-h-0 flex-1 flex-col text-[#1F2937]">
       {/* your seat card: the photo is 60 % of the box, as at the table, so the animation has the size it has there */}
-      <div className="relative h-[clamp(200px,38cqmin,290px)] shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(ellipse_at_50%_45%,#d99a55_0%,#b8743a_55%,#8a5226_100%)]">
+      <div className="relative isolate h-[clamp(200px,38cqmin,290px)] shrink-0 overflow-hidden rounded-xl">
+        {/* the wooden table of the game (the same picture, drawn the same way as at the table) */}
+        <WoodTable src="/bottle/table8s.jpg" className="pointer-events-none absolute inset-0 -z-10 h-full w-full" />
         <div className="absolute inset-x-2 top-1.5 z-20 flex items-center justify-between gap-2 text-[12px] font-black text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">
           <span className="min-w-0 truncate">{picked.emoji} {picked.title}</span>
           <span className="shrink-0 tabular-nums">💎 {crystals.toLocaleString()}</span>
         </div>
-        <div className="absolute left-1/2 top-1/2 isolate h-[clamp(120px,22cqmin,170px)] w-[clamp(120px,22cqmin,170px)] -translate-x-1/2 -translate-y-[55%]">
-          {/* the seat card as at the table: the wings stay under it */}
-          <span aria-hidden="true" className="absolute inset-0 rounded-[14%] bg-surface-2 shadow-[0_4px_10px_rgba(0,0,0,0.4)]" />
-          <img src={avatar || "/custom/profile/nophoto.svg"} alt="" className="absolute inset-[20%] h-[60%] w-[60%] rounded-[14%] object-cover" />
+        <div className="absolute left-1/2 top-1/2 isolate h-[clamp(88px,16cqmin,118px)] w-[clamp(88px,16cqmin,118px)] -translate-x-1/2 -translate-y-[58%]">
+          {/* the seat card: the photo fills it, the wings stay under it */}
+          <img src={avatar || "/custom/profile/nophoto.svg"} alt="" className="absolute inset-0 h-full w-full rounded-[14%] bg-surface-2 object-cover shadow-[0_4px_10px_rgba(0,0,0,0.4)]" />
           {picked.fx === "enigma" ? <EnigmaEffect key={play} label={arrivalLabel(locale, name ?? "")} /> : picked.fx === "daisy" ? <DaisyEffect key={play} /> : <ButterflyEffect key={`${picked.fx}-${play}`} scene={swarmScene(picked.fx)} />}
-          {name ? <span className="absolute inset-x-[-30%] top-[82%] z-20 truncate text-center text-[12px] font-black text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{name}</span> : null}
+          {name ? <span className="absolute inset-x-[-30%] top-[103%] z-20 truncate text-center text-[12px] font-black text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{name}</span> : null}
         </div>
         <button type="button" onClick={() => setPlay((value) => value + 1)} className="absolute bottom-1.5 right-2 z-20 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-black text-white">{w.again}</button>
       </div>

@@ -1,0 +1,6 @@
+Deploy 1180 - Butulka V2: market kartinda foto tam, fon taxta masa
+
+SQL YOXDUR.
+
+- Animasiya marketinin yuxari kartinda foto kartin icini tam doldurur, ad kartin altinda.
+- Arxa fon butulkadaki taxta masa sekli (masadaki kimi cekilir).
