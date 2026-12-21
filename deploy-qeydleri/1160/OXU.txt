@@ -1,0 +1,6 @@
+Deploy 1160 - Butulka V1 ve V2: mektub duymesi sexsi mesaj acir
+
+SQL YOXDUR.
+
+- V1 ve V2: oyuncu kartindaki mavi mektub duymesi indi sexsi mesaj pencereni acir (evvel cata adini yazirdi).
+- Kelle nisanli bot hesabinin kartinda kohne qayda qalir (cata ad yazir).
