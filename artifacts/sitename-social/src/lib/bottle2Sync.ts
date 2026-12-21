@@ -157,7 +157,7 @@ export const bottlePassBuy = () => call<{ hearts?: number; error?: string }>("bo
 export const bottlePassChest = () => call<{ hearts?: number; prize?: number; error?: string }>("bottle2_pass_chest");
 
 // Bonus market: crystals are bought with hearts, an effect (a week) with crystals; others ask who has one when somebody sits down.
-export type BottleFxInfo = { crystals: number; rate: number; effects: { effect: string; expires_at: string; chosen?: boolean; muted?: boolean }[] };
+export type BottleFxInfo = { crystals: number; rate: number; effects: { effect: string; expires_at: string; chosen?: boolean; chosen_at?: string | null; muted?: boolean }[] };
 export const bottleEffectsInfo = () => call<BottleFxInfo>("bottle2_effects_info");
 // Premium gift "Arkana" (paket-HO): 1000 crystals from the sender, 500 to the receiver, a chat row with a short video for the whole table.
 export const bottleGiftArkana = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" | "busy"; wait?: number }>("bottle2_gift_arkana", { p_to: to });

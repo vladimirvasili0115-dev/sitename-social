@@ -1,0 +1,7 @@
+Deploy 1177 - Butulka V2: masada hemise en son aktiv edilen qanad
+
+SQL VAR: paket-SK.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Al / 7 gun uzat / Aktiv et / Yandir: basilan animasiya aktiv olur.
+- Masaya girende hemise en son aktiv edilen oynayir; o sondurulubse ondan evvelki.
+- 60 saniyelik yaddas goturuldu: deyisiklik derhal gorunur.

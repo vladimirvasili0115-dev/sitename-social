@@ -143,7 +143,9 @@ export function BonusMarket({ locale, online, hearts, onHearts, avatar, name }: 
   const owned = info?.effects ?? [];
   // Turned-off ones play for nobody (paket-RK), so they are left out here the same way the server leaves them out.
   const playing = owned.filter((item) => !item.muted);
-  const activeEffect = playing.find((item) => item.chosen)?.effect ?? (playing.length ? [...playing].sort((a, b) => new Date(b.expires_at).getTime() - new Date(a.expires_at).getTime())[0].effect : null);
+  // the same as the server (paket-SK, bottle2_effect_of): the last one bought / activated / turned on; an older server without chosen_at: the chosen one, else the longest
+  const stamp = (item: (typeof playing)[number]) => (item.chosen_at ? new Date(item.chosen_at).getTime() : item.chosen ? 1 : 0);
+  const activeEffect = playing.length ? [...playing].sort((a, b) => stamp(b) - stamp(a) || new Date(b.expires_at).getTime() - new Date(a.expires_at).getTime())[0].effect : null;
   const isMuted = (effect: string) => Boolean(owned.find((item) => item.effect === effect)?.muted);
   const buy = async (effect: string, price: number) => {
     if (busy) return;

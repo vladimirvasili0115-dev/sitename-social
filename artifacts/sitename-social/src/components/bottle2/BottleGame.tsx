@@ -980,7 +980,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       // My own seat has the id "me": the effect is looked up with my real id, but shown on my own photo (as in V1).
       const uid = id === "me" ? net?.me : id;
       if (!uid || !/^[0-9a-f-]{36}$/i.test(uid)) continue;
-      const known = fxCache.current[id];
       // The entrance effect plays once per arrival (not again within 30 s when the seats are shuffled) and is removed from the seat when it is over, so a dark layer never stays on a photo.
       const show = (effect: string | null) => {
         if (effect !== "enigma" && effect !== "daisy" && !isWingsFx(effect)) return;
@@ -996,7 +995,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           window.setTimeout(() => setSeatFx((value) => { if (value[id]?.at !== at) return value; const rest = { ...value }; delete rest[id]; return rest; }), fx === "enigma" ? 8400 : isWingEffect(fx) ? 10500 : isSwarmEffect(fx) ? 6800 : 4200); // the Enigma video is 7.7 s, the butterflies 6 s
         }, 1900);
       };
-      if (known && Date.now() - known.at < 60000) { show(known.effect); continue; }
+      // (paket-SK) no 60 s memory any more: every arrival asks for the effect, so the last bought / activated one plays at once
       void bottleEffectOf(uid).then((effect) => { fxCache.current[id] = { effect: effect ?? null, at: Date.now() }; show(effect ?? null); });
     }
   };
