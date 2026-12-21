@@ -160,13 +160,13 @@ export const bottlePassChest = () => call<{ hearts?: number; prize?: number; err
 export type BottleFxInfo = { crystals: number; rate: number; effects: { effect: string; expires_at: string; chosen?: boolean; muted?: boolean }[] };
 export const bottleEffectsInfo = () => call<BottleFxInfo>("bottle2_effects_info");
 // Premium gift "Arkana" (paket-HO): 1000 crystals from the sender, 500 to the receiver, a chat row with a short video for the whole table.
-export const bottleGiftArkana = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" }>("bottle2_gift_arkana", { p_to: to });
+export const bottleGiftArkana = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" | "busy"; wait?: number }>("bottle2_gift_arkana", { p_to: to });
 // Premium gift "Kral Aslan" (paket-HR): 2500 crystals from the sender, 1250 to the receiver, the same kind of chat video.
-export const bottleGiftKralAslan = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" }>("bottle2_gift_kralaslan", { p_to: to });
+export const bottleGiftKralAslan = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" | "busy"; wait?: number }>("bottle2_gift_kralaslan", { p_to: to });
 // Premium gift "King Aslan" (paket-HS): 3000 crystals from the sender, 1500 to the receiver, the same kind of chat video.
-export const bottleGiftKingAslan = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" }>("bottle2_gift_kingaslan", { p_to: to });
+export const bottleGiftKingAslan = (to: string) => call<{ crystals?: number; error?: "bad" | "crystals" | "busy"; wait?: number }>("bottle2_gift_kingaslan", { p_to: to });
 // The other premium video gifts (paket-HT): the server knows each price, takes it from the sender and gives half to the receiver.
-export const bottleGiftVideo = (to: string, kind: string) => call<{ crystals?: number; error?: "bad" | "crystals" }>("bottle2_gift_video", { p_to: to, p_kind: kind });
+export const bottleGiftVideo = (to: string, kind: string) => call<{ crystals?: number; error?: "bad" | "crystals" | "busy"; wait?: number }>("bottle2_gift_video", { p_to: to, p_kind: kind });
 // "Zəncir + Kəlbətin" (paket-IF): the set costs 500 crystals or 950 hearts; the chain is thrown, the cutter frees (myself or another player).
 export type ChainItems = { chain: number; cutter: number; crystals: number; hearts: number; error?: "bad" | "crystals" | "hearts" | "staff" | "already" | "nochain" | "nocutter" | "gone" };
 export const bottleChainItems = () => call<ChainItems>("bottle2_chain_items");

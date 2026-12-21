@@ -1,0 +1,8 @@
+Deploy 1170 - Butulka V2: kristal hediyye limiti, YouTube ve MP3 evvelde
+
+SQL VAR: paket-SE.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Masada kristal (videolu) hediyye atilanda onun videosu bitene qeder heç kim ikincisini ata bilmir; server de yoxlayir (busy), kristal cixilmir.
+- Premium bolmesinde hamiya geri sayim gorunur: "Novbeti kristal hediyyesi: N san", duymeler o vaxta qeder bagli.
+- Kristal hediyyesi bir anda yalniz bir neferə gonderilir.
+- Standart hediyyelerde YouTube video (9) birinci, MP3 (5) ikinci.

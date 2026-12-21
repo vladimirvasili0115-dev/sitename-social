@@ -78,7 +78,7 @@ import { ButterflyEffect } from "./ButterflyEffect";
 import { isSwarmEffect, isWingEffect, isWingsFx, swarmScene } from "./butterflySwarms";
 import { PLUS_BGS, PLUS_STYLES, PlusStyleCss, plusBgSrc, plusStyleVars } from "./PlusLook";
 import { GemBadge, GemStyle, JoinDust, LEVEL_MAX, LEVEL_PREMIUM, LvBadge, LvStyle, lookFor, type PremiumLook } from "./GifterLevel";
-import { ArkanaOverlay, VIDEO_GIFTS, VIDEO_GIFT_KINDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
+import { ArkanaOverlay, VIDEO_GIFTS, VIDEO_GIFT_KINDS, VIDEO_LOCK_SECONDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
 import { GIFT_ORDER_V2, PREMIUM_ORDER_V2, GIFT_HIDDEN_V2 } from "./giftOrder";
 const GIFT_ORDER_RANK = new Map(GIFT_ORDER_V2.map((id, index) => [id, index]));
 const PREMIUM_RANK = new Map(PREMIUM_ORDER_V2.map((id, index) => [id, index]));
@@ -1025,6 +1025,16 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const hold = useRef<number | null>(null);
   const [giftNote, setGiftNote] = useState<string | null>(null);
   const [arkanaBusy, setArkanaBusy] = useState(false);
+  // One crystal gift at a time per table (paket-SE): until when the last crystal gift's video plays (ms); the gift menu counts down.
+  const [crystalLock, setCrystalLock] = useState(0);
+  const [lockNow, setLockNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (crystalLock <= Date.now()) return;
+    const timer = window.setInterval(() => { setLockNow(Date.now()); if (Date.now() >= crystalLock) window.clearInterval(timer); }, 250);
+    return () => window.clearInterval(timer);
+  }, [crystalLock]);
+  useEffect(() => { setCrystalLock(0); }, [net?.table]); // another table: its own lock
+  const lockLeft = Math.max(0, Math.ceil((crystalLock - lockNow) / 1000));
   const [arkanaShow, setArkanaShow] = useState<{ id: number; kind: VideoGiftKind; from: string; to: string; amount: number } | null>(null); // the Arkana / Kral Aslan video over the whole chat
   // Gifter levels (paket-HU): the server sends each seated player's level ('lv'); the look follows it (30 Qızıl, 40 Alov, 50 Almaz, 60 VIP).
   const lvOf = (player?: Player | null) => { if (!online || !player) return 0; const id = player.me ? net?.me : player.id; return net?.seats.find((seat) => seat.id === id)?.lv ?? 0; };
@@ -1709,7 +1719,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         // Coming in, the chat starts clean, but my own "joined the table" line (the newest one) stays, so I see my own entrance too.
         const fresh = entered ? all.filter((item) => (item.kind === "lvl_join" || item.kind === "vip_join") && item.from === data!.me).slice(-1) : all.filter((item) => item.kind !== "fresh" && item.kind !== "compliment" && item.kind !== "kiss" && (item.kind !== "admire_lost" || item.to === data!.me) && (item.kind !== "gift" || (first && item.from !== data!.me)));
         // A new Arkana (paket-HO): its video covers the whole chat on every screen at the table, the sender's too.
-        if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); }
+        if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) { const until = Date.now() + VIDEO_LOCK_SECONDS[ark.kind] * 1000; setCrystalLock((value) => Math.max(value, until)); setLockNow(Date.now()); setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); } }
         if (all.length) lastChat.current = all[all.length - 1].id;
         // paket-IJ: a new dog collar at the table: the dog barks on every screen
         if (!first && !entered && all.some((item) => item.kind === "leash")) playBark();
@@ -1834,10 +1844,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const ka = locale === "ka";
     const gift = VIDEO_GIFTS[kind];
     const list = targets.map((index) => players[index]).filter((player) => player && !player.me && !player.empty);
+    // One crystal gift at a time: to one player only, and not while the last one's video plays (paket-SE).
+    if (list.length > 1) return setGiftNote(az ? "Kristal hədiyyəsini bir anda yalnız bir nəfərə göndərmək olar" : ka ? "კრისტალის საჩუქარი ერთდროულად მხოლოდ ერთ მოთამაშეს" : "A crystal gift goes to one player at a time");
+    if (crystalLock > Date.now()) return setGiftNote(az ? `Növbəti kristal hədiyyəsi ${Math.ceil((crystalLock - Date.now()) / 1000)} saniyədən sonra` : ka ? `შემდეგი კრისტალის საჩუქარი ${Math.ceil((crystalLock - Date.now()) / 1000)} წამში` : `Next crystal gift in ${Math.ceil((crystalLock - Date.now()) / 1000)} s`);
     // Local demo only (no Supabase): show the chat row and the video right here, nothing is paid or sent anywhere.
     if (!online) {
       if (!list.length) return setGiftNote(az ? "Əvvəl oyunçu seçin" : ka ? "ჯერ აირჩიე მოთამაშე" : "Pick a player first");
       for (const player of list) say({ from: "me", to: player.id, arkana: { kind, amount: gift.price, auto: false } });
+      setCrystalLock(Date.now() + VIDEO_LOCK_SECONDS[kind] * 1000);
+      setLockNow(Date.now());
       setGiftNote(null);
       return setArkanaShow({ id: Date.now(), kind, from: "me", to: list[list.length - 1].id, amount: gift.price });
     }
@@ -1846,6 +1861,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     try {
       for (const player of list) {
         const result = await (kind === "kingaslan" ? bottleGiftKingAslan(player.id) : kind === "kralaslan" ? bottleGiftKralAslan(player.id) : kind === "arkana" ? bottleGiftArkana(player.id) : bottleGiftVideo(player.id, kind));
+        if (result?.error === "busy") {
+          const wait = Math.max(1, result.wait ?? 1);
+          setCrystalLock(Date.now() + wait * 1000);
+          setLockNow(Date.now());
+          return setGiftNote(az ? `Növbəti kristal hədiyyəsi ${wait} saniyədən sonra` : ka ? `შემდეგი კრისტალის საჩუქარი ${wait} წამში` : `Next crystal gift in ${wait} s`);
+        }
         if (!result || result.error) return setGiftNote(result?.error === "crystals" ? (az ? `Kristal çatmır: ${gift.name} ${gift.price} 💎` : ka ? `კრისტალი არ გყოფნის: ${gift.name} ${gift.price} 💎` : `Not enough crystals: ${gift.name} costs ${gift.price} 💎`) : (az ? "Göndərmək olmadı" : ka ? "გაგზავნა ვერ მოხერხდა" : "Could not send"));
       }
       setGiftNote(null);
@@ -5201,7 +5222,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 // Like the original gift list: the gifts you can send first, then the ones still locked
                 // (by kisses, from the nearest to the farthest, and the VIP ones last). Locked gifts are grey with a lock.
                 // Butulka v2: only the standard zip gifts (572) are in the catalog; everything else is empty for now.
-                const all: [string, number, number][] = ZIP_GIFTS.filter((gift) => !gift.premium && !GIFT_HIDDEN_V2.has(gift.id)).map((gift) => [gift.id, gift.price, 0] as [string, number, number]);
+                // The YouTube video and MP3 song gifts first and second in the standard list, before every zip gift.
+                const all: [string, number, number][] = [...giftChoices.map(([id, price]) => [id, price, 0] as [string, number, number]), ...ZIP_GIFTS.filter((gift) => !gift.premium && !GIFT_HIDDEN_V2.has(gift.id)).map((gift) => [gift.id, gift.price, 0] as [string, number, number])];
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
                 const rankOf = (id: string, index: number) => GIFT_ORDER_RANK.get(id) ?? (id === "z:dynamite" ? -1e9 : GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index));
                 const byShop = (list: [string, number, number][]) => list.map((item, index) => ({ item, index })).sort((x, y) => rankOf(x.item[0], x.index) - rankOf(y.item[0], y.index)).map(({ item }) => item);
@@ -5271,7 +5293,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   </div>
                   {giftTab === "premium" && !alone ? (
                     <div className={grid}>
-                      {VIDEO_GIFT_ORDER.map((kind) => <button key={kind} type="button" role="menuitem" disabled={arkanaBusy} onClick={() => void sendArkana(giftTargets, kind)} aria-label={`${VIDEO_GIFTS[kind].name} ${VIDEO_GIFTS[kind].price}`} className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1] disabled:opacity-60", wide ? "h-[95px]" : "h-[84px]")}>
+                      {lockLeft > 0 ? <p role="status" className="col-span-full rounded-lg bg-[#FEF3C7] px-2 py-1 text-center text-[12px] font-bold text-[#92400E]">⏳ {locale === "az" ? `Növbəti kristal hədiyyəsi: ${lockLeft} san` : locale === "ka" ? `შემდეგი კრისტალის საჩუქარი: ${lockLeft} წმ` : locale === "ru" ? `Следующий кристальный подарок: ${lockLeft} с` : locale === "tr" ? `Sonraki kristal hediye: ${lockLeft} sn` : `Next crystal gift: ${lockLeft} s`}</p> : null}
+                      {VIDEO_GIFT_ORDER.map((kind) => <button key={kind} type="button" role="menuitem" disabled={arkanaBusy || lockLeft > 0} onClick={() => void sendArkana(giftTargets, kind)} aria-label={`${VIDEO_GIFTS[kind].name} ${VIDEO_GIFTS[kind].price}`} className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1] disabled:opacity-60", wide ? "h-[95px]" : "h-[84px]")}>
                         <span className={cn("relative flex items-center", wide ? "h-[60px]" : "h-[52px]")}>
                           <img src={VIDEO_GIFTS[kind].thumb} alt={VIDEO_GIFTS[kind].name} className={cn("rounded-md object-cover transition-transform duration-150 group-hover:scale-110", wide ? "h-[60px] w-[42px]" : "h-[50px] w-[35px]")} />
                         </span>
@@ -5282,7 +5305,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <div className={grid}>{(() => {
                     // The chain and the leash sit where the owner put them in the order (right after the dynamite when they are not in it).
                     const extra = open.some(([gift]) => gift === "z:dynamite") ? ([["chainset", chainTile], ["leash", leashTile]] as const).map(([id, node], k) => ({ rank: GIFT_ORDER_RANK.get(id) ?? (GIFT_ORDER_RANK.get("z:dynamite") ?? -1e9) + 0.1 + k * 0.01, node })) : [];
-                    const rankAt = (id: string) => GIFT_ORDER_RANK.get(id) ?? 1e9;
+                    const rankAt = (id: string) => GIFT_ORDER_RANK.get(id) ?? (id.startsWith("song:") ? -1e12 : 1e9); // the songs stay before the chain and the leash
                     return open.slice(0, giftLimit).flatMap((item, index) => [...extra.filter((e) => e.rank < rankAt(item[0]) && (index === 0 || e.rank >= rankAt(open[index - 1][0]))).map((e) => e.node), tile(item, index)]);
                   })()}</div>
                   {locked.length && giftLimit > open.length ? <>{head(t("bottle.giftsLocked"), locked.length)}<div className={grid}>{locked.slice(0, giftLimit - open.length).map((item, index) => tile(item, 1000 + index))}</div></> : null}
