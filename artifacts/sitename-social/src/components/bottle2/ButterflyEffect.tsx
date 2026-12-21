@@ -4,19 +4,23 @@
 // Two canvases: the "back" layer under the photo (the seat button is an isolated stacking context) and the "front" layer over it. Butterflies are drawn at 0.55 of their size
 // (window.__bfScale) while the ring keeps its width, so the photo stays visible. The effect removes itself when it is over.
 import { useEffect, useRef, useState } from "react";
+import { isWingEffect } from "./butterflySwarms";
 
 type WingsScene = unknown;
-type Wings = { has: (key: string) => boolean; scene: (key: string, opts: { seed: number; dur: number }) => WingsScene; draw2d: (ctx: CanvasRenderingContext2D, scene: WingsScene, t: number, x: number, y: number, scale: number, layer: "back" | "front") => void };
+type Wings = { has: (key: string) => boolean; scene: (key: string, opts: { seed: number; dur?: number }) => WingsScene & { dur?: number }; draw2d: (ctx: CanvasRenderingContext2D, scene: WingsScene, t: number, x: number, y: number, scale: number, layer: "back" | "front") => void };
 declare global {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface Window { WingsV2?: Wings; __bfScale?: number }
 }
 
 export const BFLIES_PRICE = 3000;
-const SRC = "/bottle2/wings/wings-v2.js?v=1";
+const SRC = "/bottle2/wings/wings-v2.js?v=2";
 const DURATION = 6.05;
 const SIZE = 720; // canvas pixels; the canvas is 4.36 seats wide, centred on the seat
 const SCALE = 3.17; // 35% smaller than at first (4.875): the butterflies and the ring they fly in
+// Wings (paket-RY): 40% smaller than in the zip videos, and each half moved a little outwards so the photo stays free between them.
+const WING_SCALE = 1.8;
+const WING_SPREAD = 22;
 
 let loading: Promise<Wings | null> | null = null;
 function loadWings(): Promise<Wings | null> {
@@ -45,12 +49,16 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
   useEffect(() => {
     let frame = 0;
     let gone = false;
-    const guard = window.setTimeout(() => setOver(true), (DURATION + 2) * 1000);
+    const guard = window.setTimeout(() => setOver(true), 11000);
+    const wing = isWingEffect(sceneKey);
     void loadWings().then((wings) => {
       if (gone) return;
       if (!wings || !wings.has(sceneKey)) { setOver(true); return; }
-      window.__bfScale = 0.55;
-      const scene = wings.scene(sceneKey, { seed: Math.floor(Math.random() * 1000), dur: 99999 });
+      window.__bfScale = wing ? 1 : 0.55; // read while the scene is made, so other seats' effects keep their own size
+      const seed = Math.floor(Math.random() * 1000);
+      // Wings play their own length (they open, stay and close: 6.2–8.8 s); a swarm is cut after 6 s as before.
+      const scene = wing ? wings.scene(sceneKey, { seed }) : wings.scene(sceneKey, { seed, dur: 99999 });
+      const length = wing ? Math.min(9.5, scene.dur || 6.2) : DURATION;
       const start = performance.now();
       const draw = (now: number) => {
         if (gone) return;
@@ -59,9 +67,16 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
           const ctx = canvas?.getContext("2d");
           if (!ctx) continue;
           ctx.clearRect(0, 0, SIZE, SIZE);
-          try { wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, SCALE, layer); } catch { /* a broken frame is skipped */ }
+          try {
+            if (!wing) wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, SCALE, layer);
+            else for (const side of [-1, 1]) { // the left half moves left and the right half right
+              ctx.save(); ctx.beginPath(); ctx.rect(side < 0 ? 0 : SIZE / 2, 0, SIZE / 2, SIZE); ctx.clip();
+              wings.draw2d(ctx, scene, t, SIZE / 2 + side * WING_SPREAD, SIZE / 2, WING_SCALE, layer);
+              ctx.restore();
+            }
+          } catch { /* a broken frame is skipped */ }
         }
-        if (t < DURATION) frame = requestAnimationFrame(draw);
+        if (t < length) frame = requestAnimationFrame(draw);
         else setOver(true);
       };
       frame = requestAnimationFrame(draw);

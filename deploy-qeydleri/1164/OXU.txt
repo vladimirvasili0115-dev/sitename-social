@@ -1,0 +1,8 @@
+Deploy 1164 - Butulka V2: animasiya marketinde kepenek ve vitraj qanadlari
+
+SQL VAR: paket-RY.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Animasiya marketinde 2 yeni bolme: Kepenek qanadlari (15) ve Vitraj qanadlar (17). Her biri 3000 kristal, 7 gun.
+- Masaya girende seklin arxasinda qanadlar acilir, sonra yigilir (6-9 saniye). Olcu: zipdekinden 40% kicik, yarilari saga-sola arali.
+- Her kartda: Onizleme, Al/Uzat, Sec, Sondur/Yandir.
+- wings-v2.js: vitraj sekillerinin yolu /bottle2/wings/bw/ oldu. Yeni sekiller: public/bottle2/wings/bw/ (17).

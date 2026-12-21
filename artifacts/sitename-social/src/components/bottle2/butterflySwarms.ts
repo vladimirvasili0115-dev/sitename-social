@@ -42,3 +42,61 @@ const SWARM_KEYS = new Set(SWARMS.map((swarm) => swarm.key));
 export const isSwarmEffect = (effect: string | null | undefined): effect is string => effect === "bflies" || (!!effect && SWARM_KEYS.has(effect));
 // The WingsV2 scene an effect name plays.
 export const swarmScene = (effect: string) => (effect === "bflies" ? "bf_pink" : effect);
+
+// Wings of the animation market (paket-RY): butterfly wings (bm_*) and stained-glass wings (bw_*) open behind the photo on entrance.
+// Each one is an effect of its own, 3000 crystals for 7 days; the effect name is the WingsV2 scene name.
+export type Wing = { key: string; group: "butterfly" | "glass"; emoji: string; name: Record<string, string>; tint: [string, string] };
+const n = (az: string, en: string, ru: string, tr: string, ka: string) => ({ az, en, ru, tr, ka });
+const bm = (i: string, emoji: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `bm_${i}`, group: "butterfly", emoji, name, tint });
+const bw = (i: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `bw_${i}`, group: "glass", emoji: "🦋", name, tint });
+
+export const WINGS: Wing[] = [
+  bm("01", "🤍", n("Ağ inci", "White pearl", "Белая жемчужина", "Beyaz inci", "თეთრი მარგალიტი"), ["#94a3b8", "#1e293b"]),
+  bm("02", "🖤", n("Qara gecə", "Black night", "Чёрная ночь", "Kara gece", "შავი ღამე"), ["#4b5563", "#030712"]),
+  bm("03", "💚", n("Yaşıl zümrüd", "Green emerald", "Зелёный изумруд", "Yeşil zümrüt", "მწვანე ზურმუხტი"), ["#16a34a", "#052e16"]),
+  bm("04", "🌈", n("Rəngarəng", "Colourful", "Разноцветные", "Rengarenk", "ფერადი"), ["#db2777", "#1e3a8a"]),
+  bm("05", "❤️", n("Qırmızı alov", "Red flame", "Красное пламя", "Kırmızı alev", "წითელი ალი"), ["#dc2626", "#450a0a"]),
+  bm("06", "💙", n("Mavi səma", "Blue sky", "Голубое небо", "Mavi gökyüzü", "ცისფერი ცა"), ["#2563eb", "#172554"]),
+  bm("07", "💜", n("Bənövşəyi ametist", "Purple amethyst", "Фиолетовый аметист", "Mor ametist", "იისფერი ამეთვისტო"), ["#7e22ce", "#2e1065"]),
+  bm("08", "🌸", n("Çəhrayı sakura", "Pink sakura", "Розовая сакура", "Pembe sakura", "ვარდისფერი საკურა"), ["#db2777", "#500724"]),
+  bm("09", "💛", n("Qızılı günəş", "Golden sun", "Золотое солнце", "Altın güneş", "ოქროს მზე"), ["#ca8a04", "#422006"]),
+  bm("10", "🩶", n("Gümüş ay", "Silver moon", "Серебряная луна", "Gümüş ay", "ვერცხლის მთვარე"), ["#64748b", "#0f172a"]),
+  bm("11", "🧡", n("Narıncı monarx", "Orange monarch", "Оранжевый монарх", "Turuncu monark", "ნარინჯისფერი მონარქი"), ["#ea580c", "#431407"]),
+  bm("12", "🍋", n("Sarı limon", "Lemon yellow", "Лимонные", "Limon sarısı", "ლიმონისფერი"), ["#ca8a04", "#3f3f05"]),
+  bm("13", "🩵", n("Firuzəyi dəniz", "Turquoise sea", "Бирюзовое море", "Turkuaz deniz", "ფირუზისფერი ზღვა"), ["#0d9488", "#042f2e"]),
+  bm("14", "✨", n("Qara-qızıl", "Black-gold", "Чёрно-золотые", "Siyah-altın", "შავ-ოქროსფერი"), ["#a16207", "#0c0a09"]),
+  bm("15", "🤍", n("Ağ-qara", "White-black", "Бело-чёрные", "Beyaz-siyah", "თეთრ-შავი"), ["#6b7280", "#111827"]),
+  bw("01", n("Mavi Morfo", "Blue Morpho", "Голубой морфо", "Mavi Morfo", "ცისფერი მორფო"), ["#2563eb", "#0c1a4b"]),
+  bw("02", n("Çəhrayı Kristal", "Pink Crystal", "Розовый кристалл", "Pembe Kristal", "ვარდისფერი კრისტალი"), ["#ec4899", "#500724"]),
+  bw("03", n("Zümrüd-Qızıl", "Emerald-Gold", "Изумрудно-золотые", "Zümrüt-Altın", "ზურმუხტ-ოქროსფერი"), ["#059669", "#3f2a05"]),
+  bw("04", n("Monarx", "Monarch", "Монарх", "Monark", "მონარქი"), ["#ea580c", "#1c0a03"]),
+  bw("05", n("Ay Işığı", "Moonlight", "Лунный свет", "Ay Işığı", "მთვარის შუქი"), ["#818cf8", "#111827"]),
+  bw("06", n("Qırmızı Qızılgül", "Red Rose", "Красная роза", "Kırmızı Gül", "წითელი ვარდი"), ["#e11d48", "#4c0519"]),
+  bw("07", n("Buz Qar", "Ice Snow", "Ледяной снег", "Buz Kar", "ყინულოვანი თოვლი"), ["#38bdf8", "#0c4a6e"]),
+  bw("08", n("Kosmos", "Cosmos", "Космос", "Kozmos", "კოსმოსი"), ["#6d28d9", "#020617"]),
+  bw("09", n("Opal İnci", "Opal Pearl", "Опаловая жемчужина", "Opal İnci", "ოპალის მარგალიტი"), ["#a5b4fc", "#312e81"]),
+  bw("10", n("Qara Qızıl", "Black Gold", "Чёрное золото", "Kara Altın", "შავი ოქრო"), ["#a16207", "#0c0a09"]),
+  bw("11", n("Dəniz İncisi", "Sea Pearl", "Морская жемчужина", "Deniz İncisi", "ზღვის მარგალიტი"), ["#14b8a6", "#083344"]),
+  bw("12", n("Gün Batımı", "Sunset", "Закат", "Gün Batımı", "მზის ჩასვლა"), ["#f97316", "#4c0519"]),
+  bw("13", n("Göy Qurşağı", "Rainbow", "Радуга", "Gökkuşağı", "ცისარტყელა"), ["#db2777", "#1e3a8a"]),
+  bw("14", n("Sapfir-Gümüş", "Sapphire-Silver", "Сапфирово-серебряные", "Safir-Gümüş", "საფირონ-ვერცხლისფერი"), ["#1d4ed8", "#334155"]),
+  bw("15", n("Çəhrayı Krujeva", "Pink Lace", "Розовое кружево", "Pembe Dantel", "ვარდისფერი მაქმანი"), ["#f472b6", "#500724"]),
+  bw("16", n("Yeşim Qotaz", "Jade Tassel", "Нефритовая кисть", "Yeşim Püskül", "ნეფრიტის ფოჩი"), ["#10b981", "#022c22"]),
+  bw("17", n("Ametist Vitraj", "Amethyst Stained Glass", "Аметистовый витраж", "Ametist Vitray", "ამეთვისტოს ვიტრაჟი"), ["#9333ea", "#2e1065"]),
+];
+
+const wingWord: Record<string, Record<Wing["group"], string>> = {
+  az: { butterfly: "kəpənək qanadı", glass: "qanadı" },
+  en: { butterfly: "butterfly wings", glass: "wings" },
+  ru: { butterfly: "— крылья бабочки", glass: "— крылья" },
+  tr: { butterfly: "kelebek kanatları", glass: "kanatları" },
+  ka: { butterfly: "— პეპლის ფრთები", glass: "— ფრთები" },
+};
+export const wingName = (wing: Wing, locale: string) => {
+  const lang = wingWord[locale] ? locale : "en";
+  return `${wing.name[lang] ?? wing.name.en} ${wingWord[lang][wing.group]}`;
+};
+const WING_KEYS = new Set(WINGS.map((wing) => wing.key));
+export const isWingEffect = (effect: string | null | undefined): effect is string => !!effect && WING_KEYS.has(effect);
+// Any WingsV2 entrance effect (a swarm or wings).
+export const isWingsFx = (effect: string | null | undefined): effect is string => isSwarmEffect(effect) || isWingEffect(effect);

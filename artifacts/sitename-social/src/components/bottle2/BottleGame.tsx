@@ -75,7 +75,7 @@ import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { BonusMarket, DaisyEffect, EnigmaEffect, arrivalLabel, marketLabel } from "./BonusMarket";
 import { ButterflyEffect } from "./ButterflyEffect";
-import { isSwarmEffect, swarmScene } from "./butterflySwarms";
+import { isSwarmEffect, isWingEffect, isWingsFx, swarmScene } from "./butterflySwarms";
 import { PLUS_BGS, PLUS_STYLES, PlusStyleCss, plusBgSrc, plusStyleVars } from "./PlusLook";
 import { GemBadge, GemStyle, JoinDust, LEVEL_MAX, LEVEL_PREMIUM, LvBadge, LvStyle, lookFor, type PremiumLook } from "./GifterLevel";
 import { ArkanaOverlay, VIDEO_GIFTS, VIDEO_GIFT_KINDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
@@ -983,7 +983,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       const known = fxCache.current[id];
       // The entrance effect plays once per arrival (not again within 30 s when the seats are shuffled) and is removed from the seat when it is over, so a dark layer never stays on a photo.
       const show = (effect: string | null) => {
-        if (effect !== "enigma" && effect !== "daisy" && !isSwarmEffect(effect)) return;
+        if (effect !== "enigma" && effect !== "daisy" && !isWingsFx(effect)) return;
         if (fxTable.current !== table) return;
         const fx = effect;
         const now = Date.now();
@@ -993,7 +993,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           if (fxTable.current !== table) return; // I moved to another table meanwhile: that table plays its own
           const at = Date.now();
           setSeatFx((value) => ({ ...value, [id]: { at, fx } }));
-          window.setTimeout(() => setSeatFx((value) => { if (value[id]?.at !== at) return value; const rest = { ...value }; delete rest[id]; return rest; }), fx === "enigma" ? 8400 : isSwarmEffect(fx) ? 6800 : 4200); // the Enigma video is 7.7 s, the butterflies 6 s
+          window.setTimeout(() => setSeatFx((value) => { if (value[id]?.at !== at) return value; const rest = { ...value }; delete rest[id]; return rest; }), fx === "enigma" ? 8400 : isWingEffect(fx) ? 10500 : isSwarmEffect(fx) ? 6800 : 4200); // the Enigma video is 7.7 s, the butterflies 6 s
         }, 1900);
       };
       if (known && Date.now() - known.at < 60000) { show(known.effect); continue; }
@@ -4109,7 +4109,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     When a frame is on, the photo shrinks so the frame border has room around it. */}
                 <img key={arrivedAt || "photo"} data-photo="" src={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} alt="" className={cn("absolute inset-[20%] h-[60%] w-[60%] rounded-[14%] object-cover", arriving && "animate-[seat-arrive_0.8s_ease-out] motion-reduce:animate-none")} />
                 {arriving ? <span key={`ring-${arrivedAt}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6] rounded-[14%] animate-[seat-ring_1.1s_ease-out_forwards] motion-reduce:hidden" /> : null}
-                {fxAt > 0 ? (fxKind === "daisy" ? <DaisyEffect key={fxAt} /> : isSwarmEffect(fxKind) ? <ButterflyEffect key={fxAt} scene={swarmScene(fxKind)} /> : <EnigmaEffect key={fxAt} label={arrivalLabel(locale, player.name)} />) : null}
+                {fxAt > 0 ? (fxKind === "daisy" ? <DaisyEffect key={fxAt} /> : isWingsFx(fxKind) ? <ButterflyEffect key={fxAt} scene={swarmScene(fxKind)} /> : <EnigmaEffect key={fxAt} label={arrivalLabel(locale, player.name)} />) : null}
                 {frameOf(player) ? <span className="pointer-events-none absolute z-[1]" style={frameFit(frameOf(player))}><FrameArt id={frameOf(player)} className="absolute inset-0 h-full w-full" /></span> : null}
                 {(() => {
                   const ges = seatGes[player.me ? "me" : player.id];
