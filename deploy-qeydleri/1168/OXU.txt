@@ -1,0 +1,7 @@
+Deploy 1168 - Butulka V2: animasiya marketinde qalan 71 qanad
+
+SQL VAR: paket-SC.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Animasiya marketinde 6 yeni bolme: Melek ve xususi qanadlar (10), Klassik qanadlar (8), Bayraq qanadlari (13), Bayraq lelek qanadlari (12, Ermenistan cixarilib), Alovlu kelleler (15), Tac qanadlari (10). Vitraj bolmesine 3 yeni qanad.
+- Her biri 3000 kristal, 7 gun. Olcu: zipdekinin 55%-i, butov (aralig 0). 9.5 saniyede (klassikler 6.2) yavas-yavas itir.
+- Yeni fayllar: legacy-wings.js (klassik qanadlar), sekiller: wings/flag (26), wings/skull (4), wings/crown (30), wings/bw b18-b20.

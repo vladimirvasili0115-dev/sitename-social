@@ -4,17 +4,18 @@
 // Two canvases: the "back" layer under the photo (the seat button is an isolated stacking context) and the "front" layer over it. Butterflies are drawn at 0.55 of their size
 // (window.__bfScale) while the ring keeps its width, so the photo stays visible. The effect removes itself when it is over.
 import { useEffect, useRef, useState } from "react";
-import { isWingEffect } from "./butterflySwarms";
+import { isWholeWing, isWingEffect } from "./butterflySwarms";
 
 type WingsScene = unknown;
 type Wings = { has: (key: string) => boolean; scene: (key: string, opts: { seed: number; dur?: number }) => WingsScene & { dur?: number; items?: { rx?: number; ry?: number }[] }; draw2d: (ctx: CanvasRenderingContext2D, scene: WingsScene, t: number, x: number, y: number, scale: number, layer: "back" | "front") => void };
+type Legacy = { has: (key: string) => boolean; wings: (ctx: CanvasRenderingContext2D, key: string, t: number, x: number, y: number, scale: number) => void; rain: (ctx: CanvasRenderingContext2D, key: string, t: number, x: number, y: number, scale: number, width: number, height: number) => void };
 declare global {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
-  interface Window { WingsV2?: Wings; __bfScale?: number }
+  interface Window { WingsV2?: Wings; LegacyWings?: Legacy; __bfScale?: number }
 }
 
 export const BFLIES_PRICE = 3000;
-const SRC = "/bottle2/wings/wings-v2.js?v=5";
+const SRC = "/bottle2/wings/wings-v2.js?v=6";
 const DURATION = 6.05;
 const SIZE = 720; // canvas pixels; the canvas is 4.36 seats wide, centred on the seat
 const SCALE = 3.17; // 35% smaller than at first (4.875): the butterflies and the ring they fly in
@@ -23,6 +24,10 @@ const WING_SCALE = 1.8;
 const WING_SPREAD = 22;
 // Wolves (paket-SB): 45% of the zip size (the wings above are 60%), drawn whole.
 const WOLF_SCALE = 1.35;
+// paket-SC (angel, classic, flag, skull, crown wings and 3 stained-glass): 55% of the zip size, drawn whole.
+const WHOLE_SCALE = 1.65;
+const LEGACY_SRC = "/bottle2/wings/legacy-wings.js?v=1";
+const LEGACY_LENGTH = 6.2; // the classic wings have no length of their own; the zip videos are 6.2 s
 
 let loading: Promise<Wings | null> | null = null;
 function loadWings(): Promise<Wings | null> {
@@ -41,6 +46,24 @@ function loadWings(): Promise<Wings | null> {
   return loading;
 }
 
+// The classic wings ("lw_*" effects) are drawn by a second, small engine.
+let loadingLegacy: Promise<Legacy | null> | null = null;
+function loadLegacy(): Promise<Legacy | null> {
+  if (typeof window === "undefined") return Promise.resolve(null);
+  if (window.LegacyWings) return Promise.resolve(window.LegacyWings);
+  if (!loadingLegacy) {
+    loadingLegacy = new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = LEGACY_SRC;
+      script.async = true;
+      script.onload = () => resolve(window.LegacyWings ?? null);
+      script.onerror = () => { loadingLegacy = null; resolve(null); };
+      document.head.appendChild(script);
+    });
+  }
+  return loadingLegacy;
+}
+
 // Starts loading the engine early (when the market opens), so the first entrance does not wait for the file.
 export const preloadButterflies = () => { void loadWings(); };
 
@@ -53,6 +76,33 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
     let gone = false;
     const guard = window.setTimeout(() => setOver(true), 11000);
     const wing = isWingEffect(sceneKey);
+    const fade = (t: number, length: number) => Math.min(1, Math.max(0, (length - t) / 0.8));
+    if (sceneKey.startsWith("lw_")) {
+      // classic wings: one layer behind the photo, whole, 55%
+      const key = sceneKey.slice(3);
+      void loadLegacy().then((legacy) => {
+        if (gone) return;
+        if (!legacy || !legacy.has(key)) { setOver(true); return; }
+        const start = performance.now();
+        const draw = (now: number) => {
+          if (gone) return;
+          const t = (now - start) / 1000;
+          const ctx = back.current?.getContext("2d");
+          if (ctx) {
+            ctx.clearRect(0, 0, SIZE, SIZE);
+            ctx.globalAlpha = fade(t, LEGACY_LENGTH);
+            try {
+              legacy.wings(ctx, key, t, SIZE / 2, SIZE / 2, WHOLE_SCALE);
+              legacy.rain(ctx, key, t, SIZE / 2, SIZE / 2, WHOLE_SCALE, SIZE, SIZE);
+            } catch { /* a broken frame is skipped */ }
+          }
+          if (t < LEGACY_LENGTH) frame = requestAnimationFrame(draw);
+          else setOver(true);
+        };
+        frame = requestAnimationFrame(draw);
+      });
+      return () => { gone = true; cancelAnimationFrame(frame); window.clearTimeout(guard); };
+    }
     void loadWings().then((wings) => {
       if (gone) return;
       if (!wings || !wings.has(sceneKey)) { setOver(true); return; }
@@ -62,6 +112,7 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
       const scene = wing ? wings.scene(sceneKey, { seed }) : wings.scene(sceneKey, { seed, dur: 99999 });
       const shower = sceneKey.startsWith("fl_");
       const wolf = sceneKey.startsWith("wf_");
+      const whole = isWholeWing(sceneKey);
       // feather wings (12 s) and flowers (16 s) are cut at 9 s
       const length = wing ? Math.min(sceneKey.startsWith("ag_") || shower ? 9 : 9.5, scene.dur || 6.2) : DURATION;
       // Flowers, hearts and brilliants land on the bottom edge of the photo frame (the seat is 92 units wide here, its bottom edge at +46),
@@ -81,8 +132,8 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
           if (!ctx) continue;
           ctx.clearRect(0, 0, SIZE, SIZE);
           try {
-            ctx.globalAlpha = shower || wolf ? Math.min(1, Math.max(0, (length - t) / 0.8)) : 1; // flowers and wolves fade out before the cut
-            if (!wing || shower || wolf) wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, wolf ? WOLF_SCALE : shower ? WING_SCALE : SCALE, layer);
+            ctx.globalAlpha = shower || wolf || whole ? fade(t, length) : 1; // flowers, wolves and the paket-SC wings fade out before the cut
+            if (!wing || shower || wolf || whole) wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, wolf ? WOLF_SCALE : whole ? WHOLE_SCALE : shower ? WING_SCALE : SCALE, layer);
             else for (const side of [-1, 1]) { // the left half moves left and the right half right
               ctx.save(); ctx.beginPath(); ctx.rect(side < 0 ? 0 : SIZE / 2, 0, SIZE / 2, SIZE); ctx.clip();
               wings.draw2d(ctx, scene, t, SIZE / 2 + side * WING_SPREAD, SIZE / 2, WING_SCALE, layer);
