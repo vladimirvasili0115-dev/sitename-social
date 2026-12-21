@@ -7,14 +7,14 @@ import { useEffect, useRef, useState } from "react";
 import { isWingEffect } from "./butterflySwarms";
 
 type WingsScene = unknown;
-type Wings = { has: (key: string) => boolean; scene: (key: string, opts: { seed: number; dur?: number }) => WingsScene & { dur?: number }; draw2d: (ctx: CanvasRenderingContext2D, scene: WingsScene, t: number, x: number, y: number, scale: number, layer: "back" | "front") => void };
+type Wings = { has: (key: string) => boolean; scene: (key: string, opts: { seed: number; dur?: number }) => WingsScene & { dur?: number; items?: { rx?: number; ry?: number }[] }; draw2d: (ctx: CanvasRenderingContext2D, scene: WingsScene, t: number, x: number, y: number, scale: number, layer: "back" | "front") => void };
 declare global {
   // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
   interface Window { WingsV2?: Wings; __bfScale?: number }
 }
 
 export const BFLIES_PRICE = 3000;
-const SRC = "/bottle2/wings/wings-v2.js?v=3";
+const SRC = "/bottle2/wings/wings-v2.js?v=4";
 const DURATION = 6.05;
 const SIZE = 720; // canvas pixels; the canvas is 4.36 seats wide, centred on the seat
 const SCALE = 3.17; // 35% smaller than at first (4.875): the butterflies and the ring they fly in
@@ -58,7 +58,17 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
       const seed = Math.floor(Math.random() * 1000);
       // Wings play their own length (they open, stay and close: 6.2–8.8 s); a swarm is cut after 6 s as before.
       const scene = wing ? wings.scene(sceneKey, { seed }) : wings.scene(sceneKey, { seed, dur: 99999 });
-      const length = wing ? Math.min(sceneKey.startsWith("ag_") ? 9 : 9.5, scene.dur || 6.2) : DURATION; // feather wings (12 s) are cut at 9 s
+      const shower = sceneKey.startsWith("fl_");
+      // feather wings (12 s) and flowers (16 s) are cut at 9 s
+      const length = wing ? Math.min(sceneKey.startsWith("ag_") || shower ? 9 : 9.5, scene.dur || 6.2) : DURATION;
+      // Flowers, hearts and brilliants land on the bottom edge of the photo frame (the seat is 92 units wide here, its bottom edge at +46),
+      // not in a heap on the photo as the engine puts them.
+      if (shower) for (const item of scene.items ?? []) {
+        if (item.rx === undefined || item.ry === undefined) continue;
+        const u = Math.random();
+        item.rx = (item.rx / 37) * 46;
+        item.ry = 50 - 10 * u * u;
+      }
       const start = performance.now();
       const draw = (now: number) => {
         if (gone) return;
@@ -68,7 +78,8 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
           if (!ctx) continue;
           ctx.clearRect(0, 0, SIZE, SIZE);
           try {
-            if (!wing) wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, SCALE, layer);
+            ctx.globalAlpha = shower ? Math.min(1, Math.max(0, (length - t) / 0.8)) : 1; // flowers fade out before the cut
+            if (!wing || shower) wings.draw2d(ctx, scene, t, SIZE / 2, SIZE / 2, shower ? WING_SCALE : SCALE, layer);
             else for (const side of [-1, 1]) { // the left half moves left and the right half right
               ctx.save(); ctx.beginPath(); ctx.rect(side < 0 ? 0 : SIZE / 2, 0, SIZE / 2, SIZE); ctx.clip();
               wings.draw2d(ctx, scene, t, SIZE / 2 + side * WING_SPREAD, SIZE / 2, WING_SCALE, layer);

@@ -1,0 +1,7 @@
+Deploy 1166 - Butulka V2: animasiya marketinde cicek, urek ve brilyant
+
+SQL VAR: paket-SA.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Animasiya marketinde yeni bolme: Cicek, urek ve brilyant (18). Her biri 3000 kristal, 7 gun.
+- Masaya girende yuxaridan dusur ve profilin alt cercivesinde dayanir; 9 saniyede yavas-yavas itir.
+- wings-v2.js: cicek sekillerinin yolu /bottle2/wings/flowers/ oldu. Yeni sekiller: public/bottle2/wings/flowers/ (21).
