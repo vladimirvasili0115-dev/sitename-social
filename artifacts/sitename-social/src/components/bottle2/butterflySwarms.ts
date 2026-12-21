@@ -45,10 +45,11 @@ export const swarmScene = (effect: string) => (effect === "bflies" ? "bf_pink" :
 
 // Wings of the animation market (paket-RY): butterfly wings (bm_*) and stained-glass wings (bw_*) open behind the photo on entrance.
 // Each one is an effect of its own, 3000 crystals for 7 days; the effect name is the WingsV2 scene name.
-export type Wing = { key: string; group: "butterfly" | "glass"; emoji: string; name: Record<string, string>; tint: [string, string] };
+export type Wing = { key: string; group: "butterfly" | "glass" | "feather"; emoji: string; name: Record<string, string>; tint: [string, string] };
 const n = (az: string, en: string, ru: string, tr: string, ka: string) => ({ az, en, ru, tr, ka });
 const bm = (i: string, emoji: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `bm_${i}`, group: "butterfly", emoji, name, tint });
 const bw = (i: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `bw_${i}`, group: "glass", emoji: "🦋", name, tint });
+const ag = (i: string, emoji: string, name: Record<string, string>, tint: [string, string]): Wing => ({ key: `ag_${i}`, group: "feather", emoji, name, tint });
 
 export const WINGS: Wing[] = [
   bm("01", "🤍", n("Ağ inci", "White pearl", "Белая жемчужина", "Beyaz inci", "თეთრი მარგალიტი"), ["#94a3b8", "#1e293b"]),
@@ -82,15 +83,31 @@ export const WINGS: Wing[] = [
   bw("14", n("Sapfir-Gümüş", "Sapphire-Silver", "Сапфирово-серебряные", "Safir-Gümüş", "საფირონ-ვერცხლისფერი"), ["#1d4ed8", "#334155"]),
   bw("15", n("Çəhrayı Krujeva", "Pink Lace", "Розовое кружево", "Pembe Dantel", "ვარდისფერი მაქმანი"), ["#f472b6", "#500724"]),
   bw("16", n("Yeşim Qotaz", "Jade Tassel", "Нефритовая кисть", "Yeşim Püskül", "ნეფრიტის ფოჩი"), ["#10b981", "#022c22"]),
+  // Feather wings (paket-RZ): their animation is 12 s long, it is cut at 9 s on the table.
+  ag("01", "❤️", n("Qırmızı", "Red", "Красные", "Kırmızı", "წითელი"), ["#dc2626", "#450a0a"]),
+  ag("02", "🤍", n("Ağ", "White", "Белые", "Beyaz", "თეთრი"), ["#94a3b8", "#1e293b"]),
+  ag("03", "🖤", n("Qara", "Black", "Чёрные", "Siyah", "შავი"), ["#4b5563", "#030712"]),
+  ag("04", "💛", n("Sarı", "Yellow", "Жёлтые", "Sarı", "ყვითელი"), ["#ca8a04", "#422006"]),
+  ag("05", "💚", n("Yaşıl", "Green", "Зелёные", "Yeşil", "მწვანე"), ["#16a34a", "#052e16"]),
+  ag("06", "💙", n("Mavi", "Blue", "Синие", "Mavi", "ლურჯი"), ["#2563eb", "#172554"]),
+  ag("07", "💜", n("Bənövşəyi", "Purple", "Фиолетовые", "Mor", "იისფერი"), ["#7e22ce", "#2e1065"]),
+  ag("08", "🩷", n("Çəhrayı", "Pink", "Розовые", "Pembe", "ვარდისფერი"), ["#db2777", "#500724"]),
+  ag("09", "🧡", n("Narıncı", "Orange", "Оранжевые", "Turuncu", "ნარინჯისფერი"), ["#ea580c", "#431407"]),
+  ag("10", "✨", n("Qızılı", "Golden", "Золотые", "Altın", "ოქროსფერი"), ["#ca8a04", "#3f2a05"]),
+  ag("11", "🩶", n("Gümüşü", "Silver", "Серебряные", "Gümüş", "ვერცხლისფერი"), ["#64748b", "#0f172a"]),
+  ag("12", "🩵", n("Firuzəyi", "Turquoise", "Бирюзовые", "Turkuaz", "ფირუზისფერი"), ["#0d9488", "#042f2e"]),
+  ag("13", "🍷", n("Bordo", "Burgundy", "Бордовые", "Bordo", "ბორდოსფერი"), ["#9f1239", "#2a0510"]),
+  ag("14", "🌌", n("Lacivərd", "Navy", "Тёмно-синие", "Lacivert", "მუქი ლურჯი"), ["#1e3a8a", "#0b1029"]),
+  ag("15", "💎", n("Zümrüd", "Emerald", "Изумрудные", "Zümrüt", "ზურმუხტისფერი"), ["#059669", "#022c22"]),
   bw("17", n("Ametist Vitraj", "Amethyst Stained Glass", "Аметистовый витраж", "Ametist Vitray", "ამეთვისტოს ვიტრაჟი"), ["#9333ea", "#2e1065"]),
 ];
 
 const wingWord: Record<string, Record<Wing["group"], string>> = {
-  az: { butterfly: "kəpənək qanadı", glass: "qanadı" },
-  en: { butterfly: "butterfly wings", glass: "wings" },
-  ru: { butterfly: "— крылья бабочки", glass: "— крылья" },
-  tr: { butterfly: "kelebek kanatları", glass: "kanatları" },
-  ka: { butterfly: "— პეპლის ფრთები", glass: "— ფრთები" },
+  az: { butterfly: "kəpənək qanadı", glass: "qanadı", feather: "lələk qanadı" },
+  en: { butterfly: "butterfly wings", glass: "wings", feather: "feather wings" },
+  ru: { butterfly: "— крылья бабочки", glass: "— крылья", feather: "перьевые крылья" },
+  tr: { butterfly: "kelebek kanatları", glass: "kanatları", feather: "tüy kanatlar" },
+  ka: { butterfly: "— პეპლის ფრთები", glass: "— ფრთები", feather: "ბუმბულის ფრთები" },
 };
 export const wingName = (wing: Wing, locale: string) => {
   const lang = wingWord[locale] ? locale : "en";

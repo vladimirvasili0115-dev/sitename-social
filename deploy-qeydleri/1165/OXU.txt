@@ -1,0 +1,8 @@
+Deploy 1165 - Butulka V2: animasiya marketinde lelek qanadlari
+
+SQL VAR: paket-RZ.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Animasiya marketinde yeni bolme: Lelek qanadlari (15). Her biri 3000 kristal, 7 gun.
+- Masaya girende seklin arxasinda qanadlar acilir; animasiya 12 saniyedir, masada 9 saniyede kesilir.
+- Olcu diger qanadlar kimi (zipdekinden 40% kicik, yarilari saga-sola arali).
+- wings-v2.js: lelek sekillerinin yolu /bottle2/wings/angel/ oldu. Yeni sekiller: public/bottle2/wings/angel/ (15).

@@ -14,7 +14,7 @@ declare global {
 }
 
 export const BFLIES_PRICE = 3000;
-const SRC = "/bottle2/wings/wings-v2.js?v=2";
+const SRC = "/bottle2/wings/wings-v2.js?v=3";
 const DURATION = 6.05;
 const SIZE = 720; // canvas pixels; the canvas is 4.36 seats wide, centred on the seat
 const SCALE = 3.17; // 35% smaller than at first (4.875): the butterflies and the ring they fly in
@@ -58,7 +58,7 @@ export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: strin
       const seed = Math.floor(Math.random() * 1000);
       // Wings play their own length (they open, stay and close: 6.2–8.8 s); a swarm is cut after 6 s as before.
       const scene = wing ? wings.scene(sceneKey, { seed }) : wings.scene(sceneKey, { seed, dur: 99999 });
-      const length = wing ? Math.min(9.5, scene.dur || 6.2) : DURATION;
+      const length = wing ? Math.min(sceneKey.startsWith("ag_") ? 9 : 9.5, scene.dur || 6.2) : DURATION; // feather wings (12 s) are cut at 9 s
       const start = performance.now();
       const draw = (now: number) => {
         if (gone) return;
