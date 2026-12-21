@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { BFLIES_PRICE, preloadButterflies } from "./ButterflyEffect";
+import { SWARMS, swarmName, type Swarm } from "./butterflySwarms";
 import { bottleBuyEffect, bottleEffectsInfo, bottleMuteEffect, bottleSetEffect, type BottleFxInfo } from "@/lib/bottle2Sync";
 
 // Animation market of Bottle V2 (paket-IK): the "Enigma" and "Daisy rain" entrance effects, a week each for 3000 crystals.
@@ -11,15 +12,16 @@ type Words = {
   item: string; blurb: string; week: string; needHearts: string; needCrystals: string; offline: string; done: string; bought: string; days: string; hours: string; label: string;
   daisyItem: string; daisyBlurb: string;
   bfItem: string; bfBlurb: string;
+  swarmTitle: string; swarmBlurb: string;
   pick: string; activated: string;
   off: string; on: string; isOff: string; turnedOff: string; turnedOn: string;
 };
 const words: Record<string, Words> = {
-  az: { title: "Animasiya marketi", balance: "Balansın", exchange: "Ürəyi kristala dəyiş", rate: "1 💎 = {n} ❤️", buy: "Al", extend: "7 gün də uzat", preview: "Önizləmə", active: "Aktivdir", left: "qalıb", item: "ENİGMA", blurb: "Masaya oturanda şəklinin üstündə 3–4 saniyəlik qorxulu giriş effekti oynayır. Bütün masa görür.", week: "7 gün", needHearts: "Ürək çatmır", needCrystals: "Kristal çatmır", offline: "Animasiya marketi yalnız onlayn oyunda işləyir.", done: "Dəyişdirildi", bought: "Effekt aktivdir!", days: "gün", hours: "saat", label: "ENİGMA GƏLDİ", daisyItem: "Çobanyastığı yağışı", daisyBlurb: "Masaya girəndə şəklinin üstünə çobanyastığı gülləri tökülür.", bfItem: "Çəhrayı kəpənəklər", bfBlurb: "Masaya girəndə şəklinin ətrafında 6 saniyə çəhrayı kəpənəklər uçur. Bütün masa görür.", pick: "Aktiv et", activated: "Aktiv edildi", off: "Söndür", on: "Yandır", isOff: "Söndürülüb", turnedOff: "Animasiya söndürüldü: masaya girəndə oynamayacaq", turnedOn: "Animasiya yandırıldı" },
-  ka: { title: "ანიმაციების მარკეტი", balance: "შენი ბალანსი", exchange: "გული გადაცვალე კრისტალში", rate: "1 💎 = {n} ❤️", buy: "ყიდვა", extend: "კიდევ 7 დღით გაგრძელება", preview: "წინასწარი ნახვა", active: "აქტიურია", left: "დარჩა", item: "ENIGMA", blurb: "მაგიდასთან დაჯდომისას შენს ფოტოზე 3–4 წამიანი შემზარავი შესვლის ეფექტი ჩაირთვება. მთელი მაგიდა ხედავს.", week: "7 დღე", needHearts: "გული არ გყოფნის", needCrystals: "კრისტალი არ გყოფნის", offline: "ანიმაციების მარკეტი მხოლოდ ონლაინ თამაშში მუშაობს.", done: "გადაცვლილია", bought: "ეფექტი აქტიურია!", days: "დღე", hours: "სთ", label: "ENIGMA მოვიდა", daisyItem: "გვირილების წვიმა", daisyBlurb: "მაგიდასთან შესვლისას შენს ფოტოზე გვირილები ცვივა.", bfItem: "ვარდისფერი პეპლები", bfBlurb: "მაგიდასთან შესვლისას შენი ფოტოს გარშემო 6 წამი ვარდისფერი პეპლები დაფრინავენ.", pick: "გააქტიურება", activated: "გააქტიურებულია", off: "გამორთვა", on: "ჩართვა", isOff: "გამორთულია", turnedOff: "ანიმაცია გამორთულია: მაგიდასთან შესვლისას არ ჩაირთვება", turnedOn: "ანიმაცია ჩართულია" },
-  tr: { title: "Animasyon market", balance: "Bakiyen", exchange: "Kalbi kristale çevir", rate: "1 💎 = {n} ❤️", buy: "Satın al", extend: "7 gün daha uzat", preview: "Önizleme", active: "Aktif", left: "kaldı", item: "ENİGMA", blurb: "Masaya oturduğunda fotoğrafının üstünde 3–4 saniyelik ürpertici giriş efekti oynar. Tüm masa görür.", week: "7 gün", needHearts: "Kalp yetmiyor", needCrystals: "Kristal yetmiyor", offline: "Bonus market yalnızca çevrimiçi oyunda çalışır.", done: "Çevrildi", bought: "Efekt aktif!", days: "gün", hours: "saat", label: "ENİGMA GELDİ", daisyItem: "Papatya yağmuru", daisyBlurb: "Masaya girince fotoğrafının üstüne papatyalar düşer.", bfItem: "Pembe kelebekler", bfBlurb: "Masaya girince fotoğrafının etrafında 6 saniye pembe kelebekler uçar. Tüm masa görür.", pick: "Aktif et", activated: "Aktif edildi", off: "Kapat", on: "Aç", isOff: "Kapalı", turnedOff: "Animasyon kapatıldı: masaya girince oynamayacak", turnedOn: "Animasyon açıldı" },
-  ru: { title: "Маркет анимаций", balance: "Твой баланс", exchange: "Обменять сердца на кристаллы", rate: "1 💎 = {n} ❤️", buy: "Купить", extend: "Продлить на 7 дней", preview: "Предпросмотр", active: "Активен", left: "осталось", item: "ЭНИГМА", blurb: "Когда ты садишься за стол, над твоим фото на 3–4 секунды играет жуткий эффект появления. Видит весь стол.", week: "7 дней", needHearts: "Не хватает сердец", needCrystals: "Не хватает кристаллов", offline: "Бонус-маркет работает только в онлайн-игре.", done: "Обменяно", bought: "Эффект активен!", days: "дн.", hours: "ч.", label: "ЭНИГМА ПРИШЁЛ", daisyItem: "Дождь из ромашек", daisyBlurb: "При входе за стол на фото падают ромашки.", bfItem: "Розовые бабочки", bfBlurb: "При входе за стол вокруг фото 6 секунд летают розовые бабочки. Видит весь стол.", pick: "Включить", activated: "Включено", off: "Выключить", on: "Включить", isOff: "Выключено", turnedOff: "Анимация выключена: при входе за стол не играет", turnedOn: "Анимация включена" },
-  en: { title: "Animation market", balance: "Your balance", exchange: "Exchange hearts for crystals", rate: "1 💎 = {n} ❤️", buy: "Buy", extend: "Extend by 7 days", preview: "Preview", active: "Active", left: "left", item: "ENIGMA", blurb: "When you sit down at the table, a 3–4 second spooky entrance effect plays over your photo. The whole table sees it.", week: "7 days", needHearts: "Not enough hearts", needCrystals: "Not enough crystals", offline: "The bonus market only works in the online game.", done: "Exchanged", bought: "Effect is active!", days: "d", hours: "h", label: "ENIGMA HAS ARRIVED", daisyItem: "Daisy rain", daisyBlurb: "Daisies fall onto your photo when you sit at a table.", bfItem: "Pink butterflies", bfBlurb: "Pink butterflies fly around your photo for 6 seconds when you sit at a table. The whole table sees it.", pick: "Set active", activated: "Activated", off: "Turn off", on: "Turn on", isOff: "Off", turnedOff: "Animation turned off: it will not play when you sit down", turnedOn: "Animation turned on" },
+  az: { title: "Animasiya marketi", balance: "Balansın", exchange: "Ürəyi kristala dəyiş", rate: "1 💎 = {n} ❤️", buy: "Al", extend: "7 gün də uzat", preview: "Önizləmə", active: "Aktivdir", left: "qalıb", item: "ENİGMA", blurb: "Masaya oturanda şəklinin üstündə 3–4 saniyəlik qorxulu giriş effekti oynayır. Bütün masa görür.", week: "7 gün", needHearts: "Ürək çatmır", needCrystals: "Kristal çatmır", offline: "Animasiya marketi yalnız onlayn oyunda işləyir.", done: "Dəyişdirildi", bought: "Effekt aktivdir!", days: "gün", hours: "saat", label: "ENİGMA GƏLDİ", daisyItem: "Çobanyastığı yağışı", daisyBlurb: "Masaya girəndə şəklinin üstünə çobanyastığı gülləri tökülür.", swarmTitle: "🦋 Kəpənək sürüləri", swarmBlurb: "Masaya girəndə şəklinin ətrafında 6 saniyə kəpənəklər uçur — hər birinin öz rəngi və uçuş forması var. Bütün masa görür.", bfItem: "Çəhrayı kəpənəklər", bfBlurb: "Masaya girəndə şəklinin ətrafında 6 saniyə çəhrayı kəpənəklər uçur. Bütün masa görür.", pick: "Aktiv et", activated: "Aktiv edildi", off: "Söndür", on: "Yandır", isOff: "Söndürülüb", turnedOff: "Animasiya söndürüldü: masaya girəndə oynamayacaq", turnedOn: "Animasiya yandırıldı" },
+  ka: { title: "ანიმაციების მარკეტი", balance: "შენი ბალანსი", exchange: "გული გადაცვალე კრისტალში", rate: "1 💎 = {n} ❤️", buy: "ყიდვა", extend: "კიდევ 7 დღით გაგრძელება", preview: "წინასწარი ნახვა", active: "აქტიურია", left: "დარჩა", item: "ENIGMA", blurb: "მაგიდასთან დაჯდომისას შენს ფოტოზე 3–4 წამიანი შემზარავი შესვლის ეფექტი ჩაირთვება. მთელი მაგიდა ხედავს.", week: "7 დღე", needHearts: "გული არ გყოფნის", needCrystals: "კრისტალი არ გყოფნის", offline: "ანიმაციების მარკეტი მხოლოდ ონლაინ თამაშში მუშაობს.", done: "გადაცვლილია", bought: "ეფექტი აქტიურია!", days: "დღე", hours: "სთ", label: "ENIGMA მოვიდა", daisyItem: "გვირილების წვიმა", daisyBlurb: "მაგიდასთან შესვლისას შენს ფოტოზე გვირილები ცვივა.", swarmTitle: "🦋 პეპლების გუნდები", swarmBlurb: "მაგიდასთან შესვლისას შენი ფოტოს გარშემო 6 წამი პეპლები დაფრინავენ — თითოეულს თავისი ფერი და ფორმა აქვს.", bfItem: "ვარდისფერი პეპლები", bfBlurb: "მაგიდასთან შესვლისას შენი ფოტოს გარშემო 6 წამი ვარდისფერი პეპლები დაფრინავენ.", pick: "გააქტიურება", activated: "გააქტიურებულია", off: "გამორთვა", on: "ჩართვა", isOff: "გამორთულია", turnedOff: "ანიმაცია გამორთულია: მაგიდასთან შესვლისას არ ჩაირთვება", turnedOn: "ანიმაცია ჩართულია" },
+  tr: { title: "Animasyon market", balance: "Bakiyen", exchange: "Kalbi kristale çevir", rate: "1 💎 = {n} ❤️", buy: "Satın al", extend: "7 gün daha uzat", preview: "Önizleme", active: "Aktif", left: "kaldı", item: "ENİGMA", blurb: "Masaya oturduğunda fotoğrafının üstünde 3–4 saniyelik ürpertici giriş efekti oynar. Tüm masa görür.", week: "7 gün", needHearts: "Kalp yetmiyor", needCrystals: "Kristal yetmiyor", offline: "Bonus market yalnızca çevrimiçi oyunda çalışır.", done: "Çevrildi", bought: "Efekt aktif!", days: "gün", hours: "saat", label: "ENİGMA GELDİ", daisyItem: "Papatya yağmuru", daisyBlurb: "Masaya girince fotoğrafının üstüne papatyalar düşer.", swarmTitle: "🦋 Kelebek sürüleri", swarmBlurb: "Masaya girince fotoğrafının etrafında 6 saniye kelebekler uçar — her birinin kendi rengi ve uçuş şekli var. Tüm masa görür.", bfItem: "Pembe kelebekler", bfBlurb: "Masaya girince fotoğrafının etrafında 6 saniye pembe kelebekler uçar. Tüm masa görür.", pick: "Aktif et", activated: "Aktif edildi", off: "Kapat", on: "Aç", isOff: "Kapalı", turnedOff: "Animasyon kapatıldı: masaya girince oynamayacak", turnedOn: "Animasyon açıldı" },
+  ru: { title: "Маркет анимаций", balance: "Твой баланс", exchange: "Обменять сердца на кристаллы", rate: "1 💎 = {n} ❤️", buy: "Купить", extend: "Продлить на 7 дней", preview: "Предпросмотр", active: "Активен", left: "осталось", item: "ЭНИГМА", blurb: "Когда ты садишься за стол, над твоим фото на 3–4 секунды играет жуткий эффект появления. Видит весь стол.", week: "7 дней", needHearts: "Не хватает сердец", needCrystals: "Не хватает кристаллов", offline: "Бонус-маркет работает только в онлайн-игре.", done: "Обменяно", bought: "Эффект активен!", days: "дн.", hours: "ч.", label: "ЭНИГМА ПРИШЁЛ", daisyItem: "Дождь из ромашек", daisyBlurb: "При входе за стол на фото падают ромашки.", swarmTitle: "🦋 Стаи бабочек", swarmBlurb: "При входе за стол вокруг фото 6 секунд летают бабочки — у каждой стаи свой цвет и форма полёта. Видит весь стол.", bfItem: "Розовые бабочки", bfBlurb: "При входе за стол вокруг фото 6 секунд летают розовые бабочки. Видит весь стол.", pick: "Включить", activated: "Включено", off: "Выключить", on: "Включить", isOff: "Выключено", turnedOff: "Анимация выключена: при входе за стол не играет", turnedOn: "Анимация включена" },
+  en: { title: "Animation market", balance: "Your balance", exchange: "Exchange hearts for crystals", rate: "1 💎 = {n} ❤️", buy: "Buy", extend: "Extend by 7 days", preview: "Preview", active: "Active", left: "left", item: "ENIGMA", blurb: "When you sit down at the table, a 3–4 second spooky entrance effect plays over your photo. The whole table sees it.", week: "7 days", needHearts: "Not enough hearts", needCrystals: "Not enough crystals", offline: "The bonus market only works in the online game.", done: "Exchanged", bought: "Effect is active!", days: "d", hours: "h", label: "ENIGMA HAS ARRIVED", daisyItem: "Daisy rain", daisyBlurb: "Daisies fall onto your photo when you sit at a table.", swarmTitle: "🦋 Butterfly swarms", swarmBlurb: "Butterflies fly around your photo for 6 seconds when you sit at a table — each swarm has its own colour and flight shape. The whole table sees it.", bfItem: "Pink butterflies", bfBlurb: "Pink butterflies fly around your photo for 6 seconds when you sit at a table. The whole table sees it.", pick: "Set active", activated: "Activated", off: "Turn off", on: "Turn on", isOff: "Off", turnedOff: "Animation turned off: it will not play when you sit down", turnedOn: "Animation turned on" },
 };
 const wordsFor = (locale: string) => words[locale] ?? words.en;
 export const marketLabel = (locale: string) => wordsFor(locale).title;
@@ -162,6 +164,36 @@ export function BonusMarket({ locale, online, hearts, onHearts, onPreview }: { l
     setBusy(false);
     if (result?.ok) { setNote(muted ? w.turnedOff : w.turnedOn); load(); }
   };
+
+  // One butterfly swarm of the market (paket-RX): the same buttons as the cards above, coloured after the swarm.
+  const swarmCard = (swarm: Swarm) => {
+    const fx = swarm.key;
+    const owned = info?.effects.find((item) => item.effect === fx);
+    const rest = owned ? left(owned.expires_at, w) : null;
+    return (
+      <div key={fx} className="relative mt-2 overflow-hidden rounded-2xl p-3 text-white shadow-[0_0_12px_rgba(0,0,0,0.25)]" style={{ background: `radial-gradient(circle at 30% 20%, ${swarm.tint[0]} 0%, ${swarm.tint[1]} 100%)` }}>
+        <p className="relative text-base font-black leading-tight">{swarm.emoji} {swarmName(swarm, locale)}</p>
+        <p className="relative mt-1 text-sm font-bold text-white/85">💎 {BFLIES_PRICE.toLocaleString()} · {w.week}</p>
+        {rest ? (
+          <div className="relative mt-1 flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#86EFAC]">✓ {w.active}: {rest} {w.left}</span>
+            <span className="flex shrink-0 items-center gap-1">
+              {isMuted(fx)
+                ? <span className="rounded-full bg-[#4B5563] px-2 py-0.5 text-[10px] font-black text-[#E5E7EB]">○ {w.isOff}</span>
+                : activeEffect === fx
+                  ? <span className="rounded-full bg-[#16a34a] px-2 py-0.5 text-[10px] font-black text-white">● {w.active}</span>
+                  : <button type="button" disabled={busy} onClick={() => void activate(fx)} className="rounded-full border border-white/60 px-2 py-0.5 text-[10px] font-bold text-white">{w.pick}</button>}
+              <button type="button" disabled={busy} aria-pressed={isMuted(fx)} onClick={() => void mute(fx, !isMuted(fx))} className={`rounded-full px-2 py-0.5 text-[10px] font-black ${isMuted(fx) ? "bg-[#16a34a] text-white" : "border border-[#FCA5A5] text-[#FECACA]"}`}>{isMuted(fx) ? `⏻ ${w.on}` : `⏻ ${w.off}`}</button>
+            </span>
+          </div>
+        ) : null}
+        <div className="relative mt-2 flex gap-2">
+          <button type="button" onClick={() => onPreview(fx)} className="flex-1 rounded-xl border border-white/60 bg-transparent py-1.5 text-sm font-bold text-white">▶ {w.preview}</button>
+          <button type="button" disabled={busy} onClick={() => void buy(fx, BFLIES_PRICE)} className={`flex-1 rounded-xl py-1.5 text-sm font-black ${crystals >= BFLIES_PRICE ? "bg-white text-[#1F2937]" : "bg-[#4B5563] text-[#D1D5DB]"}`}>{rest ? w.extend : w.buy}</button>
+        </div>
+      </div>
+    );
+  };
   return (
     <div className="max-h-[74cqmin] overflow-y-auto text-[#1F2937]">
       <div className="mb-3 flex items-center justify-between rounded-xl bg-[#F3E8FF] px-3 py-2 text-sm font-bold">
@@ -237,7 +269,12 @@ export function BonusMarket({ locale, online, hearts, onHearts, onPreview }: { l
           <button type="button" disabled={busy} onClick={() => void buy("bflies", BFLIES_PRICE)} className={`flex-1 rounded-xl py-2 text-sm font-black ${crystals >= BFLIES_PRICE ? "bg-[linear-gradient(180deg,#ec4899,#be185d)] text-white" : "bg-[#4B5563] text-[#D1D5DB]"}`}>{remainingBf ? w.extend : w.buy}</button>
         </div>
       </div>
-      {note ? <p role="status" className="mt-2 rounded-lg bg-[#F3E8FF] p-2 text-center text-xs font-bold text-[#6D28D9]">{note}</p> : null}
+      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
+        <p className="text-sm font-black text-[#9D174D]">{w.swarmTitle}</p>
+        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.swarmBlurb}</p>
+      </div>
+      {SWARMS.map(swarmCard)}
+      {note ? <p role="status" className="sticky bottom-0 mt-2 rounded-lg bg-[#F3E8FF] p-2 text-center text-xs font-bold text-[#6D28D9]">{note}</p> : null}
     </div>
   );
 }

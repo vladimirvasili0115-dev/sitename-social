@@ -1,6 +1,6 @@
 "use client";
-// "Pink butterflies" entrance effect of the animation market (paket-RW, effect name "bflies").
-// Drawn by WingsV2 (public/bottle2/wings/wings-v2.js, scene "bf_pink"): butterflies fly around the seat for about 6 s.
+// Butterfly swarm entrance effects of the animation market (paket-RW "bflies" = pink, paket-RX the other 15).
+// Drawn by WingsV2 (public/bottle2/wings/wings-v2.js, the scene of the swarm): butterflies fly around the seat for about 6 s.
 // Two canvases: the "back" layer under the photo (the seat button is an isolated stacking context) and the "front" layer over it. Butterflies are drawn at 0.55 of their size
 // (window.__bfScale) while the ring keeps its width, so the photo stays visible. The effect removes itself when it is over.
 import { useEffect, useRef, useState } from "react";
@@ -16,7 +16,7 @@ export const BFLIES_PRICE = 3000;
 const SRC = "/bottle2/wings/wings-v2.js?v=1";
 const DURATION = 6.05;
 const SIZE = 720; // canvas pixels; the canvas is 4.36 seats wide, centred on the seat
-const SCALE = 4.875;
+const SCALE = 3.17; // 35% smaller than at first (4.875): the butterflies and the ring they fly in
 
 let loading: Promise<Wings | null> | null = null;
 function loadWings(): Promise<Wings | null> {
@@ -38,7 +38,7 @@ function loadWings(): Promise<Wings | null> {
 // Starts loading the engine early (when the market opens), so the first entrance does not wait for the file.
 export const preloadButterflies = () => { void loadWings(); };
 
-export function ButterflyEffect() {
+export function ButterflyEffect({ scene: sceneKey = "bf_pink" }: { scene?: string }) {
   const back = useRef<HTMLCanvasElement>(null);
   const front = useRef<HTMLCanvasElement>(null);
   const [over, setOver] = useState(false);
@@ -48,9 +48,9 @@ export function ButterflyEffect() {
     const guard = window.setTimeout(() => setOver(true), (DURATION + 2) * 1000);
     void loadWings().then((wings) => {
       if (gone) return;
-      if (!wings || !wings.has("bf_pink")) { setOver(true); return; }
+      if (!wings || !wings.has(sceneKey)) { setOver(true); return; }
       window.__bfScale = 0.55;
-      const scene = wings.scene("bf_pink", { seed: Math.floor(Math.random() * 1000), dur: 99999 });
+      const scene = wings.scene(sceneKey, { seed: Math.floor(Math.random() * 1000), dur: 99999 });
       const start = performance.now();
       const draw = (now: number) => {
         if (gone) return;
@@ -67,7 +67,7 @@ export function ButterflyEffect() {
       frame = requestAnimationFrame(draw);
     });
     return () => { gone = true; cancelAnimationFrame(frame); window.clearTimeout(guard); };
-  }, []);
+  }, [sceneKey]);
   if (over) return null;
   const box = "pointer-events-none absolute -inset-[168%] h-[436%] w-[436%] motion-reduce:hidden";
   return (

@@ -1,0 +1,9 @@
+Deploy 1163 - Butulka V2: animasiya marketinde 15 kepenek surusu
+
+SQL VAR: paket-RX.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Animasiya marketinde yeni bolme: Kepenek suruleri (15 eded), her biri 3000 kristal, 7 gun. Adlar rengine ve formasina uygun (dairesi, ureyi, burulgani, fisengi, yagisi).
+- Her kartda: Onizleme, Al/Uzat, Sec, Sondur/Yandir.
+- Butun suruler (Cehrayi kepenekler de) 35% kicik: kepenekler de, ucduqlari daire de.
+- Market xeberi (Alindi ve s.) uzun siyahida asagida gorunur qalir.
+- Yeni fayllar: butterflySwarms.ts, public/bottle2/wings/bflies/ altinda 11 kepenek sekli.
