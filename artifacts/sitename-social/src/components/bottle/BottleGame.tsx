@@ -60,6 +60,7 @@ import { SUPPORT_CLOSED, SupportAutoLine, SupportChangeButton, SupportChoices, S
 import { SkullContactMenu } from "../bottle2/SkullContact";
 import { centerReportText, chatReportLabel, reportChatLine } from "@/lib/chatReport";
 import { AdminDesk } from "../bottle2/AdminDesk";
+import { ProfilePeek } from "../bottle2/ProfilePeek";
 import { DeskEmblem } from "../bottle2/DeskEmblem";
 import { WarningPopup } from "../bottle2/WarningPopup";
 import { staffWarn, warnLabel, warnResultText } from "@/lib/staffWarn";
@@ -1026,6 +1027,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [flagMenu, setFlagMenu] = useState(false);
   // The in-game admin page of the skull account (its card's "Profilə keçid et"); holds that account's seat for "Mesaj yaz".
   const [deskFor, setDeskFor] = useState<Player | null>(null);
+  // "Profilə qonaq": the player's site page in a window over the game (ProfilePeek, shared with V2).
+  const [peek, setPeek] = useState<{ url: string; name: string } | null>(null);
   const [signOpen, setSignOpen] = useState(false);
   const meTap = useRef(0);
   const [songFor, setSongFor] = useState<number | null>(null);
@@ -3627,13 +3630,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           const small = land ? window.innerWidth <= 692 : window.innerWidth <= 400;
           const actions = [
             ...(player.me || outside ? [] : [{ key: "kick", label: t("bottle.kick"), bg: "rgb(255,97,66)", icon: "act_kick.svg", size: !small ? "42px 35px" : "38px 32px", go: () => askKick(player) }]),
+            // "Profilə qonaq": second from the left, the round Ravetill logo; opens the site page over the game (the card stays under it).
+            ...(profileHref ? [{ key: "social", label: t("bottle.openProfile"), bg: "#FF6F91", icon: "/favicon.svg", size: "cover", go: () => setPeek({ url: profileHref, name: player.name }) }] : []),
             ...(net && online && (net.is_plus || net.table === GE_FLAG_TABLE) && net.plus?.owner === net.me && !player.me && !outside ? (() => { const seatMuted = Boolean(net.seats.find((seat) => seat.id === player.id)?.muted); return adminIds.includes(player.id) || NO_GIFT_IDS.has(player.id) ? [] : [{ key: "mute", label: seatMuted ? t("bottle.plusUnmute") : `${t("bottle.plusMute")} · 50 ❤`, bg: "rgb(107,114,128)", icon: "", size: "", emoji: seatMuted ? "🔊" : "🔇", go: () => { setCard(false); if (!seatMuted && heartsRef.current < 50) { flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 50 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 50 ❤)." : locale === "en" ? "Not enough hearts (50 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (50 ❤ gerekli)." : "Ürək çatmır (50 ❤ lazımdır).")); return; } void bottlePlusMute(player.id, !seatMuted).then((result) => { if (result === "hearts") flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 50 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 50 ❤)." : locale === "en" ? "Not enough hearts (50 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (50 ❤ gerekli)." : "Ürək çatmır (50 ❤ lazımdır).")); pullRef.current(); }); } }]; })() : []),
             ...(((iAmAdmin && online && !adminIds.includes(player.id)) || !online) && !player.me && !outside ? [{ key: "smute", label: locale === "az" ? "Çatda sustur" : "Mute in chat", bg: "rgb(17,24,39)", icon: "", size: "", emoji: "🤐", go: () => { setCard(false); setStaffMute({ id: player.id, name: player.name }); } }] : []),
-            ...(profileHref ? [{ key: "social", label: t("bottle.openProfile"), bg: "rgb(241,138,0)", icon: "", size: "", go: () => { window.open(profileHref, "_blank"); } }] : []),
             player.me
               ? { key: "music", label: t("bottle.statSongs"), bg: "rgb(177,89,137)", icon: "act_music.svg", size: !small ? "28px 28px" : "26px 26px", go: () => { setCard(false); openSong(meIndex); } }
               : outside ? null : { key: "gift", label: t("gifts.send"), bg: "rgb(249,116,43)", icon: "act_gift.svg", size: !small ? "30px 28px" : "28px 26px", go: () => setCard(false) },
-            { key: "ach", label: t("bottle.achievements"), bg: "rgb(252,165,41)", icon: "act_ach.svg", size: !small ? "30px 30px" : "28px 28px", go: () => { setCard(false); if (!player.me) { setAchOf({ id: player.id, name: player.name, values: null }); if (online) pullAchOf(player.id); } setPanel("achievements"); } },
             ...(player.me || outside ? [] : [{ key: "chat", label: t("bottle.chatMention"), bg: "rgb(89,175,225)", icon: "act_msg.svg", size: !small ? "30px 22px" : "28px 21px", go: () => { (mentionRef.current = { id: player.id, name: mentionName(player) }, setDraft(`${mentionName(player)}, `)); setCard(false); setPicked(null); window.setTimeout(() => { chatRef.current?.focus(); const end = chatRef.current?.value.length ?? 0; chatRef.current?.setSelectionRange(end, end); }, 60); } }]),
           ].filter((item): item is NonNullable<typeof item> => Boolean(item)).filter((item) => !noGifts(player) || item.key === "chat"); // the skull account's card: only the chat button
           const info = loaded;
@@ -3718,12 +3721,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   {cardNote ? <p role="status" className="mb-2 rounded-md bg-[#FEF3C7] px-2 py-1 text-center text-xs font-semibold text-[#92400E]">{cardNote}</p> : null}
                   {noGifts(player) ? null : <div className={cn("flex min-h-[50px] shrink-0 border-t border-[#F2F2F2] pt-[10px]", noGifts(player) ? "justify-center" : actions.length > 3 ? "justify-between" : "gap-[30px]")}>
                     {actions.map((item) => (
-                      <button key={item.key} onClick={item.go} aria-label={item.label} title={item.label} className={cn("flex shrink-0 items-center justify-center rounded-full bg-center bg-no-repeat text-white active:brightness-75", small ? "h-[46px] w-[46px]" : "h-[50px] w-[50px]")} style={{ backgroundColor: item.bg, backgroundImage: item.icon ? `url(${P}${item.icon})` : undefined, backgroundSize: item.size || undefined }}>
+                      <button key={item.key} onClick={item.go} aria-label={item.label} title={item.label} className={cn("flex shrink-0 items-center justify-center rounded-full bg-center bg-no-repeat text-white active:brightness-75", small ? "h-[46px] w-[46px]" : "h-[50px] w-[50px]")} style={{ backgroundColor: item.bg, backgroundImage: item.icon ? `url(${item.icon.startsWith("/") ? item.icon : P + item.icon})` : undefined, backgroundSize: item.size || undefined }}>
                         {item.icon ? null : "emoji" in item && item.emoji ? <span aria-hidden="true" className="text-[22px] leading-none">{item.emoji}</span> : <UserRound size={land ? 26 : 24} strokeWidth={2.6} />}
                       </button>
                     ))}
                   </div>}
-                  {player.me || noGifts(player) ? null : <button onClick={() => openDm(player)} className="mt-[10px] flex h-9 w-full shrink-0 items-center justify-center gap-2 rounded-full border border-[#59AFE1] text-[14px] font-semibold text-[#2D8FCC] hover:bg-[#EEF7FD] active:brightness-90"><Mail size={17} strokeWidth={2.2} />{noGifts(player) ? (locale === "az" ? "Bizimlə əlaqə" : locale === "ka" ? "დაგვიკავშირდით" : locale === "ru" ? "Связаться с нами" : "Contact us") : t("bottle.privateMsg")}</button>}
                 </div>
                 </div>
               </div>
@@ -5379,6 +5381,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         </div>
       ) : null}
       <WarningPopup locale={locale} demo={!online} enabled={!online || (Boolean(net?.me) && !iAmAdmin)} onSound={() => { playPing(); }} />
+      {peek ? <ProfilePeek url={peek.url} title={peek.name} onClose={() => setPeek(null)} /> : null}
       {deskFor ? (() => { const self = players.find((item) => item.me); return <AdminDesk locale={locale} demo={!online} me={{ id: online ? net?.me ?? "" : "me", name: self?.name ?? "", avatar: self?.avatar ?? null }} isAdmin={iAmAdmin} onDm={deskFor.me ? null : () => { const target = deskFor; setDeskFor(null); openDm(target); }} onClose={() => setDeskFor(null)} />; })() : null}
       {dm ? (
         <div role="dialog" aria-label={`${t("bottle.write")}: ${dm.name}`} style={{ width: dmSize.w, height: dmSize.h }} className="absolute bottom-0 right-3 z-[55] flex max-w-[calc(100%-24px)] flex-col overflow-hidden rounded-t-xl border border-border bg-surface shadow-2xl">

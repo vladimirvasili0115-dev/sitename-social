@@ -1,0 +1,7 @@
+Deploy 1159 - Butulka V1 ve V2: oyuncu karti
+
+SQL YOXDUR.
+
+- V1 ve V2: oyuncu kartinda duymeler: tepik, yumru cehrayi Ravetill loqosu (soldan ikinci), hediyye, mektub (cat).
+- Loqoya toxunanda saytdaki profil oyunun ustunde pencere kimi acilir (yeni tab yox). Yuxarida: solda ox (her toxunusda bir addim geri, ilk sehifede baglayir), ortada X, sagda gece-gunduz acari (yalniz bu pencereye aiddir).
+- Kartdan "Nailiyyetler" duymesi ve "Sexsi mesaj yaz" duymesi silindi. Yan menyudaki nailiyyetler qalir.
