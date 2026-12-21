@@ -54,8 +54,8 @@ export const VIDEO_GIFTS = {
 } satisfies Record<string, { name: string; price: number; video: string; thumb: string; color: string; light: string; contain?: boolean; sky?: boolean }>;
 export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 // One crystal gift at a time per table (paket-SE): the next one waits until the video is over —
-// the video length rounded up + 1 s. The server has the same list (bottle2_video_secs) and refuses with "busy".
-export const VIDEO_LOCK_SECONDS: Record<VideoGiftKind, number> = { arkana: 7, kralaslan: 11, kingaslan: 12, surprizqutu: 11, kicikdost: 15, buludpisik: 10, qarbebiri: 12, arfaperisi: 12, kosmikgul: 12, goybalina: 12, pegas: 12, alovejdaha: 15, melekdoyusu: 13, kralayi: 17, melek: 8, gepard: 9, agmaral: 17, qarsahzadesi: 17, denizkral: 13, king: 23, hobo: 18, neondrift: 14, esreftek: 20, boss: 14, joker: 21, demirlord: 12 };
+// the video length rounded up + 1 s, at most 15 s (paket-SF). The server has the same list (bottle2_video_secs) and refuses with "busy".
+export const VIDEO_LOCK_SECONDS: Record<VideoGiftKind, number> = { arkana: 7, kralaslan: 11, kingaslan: 12, surprizqutu: 11, kicikdost: 15, buludpisik: 10, qarbebiri: 12, arfaperisi: 12, kosmikgul: 12, goybalina: 12, pegas: 12, alovejdaha: 15, melekdoyusu: 13, kralayi: 15, melek: 8, gepard: 9, agmaral: 15, qarsahzadesi: 15, denizkral: 13, king: 15, hobo: 15, neondrift: 14, esreftek: 15, boss: 14, joker: 15, demirlord: 12 };
 // Premium tab order: the dearest first.
 export const VIDEO_GIFT_KINDS = (Object.keys(VIDEO_GIFTS) as VideoGiftKind[]).sort((x, y) => VIDEO_GIFTS[y].price - VIDEO_GIFTS[x].price);
 export const isVideoGift = (kind: string | null | undefined): kind is VideoGiftKind => !!kind && Object.prototype.hasOwnProperty.call(VIDEO_GIFTS, kind);

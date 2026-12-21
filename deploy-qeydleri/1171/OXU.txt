@@ -1,0 +1,6 @@
+Deploy 1171 - Butulka V2: kristal hediyye gozlemesi en cox 15 saniye
+
+SQL VAR: paket-SF.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Kristal hediyyeleri arasinda gozleme en cox 15 saniye (King, Joker, Esref Tek, HOBO, Kral Ayi, Ag Maral, Qar Sahzadesi evvel 17-23 idi).
+- Qisa videolar evvelki kimi (Arkana 7, Gepard 9 ...).
