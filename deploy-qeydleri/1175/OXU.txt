@@ -1,0 +1,6 @@
+Deploy 1175 - Butulka V2: masa siyahisinda en azi 5 adi masa
+
+SQL YOXDUR.
+
+- "Masani deyis" > Masalar: adami olan masalar daxil, siyahida hemise en azi 5 adi masa olur; azdirsa en kicik nomreli bos adi masalarla tamamlanir.
+- Premium masalar bolmesi deyismeyib.
