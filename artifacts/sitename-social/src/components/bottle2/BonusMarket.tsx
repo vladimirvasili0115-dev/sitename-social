@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { BFLIES_PRICE, preloadButterflies } from "./ButterflyEffect";
-import { SWARMS, WINGS, swarmName, wingName } from "./butterflySwarms";
+import { BFLIES_PRICE, ButterflyEffect, preloadButterflies } from "./ButterflyEffect";
+import { SWARMS, WINGS, swarmName, swarmScene, wingName, type Wing } from "./butterflySwarms";
 import { bottleBuyEffect, bottleEffectsInfo, bottleMuteEffect, bottleSetEffect, type BottleFxInfo } from "@/lib/bottle2Sync";
 
 // Animation market of Bottle V2 (paket-IK): the "Enigma" and "Daisy rain" entrance effects, a week each for 3000 crystals.
@@ -19,13 +19,14 @@ type Words = {
   angelTitle: string; classicTitle: string; flagTitle: string; flagFeatherTitle: string; skullTitle: string; crownTitle: string;
   pick: string; activated: string;
   off: string; on: string; isOff: string; turnedOff: string; turnedOn: string;
+  special: string; again: string;
 };
 const words: Record<string, Words> = {
-  az: { title: "Animasiya marketi", balance: "Balansın", exchange: "Ürəyi kristala dəyiş", rate: "1 💎 = {n} ❤️", buy: "Al", extend: "7 gün də uzat", preview: "Önizləmə", active: "Aktivdir", left: "qalıb", item: "ENİGMA", blurb: "Masaya oturanda şəklinin üstündə 3–4 saniyəlik qorxulu giriş effekti oynayır. Bütün masa görür.", week: "7 gün", needHearts: "Ürək çatmır", needCrystals: "Kristal çatmır", offline: "Animasiya marketi yalnız onlayn oyunda işləyir.", done: "Dəyişdirildi", bought: "Effekt aktivdir!", days: "gün", hours: "saat", label: "ENİGMA GƏLDİ", daisyItem: "Çobanyastığı yağışı", daisyBlurb: "Masaya girəndə şəklinin üstünə çobanyastığı gülləri tökülür.", wingTitle: "🦋 Kəpənək qanadları", glassTitle: "🔮 Vitraj qanadlar", featherTitle: "🪶 Lələk qanadları", angelTitle: "👼 Mələk və xüsusi qanadlar", classicTitle: "🪽 Klassik qanadlar", flagTitle: "🏳️ Bayraq qanadları", flagFeatherTitle: "🏳️ Bayraq lələk qanadları", skullTitle: "💀 Alovlu kəllələr", crownTitle: "👑 Tac qanadları", wolfTitle: "🐺 Canavarlar", wolfBlurb: "Masaya girəndə şəklinin üstündə qanadlı canavar peyda olur. Bütün masa görür.", showerTitle: "💐 Çiçək, ürək və brilyant", showerBlurb: "Masaya girəndə yuxarıdan düşür və şəklinin alt çərçivəsində dayanır. Bütün masa görür.", wingBlurb: "Masaya girəndə şəklinin arxasında qanadlar açılır, sonra yığılır. Bütün masa görür.", swarmTitle: "🦋 Kəpənək sürüləri", swarmBlurb: "Masaya girəndə şəklinin ətrafında 6 saniyə kəpənəklər uçur — hər birinin öz rəngi və uçuş forması var. Bütün masa görür.", bfItem: "Çəhrayı kəpənəklər", bfBlurb: "Masaya girəndə şəklinin ətrafında 6 saniyə çəhrayı kəpənəklər uçur. Bütün masa görür.", pick: "Aktiv et", activated: "Aktiv edildi", off: "Söndür", on: "Yandır", isOff: "Söndürülüb", turnedOff: "Animasiya söndürüldü: masaya girəndə oynamayacaq", turnedOn: "Animasiya yandırıldı" },
-  ka: { title: "ანიმაციების მარკეტი", balance: "შენი ბალანსი", exchange: "გული გადაცვალე კრისტალში", rate: "1 💎 = {n} ❤️", buy: "ყიდვა", extend: "კიდევ 7 დღით გაგრძელება", preview: "წინასწარი ნახვა", active: "აქტიურია", left: "დარჩა", item: "ENIGMA", blurb: "მაგიდასთან დაჯდომისას შენს ფოტოზე 3–4 წამიანი შემზარავი შესვლის ეფექტი ჩაირთვება. მთელი მაგიდა ხედავს.", week: "7 დღე", needHearts: "გული არ გყოფნის", needCrystals: "კრისტალი არ გყოფნის", offline: "ანიმაციების მარკეტი მხოლოდ ონლაინ თამაშში მუშაობს.", done: "გადაცვლილია", bought: "ეფექტი აქტიურია!", days: "დღე", hours: "სთ", label: "ENIGMA მოვიდა", daisyItem: "გვირილების წვიმა", daisyBlurb: "მაგიდასთან შესვლისას შენს ფოტოზე გვირილები ცვივა.", wingTitle: "🦋 პეპლის ფრთები", glassTitle: "🔮 ვიტრაჟის ფრთები", featherTitle: "🪶 ბუმბულის ფრთები", angelTitle: "👼 ანგელოზის და განსაკუთრებული ფრთები", classicTitle: "🪽 კლასიკური ფრთები", flagTitle: "🏳️ დროშის ფრთები", flagFeatherTitle: "🏳️ დროშის ბუმბულის ფრთები", skullTitle: "💀 ცეცხლოვანი თავის ქალები", crownTitle: "👑 გვირგვინის ფრთები", wolfTitle: "🐺 მგლები", wolfBlurb: "მაგიდასთან შესვლისას შენს ფოტოზე ფრთოსანი მგელი ჩნდება.", showerTitle: "💐 ყვავილები, გულები და ბრილიანტები", showerBlurb: "მაგიდასთან შესვლისას ზემოდან ცვივა და შენი ფოტოს ქვედა ჩარჩოზე ჩერდება.", wingBlurb: "მაგიდასთან შესვლისას შენი ფოტოს უკან ფრთები იშლება.", swarmTitle: "🦋 პეპლების გუნდები", swarmBlurb: "მაგიდასთან შესვლისას შენი ფოტოს გარშემო 6 წამი პეპლები დაფრინავენ — თითოეულს თავისი ფერი და ფორმა აქვს.", bfItem: "ვარდისფერი პეპლები", bfBlurb: "მაგიდასთან შესვლისას შენი ფოტოს გარშემო 6 წამი ვარდისფერი პეპლები დაფრინავენ.", pick: "გააქტიურება", activated: "გააქტიურებულია", off: "გამორთვა", on: "ჩართვა", isOff: "გამორთულია", turnedOff: "ანიმაცია გამორთულია: მაგიდასთან შესვლისას არ ჩაირთვება", turnedOn: "ანიმაცია ჩართულია" },
-  tr: { title: "Animasyon market", balance: "Bakiyen", exchange: "Kalbi kristale çevir", rate: "1 💎 = {n} ❤️", buy: "Satın al", extend: "7 gün daha uzat", preview: "Önizleme", active: "Aktif", left: "kaldı", item: "ENİGMA", blurb: "Masaya oturduğunda fotoğrafının üstünde 3–4 saniyelik ürpertici giriş efekti oynar. Tüm masa görür.", week: "7 gün", needHearts: "Kalp yetmiyor", needCrystals: "Kristal yetmiyor", offline: "Bonus market yalnızca çevrimiçi oyunda çalışır.", done: "Çevrildi", bought: "Efekt aktif!", days: "gün", hours: "saat", label: "ENİGMA GELDİ", daisyItem: "Papatya yağmuru", daisyBlurb: "Masaya girince fotoğrafının üstüne papatyalar düşer.", wingTitle: "🦋 Kelebek kanatları", glassTitle: "🔮 Vitray kanatlar", featherTitle: "🪶 Tüy kanatlar", angelTitle: "👼 Melek ve özel kanatlar", classicTitle: "🪽 Klasik kanatlar", flagTitle: "🏳️ Bayrak kanatları", flagFeatherTitle: "🏳️ Bayrak tüy kanatları", skullTitle: "💀 Alevli kafatasları", crownTitle: "👑 Taç kanatları", wolfTitle: "🐺 Kurtlar", wolfBlurb: "Masaya girince fotoğrafının üstünde kanatlı bir kurt belirir. Tüm masa görür.", showerTitle: "💐 Çiçek, kalp ve pırlanta", showerBlurb: "Masaya girince yukarıdan düşer ve fotoğrafının alt çerçevesinde durur. Tüm masa görür.", wingBlurb: "Masaya girince fotoğrafının arkasında kanatlar açılır, sonra kapanır. Tüm masa görür.", swarmTitle: "🦋 Kelebek sürüleri", swarmBlurb: "Masaya girince fotoğrafının etrafında 6 saniye kelebekler uçar — her birinin kendi rengi ve uçuş şekli var. Tüm masa görür.", bfItem: "Pembe kelebekler", bfBlurb: "Masaya girince fotoğrafının etrafında 6 saniye pembe kelebekler uçar. Tüm masa görür.", pick: "Aktif et", activated: "Aktif edildi", off: "Kapat", on: "Aç", isOff: "Kapalı", turnedOff: "Animasyon kapatıldı: masaya girince oynamayacak", turnedOn: "Animasyon açıldı" },
-  ru: { title: "Маркет анимаций", balance: "Твой баланс", exchange: "Обменять сердца на кристаллы", rate: "1 💎 = {n} ❤️", buy: "Купить", extend: "Продлить на 7 дней", preview: "Предпросмотр", active: "Активен", left: "осталось", item: "ЭНИГМА", blurb: "Когда ты садишься за стол, над твоим фото на 3–4 секунды играет жуткий эффект появления. Видит весь стол.", week: "7 дней", needHearts: "Не хватает сердец", needCrystals: "Не хватает кристаллов", offline: "Бонус-маркет работает только в онлайн-игре.", done: "Обменяно", bought: "Эффект активен!", days: "дн.", hours: "ч.", label: "ЭНИГМА ПРИШЁЛ", daisyItem: "Дождь из ромашек", daisyBlurb: "При входе за стол на фото падают ромашки.", wingTitle: "🦋 Крылья бабочек", glassTitle: "🔮 Витражные крылья", featherTitle: "🪶 Перьевые крылья", angelTitle: "👼 Ангельские и особые крылья", classicTitle: "🪽 Классические крылья", flagTitle: "🏳️ Крылья-флаги", flagFeatherTitle: "🏳️ Перьевые крылья-флаги", skullTitle: "💀 Огненные черепа", crownTitle: "👑 Крылья с короной", wolfTitle: "🐺 Волки", wolfBlurb: "При входе за стол на фото появляется крылатый волк. Видит весь стол.", showerTitle: "💐 Цветы, сердца и бриллианты", showerBlurb: "При входе за стол падают сверху и остаются на нижней рамке фото. Видит весь стол.", wingBlurb: "При входе за стол за фото раскрываются крылья, потом складываются. Видит весь стол.", swarmTitle: "🦋 Стаи бабочек", swarmBlurb: "При входе за стол вокруг фото 6 секунд летают бабочки — у каждой стаи свой цвет и форма полёта. Видит весь стол.", bfItem: "Розовые бабочки", bfBlurb: "При входе за стол вокруг фото 6 секунд летают розовые бабочки. Видит весь стол.", pick: "Включить", activated: "Включено", off: "Выключить", on: "Включить", isOff: "Выключено", turnedOff: "Анимация выключена: при входе за стол не играет", turnedOn: "Анимация включена" },
-  en: { title: "Animation market", balance: "Your balance", exchange: "Exchange hearts for crystals", rate: "1 💎 = {n} ❤️", buy: "Buy", extend: "Extend by 7 days", preview: "Preview", active: "Active", left: "left", item: "ENIGMA", blurb: "When you sit down at the table, a 3–4 second spooky entrance effect plays over your photo. The whole table sees it.", week: "7 days", needHearts: "Not enough hearts", needCrystals: "Not enough crystals", offline: "The bonus market only works in the online game.", done: "Exchanged", bought: "Effect is active!", days: "d", hours: "h", label: "ENIGMA HAS ARRIVED", daisyItem: "Daisy rain", daisyBlurb: "Daisies fall onto your photo when you sit at a table.", wingTitle: "🦋 Butterfly wings", glassTitle: "🔮 Stained-glass wings", featherTitle: "🪶 Feather wings", angelTitle: "👼 Angel and special wings", classicTitle: "🪽 Classic wings", flagTitle: "🏳️ Flag wings", flagFeatherTitle: "🏳️ Flag feather wings", skullTitle: "💀 Flaming skulls", crownTitle: "👑 Crown wings", wolfTitle: "🐺 Wolves", wolfBlurb: "A winged wolf appears over your photo when you sit at a table. The whole table sees it.", showerTitle: "💐 Flowers, hearts and brilliants", showerBlurb: "They fall from above when you sit at a table and stay on the bottom edge of your photo frame. The whole table sees it.", wingBlurb: "Wings open behind your photo when you sit at a table, then fold. The whole table sees it.", swarmTitle: "🦋 Butterfly swarms", swarmBlurb: "Butterflies fly around your photo for 6 seconds when you sit at a table — each swarm has its own colour and flight shape. The whole table sees it.", bfItem: "Pink butterflies", bfBlurb: "Pink butterflies fly around your photo for 6 seconds when you sit at a table. The whole table sees it.", pick: "Set active", activated: "Activated", off: "Turn off", on: "Turn on", isOff: "Off", turnedOff: "Animation turned off: it will not play when you sit down", turnedOn: "Animation turned on" },
+  az: { title: "Animasiya marketi", balance: "Balansın", exchange: "Ürəyi kristala dəyiş", rate: "1 💎 = {n} ❤️", buy: "Al", extend: "7 gün də uzat", preview: "Önizləmə", active: "Aktivdir", left: "qalıb", item: "ENİGMA", blurb: "Masaya oturanda şəklinin üstündə 3–4 saniyəlik qorxulu giriş effekti oynayır. Bütün masa görür.", week: "7 gün", needHearts: "Ürək çatmır", needCrystals: "Kristal çatmır", offline: "Animasiya marketi yalnız onlayn oyunda işləyir.", done: "Dəyişdirildi", bought: "Effekt aktivdir!", days: "gün", hours: "saat", label: "ENİGMA GƏLDİ", daisyItem: "Çobanyastığı yağışı", daisyBlurb: "Masaya girəndə şəklinin üstünə çobanyastığı gülləri tökülür.", wingTitle: "🦋 Kəpənək qanadları", glassTitle: "🔮 Vitraj qanadlar", featherTitle: "🪶 Lələk qanadları", angelTitle: "👼 Mələk və xüsusi qanadlar", classicTitle: "🪽 Klassik qanadlar", flagTitle: "🏳️ Bayraq qanadları", flagFeatherTitle: "🏳️ Bayraq lələk qanadları", skullTitle: "💀 Alovlu kəllələr", crownTitle: "👑 Tac qanadları", wolfTitle: "🐺 Canavarlar", wolfBlurb: "Masaya girəndə şəklinin üstündə qanadlı canavar peyda olur. Bütün masa görür.", showerTitle: "💐 Çiçək, ürək və brilyant", showerBlurb: "Masaya girəndə yuxarıdan düşür və şəklinin alt çərçivəsində dayanır. Bütün masa görür.", wingBlurb: "Masaya girəndə şəklinin arxasında qanadlar açılır, sonra yığılır. Bütün masa görür.", swarmTitle: "🦋 Kəpənək sürüləri", swarmBlurb: "Masaya girəndə şəklinin ətrafında 6 saniyə kəpənəklər uçur — hər birinin öz rəngi və uçuş forması var. Bütün masa görür.", bfItem: "Çəhrayı kəpənəklər", bfBlurb: "Masaya girəndə şəklinin ətrafında 6 saniyə çəhrayı kəpənəklər uçur. Bütün masa görür.", pick: "Aktiv et", activated: "Aktiv edildi", off: "Söndür", on: "Yandır", isOff: "Söndürülüb", turnedOff: "Animasiya söndürüldü: masaya girəndə oynamayacaq", turnedOn: "Animasiya yandırıldı", special: "✨ Xüsusi", again: "↻ Yenidən" },
+  ka: { title: "ანიმაციების მარკეტი", balance: "შენი ბალანსი", exchange: "გული გადაცვალე კრისტალში", rate: "1 💎 = {n} ❤️", buy: "ყიდვა", extend: "კიდევ 7 დღით გაგრძელება", preview: "წინასწარი ნახვა", active: "აქტიურია", left: "დარჩა", item: "ENIGMA", blurb: "მაგიდასთან დაჯდომისას შენს ფოტოზე 3–4 წამიანი შემზარავი შესვლის ეფექტი ჩაირთვება. მთელი მაგიდა ხედავს.", week: "7 დღე", needHearts: "გული არ გყოფნის", needCrystals: "კრისტალი არ გყოფნის", offline: "ანიმაციების მარკეტი მხოლოდ ონლაინ თამაშში მუშაობს.", done: "გადაცვლილია", bought: "ეფექტი აქტიურია!", days: "დღე", hours: "სთ", label: "ENIGMA მოვიდა", daisyItem: "გვირილების წვიმა", daisyBlurb: "მაგიდასთან შესვლისას შენს ფოტოზე გვირილები ცვივა.", wingTitle: "🦋 პეპლის ფრთები", glassTitle: "🔮 ვიტრაჟის ფრთები", featherTitle: "🪶 ბუმბულის ფრთები", angelTitle: "👼 ანგელოზის და განსაკუთრებული ფრთები", classicTitle: "🪽 კლასიკური ფრთები", flagTitle: "🏳️ დროშის ფრთები", flagFeatherTitle: "🏳️ დროშის ბუმბულის ფრთები", skullTitle: "💀 ცეცხლოვანი თავის ქალები", crownTitle: "👑 გვირგვინის ფრთები", wolfTitle: "🐺 მგლები", wolfBlurb: "მაგიდასთან შესვლისას შენს ფოტოზე ფრთოსანი მგელი ჩნდება.", showerTitle: "💐 ყვავილები, გულები და ბრილიანტები", showerBlurb: "მაგიდასთან შესვლისას ზემოდან ცვივა და შენი ფოტოს ქვედა ჩარჩოზე ჩერდება.", wingBlurb: "მაგიდასთან შესვლისას შენი ფოტოს უკან ფრთები იშლება.", swarmTitle: "🦋 პეპლების გუნდები", swarmBlurb: "მაგიდასთან შესვლისას შენი ფოტოს გარშემო 6 წამი პეპლები დაფრინავენ — თითოეულს თავისი ფერი და ფორმა აქვს.", bfItem: "ვარდისფერი პეპლები", bfBlurb: "მაგიდასთან შესვლისას შენი ფოტოს გარშემო 6 წამი ვარდისფერი პეპლები დაფრინავენ.", pick: "გააქტიურება", activated: "გააქტიურებულია", off: "გამორთვა", on: "ჩართვა", isOff: "გამორთულია", turnedOff: "ანიმაცია გამორთულია: მაგიდასთან შესვლისას არ ჩაირთვება", turnedOn: "ანიმაცია ჩართულია", special: "✨ განსაკუთრებული", again: "↻ თავიდან" },
+  tr: { title: "Animasyon market", balance: "Bakiyen", exchange: "Kalbi kristale çevir", rate: "1 💎 = {n} ❤️", buy: "Satın al", extend: "7 gün daha uzat", preview: "Önizleme", active: "Aktif", left: "kaldı", item: "ENİGMA", blurb: "Masaya oturduğunda fotoğrafının üstünde 3–4 saniyelik ürpertici giriş efekti oynar. Tüm masa görür.", week: "7 gün", needHearts: "Kalp yetmiyor", needCrystals: "Kristal yetmiyor", offline: "Bonus market yalnızca çevrimiçi oyunda çalışır.", done: "Çevrildi", bought: "Efekt aktif!", days: "gün", hours: "saat", label: "ENİGMA GELDİ", daisyItem: "Papatya yağmuru", daisyBlurb: "Masaya girince fotoğrafının üstüne papatyalar düşer.", wingTitle: "🦋 Kelebek kanatları", glassTitle: "🔮 Vitray kanatlar", featherTitle: "🪶 Tüy kanatlar", angelTitle: "👼 Melek ve özel kanatlar", classicTitle: "🪽 Klasik kanatlar", flagTitle: "🏳️ Bayrak kanatları", flagFeatherTitle: "🏳️ Bayrak tüy kanatları", skullTitle: "💀 Alevli kafatasları", crownTitle: "👑 Taç kanatları", wolfTitle: "🐺 Kurtlar", wolfBlurb: "Masaya girince fotoğrafının üstünde kanatlı bir kurt belirir. Tüm masa görür.", showerTitle: "💐 Çiçek, kalp ve pırlanta", showerBlurb: "Masaya girince yukarıdan düşer ve fotoğrafının alt çerçevesinde durur. Tüm masa görür.", wingBlurb: "Masaya girince fotoğrafının arkasında kanatlar açılır, sonra kapanır. Tüm masa görür.", swarmTitle: "🦋 Kelebek sürüleri", swarmBlurb: "Masaya girince fotoğrafının etrafında 6 saniye kelebekler uçar — her birinin kendi rengi ve uçuş şekli var. Tüm masa görür.", bfItem: "Pembe kelebekler", bfBlurb: "Masaya girince fotoğrafının etrafında 6 saniye pembe kelebekler uçar. Tüm masa görür.", pick: "Aktif et", activated: "Aktif edildi", off: "Kapat", on: "Aç", isOff: "Kapalı", turnedOff: "Animasyon kapatıldı: masaya girince oynamayacak", turnedOn: "Animasyon açıldı", special: "✨ Özel", again: "↻ Tekrar" },
+  ru: { title: "Маркет анимаций", balance: "Твой баланс", exchange: "Обменять сердца на кристаллы", rate: "1 💎 = {n} ❤️", buy: "Купить", extend: "Продлить на 7 дней", preview: "Предпросмотр", active: "Активен", left: "осталось", item: "ЭНИГМА", blurb: "Когда ты садишься за стол, над твоим фото на 3–4 секунды играет жуткий эффект появления. Видит весь стол.", week: "7 дней", needHearts: "Не хватает сердец", needCrystals: "Не хватает кристаллов", offline: "Бонус-маркет работает только в онлайн-игре.", done: "Обменяно", bought: "Эффект активен!", days: "дн.", hours: "ч.", label: "ЭНИГМА ПРИШЁЛ", daisyItem: "Дождь из ромашек", daisyBlurb: "При входе за стол на фото падают ромашки.", wingTitle: "🦋 Крылья бабочек", glassTitle: "🔮 Витражные крылья", featherTitle: "🪶 Перьевые крылья", angelTitle: "👼 Ангельские и особые крылья", classicTitle: "🪽 Классические крылья", flagTitle: "🏳️ Крылья-флаги", flagFeatherTitle: "🏳️ Перьевые крылья-флаги", skullTitle: "💀 Огненные черепа", crownTitle: "👑 Крылья с короной", wolfTitle: "🐺 Волки", wolfBlurb: "При входе за стол на фото появляется крылатый волк. Видит весь стол.", showerTitle: "💐 Цветы, сердца и бриллианты", showerBlurb: "При входе за стол падают сверху и остаются на нижней рамке фото. Видит весь стол.", wingBlurb: "При входе за стол за фото раскрываются крылья, потом складываются. Видит весь стол.", swarmTitle: "🦋 Стаи бабочек", swarmBlurb: "При входе за стол вокруг фото 6 секунд летают бабочки — у каждой стаи свой цвет и форма полёта. Видит весь стол.", bfItem: "Розовые бабочки", bfBlurb: "При входе за стол вокруг фото 6 секунд летают розовые бабочки. Видит весь стол.", pick: "Включить", activated: "Включено", off: "Выключить", on: "Включить", isOff: "Выключено", turnedOff: "Анимация выключена: при входе за стол не играет", turnedOn: "Анимация включена", special: "✨ Особые", again: "↻ Ещё раз" },
+  en: { title: "Animation market", balance: "Your balance", exchange: "Exchange hearts for crystals", rate: "1 💎 = {n} ❤️", buy: "Buy", extend: "Extend by 7 days", preview: "Preview", active: "Active", left: "left", item: "ENIGMA", blurb: "When you sit down at the table, a 3–4 second spooky entrance effect plays over your photo. The whole table sees it.", week: "7 days", needHearts: "Not enough hearts", needCrystals: "Not enough crystals", offline: "The bonus market only works in the online game.", done: "Exchanged", bought: "Effect is active!", days: "d", hours: "h", label: "ENIGMA HAS ARRIVED", daisyItem: "Daisy rain", daisyBlurb: "Daisies fall onto your photo when you sit at a table.", wingTitle: "🦋 Butterfly wings", glassTitle: "🔮 Stained-glass wings", featherTitle: "🪶 Feather wings", angelTitle: "👼 Angel and special wings", classicTitle: "🪽 Classic wings", flagTitle: "🏳️ Flag wings", flagFeatherTitle: "🏳️ Flag feather wings", skullTitle: "💀 Flaming skulls", crownTitle: "👑 Crown wings", wolfTitle: "🐺 Wolves", wolfBlurb: "A winged wolf appears over your photo when you sit at a table. The whole table sees it.", showerTitle: "💐 Flowers, hearts and brilliants", showerBlurb: "They fall from above when you sit at a table and stay on the bottom edge of your photo frame. The whole table sees it.", wingBlurb: "Wings open behind your photo when you sit at a table, then fold. The whole table sees it.", swarmTitle: "🦋 Butterfly swarms", swarmBlurb: "Butterflies fly around your photo for 6 seconds when you sit at a table — each swarm has its own colour and flight shape. The whole table sees it.", bfItem: "Pink butterflies", bfBlurb: "Pink butterflies fly around your photo for 6 seconds when you sit at a table. The whole table sees it.", pick: "Set active", activated: "Activated", off: "Turn off", on: "Turn on", isOff: "Off", turnedOff: "Animation turned off: it will not play when you sit down", turnedOn: "Animation turned on", special: "✨ Special", again: "↻ Again" },
 };
 const wordsFor = (locale: string) => words[locale] ?? words.en;
 export const marketLabel = (locale: string) => wordsFor(locale).title;
@@ -123,7 +124,7 @@ const left = (iso: string, w: Words) => {
   return d > 0 ? `${d} ${w.days} ${h} ${w.hours}` : `${Math.max(1, h)} ${w.hours}`;
 };
 
-export function BonusMarket({ locale, online, hearts, onHearts, onPreview }: { locale: string; online: boolean; hearts: number; onHearts: (hearts: number) => void; onPreview: (effect: string) => void }) {
+export function BonusMarket({ locale, online, hearts, onHearts, avatar, name }: { locale: string; online: boolean; hearts: number; onHearts: (hearts: number) => void; avatar?: string; name?: string }) {
   const w = wordsFor(locale);
   const [info, setInfo] = useState<BottleFxInfo | null>(null);
   const [busy, setBusy] = useState(false);
@@ -169,170 +170,97 @@ export function BonusMarket({ locale, online, hearts, onHearts, onPreview }: { l
     if (result?.ok) { setNote(muted ? w.turnedOff : w.turnedOn); load(); }
   };
 
-  // One butterfly swarm (paket-RX) or wings (paket-RY) of the market: the same buttons as the cards above, coloured after it.
-  const fxCard = (fx: string, emoji: string, title: string, tint: [string, string]) => {
-    const owned = info?.effects.find((item) => item.effect === fx);
-    const rest = owned ? left(owned.expires_at, w) : null;
-    return (
-      <div key={fx} className="relative mt-2 overflow-hidden rounded-2xl p-3 text-white shadow-[0_0_12px_rgba(0,0,0,0.25)]" style={{ background: `radial-gradient(circle at 30% 20%, ${tint[0]} 0%, ${tint[1]} 100%)` }}>
-        <p className="relative text-base font-black leading-tight">{emoji} {title}</p>
-        <p className="relative mt-1 text-sm font-bold text-white/85">💎 {BFLIES_PRICE.toLocaleString()} · {w.week}</p>
-        {rest ? (
-          <div className="relative mt-1 flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#86EFAC]">✓ {w.active}: {rest} {w.left}</span>
-            <span className="flex shrink-0 items-center gap-1">
-              {isMuted(fx)
-                ? <span className="rounded-full bg-[#4B5563] px-2 py-0.5 text-[10px] font-black text-[#E5E7EB]">○ {w.isOff}</span>
-                : activeEffect === fx
-                  ? <span className="rounded-full bg-[#16a34a] px-2 py-0.5 text-[10px] font-black text-white">● {w.active}</span>
-                  : <button type="button" disabled={busy} onClick={() => void activate(fx)} className="rounded-full border border-white/60 px-2 py-0.5 text-[10px] font-bold text-white">{w.pick}</button>}
-              <button type="button" disabled={busy} aria-pressed={isMuted(fx)} onClick={() => void mute(fx, !isMuted(fx))} className={`rounded-full px-2 py-0.5 text-[10px] font-black ${isMuted(fx) ? "bg-[#16a34a] text-white" : "border border-[#FCA5A5] text-[#FECACA]"}`}>{isMuted(fx) ? `⏻ ${w.on}` : `⏻ ${w.off}`}</button>
-            </span>
-          </div>
-        ) : null}
-        <div className="relative mt-2 flex gap-2">
-          <button type="button" onClick={() => onPreview(fx)} className="flex-1 rounded-xl border border-white/60 bg-transparent py-1.5 text-sm font-bold text-white">▶ {w.preview}</button>
-          <button type="button" disabled={busy} onClick={() => void buy(fx, BFLIES_PRICE)} className={`flex-1 rounded-xl py-1.5 text-sm font-black ${crystals >= BFLIES_PRICE ? "bg-white text-[#1F2937]" : "bg-[#4B5563] text-[#D1D5DB]"}`}>{rest ? w.extend : w.buy}</button>
-        </div>
-      </div>
-    );
-  };
+  // The market (design A): your own seat card on top plays the picked animation over and over, the same size as at the table;
+  // below are the sections and their cards, at the bottom the picked one's price, state and the Buy button.
+  type Item = { fx: string; emoji: string; title: string; tint: [string, string]; price: number };
+  const wingItem = (wing: Wing): Item => ({ fx: wing.key, emoji: wing.emoji, title: wingName(wing, locale), tint: wing.tint, price: BFLIES_PRICE });
+  const group = (name: Wing["group"]) => WINGS.filter((wing) => wing.group === name).map(wingItem);
+  const sections: { title: string; blurb: string; items: Item[] }[] = [
+    { title: w.special, blurb: w.blurb, items: [
+      { fx: "enigma", emoji: "🌀", title: w.item, tint: ["#4c1d95", "#07010f"], price: ENIGMA_PRICE },
+      { fx: "daisy", emoji: "🌼", title: w.daisyItem, tint: ["#166534", "#052e16"], price: DAISY_PRICE },
+      { fx: "bflies", emoji: "🦋", title: w.bfItem, tint: ["#9d174d", "#3b0322"], price: BFLIES_PRICE },
+    ] },
+    { title: w.swarmTitle, blurb: w.swarmBlurb, items: SWARMS.map((swarm) => ({ fx: swarm.key, emoji: swarm.emoji, title: swarmName(swarm, locale), tint: swarm.tint, price: BFLIES_PRICE })) },
+    { title: w.wingTitle, blurb: w.wingBlurb, items: group("butterfly") },
+    { title: w.glassTitle, blurb: w.wingBlurb, items: group("glass") },
+    { title: w.featherTitle, blurb: w.wingBlurb, items: group("feather") },
+    { title: w.showerTitle, blurb: w.showerBlurb, items: group("shower") },
+    { title: w.wolfTitle, blurb: w.wolfBlurb, items: group("wolf") },
+    { title: w.angelTitle, blurb: w.wingBlurb, items: group("angel") },
+    { title: w.classicTitle, blurb: w.wingBlurb, items: group("classic") },
+    { title: w.flagTitle, blurb: w.wingBlurb, items: group("flag") },
+    { title: w.flagFeatherTitle, blurb: w.wingBlurb, items: group("flagfeather") },
+    { title: w.skullTitle, blurb: w.wingBlurb, items: group("skull") },
+    { title: w.crownTitle, blurb: w.wingBlurb, items: group("crown") },
+  ];
+  const [tab, setTab] = useState(0);
+  const [pickedFx, setPickedFx] = useState("enigma");
+  const [play, setPlay] = useState(1);
+  const section = sections[tab] ?? sections[0];
+  const picked = sections.flatMap((item) => item.items).find((item) => item.fx === pickedFx) ?? section.items[0];
+  // plays again and again: each kind for as long as it lasts on the table, then a short pause
+  const playMs = pickedFx === "enigma" ? 8400 : pickedFx === "daisy" ? 5200 : pickedFx === "bflies" || pickedFx.startsWith("bf_") || pickedFx === "sw_bfly" ? 7000 : 10800;
+  useEffect(() => { const timer = window.setTimeout(() => setPlay((value) => value + 1), playMs); return () => window.clearTimeout(timer); }, [play, playMs]);
+  const choose = (fx: string) => { setPickedFx(fx); setPlay((value) => value + 1); };
+  const pickedOwn = info?.effects.find((item) => item.effect === picked.fx);
+  const pickedRest = pickedOwn ? left(pickedOwn.expires_at, w) : null;
   return (
-    <div className="max-h-[74cqmin] overflow-y-auto text-[#1F2937]">
-      <div className="mb-3 flex items-center justify-between rounded-xl bg-[#F3E8FF] px-3 py-2 text-sm font-bold">
-        <span>{w.balance}</span>
-        <span className="tabular-nums">💎 {crystals.toLocaleString()}</span>
+    <div className="flex min-h-0 flex-1 flex-col text-[#1F2937]">
+      {/* your seat card: the photo is 60 % of the box, as at the table, so the animation has the size it has there */}
+      <div className="relative h-[clamp(200px,38cqmin,290px)] shrink-0 overflow-hidden rounded-xl bg-[radial-gradient(ellipse_at_50%_45%,#d99a55_0%,#b8743a_55%,#8a5226_100%)]">
+        <div className="absolute inset-x-2 top-1.5 z-20 flex items-center justify-between gap-2 text-[12px] font-black text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">
+          <span className="min-w-0 truncate">{picked.emoji} {picked.title}</span>
+          <span className="shrink-0 tabular-nums">💎 {crystals.toLocaleString()}</span>
+        </div>
+        <div className="absolute left-1/2 top-1/2 isolate h-[clamp(120px,22cqmin,170px)] w-[clamp(120px,22cqmin,170px)] -translate-x-1/2 -translate-y-[55%]">
+          <img src={avatar || "/custom/profile/nophoto.svg"} alt="" className="absolute inset-[20%] h-[60%] w-[60%] rounded-[14%] object-cover shadow-[0_4px_10px_rgba(0,0,0,0.45)]" />
+          {picked.fx === "enigma" ? <EnigmaEffect key={play} label={arrivalLabel(locale, name ?? "")} /> : picked.fx === "daisy" ? <DaisyEffect key={play} /> : <ButterflyEffect key={`${picked.fx}-${play}`} scene={swarmScene(picked.fx)} />}
+          {name ? <span className="absolute inset-x-[-30%] top-[82%] z-20 truncate text-center text-[12px] font-black text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{name}</span> : null}
+        </div>
+        <button type="button" onClick={() => setPlay((value) => value + 1)} className="absolute bottom-1.5 right-2 z-20 rounded-full bg-black/45 px-2.5 py-1 text-[11px] font-black text-white">{w.again}</button>
       </div>
-      <div className="relative overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_30%_20%,#4c1d95_0%,#1e0b3a_55%,#07010f_100%)] p-3 text-white shadow-[0_0_24px_rgba(168,85,247,0.55)]">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#a855f7] opacity-40 blur-2xl" />
-        <p className="relative text-lg font-black tracking-[0.12em] [text-shadow:-1px_0_#ff2bd6,1px_0_#22d3ee,0_0_10px_#a855f7]">{w.item}</p>
-        <p className="relative mt-1 text-xs leading-snug text-[#E9D5FF]">{w.blurb}</p>
-        <p className="relative mt-2 text-sm font-bold text-[#F0ABFC]">💎 {ENIGMA_PRICE.toLocaleString()} · {w.week}</p>
-        {remaining ? (
-          <div className="relative mt-1 flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#86EFAC]">✓ {w.active}: {remaining} {w.left}</span>
+      <div className="mt-2 flex shrink-0 gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+        {sections.map((item, index) => <button key={item.title} type="button" onClick={() => { setTab(index); choose(item.items[0].fx); }} className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-black ${index === tab ? "bg-[#7C3AED] text-white" : "bg-[#F3F4F6] text-[#6B7280]"}`}>{item.title}</button>)}
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto">
+        <p className="mb-1.5 text-[11px] leading-snug text-[#6B7280]">{section.blurb}</p>
+        <div className="grid grid-cols-2 gap-2">
+          {section.items.map((item) => {
+            const own = info?.effects.find((row) => row.effect === item.fx);
+            return (
+              <button key={item.fx} type="button" aria-pressed={item.fx === picked.fx} onClick={() => choose(item.fx)} className={`relative rounded-2xl border-[3px] p-2 text-left text-white shadow-[0_0_10px_rgba(0,0,0,0.2)] ${item.fx === picked.fx ? "border-[#FACC15]" : "border-transparent"}`} style={{ background: `radial-gradient(circle at 30% 20%, ${item.tint[0]} 0%, ${item.tint[1]} 100%)` }}>
+                <span className="block text-xl leading-none">{item.emoji}</span>
+                <span className="mt-1 block min-h-[2.4em] text-[12.5px] font-black leading-tight">{item.title}</span>
+                <span className="mt-0.5 block text-[11px] font-bold text-white/85">{own ? <span className="text-[#86EFAC]">✓ {w.active}</span> : <>💎 {item.price.toLocaleString()} · {w.week}</>}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="mt-2 shrink-0 rounded-xl bg-[#FAF5FF] p-2">
+        {pickedRest ? (
+          <div className="mb-1.5 flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[#15803D]">✓ {w.active}: {pickedRest} {w.left}</span>
             <span className="flex shrink-0 items-center gap-1">
-              {isMuted("enigma")
+              {isMuted(picked.fx)
                 ? <span className="rounded-full bg-[#4B5563] px-2 py-0.5 text-[10px] font-black text-[#E5E7EB]">○ {w.isOff}</span>
-                : activeEffect === "enigma"
+                : activeEffect === picked.fx
                   ? <span className="rounded-full bg-[#16a34a] px-2 py-0.5 text-[10px] font-black text-white">● {w.active}</span>
-                  : <button type="button" disabled={busy} onClick={() => void activate("enigma")} className="rounded-full border border-[#C084FC] px-2 py-0.5 text-[10px] font-bold text-[#E9D5FF]">{w.pick}</button>}
-              <button type="button" disabled={busy} aria-pressed={isMuted("enigma")} onClick={() => void mute("enigma", !isMuted("enigma"))} className={`rounded-full px-2 py-0.5 text-[10px] font-black ${isMuted("enigma") ? "bg-[#16a34a] text-white" : "border border-[#FCA5A5] text-[#FECACA]"}`}>{isMuted("enigma") ? `⏻ ${w.on}` : `⏻ ${w.off}`}</button>
+                  : <button type="button" disabled={busy} onClick={() => void activate(picked.fx)} className="rounded-full border border-[#7C3AED] px-2 py-0.5 text-[10px] font-bold text-[#7C3AED]">{w.pick}</button>}
+              <button type="button" disabled={busy} aria-pressed={isMuted(picked.fx)} onClick={() => void mute(picked.fx, !isMuted(picked.fx))} className={`rounded-full px-2 py-0.5 text-[10px] font-black ${isMuted(picked.fx) ? "bg-[#16a34a] text-white" : "border border-[#F87171] text-[#DC2626]"}`}>{isMuted(picked.fx) ? `⏻ ${w.on}` : `⏻ ${w.off}`}</button>
             </span>
           </div>
         ) : null}
-        <div className="relative mt-2 flex gap-2">
-          <button type="button" onClick={() => onPreview("enigma")} className="flex-1 rounded-xl border border-[#C084FC] bg-transparent py-2 text-sm font-bold text-[#E9D5FF]">▶ {w.preview}</button>
-          <button type="button" disabled={busy} onClick={() => void buy("enigma", ENIGMA_PRICE)} className={`flex-1 rounded-xl py-2 text-sm font-black ${crystals >= ENIGMA_PRICE ? "bg-[linear-gradient(180deg,#d946ef,#7c3aed)] text-white" : "bg-[#4B5563] text-[#D1D5DB]"}`}>{remaining ? w.extend : w.buy}</button>
+        <div className="flex items-center gap-2">
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-black">{picked.emoji} {picked.title}</span>
+            <span className="text-xs font-bold text-[#6B7280]">💎 {picked.price.toLocaleString()} · {w.week}</span>
+          </span>
+          <button type="button" disabled={busy} onClick={() => void buy(picked.fx, picked.price)} className={`shrink-0 rounded-xl px-5 py-2.5 text-sm font-black ${crystals >= picked.price ? "bg-[#7C3AED] text-white" : "bg-[#9CA3AF] text-white"}`}>{pickedRest ? w.extend : w.buy}</button>
         </div>
+        {note ? <p role="status" className="mt-1.5 rounded-lg bg-[#F3E8FF] p-1.5 text-center text-xs font-bold text-[#6D28D9]">{note}</p> : null}
       </div>
-      <div className="relative mt-3 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_30%_20%,#166534_0%,#14532d_55%,#052e16_100%)] p-3 text-white shadow-[0_0_18px_rgba(134,239,172,0.4)]">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#86efac] opacity-30 blur-2xl" />
-        <p className="relative text-lg font-black tracking-[0.06em]">🌼 {w.daisyItem}</p>
-        <p className="relative mt-1 text-xs leading-snug text-[#DCFCE7]">{w.daisyBlurb}</p>
-        <p className="relative mt-2 text-sm font-bold text-[#BBF7D0]">💎 {DAISY_PRICE.toLocaleString()} · {w.week}</p>
-        {remainingDaisy ? (
-          <div className="relative mt-1 flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#86EFAC]">✓ {w.active}: {remainingDaisy} {w.left}</span>
-            <span className="flex shrink-0 items-center gap-1">
-              {isMuted("daisy")
-                ? <span className="rounded-full bg-[#4B5563] px-2 py-0.5 text-[10px] font-black text-[#E5E7EB]">○ {w.isOff}</span>
-                : activeEffect === "daisy"
-                  ? <span className="rounded-full bg-[#16a34a] px-2 py-0.5 text-[10px] font-black text-white">● {w.active}</span>
-                  : <button type="button" disabled={busy} onClick={() => void activate("daisy")} className="rounded-full border border-[#86EFAC] px-2 py-0.5 text-[10px] font-bold text-[#DCFCE7]">{w.pick}</button>}
-              <button type="button" disabled={busy} aria-pressed={isMuted("daisy")} onClick={() => void mute("daisy", !isMuted("daisy"))} className={`rounded-full px-2 py-0.5 text-[10px] font-black ${isMuted("daisy") ? "bg-[#16a34a] text-white" : "border border-[#FCA5A5] text-[#FECACA]"}`}>{isMuted("daisy") ? `⏻ ${w.on}` : `⏻ ${w.off}`}</button>
-            </span>
-          </div>
-        ) : null}
-        <div className="relative mt-2 flex gap-2">
-          <button type="button" onClick={() => onPreview("daisy")} className="flex-1 rounded-xl border border-[#86EFAC] bg-transparent py-2 text-sm font-bold text-[#DCFCE7]">▶ {w.preview}</button>
-          <button type="button" disabled={busy} onClick={() => void buy("daisy", DAISY_PRICE)} className={`flex-1 rounded-xl py-2 text-sm font-black ${crystals >= DAISY_PRICE ? "bg-[linear-gradient(180deg,#22c55e,#15803d)] text-white" : "bg-[#4B5563] text-[#D1D5DB]"}`}>{remainingDaisy ? w.extend : w.buy}</button>
-        </div>
-      </div>
-      <div className="relative mt-3 overflow-hidden rounded-2xl bg-[radial-gradient(circle_at_30%_20%,#9d174d_0%,#831843_55%,#3b0322_100%)] p-3 text-white shadow-[0_0_18px_rgba(249,168,212,0.45)]">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#f9a8d4] opacity-30 blur-2xl" />
-        <p className="relative text-lg font-black tracking-[0.06em]">🦋 {w.bfItem}</p>
-        <p className="relative mt-1 text-xs leading-snug text-[#FCE7F3]">{w.bfBlurb}</p>
-        <p className="relative mt-2 text-sm font-bold text-[#FBCFE8]">💎 {BFLIES_PRICE.toLocaleString()} · {w.week}</p>
-        {remainingBf ? (
-          <div className="relative mt-1 flex items-center justify-between gap-2">
-            <span className="text-xs font-bold text-[#86EFAC]">✓ {w.active}: {remainingBf} {w.left}</span>
-            <span className="flex shrink-0 items-center gap-1">
-              {isMuted("bflies")
-                ? <span className="rounded-full bg-[#4B5563] px-2 py-0.5 text-[10px] font-black text-[#E5E7EB]">○ {w.isOff}</span>
-                : activeEffect === "bflies"
-                  ? <span className="rounded-full bg-[#16a34a] px-2 py-0.5 text-[10px] font-black text-white">● {w.active}</span>
-                  : <button type="button" disabled={busy} onClick={() => void activate("bflies")} className="rounded-full border border-[#F9A8D4] px-2 py-0.5 text-[10px] font-bold text-[#FCE7F3]">{w.pick}</button>}
-              <button type="button" disabled={busy} aria-pressed={isMuted("bflies")} onClick={() => void mute("bflies", !isMuted("bflies"))} className={`rounded-full px-2 py-0.5 text-[10px] font-black ${isMuted("bflies") ? "bg-[#16a34a] text-white" : "border border-[#FCA5A5] text-[#FECACA]"}`}>{isMuted("bflies") ? `⏻ ${w.on}` : `⏻ ${w.off}`}</button>
-            </span>
-          </div>
-        ) : null}
-        <div className="relative mt-2 flex gap-2">
-          <button type="button" onClick={() => onPreview("bflies")} className="flex-1 rounded-xl border border-[#F9A8D4] bg-transparent py-2 text-sm font-bold text-[#FCE7F3]">▶ {w.preview}</button>
-          <button type="button" disabled={busy} onClick={() => void buy("bflies", BFLIES_PRICE)} className={`flex-1 rounded-xl py-2 text-sm font-black ${crystals >= BFLIES_PRICE ? "bg-[linear-gradient(180deg,#ec4899,#be185d)] text-white" : "bg-[#4B5563] text-[#D1D5DB]"}`}>{remainingBf ? w.extend : w.buy}</button>
-        </div>
-      </div>
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.swarmTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.swarmBlurb}</p>
-      </div>
-      {SWARMS.map((swarm) => fxCard(swarm.key, swarm.emoji, swarmName(swarm, locale), swarm.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.wingTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wingBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "butterfly").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.glassTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wingBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "glass").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.featherTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wingBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "feather").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.showerTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.showerBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "shower").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.wolfTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wolfBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "wolf").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.angelTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wingBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "angel").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.classicTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wingBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "classic").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.flagTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wingBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "flag").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.flagFeatherTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wingBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "flagfeather").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.skullTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wingBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "skull").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      <div className="mt-4 rounded-xl bg-[#FCE7F3] px-3 py-2">
-        <p className="text-sm font-black text-[#9D174D]">{w.crownTitle}</p>
-        <p className="mt-0.5 text-xs leading-snug text-[#831843]">{w.wingBlurb}</p>
-      </div>
-      {WINGS.filter((wing) => wing.group === "crown").map((wing) => fxCard(wing.key, wing.emoji, wingName(wing, locale), wing.tint))}
-      {note ? <p role="status" className="sticky bottom-0 mt-2 rounded-lg bg-[#F3E8FF] p-2 text-center text-xs font-bold text-[#6D28D9]">{note}</p> : null}
     </div>
   );
 }

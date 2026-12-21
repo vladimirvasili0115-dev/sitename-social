@@ -1,0 +1,8 @@
+Deploy 1172 - Butulka V2: yeni animasiya marketi (A dizayni)
+
+SQL YOXDUR.
+
+- Market boyudu (oyun sahesinin 94%-i).
+- Yuxarida oyuncunun oz profil karti: secilen animasiya orada, masadaki olcude, tekrar-tekrar oynayir.
+- Bolmeler (Xususi, Kepenek suruleri, qanadlar ...), 2 sutunlu kartlar, altda secilenin qiymeti, Al / 7 gun uzat, Aktiv et, Sondur.
+- Kohne "Onizleme" (marketi baglayib masada gostermek) cixarildi.
