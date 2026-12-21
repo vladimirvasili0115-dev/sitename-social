@@ -1,0 +1,8 @@
+Deploy 1169 - Butulka V2: 1 saatliq devet linki
+
+SQL VAR: paket-SD.sql EVVELCE Supabase-de isledin (Ctrl+A, Run, son setir true), SONRA deploy.
+
+- Admin panel 2-de yalniz sahibe gorunen bolme: Devet linki. "1 saatliq link yarat" -> /bottle2?davet=KOD, Kopyala.
+- Sayta daxil olmus istifadeci linki acanda Butulka V2-de oynaya bilir; link yaradilandan 1 saat sonra hami ucun bitir.
+- Daxil olmayana: "evvel sayta daxil olun"; vaxti bitmis linke: "vaxti bitib".
+- bottle2_can: sahib, testerler ve vaxti bitmemis devetliler.

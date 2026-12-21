@@ -218,3 +218,7 @@ export const bottleMutePay = () => call<{ hearts?: number; crystals?: number; er
 
 // Butulka v2: only the owner and the testers in bottle2_testers may play (paket-PA / PE).
 export const bottle2Can = () => call<boolean>("bottle2_can");
+// 1-hour invite link (paket-SD): the owner makes it in Admin panel 2; a signed-in user who opens it may play until the link ends.
+export type Bottle2Invite = { code?: string; expires_at?: string; ok?: boolean; error?: "owner" | "login" | "expired" };
+export const bottle2MakeInvite = () => call<Bottle2Invite>("bottle2_make_invite");
+export const bottle2UseInvite = (code: string) => call<Bottle2Invite>("bottle2_use_invite", { p_code: code });

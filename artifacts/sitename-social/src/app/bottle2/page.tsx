@@ -2,19 +2,36 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { GameWindow } from "@/components/bottle2/GameWindow";
-import { bottle2Can } from "@/lib/bottle2Sync";
+import { bottle2Can, bottle2UseInvite } from "@/lib/bottle2Sync";
 import { supabase } from "@/lib/supabase";
 import { useTranslation } from "@/i18n/useTranslation";
 
 // Butulka v2 (paket-PE): a full copy of the old game on its own database (bottle2_*), with its own hearts.
-// Not in the games list yet: only the owner and the testers in bottle2_testers can play.
+// Not in the games list yet: only the owner, the testers in bottle2_testers and, for 1 hour, those who open an invite link
+// (/bottle2?davet=CODE, paket-SD) can play.
 // The page is not translated by the browser: the game rewrites its texts many times a second.
 export default function Bottle2Page() {
   const router = useRouter();
   const { locale } = useTranslation();
   const demo = !supabase;
   const [can, setCan] = useState<boolean | null>(demo ? true : null);
-  useEffect(() => { if (!demo) void bottle2Can().then((ok) => setCan(ok === true)); }, [demo]);
+  // why the game is closed for an invite link: not signed in, or the link is over
+  const [invite, setInvite] = useState<"login" | "expired" | null>(null);
+  useEffect(() => {
+    if (demo || !supabase) return;
+    const client = supabase;
+    const code = new URLSearchParams(window.location.search).get("davet");
+    void (async () => {
+      if (code) {
+        const { data } = await client.auth.getSession();
+        if (!data.session) { setInvite("login"); setCan(false); return; }
+        const used = await bottle2UseInvite(code);
+        if (used?.error === "expired") setInvite("expired");
+      }
+      const ok = await bottle2Can();
+      setCan(ok === true);
+    })();
+  }, [demo]);
   useEffect(() => {
     const meta = document.createElement("meta");
     meta.name = "google";
@@ -31,6 +48,8 @@ export default function Bottle2Page() {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 bg-[#120B24] px-4 text-center text-white">
         <p className="text-lg font-semibold">{locale === "az" ? "Butulka v2 hələ hazırlanır" : "Bottle v2 is not ready yet"}</p>
+        {invite === "login" ? <p className="max-w-sm text-sm text-white/80">{locale === "az" ? "Dəvət linki ilə oynamaq üçün əvvəl sayta daxil olun, sonra linki yenidən açın." : "To play with the invite link, sign in first, then open the link again."}</p> : null}
+        {invite === "expired" ? <p className="max-w-sm text-sm text-white/80">{locale === "az" ? "Bu dəvət linkinin vaxtı bitib." : "This invite link has expired."}</p> : null}
         <button onClick={exit} className="rounded-lg bg-[#7C3AED] px-4 py-2 font-semibold">{locale === "az" ? "Oyunlara qayıt" : "Back to games"}</button>
       </div>
     );

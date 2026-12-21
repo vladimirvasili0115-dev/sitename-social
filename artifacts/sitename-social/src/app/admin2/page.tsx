@@ -4,12 +4,13 @@ import { Card } from "@/components/ui/Card";
 import { Tabs } from "@/components/ui/Tabs";
 import { Admin2Balances, Admin2Players } from "@/components/admin2/Admin2Players";
 import { Admin2Grants, Admin2Rooms, Admin2Settings, Admin2Spend } from "@/components/admin2/Admin2Game";
+import { Admin2Invite } from "@/components/admin2/Admin2Invite";
 import { useIsAdmin } from "@/components/report/useIsAdmin";
 import { fetchIsOwner } from "@/lib/adminSync";
 
 // Admin panel 2: only the game part of the admin panel, for Butulka V2 (owner and moderators).
-// The site part (users, reports, content, settings…) stays in /admin. "Yükləmələr" is for the owner only.
-type Admin2Tab = "players" | "balances" | "settings" | "rooms" | "spend" | "grants";
+// The site part (users, reports, content, settings…) stays in /admin. "Yükləmələr" and "Dəvət linki" are for the owner only.
+type Admin2Tab = "players" | "balances" | "settings" | "rooms" | "spend" | "grants" | "invite";
 
 export default function Admin2Page() {
   const admin = useIsAdmin();
@@ -26,7 +27,7 @@ export default function Admin2Page() {
       <Tabs<Admin2Tab> active={tab} onChange={setTab} tabs={[
         { id: "players", label: "Oyunçular" }, { id: "balances", label: "Balanslar" }, { id: "settings", label: "Oyun ayarları" },
         { id: "rooms", label: "Otaqlar" }, { id: "spend", label: "Xərclər" },
-        ...(owner ? [{ id: "grants" as const, label: "Yükləmələr" }] : []),
+        ...(owner ? [{ id: "grants" as const, label: "Yükləmələr" }, { id: "invite" as const, label: "Dəvət linki" }] : []),
       ]} />
       {tab === "players" ? <Admin2Players /> : null}
       {tab === "balances" ? <Admin2Balances /> : null}
@@ -34,6 +35,7 @@ export default function Admin2Page() {
       {tab === "rooms" ? <Admin2Rooms /> : null}
       {tab === "spend" ? <Admin2Spend /> : null}
       {tab === "grants" && owner ? <Admin2Grants /> : null}
+      {tab === "invite" && owner ? <Admin2Invite /> : null}
       <p className="mt-6 px-1 text-xs leading-5 text-muted">Burada edilən hər dəyişiklik yalnız Butulka V2-yə aiddir və jurnala yazılır. Saytın öz idarəsi (istifadəçilər, şikayətlər, məzmun) köhnə Admin panelindədir.</p>
     </div>
   );
