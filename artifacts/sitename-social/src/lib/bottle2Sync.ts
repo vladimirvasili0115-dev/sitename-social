@@ -222,3 +222,17 @@ export const bottle2Can = () => call<boolean>("bottle2_can");
 export type Bottle2Invite = { code?: string; expires_at?: string; ok?: boolean; error?: "owner" | "login" | "expired" };
 export const bottle2MakeInvite = () => call<Bottle2Invite>("bottle2_make_invite");
 export const bottle2UseInvite = (code: string) => call<Bottle2Invite>("bottle2_use_invite", { p_code: code });
+
+// Film table (paket-SN): a VIP+ player's 30-day, 12-seat, password table with a YouTube film the owner controls; no bottle.
+export type BottleFilm = { id: number; name: string | null; owner: string; active: boolean; until: number; now: number; ref: string | null; title: string | null; paused: boolean; pos: number; solo: string[]; asks: { from: string; name: string | null; avatar: string | null }[]; sent: string | null };
+export type BottleFilmRow = { id: number; name: string; locked: boolean; mine: boolean; title: string | null; until: number | null; n: number; owner: { name: string | null; avatar: string | null } | null };
+export type BottleFilmResult = { table?: number; error?: string; crystals?: number };
+export const bottleFilmGet = () => call<BottleFilm>("bottle2_film_get");
+export const bottleFilmList = () => call<{ plus: boolean; crystals: number; films: BottleFilmRow[] }>("bottle2_film_list");
+export const bottleFilmCreate = (name: string, password: string) => call<BottleFilmResult>("bottle2_film_create", { p_name: name, p_password: password });
+export const bottleFilmJoin = (room: number, password: string) => call<BottleFilmResult>("bottle2_film_join", { p_room: room, p_password: password });
+export const bottleFilmPut = (ref: string, title: string | null) => call<boolean>("bottle2_film_put", { p_ref: ref, p_title: title });
+export const bottleFilmCtl = (action: "pause" | "play" | "seek" | "stop", pos?: number) => call<boolean>("bottle2_film_ctl", { p_action: action, p_pos: pos ?? null });
+export const bottleFilmSolo = () => call<{ hearts?: number; error?: string }>("bottle2_film_solo");
+export const bottleFilmSwapAsk = (to: string) => call<{ ok?: boolean; error?: string }>("bottle2_film_swap_ask", { p_to: to });
+export const bottleFilmSwapAnswer = (from: string, yes: boolean) => call<{ ok?: boolean; error?: string }>("bottle2_film_swap_answer", { p_from: from, p_yes: yes });

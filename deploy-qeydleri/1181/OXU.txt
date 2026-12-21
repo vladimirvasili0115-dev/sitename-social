@@ -1,0 +1,9 @@
+Butulka V2: Film masasi (VIP+, 5000 kristal, 30 gun, sifreli, 12 nefer)
+
+EVVELCE SQL: paket-SN.sql (Supabase SQL Editor, Ctrl+A, Run). SONRA deploy.
+
+- Masa siyahisinda "Film" bolmesi: film masalari, sifre, VIP+ ucun yaratma (5000 kristal / 30 gun).
+- Film masasinda butulka yoxdur: kinoteatr zali, perdeler, YouTube ekrani (yalniz sahib idare edir, hamida eyni saniye).
+- Sol ve sag divan (6+6), sag-sol oxlari, tek kreslo 100 urek (yalniz bu oturus).
+- Danisanin kartinda yasil xett, danisanda film sesi azalir. Profil kartinda "Yer deyis" sorgusu.
+- Yoxlanib: tsc ve demo gorunus. Canli DB ve iki neferle sinaq olmayib.

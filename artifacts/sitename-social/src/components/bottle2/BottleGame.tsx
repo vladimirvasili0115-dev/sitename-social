@@ -85,6 +85,8 @@ const PREMIUM_RANK = new Map(PREMIUM_ORDER_V2.map((id, index) => [id, index]));
 // The premium tab in the owner's order (sira.json); a video gift not in that list goes last, by price.
 const VIDEO_GIFT_ORDER = [...VIDEO_GIFT_KINDS].sort((x, y) => (PREMIUM_RANK.get(x) ?? 1e6) - (PREMIUM_RANK.get(y) ?? 1e6));
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
+import { FilmStage, FilmTablesTab, filmWords } from "./FilmStage";
+import { bottleFilmGet, bottleFilmSwapAsk, type BottleFilm } from "@/lib/bottle2Sync";
 
 type Player = { id: string; name: string; age: number; female: boolean; avatar: string; me?: boolean; empty?: boolean; zodiac?: number | null };
 type Phase = "waiting" | "spinning" | "choice" | "kissed" | "declined";
@@ -1233,7 +1235,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [plusPass, setPlusPass] = useState("");
   const [plusNote, setPlusNote] = useState<string | null>(null);
   // "Masanı dəyiş": two tabs as in V1, ordinary tables and VIP+ tables (with the search by table number).
-  const [tableTab, setTableTab] = useState<"normal" | "plus">("normal");
+  const [tableTab, setTableTab] = useState<"normal" | "plus" | "film">("normal");
   const [plusFind, setPlusFind] = useState("");
   const [plusFindNote, setPlusFindNote] = useState(false);
   useEffect(() => { if (panel === "tables") { setTableTab("normal"); setPlusFind(""); setPlusFindNote(false); } }, [panel]);
@@ -2037,6 +2039,17 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   useEffect(() => { if (!voiceRoom) voiceRelease(); }, [voiceRoom, voiceRelease]); // left the room: the microphone goes fully off
   // While my microphone is on or someone is speaking, the song plays at a quarter of its volume.
   const voiceDuck = Boolean(voiceRoom) && ((voice.micOn && !voiceMuted) || voice.speaking.length > 0);
+  // Film table (paket-SN): while I sit in a room, its film state is asked every 2 seconds (null = an ordinary room).
+  const [film, setFilm] = useState<{ data: BottleFilm; at: number } | null>(null);
+  const filmRoom = online && net?.room?.id ? net.room.id : null;
+  const pullFilm = useCallback(() => { void bottleFilmGet().then((data) => setFilm(data && data.id === filmRoom ? { data, at: Date.now() } : null)); }, [filmRoom]);
+  useEffect(() => {
+    if (!filmRoom) { setFilm(null); return undefined; }
+    pullFilm();
+    const timer = window.setInterval(pullFilm, 2000);
+    return () => window.clearInterval(timer);
+  }, [filmRoom, pullFilm]);
+  const filmOn = Boolean(film && filmRoom && film.data.id === filmRoom);
   const musicOut = voiceDuck ? Math.round(music / 4) : music;
   const ytCall = useCallback((func: string, args: unknown[] = []) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"), []);
   const pushMusic = useCallback(() => {
@@ -3792,6 +3805,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             // "Profilə qonaq": second from the left; opens the site page over the game (the card stays under it).
             ...(profileHref ? [{ key: "social", label: t("bottle.openProfile"), bg: "#FF6F91", icon: "/favicon.svg", size: "cover", go: () => setPeek({ url: profileHref, name: player.name }) }] : []),
             ...(net && online && net.is_plus && net.plus?.owner === net.me && !player.me && !outside ? (() => { const seatMuted = Boolean(net.seats.find((seat) => seat.id === player.id)?.muted); return adminIds.includes(player.id) || NO_GIFT_IDS.has(player.id) ? [] : [{ key: "mute", label: seatMuted ? t("bottle.plusUnmute") : `${t("bottle.plusMute")} · 50 ❤`, bg: "rgb(107,114,128)", icon: "", size: "", emoji: seatMuted ? "🔊" : "🔇", go: () => { setCard(false); if (!seatMuted && heartsRef.current < 50) { flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 50 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 50 ❤)." : locale === "en" ? "Not enough hearts (50 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (50 ❤ gerekli)." : "Ürək çatmır (50 ❤ lazımdır).")); return; } void bottlePlusMute(player.id, !seatMuted).then((result) => { if (result === "hearts") flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 50 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 50 ❤)." : locale === "en" ? "Not enough hearts (50 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (50 ❤ gerekli)." : "Ürək çatmır (50 ❤ lazımdır).")); pullRef.current(); }); } }]; })() : []),
+            ...(filmOn && film && !player.me && !outside && !film.data.solo.includes(player.id) && !film.data.solo.includes(net?.me ?? "") ? [{ key: "swap", label: filmWords(locale).askTitle.split(" ").slice(0, 2).join(" "), bg: "#7C3AED", icon: "", size: "", emoji: "🔄", go: () => { setCard(false); void bottleFilmSwapAsk(player.id).then((result) => { if (result?.error === "solo") flashRefusal(locale === "ru" ? "С тем, кто в кресле, меняться нельзя" : locale === "en" ? "No swaps with a player in an armchair" : "Kresloda oturanla yer dəyişmək olmaz"); pullFilm(); }); } }] : []),
             ...(((iAmAdmin && online && !adminIds.includes(player.id)) || !online) && !player.me && !outside ? [{ key: "smute", label: locale === "az" ? "Çatda sustur" : locale === "ka" ? "ჩატში დადუმება" : "Mute in chat", bg: "rgb(17,24,39)", icon: "", size: "", emoji: "🤐", go: () => { setCard(false); setStaffMute({ id: player.id, name: player.name }); } }] : []),
             player.me
               ? { key: "music", label: t("bottle.statSongs"), bg: "rgb(177,89,137)", icon: "act_music.svg", size: !small ? "28px 28px" : "26px 26px", go: () => { setCard(false); openSong(meIndex); } }
@@ -4039,6 +4053,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {wide && !pixiOn ? <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
         {pixiOn ? <PixiTable wood={wide ? tableSrc : null} onFail={pixiFail} /> : null}
+        {filmOn && film ? <FilmStage locale={locale} film={film.data} filmAt={film.at} wide={wide} meId={net?.me ?? ""} speaking={voice.speaking} micOn={voice.micOn && !voiceMuted} volume={music} touched={touched}
+          seats={players.map((player) => ({ id: player.me ? net?.me ?? "me" : player.id, name: player.name, avatar: !player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar, me: player.me, empty: player.empty }))}
+          onPick={(index) => { setCardOut(null); setPicked(index); setCard(true); void loadProfile(players[index]); }} onRefresh={() => { pullFilm(); pullRef.current(); }}
+          onHearts={(value) => { heartsRef.current = value; setHearts(value); }} /> : null}
         {centerNote ? <div role="status" className="pointer-events-none absolute inset-0 z-[45] flex items-center justify-center"><span className="max-w-[80%] animate-[bottle-pop_0.25s_ease-out] rounded-xl bg-black/75 px-4 py-2 text-center text-[max(13px,3.2cqmin)] font-bold text-white shadow-lg">{centerNote}</span></div> : null}
         <div className={cn("absolute flex items-center", menuOpen ? "z-[44]" : "z-10", wide ? "inset-y-0 left-0 w-[13%] flex-col gap-[2.2cqmin] py-[2.2cqmin]" : "inset-x-0 top-0 h-[10%] gap-[1.3cqmin] px-[2cqmin]")} onClick={(event) => event.stopPropagation()}>
           <button ref={balanceRef} key={balancePulse} type="button" onClick={() => { setPayNote(false); setPanel("shop"); }} aria-label={`${t("bottle.shop")}: ${hearts}`} className={cn("flex items-center text-white hover:brightness-110", balancePulse > 0 && "motion-safe:animate-[balance-pulse_0.45s_ease-out]", wide ? "flex-col" : "gap-1.5")} title={t("bottle.shop")}>
@@ -4110,7 +4128,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {phase === "waiting" && !myTurn ? <p className="pointer-events-none absolute w-[40cqmin] -translate-x-1/2 -translate-y-1/2 text-center text-[3.4cqmin] font-bold leading-tight text-white [text-shadow:0_2px_6px_rgba(0,0,0,0.85)]" style={{ left: `${CENTER_X}%`, top: `${STAGE_Y}%` }}>{t(enoughGirls ? "bottle.waitingSpin" : net?.room ? "bottle.needPair" : "bottle.waitingSpin") /* "2 girls needed" is not shown any more (the rule itself stays) */}</p> : null}
 
         {players.map((player, index) => {
-          if (player.empty) return null;
+          if (player.empty || filmOn) return null; // (paket-SN) the film hall draws its own seats
           const active = index === turn || index === target;
           const arrivedAt = arrivals[player.id] ?? 0;
           // Test (owner, moderators): no arrival animation and no white ring when a player sits down or changes seat / table.
@@ -4205,7 +4223,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {/* Adlar: çərçivələrin və qonşu oyunçuların üstündə, tam görünür */}
         {leashList.length ? (() => { const at = (id: string) => { const index = players.findIndex((item) => item.id === id); if (index < 0) return null; const mid = staged && (index === turn || index === target); return { x: mid ? CENTER_X : seats[index][0], y: mid ? STAGE_Y : seats[index][1], dx: mid ? (index === leftOne ? -12.5 : 12.5) : 0, size: seatSize }; }; return <LeashLayer leashes={leashList.flatMap((item) => { const from = at(item.by), to = at(item.to); return from && to ? [{ key: `${item.by}-${item.to}`, from, to }] : []; })} throws={leashThrows} />; })() : null}
         {players.map((player, index) => {
-          if (player.empty) return null;
+          if (player.empty || filmOn) return null; // (paket-SN) the film hall draws its own seats
           const active = index === turn || index === target;
           const framed = Boolean(frameOf(player));
           return (
@@ -4459,7 +4477,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                         </div>
                       </form>
                     ) : null}
-                    <div role="tablist" className="mb-2 grid grid-cols-2 gap-1 rounded-xl bg-[#F3F4F6] p-1">{(["normal", "plus"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={tableTab === tab} onClick={() => setTableTab(tab)} className={cn("h-9 rounded-lg text-[13px] font-extrabold", tableTab === tab ? cn("bg-white shadow", tab === "plus" ? "text-[#7C3AED]" : "text-[#EE8A2B]") : "text-[#6B7280]")}>{tab === "plus" ? <>👑 <span className="prem-gold">Premium masalar</span></> : t("bottle.roomList")}</button>)}</div>
+                    <div role="tablist" className="mb-2 grid grid-cols-3 gap-1 rounded-xl bg-[#F3F4F6] p-1">{(["normal", "plus", "film"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={tableTab === tab} onClick={() => setTableTab(tab)} className={cn("h-9 rounded-lg text-[13px] font-extrabold", tableTab === tab ? cn("bg-white shadow", tab === "plus" ? "text-[#7C3AED]" : tab === "film" ? "text-[#6D28D9]" : "text-[#EE8A2B]") : "text-[#6B7280]")}>{tab === "plus" ? <>👑 <span className="prem-gold">Premium</span></> : tab === "film" ? <>🎬 {locale === "ru" ? "Кино" : "Film"}</> : t("bottle.roomList")}</button>)}</div>
+                    {tableTab === "film" ? <FilmTablesTab locale={locale} current={net?.table} onEntered={() => { bumpStat("roomsJoined"); enteredRoom(); }} /> : <>
                     {tableTab === "normal" ? <>
                     <button onClick={randomTable} className="h-11 w-full rounded-xl bg-[#EE8A2B] bg-[url(/custom/ui/table-btn-bg.svg)] bg-cover bg-center text-sm font-bold text-white hover:brightness-110">{t("bottle.roomRandom")}</button>
                     <p className="mb-1 mt-3 font-[Arial,Helvetica,sans-serif] text-xs font-normal text-[#A6A6A6]">{t("bottle.roomFriendsKnown")}</p>
@@ -4494,6 +4513,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                         </button></li>
                       ))}
                     </ul>
+                    </>}
                   </div>
                 );
               })() : panel === "plus" ? (() => {
