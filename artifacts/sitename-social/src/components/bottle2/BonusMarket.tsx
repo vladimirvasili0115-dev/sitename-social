@@ -214,7 +214,9 @@ export function BonusMarket({ locale, online, hearts, onHearts, avatar, name }: 
           <span className="shrink-0 tabular-nums">💎 {crystals.toLocaleString()}</span>
         </div>
         <div className="absolute left-1/2 top-1/2 isolate h-[clamp(120px,22cqmin,170px)] w-[clamp(120px,22cqmin,170px)] -translate-x-1/2 -translate-y-[55%]">
-          <img src={avatar || "/custom/profile/nophoto.svg"} alt="" className="absolute inset-[20%] h-[60%] w-[60%] rounded-[14%] object-cover shadow-[0_4px_10px_rgba(0,0,0,0.45)]" />
+          {/* the seat card as at the table: the wings stay under it */}
+          <span aria-hidden="true" className="absolute inset-0 rounded-[14%] bg-surface-2 shadow-[0_4px_10px_rgba(0,0,0,0.4)]" />
+          <img src={avatar || "/custom/profile/nophoto.svg"} alt="" className="absolute inset-[20%] h-[60%] w-[60%] rounded-[14%] object-cover" />
           {picked.fx === "enigma" ? <EnigmaEffect key={play} label={arrivalLabel(locale, name ?? "")} /> : picked.fx === "daisy" ? <DaisyEffect key={play} /> : <ButterflyEffect key={`${picked.fx}-${play}`} scene={swarmScene(picked.fx)} />}
           {name ? <span className="absolute inset-x-[-30%] top-[82%] z-20 truncate text-center text-[12px] font-black text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{name}</span> : null}
         </div>

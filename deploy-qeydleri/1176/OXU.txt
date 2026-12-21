@@ -1,0 +1,6 @@
+Deploy 1176 - Butulka V2: qanadlar profil kartinin altinda
+
+SQL YOXDUR.
+
+- Masada qanadin arxa qati (birlesen hissesi) artiq kartin uzerine cixmir, kartin altinda qalir.
+- Marketdeki profil karti da masadaki kimi fonlu oldu.
