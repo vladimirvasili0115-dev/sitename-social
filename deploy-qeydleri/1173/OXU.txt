@@ -1,0 +1,5 @@
+Deploy 1173 - Butulka V2: animasiya marketi telefonda butun ekran boyu
+
+SQL YOXDUR.
+
+- Telefonda (dar ekranda) market artiq yalniz oyun sahesinde deyil, butun ekran boyu acilir (TOP ve Liqa kimi).
