@@ -12,10 +12,10 @@ import { bottleFilmCreate, bottleFilmCtl, bottleFilmJoin, bottleFilmList, bottle
 type Seat = { id: string; name: string; avatar: string; me?: boolean; empty?: boolean };
 
 const WORDS = {
-  az: { hall: "Film masası", locked: "Şifrəli", voice: "Səsli", none: "Sahib hələ film qoymayıb", noneOwner: "YouTube linkini yaz və «Qoy» düyməsinə bas", put: "Qoy", link: "YouTube linki", bad: "YouTube linki tanınmadı", ducked: "Film səsi azaldıldı", talks: "danışır", youTalk: "sən danışırsan", seated: "Masada", people: "nəfər", empty: "Boş yer", left: "Sol divan", right: "Sağ divan", chair: "Kreslo", solo: "Tək kreslo", soloSure: "100 ❤ ilə al", soloHas: "Kreslodasan", hearts: "Ürək çatmır (100 ❤ lazımdır)", ask: "sizinlə yer dəyişmək istəyir. Razılaşsanız yerləriniz dəyişəcək.", askTitle: "Yer dəyişmə sorğusu", yes: "Razıyam", no: "Yox", sent: "Yer dəyişmə sorğusu göndərildi, cavab gözlənilir", over: "Film masasının vaxtı bitib", sound: "Səsi açmaq üçün ekrana toxun", swap: "Yer dəyiş", soloNo: "Kresloda oturanla yer dəyişmək olmaz" },
-  ka: { hall: "კინო მაგიდა", locked: "პაროლით", voice: "ხმოვანი", none: "მფლობელს ჯერ ფილმი არ ჩაურთავს", noneOwner: "ჩასვი YouTube-ის ბმული და დააჭირე «ჩართვა»-ს", put: "ჩართვა", link: "YouTube-ის ბმული", bad: "YouTube-ის ბმული ვერ ამოვიცანით", ducked: "ფილმის ხმა დაწეულია", talks: "ლაპარაკობს", youTalk: "შენ ლაპარაკობ", seated: "მაგიდასთან", people: "კაცი", empty: "თავისუფალი", left: "მარცხენა დივანი", right: "მარჯვენა დივანი", chair: "სავარძელი", solo: "ცალკე სავარძელი", soloSure: "იყიდე 100 ❤-ად", soloHas: "სავარძელში ზიხარ", hearts: "გული არ გყოფნის (საჭიროა 100 ❤)", ask: "გთავაზობს ადგილების გაცვლას. თუ დათანხმდები, ადგილებს გაცვლით.", askTitle: "ადგილის გაცვლის მოთხოვნა", yes: "ვეთანხმები", no: "არა", sent: "ადგილის გაცვლის მოთხოვნა გაიგზავნა, ველოდებით პასუხს", over: "კინო მაგიდის ვადა ამოიწურა", sound: "ხმის ჩასართავად შეეხე ეკრანს", swap: "ადგილის გაცვლა", soloNo: "სავარძელში მჯდომთან ადგილს ვერ გაცვლი" },
-  ru: { hall: "Кинозал", locked: "С паролем", voice: "Голос", none: "Владелец ещё не включил фильм", noneOwner: "Вставь ссылку YouTube и нажми «Вкл»", put: "Вкл", link: "Ссылка YouTube", bad: "Ссылка YouTube не распознана", ducked: "Звук фильма приглушён", talks: "говорит", youTalk: "ты говоришь", seated: "За столом", people: "чел.", empty: "Свободно", left: "Левый диван", right: "Правый диван", chair: "Кресло", solo: "Отдельное кресло", soloSure: "Купить за 100 ❤", soloHas: "Ты в кресле", hearts: "Не хватает сердец (нужно 100 ❤)", ask: "хочет поменяться с тобой местами. Если согласишься, места поменяются.", askTitle: "Обмен местами", yes: "Согласен", no: "Нет", sent: "Запрос на обмен отправлен, ждём ответа", over: "Срок кинозала закончился", sound: "Нажми на экран, чтобы включить звук", swap: "Поменяться", soloNo: "С тем, кто в кресле, меняться нельзя" },
-  en: { hall: "Film table", locked: "Password", voice: "Voice", none: "The owner has not started a film yet", noneOwner: "Paste a YouTube link and press “Play”", put: "Play", link: "YouTube link", bad: "Not a YouTube link", ducked: "Film volume lowered", talks: "is talking", youTalk: "you are talking", seated: "At the table", people: "people", empty: "Free seat", left: "Left sofa", right: "Right sofa", chair: "Armchair", solo: "Single armchair", soloSure: "Buy for 100 ❤", soloHas: "You are in an armchair", hearts: "Not enough hearts (100 ❤ needed)", ask: "wants to swap seats with you. If you agree, your seats swap.", askTitle: "Seat swap request", yes: "Agree", no: "No", sent: "Seat swap request sent, waiting for an answer", over: "This film table has expired", sound: "Tap the screen for sound", swap: "Swap seats", soloNo: "No swaps with a player in an armchair" },
+  az: { hall: "Film masası", locked: "Şifrəli", voice: "Səsli", none: "Sahib hələ film qoymayıb", noneOwner: "YouTube linkini yaz və «Qoy» düyməsinə bas", put: "Qoy", link: "YouTube linki", bad: "YouTube linki tanınmadı", ducked: "Film səsi azaldıldı", talks: "danışır", youTalk: "sən danışırsan", seated: "Masada", people: "nəfər", empty: "Boş yer", left: "Sol divan", right: "Sağ divan", chair: "Kreslo", solo: "Tək kreslo", soloSure: "100 ❤ ilə al", soloHas: "Kreslodasan", hearts: "Ürək çatmır (100 ❤ lazımdır)", ask: "sizinlə yer dəyişmək istəyir. Razılaşsanız yerləriniz dəyişəcək.", askTitle: "Yer dəyişmə sorğusu", yes: "Razıyam", no: "Yox", sent: "Yer dəyişmə sorğusu göndərildi, cavab gözlənilir", over: "Film masasının vaxtı bitib", sound: "Səsi açmaq üçün ekrana toxun", swap: "Yer dəyiş", soloNo: "Kresloda oturanla yer dəyişmək olmaz", ended: "Film bitdi. Sahib yeni film qoyana qədər ekran boşdur.", endedOwner: "Film bitdi. Yeni YouTube linki yaz və «Qoy» düyməsinə bas", del: "Masanı sil", delAsk: "Film masası silinsin? Qalan günlər və kristallar geri qaytarılmır. Sonra «Film» bölməsindən yeni masa aça bilərsiniz.", delPeople: "Masada başqa adam var, silmək olmaz" },
+  ka: { hall: "კინო მაგიდა", locked: "პაროლით", voice: "ხმოვანი", none: "მფლობელს ჯერ ფილმი არ ჩაურთავს", noneOwner: "ჩასვი YouTube-ის ბმული და დააჭირე «ჩართვა»-ს", put: "ჩართვა", link: "YouTube-ის ბმული", bad: "YouTube-ის ბმული ვერ ამოვიცანით", ducked: "ფილმის ხმა დაწეულია", talks: "ლაპარაკობს", youTalk: "შენ ლაპარაკობ", seated: "მაგიდასთან", people: "კაცი", empty: "თავისუფალი", left: "მარცხენა დივანი", right: "მარჯვენა დივანი", chair: "სავარძელი", solo: "ცალკე სავარძელი", soloSure: "იყიდე 100 ❤-ად", soloHas: "სავარძელში ზიხარ", hearts: "გული არ გყოფნის (საჭიროა 100 ❤)", ask: "გთავაზობს ადგილების გაცვლას. თუ დათანხმდები, ადგილებს გაცვლით.", askTitle: "ადგილის გაცვლის მოთხოვნა", yes: "ვეთანხმები", no: "არა", sent: "ადგილის გაცვლის მოთხოვნა გაიგზავნა, ველოდებით პასუხს", over: "კინო მაგიდის ვადა ამოიწურა", sound: "ხმის ჩასართავად შეეხე ეკრანს", swap: "ადგილის გაცვლა", soloNo: "სავარძელში მჯდომთან ადგილს ვერ გაცვლი", ended: "ფილმი დასრულდა. ეკრანი ცარიელია, სანამ მფლობელი ახალს არ ჩართავს.", endedOwner: "ფილმი დასრულდა. ჩასვი ახალი YouTube-ის ბმული და დააჭირე «ჩართვა»-ს", del: "მაგიდის წაშლა", delAsk: "წავშალოთ კინო მაგიდა? დარჩენილი დღეები და კრისტალები არ ბრუნდება. შემდეგ «ფილმი» განყოფილებიდან ახალს გახსნი.", delPeople: "მაგიდასთან სხვაც ზის, წაშლა არ შეიძლება" },
+  ru: { hall: "Кинозал", locked: "С паролем", voice: "Голос", none: "Владелец ещё не включил фильм", noneOwner: "Вставь ссылку YouTube и нажми «Вкл»", put: "Вкл", link: "Ссылка YouTube", bad: "Ссылка YouTube не распознана", ducked: "Звук фильма приглушён", talks: "говорит", youTalk: "ты говоришь", seated: "За столом", people: "чел.", empty: "Свободно", left: "Левый диван", right: "Правый диван", chair: "Кресло", solo: "Отдельное кресло", soloSure: "Купить за 100 ❤", soloHas: "Ты в кресле", hearts: "Не хватает сердец (нужно 100 ❤)", ask: "хочет поменяться с тобой местами. Если согласишься, места поменяются.", askTitle: "Обмен местами", yes: "Согласен", no: "Нет", sent: "Запрос на обмен отправлен, ждём ответа", over: "Срок кинозала закончился", sound: "Нажми на экран, чтобы включить звук", swap: "Поменяться", soloNo: "С тем, кто в кресле, меняться нельзя", ended: "Фильм закончился. Экран пуст, пока владелец не включит новый.", endedOwner: "Фильм закончился. Вставь новую ссылку YouTube и нажми «Вкл»", del: "Удалить стол", delAsk: "Удалить кинозал? Оставшиеся дни и кристаллы не возвращаются. Потом можно открыть новый во вкладке «Кино».", delPeople: "За столом есть другие, удалить нельзя" },
+  en: { hall: "Film table", locked: "Password", voice: "Voice", none: "The owner has not started a film yet", noneOwner: "Paste a YouTube link and press “Play”", put: "Play", link: "YouTube link", bad: "Not a YouTube link", ducked: "Film volume lowered", talks: "is talking", youTalk: "you are talking", seated: "At the table", people: "people", empty: "Free seat", left: "Left sofa", right: "Right sofa", chair: "Armchair", solo: "Single armchair", soloSure: "Buy for 100 ❤", soloHas: "You are in an armchair", hearts: "Not enough hearts (100 ❤ needed)", ask: "wants to swap seats with you. If you agree, your seats swap.", askTitle: "Seat swap request", yes: "Agree", no: "No", sent: "Seat swap request sent, waiting for an answer", over: "This film table has expired", sound: "Tap the screen for sound", swap: "Swap seats", soloNo: "No swaps with a player in an armchair", ended: "The film has ended. The screen stays empty until the owner starts a new one.", endedOwner: "The film has ended. Paste a new YouTube link and press “Play”", del: "Delete table", delAsk: "Delete this film table? The remaining days and crystals are not refunded. You can open a new one from the “Film” tab.", delPeople: "Someone else is at the table, it cannot be deleted" },
 };
 export type FilmWords = (typeof WORDS)["az"];
 export const filmWords = (locale: string): FilmWords => (locale === "az" || locale === "tr" ? WORDS.az : locale === "ka" ? WORDS.ka : locale === "ru" ? WORDS.ru : WORDS.en);
@@ -36,9 +36,9 @@ const clock = (secs: number) => {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
 };
 
-export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, volume, touched, wide, onPick, onRefresh, onHearts }: {
+export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, volume, touched, wide, onPick, onRefresh, onHearts, onDelete }: {
   locale: string; film: BottleFilm; filmAt: number; seats: Seat[]; meId: string; speaking: string[]; micOn: boolean; volume: number; touched: boolean; wide: boolean;
-  onPick: (index: number) => void; onRefresh: () => void; onHearts: (hearts: number) => void;
+  onPick: (index: number) => void; onRefresh: () => void; onHearts: (hearts: number) => void; onDelete: () => void;
 }) {
   const w = filmWords(locale);
   const owner = film.owner === meId;
@@ -47,14 +47,19 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
   const want = useCallback(() => { const { film: f, filmAt: at } = live.current; return f.paused ? f.pos : f.pos + (Date.now() - at) / 1000; }, []);
   const frameRef = useRef<HTMLIFrameElement | null>(null);
   const info = useRef({ cur: 0, dur: 0, state: -1 });
+  // The film has ended: the server says so (paket-SO keeps the length), or this player saw the end. Then the screen stays empty
+  // (no player at all), so a reload or a newcomer never starts it again.
+  const [sawEnd, setSawEnd] = useState<string | null>(null);
+  const ended = Boolean(film.ref) && (typeof film.dur === "number" ? Boolean(film.ended) : sawEnd === film.ref);
+  const told = useRef<string | null>(null);
   const [shown, setShown] = useState({ cur: 0, dur: 0 });
   const talkers = useMemo(() => { const list = new Set(speaking); if (micOn) list.add(meId); return list; }, [speaking, micOn, meId]);
   const duck = talkers.size > 0;
   const firstTalker = seats.find((seat) => !seat.empty && talkers.has(seat.id));
   const call = useCallback((func: string, args: unknown[] = []) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"), []);
   // The film starts muted (browsers allow autoplay only without sound) at the second everybody else is at.
-  const startAt = useMemo(() => Math.floor(want()), [film.ref]); // eslint-disable-line react-hooks/exhaustive-deps
-  const src = film.ref ? `https://www.youtube.com/embed/${film.ref}?autoplay=1&mute=1&playsinline=1&rel=0&iv_load_policy=3&controls=0&disablekb=1&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}${startAt > 1 ? `&start=${startAt}` : ""}` : null;
+  const startAt = useMemo(() => Math.floor(want()), [film.ref, ended]); // eslint-disable-line react-hooks/exhaustive-deps
+  const src = film.ref && !ended ? `https://www.youtube.com/embed/${film.ref}?autoplay=1&mute=1&playsinline=1&rel=0&iv_load_policy=3&controls=0&disablekb=1&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}${startAt > 1 ? `&start=${startAt}` : ""}` : null;
   useEffect(() => {
     const hear = (event: MessageEvent) => {
       if (!frameRef.current || event.source !== frameRef.current.contentWindow) return;
@@ -64,7 +69,10 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
       if (!got) return;
       if (typeof got.currentTime === "number") info.current.cur = got.currentTime;
       if (typeof got.duration === "number" && got.duration > 0) info.current.dur = got.duration;
-      if (typeof got.playerState === "number") info.current.state = got.playerState;
+      if (typeof got.playerState === "number") {
+        info.current.state = got.playerState;
+        if (got.playerState === 0 && live.current.film.ref) setSawEnd(live.current.film.ref);
+      }
     };
     window.addEventListener("message", hear);
     return () => window.removeEventListener("message", hear);
@@ -88,9 +96,15 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
       }
       sound();
       setShown((prev) => (Math.floor(prev.cur) === Math.floor(cur) && prev.dur === dur ? prev : { cur, dur }));
+      // Tell the server how long the film is (the owner always, anybody else only while nobody has), once per film.
+      const f = live.current.film;
+      if (dur > 0 && f.ref && told.current !== f.ref && (f.owner === meId ? !(typeof f.dur === "number" && Math.abs(f.dur - dur) < 2) : f.dur == null)) {
+        told.current = f.ref;
+        void bottleFilmCtl("dur", Math.round(dur * 10) / 10);
+      }
     }, 1500);
     return () => window.clearInterval(timer);
-  }, [film.ref, want, call, sound]);
+  }, [film.ref, want, call, sound, meId]);
 
   // Owner controls.
   const [link, setLink] = useState("");
@@ -112,14 +126,14 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
   const slide = (dir: number) => rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: "smooth" });
   const card = (seat: Seat, index: number) => {
     if (seat.empty) return (
-      <span key={`e${index}`} className="flex w-[clamp(44px,12.5cqmin,80px)] shrink-0 flex-col items-center">
+      <span key={`e${index}`} className="flex w-[clamp(38px,10.5cqmin,66px)] shrink-0 flex-col items-center">
         <span className="flex aspect-square w-full items-center justify-center rounded-[14%] border-2 border-dashed border-white/25 text-[clamp(14px,3cqmin,20px)] text-white/40">＋</span>
         <span className="mt-0.5 w-full truncate text-center text-[clamp(8px,1.8cqmin,11px)] font-bold text-white/40">{w.empty}</span>
       </span>
     );
     const talking = talkers.has(seat.id);
     return (
-      <button key={seat.id} type="button" onClick={(event) => { event.stopPropagation(); onPick(index); }} title={seat.name} className="relative flex w-[clamp(44px,12.5cqmin,80px)] shrink-0 flex-col items-center">
+      <button key={seat.id} type="button" onClick={(event) => { event.stopPropagation(); onPick(index); }} title={seat.name} className="relative flex w-[clamp(38px,10.5cqmin,66px)] shrink-0 flex-col items-center">
         <span className={cn("relative block aspect-square w-full overflow-hidden rounded-[14%] border-[3px] bg-[#2a1f3d] shadow-[0_4px_10px_rgba(0,0,0,0.45)] transition-[border-color,box-shadow]", talking ? "border-[#22C55E] shadow-[0_0_0_3px_rgba(34,197,94,0.45),0_0_16px_rgba(34,197,94,0.85)]" : "border-white")}>
           <img src={seat.avatar} alt="" draggable={false} className="h-full w-full object-cover" />
         </span>
@@ -129,13 +143,20 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
       </button>
     );
   };
+  // Real sofa picture (Pixabay #3916537): three cards sit on each three-seat sofa, two sofas a side.
+  const couch = (part: { seat: Seat; index: number }[], key: string) => (
+    <div key={key} className="relative w-[clamp(176px,48cqmin,300px)] shrink-0">
+      <img src="/bottle2/film/sofa.webp" alt="" aria-hidden="true" draggable={false} className="block w-full [filter:drop-shadow(0_10px_10px_rgba(0,0,0,0.55))]" />
+      <div className="absolute inset-x-[11%] bottom-[30%] flex items-end justify-evenly">{part.map(({ seat, index }) => <span key={index} className="relative">{card(seat, index)}</span>)}</div>
+    </div>
+  );
   const sofa = (from: number, label: string) => {
     const list = seats.slice(from, from + 6).map((seat, k) => ({ seat, index: from + k })).filter(({ seat }) => seat.empty || !solo.has(seat.id));
     return (
-      <div className="relative flex shrink-0 items-end gap-[clamp(3px,0.9cqmin,6px)] px-[clamp(6px,1.8cqmin,12px)] pb-[clamp(8px,2cqmin,12px)]">
-        <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[55%] rounded-[22px_22px_12px_12px] bg-[linear-gradient(180deg,#9F1239,#6B0F2A)] shadow-[0_8px_18px_rgba(0,0,0,0.5)]" />
-        {list.map(({ seat, index }) => <span key={index} className="relative z-[1]">{card(seat, index)}</span>)}
-        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full whitespace-nowrap text-[clamp(8px,1.7cqmin,10px)] font-extrabold text-[#FDA4AF]">{label}</span>
+      <div className="relative flex shrink-0 items-end gap-[2px] pb-[clamp(10px,2.4cqmin,14px)]">
+        {couch(list.slice(0, 3), "a")}
+        {list.length > 3 ? couch(list.slice(3), "b") : null}
+        <span className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap text-[clamp(8px,1.7cqmin,10px)] font-extrabold text-[#FDA4AF]">{label}</span>
       </div>
     );
   };
@@ -162,14 +183,15 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
         <span className="rounded-full bg-black/45 px-2 py-0.5">🎬 {film.name || w.hall}</span>
         <span className="rounded-full bg-black/45 px-2 py-0.5">🔒 {w.locked}</span>
         <span className="rounded-full bg-black/45 px-2 py-0.5">🎙 {w.voice}</span>
+        {owner && seatedCount === 1 ? <button type="button" onClick={onDelete} className="ml-auto rounded-full bg-[#DC2626]/90 px-2 py-0.5 font-extrabold text-white hover:bg-[#B91C1C]">🗑 {w.del}</button> : null}
       </div>
       {/* The screen between two red velvet curtains, a valance on top. */}
       <div className="relative mx-[1.4cqmin] mt-[1.2cqmin] shrink-0">
-        <div className="relative mx-[7%] aspect-video max-h-[44cqh] overflow-hidden rounded-lg bg-black shadow-[0_0_50px_rgba(124,58,237,0.55)]">
+        <div className="relative mx-[13%] aspect-video max-h-[44cqh] overflow-hidden rounded-lg bg-black shadow-[0_0_50px_rgba(124,58,237,0.55)]">
           {src && film.active ? (
             <iframe key={film.ref} ref={frameRef} src={src} title={film.title || "YouTube"} allow="autoplay; encrypted-media; picture-in-picture" onLoad={() => { frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); sound(); }} className="pointer-events-none absolute inset-0 h-full w-full border-0" />
           ) : (
-            <div className="absolute inset-0 flex items-center justify-center bg-[linear-gradient(135deg,#0F172A,#1E3A8A_45%,#7C3AED)] p-3 text-center text-[clamp(10px,2.4cqmin,14px)] font-bold text-white/90">{!film.active ? w.over : owner ? w.noneOwner : w.none}</div>
+            <div className={cn("absolute inset-0 flex items-center justify-center p-3 text-center text-[clamp(10px,2.4cqmin,14px)] font-bold", ended ? "bg-[#05030A] text-[#8B7AA8]" : "bg-[linear-gradient(135deg,#0F172A,#1E3A8A_45%,#7C3AED)] text-white/90")}>{!film.active ? w.over : ended ? (owner ? w.endedOwner : w.ended) : owner ? w.noneOwner : w.none}</div>
           )}
           {src && film.active && !touched ? <div className="pointer-events-none absolute inset-x-0 top-2 text-center"><span className="rounded-full bg-black/60 px-2 py-0.5 text-[clamp(9px,1.9cqmin,11px)] font-bold text-white">🔇 {w.sound}</span></div> : null}
           {duck && src ? <span className="absolute bottom-[14%] left-2 rounded-full bg-black/60 px-2 py-0.5 text-[clamp(8px,1.8cqmin,11px)] font-extrabold text-white">🔉 {w.ducked} — {firstTalker ? (firstTalker.id === meId ? w.youTalk : `${firstTalker.name} ${w.talks}`) : w.youTalk}</span> : null}
@@ -178,9 +200,9 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
             <span className="absolute inset-x-2 bottom-[2%] h-1 rounded bg-white/30"><span className="absolute inset-y-0 left-0 rounded bg-[#EF4444]" style={{ width: dur > 0 ? `${Math.min(100, (pos / dur) * 100)}%` : "0%" }} /></span>
           </> : null}
         </div>
-        <span aria-hidden="true" className="pointer-events-none absolute -top-[2px] bottom-[-4px] left-0 w-[9%] rounded-br-[40%] bg-[repeating-linear-gradient(90deg,#7F1D1D_0,#B91C1C_5px,#7F1D1D_10px)] shadow-[4px_0_12px_rgba(0,0,0,0.6)]" />
-        <span aria-hidden="true" className="pointer-events-none absolute -top-[2px] bottom-[-4px] right-0 w-[9%] rounded-bl-[40%] bg-[repeating-linear-gradient(90deg,#7F1D1D_0,#B91C1C_5px,#7F1D1D_10px)] shadow-[-4px_0_12px_rgba(0,0,0,0.6)]" />
-        <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[2px] h-[7%] rounded-b-[30%] bg-[linear-gradient(180deg,#991B1B,#7F1D1D)] shadow-[0_3px_8px_rgba(0,0,0,0.5)]" />
+        {/* Real red velvet curtains (Pixabay #3204668, Pixabay licence), the right one mirrored. */}
+        <img src="/bottle2/film/curtain.webp" alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute -top-[4px] h-[calc(100%+10px)] left-0 w-[17%] object-fill [filter:drop-shadow(4px_6px_8px_rgba(0,0,0,0.6))]" />
+        <img src="/bottle2/film/curtain.webp" alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute -top-[4px] h-[calc(100%+10px)] right-0 w-[17%] -scale-x-100 object-fill [filter:drop-shadow(4px_6px_8px_rgba(0,0,0,0.6))]" />
       </div>
       {owner && film.active ? (
         <div className="mx-[2.4cqmin] mt-[1.2cqmin] shrink-0 space-y-1">
@@ -212,10 +234,13 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
         <div ref={rail} onScroll={measure} className="absolute inset-y-0 left-[clamp(30px,6.4cqmin,40px)] right-[clamp(30px,6.4cqmin,40px)] flex items-end gap-[clamp(10px,3cqmin,22px)] overflow-x-auto pb-[clamp(14px,3cqmin,20px)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {sofa(0, w.left)}
           {chairs.map(({ seat, index }) => (
-            <div key={seat.id} className="relative flex shrink-0 items-end px-[clamp(5px,1.4cqmin,9px)] pb-[clamp(8px,2cqmin,12px)]">
-              <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[55%] rounded-[18px_18px_10px_10px] bg-[linear-gradient(180deg,#B45309,#78350F)] shadow-[0_8px_18px_rgba(0,0,0,0.5)]" />
-              <span className="relative z-[1]">{card(seat, index)}</span>
-              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-full whitespace-nowrap text-[clamp(8px,1.7cqmin,10px)] font-extrabold text-[#FCD34D]">{w.chair}</span>
+            <div key={seat.id} className="relative mx-[clamp(8px,3cqmin,20px)] shrink-0 pb-[clamp(10px,2.4cqmin,14px)]">
+              {/* Real armchair picture (Pixabay #8868865), apart from the sofas. */}
+              <div className="relative w-[clamp(84px,22cqmin,132px)]">
+                <img src="/bottle2/film/armchair.webp" alt="" aria-hidden="true" draggable={false} className="block w-full [filter:drop-shadow(0_10px_10px_rgba(0,0,0,0.55))]" />
+                <div className="absolute inset-x-0 bottom-[36%] flex justify-center"><span className="relative">{card(seat, index)}</span></div>
+              </div>
+              <span className="absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap text-[clamp(8px,1.7cqmin,10px)] font-extrabold text-[#FCD34D]">🛋 {w.solo}</span>
             </div>
           ))}
           {sofa(6, w.right)}

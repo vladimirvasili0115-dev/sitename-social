@@ -1,0 +1,7 @@
+Yenilik 1183: Film masasi duzelisleri
+
+EVVELCE SQL: Supabase SQL Editor-da paket-SO.sql (Downloads) - Ctrl+A, Run. SONRA deploy.
+
+- Film ve ya musiqi bitenden sonra ekran bos qalir (yenileyende ve yeni adam girende yeniden oynamir).
+- Real divan, tek kreslo ve perde sekilleri (Pixabay, pulsuz lisenziya).
+- Sahib masada tek olanda film masasini sile biler (qalan gunler ve kristal qaytarilmir), sonra Film bolmesinden yeni masa aca biler.

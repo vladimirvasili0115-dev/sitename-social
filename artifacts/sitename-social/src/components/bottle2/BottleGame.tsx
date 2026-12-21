@@ -86,7 +86,7 @@ const PREMIUM_RANK = new Map(PREMIUM_ORDER_V2.map((id, index) => [id, index]));
 const VIDEO_GIFT_ORDER = [...VIDEO_GIFT_KINDS].sort((x, y) => (PREMIUM_RANK.get(x) ?? 1e6) - (PREMIUM_RANK.get(y) ?? 1e6));
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
 import { FilmStage, FilmTablesTab, filmWords } from "./FilmStage";
-import { bottleFilmGet, bottleFilmSwapAsk, type BottleFilm } from "@/lib/bottle2Sync";
+import { bottleFilmGet, bottleFilmDelete, bottleFilmSwapAsk, type BottleFilm } from "@/lib/bottle2Sync";
 
 type Player = { id: string; name: string; age: number; female: boolean; avatar: string; me?: boolean; empty?: boolean; zodiac?: number | null };
 type Phase = "waiting" | "spinning" | "choice" | "kissed" | "declined";
@@ -2193,6 +2193,16 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     void moveTo(next.id);
   }
   async function deleteRoom() {
+    if (filmOn) {
+      // Film table (paket-SO): the owner alone deletes it for good, nothing is refunded; a new one comes from the 🎬 Film tab.
+      const words = filmWords(locale);
+      if (!window.confirm(words.delAsk)) return;
+      const gone = await bottleFilmDelete();
+      if (gone?.table) { setFilm(null); setPicked(null); setCard(false); setLines([]); pullRef.current(); }
+      else if (gone?.error === "people") flashRefusal(words.delPeople);
+      else if (gone?.wait) flashRefusal(`⏳ ${gone.wait}s`);
+      return;
+    }
     if (!window.confirm(t("bottle.roomDeleteAsk"))) return;
     const result = await bottleRoomDelete();
     if (result?.table) { setPicked(null); setCard(false); setLines([]); pullRef.current(); }
@@ -4056,7 +4066,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {filmOn && film ? <FilmStage locale={locale} film={film.data} filmAt={film.at} wide={wide} meId={net?.me ?? ""} speaking={voice.speaking} micOn={voice.micOn && !voiceMuted} volume={music} touched={touched}
           seats={players.map((player) => ({ id: player.me ? net?.me ?? "me" : player.id, name: player.name, avatar: !player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar, me: player.me, empty: player.empty }))}
           onPick={(index) => { setCardOut(null); setPicked(index); setCard(true); void loadProfile(players[index]); }} onRefresh={() => { pullFilm(); pullRef.current(); }}
-          onHearts={(value) => { heartsRef.current = value; setHearts(value); }} /> : null}
+          onHearts={(value) => { heartsRef.current = value; setHearts(value); }} onDelete={() => void deleteRoom()} /> : null}
         {centerNote ? <div role="status" className="pointer-events-none absolute inset-0 z-[45] flex items-center justify-center"><span className="max-w-[80%] animate-[bottle-pop_0.25s_ease-out] rounded-xl bg-black/75 px-4 py-2 text-center text-[max(13px,3.2cqmin)] font-bold text-white shadow-lg">{centerNote}</span></div> : null}
         <div className={cn("absolute flex items-center", menuOpen ? "z-[44]" : "z-10", wide ? "inset-y-0 left-0 w-[13%] flex-col gap-[2.2cqmin] py-[2.2cqmin]" : "inset-x-0 top-0 h-[10%] gap-[1.3cqmin] px-[2cqmin]")} onClick={(event) => event.stopPropagation()}>
           <button ref={balanceRef} key={balancePulse} type="button" onClick={() => { setPayNote(false); setPanel("shop"); }} aria-label={`${t("bottle.shop")}: ${hearts}`} className={cn("flex items-center text-white hover:brightness-110", balancePulse > 0 && "motion-safe:animate-[balance-pulse_0.45s_ease-out]", wide ? "flex-col" : "gap-1.5")} title={t("bottle.shop")}>
