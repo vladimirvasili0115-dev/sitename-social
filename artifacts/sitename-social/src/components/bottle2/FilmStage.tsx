@@ -273,7 +273,11 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
     node.querySelectorAll<HTMLElement>("[data-film-seat]").forEach((el) => {
       const card = el.parentElement?.getBoundingClientRect();
       const mid = card ? card.left + card.width / 2 : 0;
-      el.style.display = card && mid > box.left && mid < box.right ? "" : "none";
+      const seen = Boolean(card && mid > box.left && mid < box.right);
+      // Out of view: a point in the middle of the photo (gifts on it vanish; a gift sent by this player still starts at the photo).
+      el.style.width = seen ? "" : "0px";
+      el.style.left = seen ? "" : "50%";
+      el.style.top = seen ? "" : `${(el.parentElement?.offsetWidth ?? 0) / 2}px`;
     });
   }, []);
   useEffect(() => { measure(); }, [measure, seats, film.solo]);
@@ -289,7 +293,7 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
     return (
       <button key={seat.id} type="button" onClick={(event) => { event.stopPropagation(); onPick(index); }} title={seat.name} className="relative flex w-[clamp(38px,10.5cqmin,66px)] shrink-0 flex-col items-center">
         {/* The gift box of this seat: the whole white card, like the seat card on the table. The gift layer reads its place every frame,
-            so gifts land on the card and move with it; hidden while the card is scrolled out of the hall. */}
+            so gifts land on the card and move with it; shrunk to nothing while the card is scrolled out of the hall. */}
         <span aria-hidden="true" data-seat={seat.gid ?? seat.id} data-film-seat="" className="pointer-events-none absolute left-0 top-0 aspect-square w-full" />
         <span className={cn("relative block aspect-square w-full overflow-hidden rounded-[14%] border-[3px] bg-[#2a1f3d] shadow-[0_4px_10px_rgba(0,0,0,0.45)] transition-[border-color,box-shadow]", talking ? "border-[#22C55E] shadow-[0_0_0_3px_rgba(34,197,94,0.45),0_0_16px_rgba(34,197,94,0.85)]" : "border-white")}>
           <img src={seat.avatar} alt="" draggable={false} className="h-full w-full object-cover" />

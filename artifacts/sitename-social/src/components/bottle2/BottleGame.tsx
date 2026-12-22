@@ -2529,7 +2529,18 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     } catch { /* storage blocked: nothing to wipe */ }
   }, []);
   const seatGiftData = useRef<SeatGiftData>({ piles: {}, spots: {}, ids: [], seats: [], box: 17.5, cx: 50, cy: 50, staged: false, turn: null, target: null, url: () => null, pileMs: PILE_MS, version: 0 });
-  const canvasUrl = (gift: string) => (canvasSeats ? flightUrl(gift) : null);
+  // (paket-SN) At the film table the seats are cards in the hall, drawn only by the canvas: there the V2 gifts (z:), which the
+  // table otherwise draws as HTML, are drawn by the canvas too, so they fly to the card and sit on it.
+  const giftUrl = (id: string) => flightUrl(id) ?? (filmOn && isZipGift(id) ? zipSrc(id) || null : null);
+  // The film card side in cqmin (the gift box of a card), for aiming a flight at the card instead of a table seat.
+  const filmSeatSize = () => {
+    const board = boardRef.current;
+    const card = board ? [...board.querySelectorAll<HTMLElement>("[data-film-seat]")].find((item) => item.offsetWidth > 0) : null;
+    if (!board || !card) return seatSize;
+    const unit = Math.min(board.clientWidth, board.clientHeight) / 100;
+    return unit > 0 ? card.offsetWidth / unit : seatSize;
+  };
+  const canvasUrl = (gift: string) => (canvasSeats ? giftUrl(gift) : null);
   const canvasCorners = (spot: Spot) => spot.kind !== "behind" && Boolean(canvasUrl(spot.gift));
   const canvasCount = useRef(0);
   const canvasLast = useRef<unknown[]>([]);
@@ -3262,7 +3273,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // k: the receiver's seat scale (a framed seat is drawn smaller), so the gift still lands exactly where it will sit
   const flightTo = (plan: ReturnType<typeof planLanding>, gift: string, k = 1) => { const r = flightAim(plan, gift); return { ...r, tx: r.tx * k, ty: r.ty * k, base: r.base * k }; };
   const flightAim = (plan: ReturnType<typeof planLanding>, gift: string) => {
-    const w = seatSize;
+    const w = filmOn ? filmSeatSize() : seatSize;
     const base = (SMALL_FLIGHT.has(gift) ? 7 : 11) / (plan.land === "c:martini" ? 1.3 : 1); // the cocktail also starts 1.3x smaller in flight (it still lands at its corner size)
     if (!plan.spot) return { tx: -0.38 * w, ty: -0.38 * w, end: (0.56 * w) / base, base };
     const { x, y, s: size } = plan.spot;
@@ -3305,10 +3316,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // The canvas draws every flight that has a picture; it reads this list on each frame.
   useEffect(() => {
     canvasFlights.current = flying.flatMap((item) => {
-      const url = flightUrl(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift);
+      const url = (pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift);
       return url ? [{ key: item.key, url, from: item.from, to: item.to, t0: item.t0 ?? performance.now(), ms: item.ms, tx: item.tx, ty: item.ty, base: item.base, end: item.end, rot: item.rot ?? 0, fixed: item.fixed, spin: SPIN_FLIGHT.test(item.gift), steady: item.steady, corner: item.corner }] : [];
     });
-  }, [flying, art]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [flying, art, filmOn]); // eslint-disable-line react-hooks/exhaustive-deps
   // Realtime: every gift is also announced on the table's live channel at once, so everybody at the table sees it fly
   // within a fraction of a second (the database is not asked for it). The 1-second sync stays as the backup; a gift that
   // already came over the live channel (same seed) is not flown a second time.
@@ -4257,7 +4268,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {boostFx ? <BoostFx key={boostFx.key} kind={boostFx.kind} locale={locale} x={CENTER_X} y={STAGE_Y} /> : null}
         {pixiOn ? <PixiLayer flights={canvasFlights} geometry={flightGeometry} seatData={seatGiftData} fx={pixiFx} onFail={pixiFail} /> : <FlightCanvas flights={canvasFlights} geometry={flightGeometry} />}
         <ZipSpineOverlay flying={flying} seats={seats} />
-        {flying.filter((item) => !flightUrl(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* moved with transform only (GPU): smooth like butter, no layout work while flying */ transform: item.moved ? `translate(calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx + (item.corner === "r" ? -item.base / 2 : item.corner === "l" ? item.base / 2 : 0)}cqmin), calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty - (item.corner ? item.base / 2 : 0)}cqmin))` : "translate(0, 0)", transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { transform: `rotate(${item.moved ? item.rot ?? 0 : 0}deg)`, transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className={cn("h-full w-full", item.corner === "r" && "object-right-bottom", item.corner === "l" && "object-left-bottom")} /></span></span></span></div>)}
+        {flying.filter((item) => !(pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* moved with transform only (GPU): smooth like butter, no layout work while flying */ transform: item.moved ? `translate(calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx + (item.corner === "r" ? -item.base / 2 : item.corner === "l" ? item.base / 2 : 0)}cqmin), calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty - (item.corner ? item.base / 2 : 0)}cqmin))` : "translate(0, 0)", transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { transform: `rotate(${item.moved ? item.rot ?? 0 : 0}deg)`, transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className={cn("h-full w-full", item.corner === "r" && "object-right-bottom", item.corner === "l" && "object-left-bottom")} /></span></span></span></div>)}
 
         {staged && target !== null ? (
           <>

@@ -1,0 +1,6 @@
+Yenilik 1189: Film masasinda V2 hediyyeleri kartlara duser
+
+SQL yoxdur, yalniz deploy.
+
+- Butulka V2 film masasi: V2 (z:) hediyyeleri de kartlara ucur ve kunc/tesadufi yerine duser (evvel kohne masa yerine dusurdu).
+- Hediyye gonderenin profil seklinden cixir, ucus olcusu karta uygundur.
