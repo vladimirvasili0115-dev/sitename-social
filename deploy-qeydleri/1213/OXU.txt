@@ -1,0 +1,7 @@
+1213 - Hediyye derhal ucur
+
+Deyisen fayllar:
+- artifacts/sitename-social/src/components/bottle2/BottleGame.tsx
+- artifacts/sitename-social/src/app/globals.css
+Hediyye gonderenin seklinde gozlemeden, yarandigi anda ucmaga baslayir (CSS animasiya).
+SQL lazim deyil.

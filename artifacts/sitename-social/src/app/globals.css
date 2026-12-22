@@ -266,6 +266,15 @@ button { cursor: pointer; }
 }
 
 /* A gift flies straight to its spot and ends at the size it sits there (--end). */
+/* A flying gift (no canvas picture) moves from the sender to the receiver from its very first frame. */
+@keyframes gift-fly-move {
+  from { transform: translate(0, 0); }
+  to { transform: translate(var(--fx), var(--fy)); }
+}
+@keyframes gift-fly-rot {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(var(--rot, 0deg)); }
+}
 @keyframes gift-fly-to {
   0% { transform: scale(0.8); }
   10%, 85% { transform: scale(1.2); }
