@@ -1,0 +1,5 @@
+Zip 1218 - Havada en cox 30 hediyye
+
+Deyisen fayl: BottleGame.tsx
+Ekranda eyni anda en cox 30 hediyye ucur, artiqlari ucmadan sekile dusur. Axin dayanmir.
+SQL lazim deyil.
