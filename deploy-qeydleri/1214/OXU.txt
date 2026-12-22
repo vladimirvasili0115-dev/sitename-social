@@ -1,0 +1,5 @@
+1214 - Cat qrupla yenilenir
+
+Deyisen fayl: artifacts/sitename-social/src/components/bottle2/BottleGame.tsx
+Suretli hediyye axininda cat setirleri 0.3 saniyede bir defe birlikde elave olunur. Tek hediyye ve adi mesajlar derhal gorunur.
+SQL lazim deyil.

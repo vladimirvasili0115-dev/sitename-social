@@ -1538,7 +1538,29 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [emojiCat, setEmojiCat] = useState(0);
   // Chat lines are a low-priority update: in a gift storm the page can draw the flying gifts first and the list right after.
-  const say = useCallback((line: Omit<Line, "id">) => { const id = lineId.current++; startTransition(() => setLines((list) => mergeLines(list, [{ ...line, id }]))); }, []);
+  // In a fast gift stream the gift lines are added together, once every 0.3 s (one game redraw instead of one per gift).
+  // A single gift (nothing written in the last 0.3 s) and every other line (messages, kisses...) still show at once, after the waiting gift lines.
+  const sayQueue = useRef<Line[]>([]);
+  const sayTimer = useRef(0);
+  const sayLast = useRef(0);
+  const sayGen = useRef(0);
+  const flushSay = useCallback(() => {
+    window.clearTimeout(sayTimer.current);
+    sayTimer.current = 0;
+    sayLast.current = performance.now();
+    const fresh = sayQueue.current;
+    sayQueue.current = [];
+    if (sayGen.current !== tableGen.current) return; // moved to another table meanwhile: the old table's lines are not written here
+    if (fresh.length) startTransition(() => setLines((list) => mergeLines(list, fresh)));
+  }, []);
+  const say = useCallback((line: Omit<Line, "id">) => {
+    const id = lineId.current++;
+    if (!sayQueue.current.length) sayGen.current = tableGen.current;
+    else if (sayGen.current !== tableGen.current) { sayQueue.current = []; sayGen.current = tableGen.current; }
+    sayQueue.current.push({ ...line, id });
+    if (!line.gift || (!sayTimer.current && performance.now() - sayLast.current > 300)) { flushSay(); return; }
+    if (!sayTimer.current) sayTimer.current = window.setTimeout(flushSay, 300);
+  }, [flushSay]);
   // "!" at the end of someone's chat message (paket-RB): it goes to the admin panel's reports and the Admin account is notified.
   const reportLine = (id: number) => { setLineMenu(null); setBangMenu(null); setGiftNote(null); if (!online) { flashCenter(`⚑ ${centerReportText(locale, 1)}`); return; } void reportChatLine(true, id).then((result) => flashCenter(`⚑ ${centerReportText(locale, result)}`)); };
   const nextTurn = useCallback(() => {
