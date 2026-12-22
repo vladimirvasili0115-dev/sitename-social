@@ -1,0 +1,6 @@
+Yenilik 1190: Film masasinin sahibi oyuncunu susdura bilir
+
+EVVEL SQL: paket-SQ.sql (Supabase SQL Editor, Ctrl+A, Run). SONRA deploy.
+
+- Butulka V2 film masasi: sahib oyuncunun kartinda "Susdur - 50 ❤" duymesini gorur (VIP+ masasindaki kimi).
+- Yazisma ve mikrofon baglanir, 10 deqiqe. Admin ve moderatorlari susdurmaq olmur.
