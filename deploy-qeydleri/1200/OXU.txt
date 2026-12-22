@@ -1,0 +1,6 @@
+Yenilik 1200: Butulka Global plitesi - tek video
+
+SQL yoxdur, yalniz deploy.
+
+- 8 klip bir videoda (video/reel/all.mp4, 240px, 19 san, 580 KB, suretli, yumsaq kecidler). Telefon bir defe yukleyir ve dovre vurur.
+- Video oynamasa altindaki sekiller deyisir (evvelki kimi).

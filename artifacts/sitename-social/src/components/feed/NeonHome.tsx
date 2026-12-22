@@ -34,19 +34,21 @@ function GlobalReel() {
   const [at, setAt] = useState(0);
   const [still, setStill] = useState(false); // reduced motion: one picture, no clips
   const [noVideo, setNoVideo] = useState(false); // the phone refused to autoplay (low power mode, data saver): pictures only
+  useEffect(() => { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStill(true); }, []);
+  // The pictures change only when there is no video.
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { setStill(true); return; }
+    if (!noVideo || still) return;
     const timer = window.setInterval(() => setAt((n) => (n + 1) % GLOBAL_REEL.length), 2600);
     return () => window.clearInterval(timer);
-  }, []);
+  }, [noVideo, still]);
   const name = GLOBAL_REEL[at];
-  // A still picture of each clip always lies under the video, so the tile is never empty when a phone does not play it.
+  // One file with all eight clips (reel/all.mp4, already fast, soft cuts): a phone loads it once and loops it.
+  // A still picture always lies under it, so the tile is never empty when a phone does not play it.
   return <span className="absolute inset-0 overflow-hidden rounded-[22%] bg-black shadow-[0_0_0_3px_rgba(255,255,255,.75),0_0_28px_6px_rgba(168,85,247,.85)]">
-    <img key={`p-${name}`} src={`/bottle2/video/reel/${name}.webp`} alt="" draggable={false} className={`absolute inset-0 h-full w-full object-cover ${still ? "" : "[animation:global-reel_2.6s_ease-out]"}`} />
-    {still || noVideo ? null : <video key={name} src={`/bottle2/video/reel/${name}.mp4`} poster={`/bottle2/video/reel/${name}.webp`} autoPlay muted playsInline loop preload="auto"
-      ref={(el) => { if (!el) return; el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); const p = el.play(); if (p) p.catch((error: unknown) => { if ((error as { name?: string })?.name === "NotAllowedError") setNoVideo(true); }); }}
-      onLoadedMetadata={(event) => { event.currentTarget.playbackRate = 1.8; }}
-      className="absolute inset-0 h-full w-full object-cover [animation:global-reel_2.6s_ease-out]" />}
+    <img key={`p-${name}`} src={`/bottle2/video/reel/${name}.webp`} alt="" draggable={false} className={`absolute inset-0 h-full w-full object-cover ${noVideo && !still ? "[animation:global-reel_2.6s_ease-out]" : ""}`} />
+    {still || noVideo ? null : <video src="/bottle2/video/reel/all.mp4" poster={`/bottle2/video/reel/${GLOBAL_REEL[0]}.webp`} autoPlay muted playsInline loop preload="auto"
+      ref={(el) => { if (!el || el.dataset.go) return; el.dataset.go = "1"; el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); const p = el.play(); if (p) p.catch((error: unknown) => { if ((error as { name?: string })?.name === "NotAllowedError") setNoVideo(true); }); }}
+      className="absolute inset-0 h-full w-full object-cover" />}
   </span>;
 }
 function GameLogo({ img, emoji }: { img?: string; emoji: string }) {
