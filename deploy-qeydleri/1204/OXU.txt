@@ -1,0 +1,6 @@
+Yenilik 1204: Admin panellerde Yeni gelenler
+
+EVVEL SQL: paket-SZ.sql (isledilib: true,true,true). Sonra deploy.
+
+- Yeni qeydiyyata avtomatik Butulka Global paketi verilmir (trigger silindi).
+- Admin panel 1 ve 2, Oyuncular: Hamisi / Yeni gelenler duymeleri. Yeni gelenler qeydiyyat tarixine gore, en yeni yuxarida; vermek movcud aletlerle.

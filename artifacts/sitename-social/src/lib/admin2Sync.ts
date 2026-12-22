@@ -12,13 +12,20 @@ async function call<T>(name: string, args?: Record<string, unknown>): Promise<T 
   return (data ?? true) as T;
 }
 
-export type Player2 = { id: string; name: string; handle: string; avatar: string | null; hearts: number; rank: number };
+export type Player2 = { id: string; name: string; handle: string; avatar: string | null; hearts: number; rank: number; joined?: number };
 type Player2Db = { id: string; name: string | null; handle: string | null; avatar_url: string | null; hearts: number; rank: number };
 // V2 players ordered by hearts, highest first; rank is the real place even when a name is searched.
 export async function fetchPlayers2(search: string, off: number, lim = 50): Promise<Player2[] | null> {
   const rows = await call<Player2Db[]>("admin2_players", { p_search: search.trim(), p_lim: lim, p_off: off });
   if (!Array.isArray(rows)) return null;
   return rows.map((row) => ({ id: row.id, name: row.name ?? "", handle: row.handle ?? "", avatar: row.avatar_url, hearts: Number(row.hearts), rank: Number(row.rank) }));
+}
+
+// "Yeni gələnlər" (paket-SZ): every profile by sign-up time, the newest first; no rank.
+export async function fetchNewPlayers2(off: number, lim = 50): Promise<Player2[] | null> {
+  const rows = await call<(Player2Db & { joined: string })[]>("admin2_new_players", { p_lim: lim, p_off: off });
+  if (!Array.isArray(rows)) return null;
+  return rows.map((row) => ({ id: row.id, name: row.name ?? "", handle: row.handle ?? "", avatar: row.avatar_url, hearts: Number(row.hearts), rank: 0, joined: Date.parse(row.joined) }));
 }
 
 export type Stat2 = "songs" | "kisses" | "smiles" | "admire";

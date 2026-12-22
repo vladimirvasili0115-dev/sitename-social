@@ -6,7 +6,7 @@ import { VerifiedMark } from "@/components/ui/VerifiedMark";
 import { Card } from "@/components/ui/Card";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { NAME_COLORS, nameColorClass, refreshNameColors, useNameColors } from "@/components/bottle2/nameColors";
-import { cherry2, fetchPlayers2, flags2, freeze2, gestures2, grant2, nameColor2, state2, type Flags2, type Grant2Kind, type Player2, type Stat2, type State2 } from "@/lib/admin2Sync";
+import { cherry2, fetchPlayers2, fetchNewPlayers2, flags2, freeze2, gestures2, grant2, nameColor2, state2, type Flags2, type Grant2Kind, type Player2, type Stat2, type State2 } from "@/lib/admin2Sync";
 import { initialsAvatar } from "@/lib/avatar";
 import { userHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -19,7 +19,7 @@ const action = "inline-flex h-9 items-center gap-1.5 rounded-xl border border-bo
 const num = (value: number) => value.toLocaleString("ru-RU");
 const FAILED = "Alınmadı. Yenidən yoxlayın (paket-RN.sql işə salınıbmı?).";
 
-function usePlayers2() {
+function usePlayers2(fresh = false) {
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<Player2[] | null>(null);
   const [more, setMore] = useState(false);
@@ -29,7 +29,7 @@ function usePlayers2() {
   const load = useCallback((search: string, off: number) => {
     const mine = ++stamp.current;
     setLoading(true);
-    void fetchPlayers2(search, off, PAGE).then((list) => {
+    void (fresh ? fetchNewPlayers2(off, PAGE) : fetchPlayers2(search, off, PAGE)).then((list) => {
       if (mine !== stamp.current) return;
       setLoading(false);
       setFailed(!list);
@@ -37,7 +37,7 @@ function usePlayers2() {
       setMore(list.length === PAGE);
       setRows((cur) => (off && cur ? [...cur, ...list.filter((row) => !cur.some((old) => old.id === row.id))] : list));
     });
-  }, []);
+  }, [fresh]);
   useEffect(() => {
     const timer = window.setTimeout(() => load(query, 0), 300);
     return () => window.clearTimeout(timer);
@@ -82,7 +82,8 @@ const FREEZE: { kind: Stat2; label: string }[] = [{ kind: "songs", label: "Mahn�
 
 // "Oyunçular": place, V2 hearts and ratings of every profile, with the V2 game controls under each one.
 export function Admin2Players() {
-  const list = usePlayers2();
+  const [fresh, setFresh] = useState(false);
+  const list = usePlayers2(fresh);
   const nameColors = useNameColors();
   const [flags, setFlags] = useState<Record<string, Flags2>>({});
   const [open, setOpen] = useState<string | null>(null);
@@ -107,7 +108,12 @@ export function Admin2Players() {
   }
   return (
     <>
-      <SearchInput value={list.query} onChange={list.setQuery} label="Ad və ya istifadəçi adı ilə axtar" className="mb-4" />
+      {/* paket-SZ: all players by rating, or the newest sign-ups first (to give them a start by hand) */}
+      <div className="mb-3 flex gap-2">
+        <button type="button" onClick={() => setFresh(false)} aria-pressed={!fresh} className={cn(action, !fresh ? "border-accent text-accent" : "")}>Hamısı</button>
+        <button type="button" onClick={() => setFresh(true)} aria-pressed={fresh} className={cn(action, fresh ? "border-accent text-accent" : "")}>Yeni gələnlər</button>
+      </div>
+      {fresh ? null : <SearchInput value={list.query} onChange={list.setQuery} label="Ad və ya istifadəçi adı ilə axtar" className="mb-4" />}
       {list.failed || bad ? <p role="alert" className="mb-3 rounded-xl border border-danger px-4 py-2.5 text-sm text-danger">{FAILED}</p> : null}
       {list.rows === null ? null : list.rows.length ? (
         <ul className="space-y-3">
@@ -119,7 +125,7 @@ export function Admin2Players() {
               <li key={row.id}>
                 <Card className="p-4">
                   <div className="flex items-center gap-3">
-                    <span className={cn("w-8 shrink-0 text-center text-sm font-bold tabular-nums", row.rank <= 3 ? "text-[#D97706]" : "text-muted")}>{row.rank}</span>
+                    {row.joined ? <span title="Qeydiyyat tarixi" className="w-11 shrink-0 text-center text-[11px] font-semibold leading-tight tabular-nums text-muted">{new Date(row.joined).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })}<br />{new Date(row.joined).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</span> : <span className={cn("w-8 shrink-0 text-center text-sm font-bold tabular-nums", row.rank <= 3 ? "text-[#D97706]" : "text-muted")}>{row.rank}</span>}
                     <Avatar row={row} size="h-11 w-11" />
                     <div className="min-w-0 flex-1">
                       <Link href={userHref(row.id)} className="block truncate text-sm font-semibold hover:underline"><span className={nameColorClass(nameColors[row.id])}>{row.name || "—"}</span><VerifiedMark userId={row.id} size={14} /></Link>

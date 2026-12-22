@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/Card";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { NAME_COLORS, nameColorClass, refreshNameColors, useNameColors } from "@/components/bottle/nameColors";
 import { GamePanel } from "@/components/admin/AdminUsers";
-import { fetchPlayers, gameFlags, gameGrant, giftAllowGet, giftAllowSet, grantCoins, grantHearts, pageAllowGet, pageAllowSet, setNameColor, type GameFlags, type GiftAllow, type PageAllow, type PlayerRow } from "@/lib/adminSync";
+import { fetchPlayers, fetchNewPlayers, gameFlags, gameGrant, giftAllowGet, giftAllowSet, grantCoins, grantHearts, pageAllowGet, pageAllowSet, setNameColor, type GameFlags, type GiftAllow, type PageAllow, type PlayerRow } from "@/lib/adminSync";
 import { initialsAvatar } from "@/lib/avatar";
 import { userHref } from "@/lib/links";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -20,7 +20,7 @@ type Draft = { hearts: string; kisses: string; songs: string; smiles: string; pr
 const emptyDraft: Draft = { hearts: "", kisses: "", songs: "", smiles: "", price: "", influence: "" };
 
 // The list the two tabs share: ordered by bonus balance, 50 at a time, name search with a short pause.
-function usePlayers() {
+function usePlayers(fresh = false) {
   const [query, setQuery] = useState("");
   const [rows, setRows] = useState<PlayerRow[] | null>(null);
   const [more, setMore] = useState(false);
@@ -30,7 +30,7 @@ function usePlayers() {
   const load = useCallback((search: string, off: number) => {
     const mine = ++stamp.current;
     setLoading(true);
-    void fetchPlayers(search, off, PAGE).then((list) => {
+    void (fresh ? fetchNewPlayers(off, PAGE) : fetchPlayers(search, off, PAGE)).then((list) => {
       if (mine !== stamp.current) return;
       setLoading(false);
       setFailed(!list);
@@ -38,7 +38,7 @@ function usePlayers() {
       setMore(list.length === PAGE);
       setRows((cur) => (off && cur ? [...cur, ...list.filter((row) => !cur.some((old) => old.id === row.id))] : list));
     });
-  }, []);
+  }, [fresh]);
   useEffect(() => {
     const timer = window.setTimeout(() => load(query, 0), 300);
     return () => window.clearTimeout(timer);
@@ -79,7 +79,8 @@ export function AdminBalances() {
 const MOD_COINS_MAX = 50; // a moderator can load at most this many ₼ at once (the server checks it too)
 export function AdminPlayers({ owner }: { owner: boolean }) {
   const { t } = useTranslation();
-  const list = usePlayers();
+  const [fresh, setFresh] = useState(false);
+  const list = usePlayers(fresh);
   const nameColors = useNameColors();
   const [flags, setFlags] = useState<Record<string, GameFlags>>({});
   const [allowed, setAllowed] = useState<GiftAllow>({});
@@ -133,7 +134,12 @@ export function AdminPlayers({ owner }: { owner: boolean }) {
   const stats = [["kisses", "💋", "#DB3100"], ["songs", "🎵", "#B45D8C"], ["smiles", "😊", "#FC8300"], ["price", "💘", "#D85723"], ["influence", "💕", "#AD1700"]] as const;
   return (
     <>
-      <SearchInput value={list.query} onChange={list.setQuery} label="Ad və ya istifadəçi adı ilə axtar" className="mb-4" />
+      {/* paket-SZ: all players by rating, or the newest sign-ups first (to give them a start by hand) */}
+      <div className="mb-3 flex gap-2">
+        <button type="button" onClick={() => setFresh(false)} aria-pressed={!fresh} className={cn(action, !fresh ? "border-accent text-accent" : "")}>Hamısı</button>
+        <button type="button" onClick={() => setFresh(true)} aria-pressed={fresh} className={cn(action, fresh ? "border-accent text-accent" : "")}>Yeni gələnlər</button>
+      </div>
+      {fresh ? null : <SearchInput value={list.query} onChange={list.setQuery} label="Ad və ya istifadəçi adı ilə axtar" className="mb-4" />}
       {list.failed || bad ? <p role="alert" className="mb-3 rounded-xl border border-danger px-4 py-2.5 text-sm text-danger">{t("report.failed")}</p> : null}
       {list.rows === null ? null : list.rows.length ? (
         <ul className="space-y-3">
@@ -145,7 +151,7 @@ export function AdminPlayers({ owner }: { owner: boolean }) {
               <li key={row.id}>
                 <Card className="p-4">
                   <div className="flex items-center gap-3">
-                    <span className={cn("w-8 shrink-0 text-center text-sm font-bold tabular-nums", row.rank <= 3 ? "text-[#D97706]" : "text-muted")}>{row.rank}</span>
+                    {row.joined ? <span title="Qeydiyyat tarixi" className="w-11 shrink-0 text-center text-[11px] font-semibold leading-tight tabular-nums text-muted">{new Date(row.joined).toLocaleDateString("ru-RU", { day: "2-digit", month: "2-digit" })}<br />{new Date(row.joined).toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })}</span> : <span className={cn("w-8 shrink-0 text-center text-sm font-bold tabular-nums", row.rank <= 3 ? "text-[#D97706]" : "text-muted")}>{row.rank}</span>}
                     <Link href={userHref(row.id)} className="shrink-0"><img src={row.avatar || initialsAvatar(row.name || "?")} alt="" className="h-11 w-11 rounded-full object-cover" /></Link>
                     <div className="min-w-0 flex-1">
                       <Link href={userHref(row.id)} className="block truncate text-sm font-semibold hover:underline"><span className={nameColorClass(nameColors[row.id])}>{row.name || "—"}</span><VerifiedMark userId={row.id} size={14} /></Link>
