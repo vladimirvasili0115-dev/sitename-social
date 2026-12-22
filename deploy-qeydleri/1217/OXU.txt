@@ -1,0 +1,6 @@
+Zip 1217 - Hamiya hediyye ve kolgesiz ucus
+
+Deyisen fayl: BottleGame.tsx
+Hamiya gonderende hediyye qebul etmeyen oyuncu otururulur, qalanlar alir.
+Ucan hediyyelerde kolge filtri yoxdur, duşenden sonra kolge var.
+SQL lazim deyil.

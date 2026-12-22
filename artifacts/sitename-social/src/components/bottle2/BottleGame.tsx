@@ -581,16 +581,17 @@ const tableLabel = (n: number | string | null | undefined) => (n != null && Numb
 const DAILY_PRIZES = [100, 200, 300, 400, 500];
 // Lite mode (switched on by the game when the phone cannot keep up with a gift storm): gifts stay still pictures instead of animated ones.
 let liteGifts = false;
-function Gift({ id, className, anim, once, lazy }: { id: string; className?: string; anim?: boolean; once?: string | number; lazy?: boolean }) {
+function Gift({ id, className, anim, once, lazy, flat }: { id: string; className?: string; anim?: boolean; once?: string | number; lazy?: boolean; flat?: boolean }) {
   // "lazy" is for the long gift list: its pictures load when they scroll into view, decode off the main thread and carry no shadow filter (hundreds of filters are slow on weak phones).
-  const shadow = lazy ? "" : "drop-shadow-[0_2px_2px_rgba(60,25,0,0.3)]";
+  // "flat": a gift in flight, no shadow filter (dozens of filtered pictures moving at once made phones stutter)
+  const shadow = lazy || flat ? "" : "drop-shadow-[0_2px_2px_rgba(60,25,0,0.3)]";
   const loadHints = lazy ? ({ loading: "lazy", decoding: "async" } as const) : ({ decoding: "async" } as const);
   const art = useCustomArt();
   const name = id.startsWith("c:") ? id.slice(2) : giftFileName(id);
   // Animated version (public/custom/anim) where the gift sits on the photo or flies.
   // With "once" the animation plays one time and then the gift stands still on its last frame (it never starts again).
   const animFile = anim && !liteGifts ? customFile(art, `anim/${name}`) : null;
-  if (animFile && once !== undefined) return <OnceImg src={animFile} freezeKey={once} className={cn("select-none object-contain drop-shadow-[0_2px_2px_rgba(60,25,0,0.3)]", className)} />;
+  if (animFile && once !== undefined) return <OnceImg src={animFile} freezeKey={once} className={cn("select-none object-contain", !flat && "drop-shadow-[0_2px_2px_rgba(60,25,0,0.3)]", className)} />;
   const custom = animFile || customFile(art, `gifts/${name}`);
   if (custom) return <img src={custom} alt="" aria-hidden="true" draggable={false} {...loadHints} className={cn("select-none object-contain", shadow, className)} />;
   if (id.startsWith("song:")) return <img src={`/custom/orig/${id === "song:video" ? "audio_video_icon" : "audio_music_icon"}.svg`} alt="" aria-hidden="true" draggable={false} className={cn("select-none object-contain", className)} />;
@@ -3820,7 +3821,18 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     let sent = false;
     if (!takeGiftTokens(targets.length)) return true; // too fast for the whole group: this tap is skipped as a whole, nobody gets half of it
     groupPaid.current = true;
-    try { for (const index of targets) { if (!giveGift(index, gift, price, need)) break; sent = true; } } finally { groupPaid.current = false; }
+    // A receiver who cannot take this gift (refuses gifts, or dynamite on an owner / moderator) is skipped and the rest still get it;
+    // the loop stops only for reasons that hold for everyone (no hearts, a locked gift).
+    let refused = false;
+    try {
+      for (const index of targets) {
+        const player = players[index];
+        if (targets.length > 1 && player && !player.empty && (noGifts(player) || (gift === "z:dynamite" && (player.me || isAdminPlayer(player))))) { refused = true; continue; }
+        if (!giveGift(index, gift, price, need)) break;
+        sent = true;
+      }
+    } finally { groupPaid.current = false; }
+    if (refused) setGiftRefused(Date.now());
     if (sent && targets.length > 1) bumpStat("multi");
     return sent;
   }
@@ -4356,7 +4368,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {tableVfx && !pixiOn ? <TableShower key={tableVfx.key} emoji={tableVfx.emoji} seed={tableVfx.key % 1000} /> : null}
         {boostFx ? <BoostFx key={boostFx.key} kind={boostFx.kind} locale={locale} x={CENTER_X} y={STAGE_Y} /> : null}
         {pixiOn ? <PixiLayer flights={canvasFlights} geometry={flightGeometry} seatData={seatGiftData} fx={pixiFx} onFail={pixiFail} /> : <FlightCanvas flights={canvasFlights} geometry={flightGeometry} />}
-        <FlightLayer store={flightStore.current} render={(flying) => <><ZipSpineOverlay flying={flying} seats={seats} />{flying.filter((item) => !(pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* a CSS animation (GPU) that starts the moment the gift appears: no waiting on the sender's photo for a second update */ ["--fx" as string]: `calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx + (item.corner === "r" ? -item.base / 2 : item.corner === "l" ? item.base / 2 : 0)}cqmin)`, ["--fy" as string]: `calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty - (item.corner ? item.base / 2 : 0)}cqmin)`, animation: `gift-fly-move ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9) both` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { ["--rot" as string]: `${item.rot ?? 0}deg`, animation: `gift-fly-rot ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9) both` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className={cn("h-full w-full", item.corner === "r" && "object-right-bottom", item.corner === "l" && "object-left-bottom")} /></span></span></span></div>)}</>} />
+        <FlightLayer store={flightStore.current} render={(flying) => <><ZipSpineOverlay flying={flying} seats={seats} />{flying.filter((item) => !(pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* a CSS animation (GPU) that starts the moment the gift appears: no waiting on the sender's photo for a second update */ ["--fx" as string]: `calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx + (item.corner === "r" ? -item.base / 2 : item.corner === "l" ? item.base / 2 : 0)}cqmin)`, ["--fy" as string]: `calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty - (item.corner ? item.base / 2 : 0)}cqmin)`, animation: `gift-fly-move ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9) both` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { ["--rot" as string]: `${item.rot ?? 0}deg`, animation: `gift-fly-rot ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9) both` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} flat id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className={cn("h-full w-full", item.corner === "r" && "object-right-bottom", item.corner === "l" && "object-left-bottom")} /></span></span></span></div>)}</>} />
 
         {staged && target !== null ? (
           <>
