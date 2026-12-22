@@ -129,6 +129,55 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
     return () => { gone = true; video.removeEventListener("ended", end); video.removeEventListener("loadedmetadata", fit); window.clearTimeout(guard); };
   }, []);
 
+  // The video is not shown itself: each frame is painted on a canvas and its edges are faded there.
+  // A CSS mask on the video made iPhone Safari stop updating its frames (the gift froze on one picture).
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const video = ref.current, canvas = canvasRef.current;
+    const g = canvas?.getContext("2d");
+    if (!video || !canvas || !g) return;
+    let stop = false, raf = 0;
+    const size = () => {
+      const r = canvas.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
+      const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+    };
+    const draw = () => {
+      if (stop) return;
+      size();
+      const W = canvas.width, H = canvas.height, vw = video.videoWidth, vh = video.videoHeight;
+      if (vw > 0 && vh > 0 && video.readyState >= 2) {
+        const s = Math.max(W / vw, H / vh), dw = vw * s, dh = vh * s;
+        g.globalCompositeOperation = "source-over";
+        g.clearRect(0, 0, W, H);
+        g.drawImage(video, (W - dw) / 2, (H - dh) / 2, dw, dh);
+        // the same soft oval the CSS mask used: solid to 34%, 55% at 62%, gone at the edge
+        g.globalCompositeOperation = "destination-in";
+        g.save();
+        g.translate(W / 2, H / 2);
+        g.scale(W / 2, H / 2);
+        const m = g.createRadialGradient(0, 0, 0, 0, 0, 1);
+        m.addColorStop(0, "#000"); m.addColorStop(0.34, "#000"); m.addColorStop(0.62, "rgba(0,0,0,0.55)"); m.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = m;
+        g.fillRect(-1, -1, 2, 2);
+        g.restore();
+        g.globalCompositeOperation = "source-over";
+      }
+      next();
+    };
+    const next = () => {
+      if (stop) return;
+      const v = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
+      if (typeof v.requestVideoFrameCallback === "function" && !video.paused) v.requestVideoFrameCallback(draw);
+      else raf = window.requestAnimationFrame(draw);
+    };
+    draw();
+    const kick = () => draw();
+    video.addEventListener("loadeddata", kick);
+    video.addEventListener("play", kick);
+    return () => { stop = true; window.cancelAnimationFrame(raf); video.removeEventListener("loadeddata", kick); video.removeEventListener("play", kick); };
+  }, []);
+
   // Place the card: full chat width, bottom above the input, as tall as the video wants but never above the game's top buttons.
   useLayoutEffect(() => {
     const root = rootRef.current;
@@ -159,8 +208,8 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
         .arkana-card { position: absolute; pointer-events: none; }
         .arkana-haze { position: absolute; inset: -16%; border-radius: 50%; background: radial-gradient(ellipse 55% 55% at 50% 50%, rgba(253,232,237,0.75) 0%, rgba(255,243,246,0.45) 70%, rgba(255,245,247,0) 100%);
           -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); }
-        .arkana-card-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-          -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,0.55) 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,0.55) 62%, transparent 100%); }
+        .arkana-card-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .arkana-src { opacity: 0; }
         .arkana-puffs { position: absolute; inset: -30%; }
         .arkana-spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #FFF6C8; box-shadow: 0 0 6px 2px rgba(255,220,120,0.8); animation: arkanaTw 2.4s ease-in-out infinite; pointer-events: none; }
         @keyframes arkanaTw { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
@@ -172,7 +221,8 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 overflow-hidden" style={box ? { top: box.clipTop } : { visibility: "hidden" }}>
       <div className="arkana-card" style={box ? { left: box.left, width: box.width, top: box.top, height: box.height } : undefined}>
         <div className="arkana-haze" />
-        <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className="arkana-card-video" />
+        <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className="arkana-card-video arkana-src" />
+        <canvas ref={canvasRef} className="arkana-card-video" />
         {box ? <div className="arkana-puffs" style={{ background: puffBackground(box.width / box.height) }} /> : null}
         {[[6, 8, 0], [90, 12, 0.8], [10, 90, 1.4], [88, 88, 0.4]].map(([x, y, d], n) => <span key={n} className="arkana-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
       </div>

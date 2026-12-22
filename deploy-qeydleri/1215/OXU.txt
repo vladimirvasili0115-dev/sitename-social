@@ -1,0 +1,5 @@
+Zip 1215 - Hediyye videosu iPhone-da donmasin
+
+Deyisen fayl: ArkanaVideo.tsx
+Video hediyye artiq maska ile yox, canvas uzerinde kenarlari eridilmis gosterilir.
+SQL lazim deyil.
