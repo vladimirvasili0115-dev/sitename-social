@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { bottleFilmCreate, bottleFilmCtl, bottleFilmJoin, bottleFilmList, bottleFilmPut, bottleFilmSolo, bottleFilmSwapAnswer, type BottleFilm, type BottleFilmRow } from "@/lib/bottle2Sync";
 
-// Film table (paket-SN): a dark cinema hall instead of the bottle. A big YouTube screen between red curtains (only the owner
+// Film table (paket-SN, paket-SP RaveFILM): a dark cinema hall instead of the bottle. A big YouTube or RaveFILM screen between red curtains (only the owner
 // controls it, everybody sees the same second), and two sofas of six seats below; ‹ › scroll the hall so everybody can see who is
 // sitting there. A player can buy a single armchair (100 hearts, this visit only). Whoever talks gets a green rim, and the film
 // gets quieter while somebody talks.
@@ -17,8 +17,89 @@ const WORDS = {
   ru: { hall: "Кинозал", locked: "С паролем", voice: "Голос", none: "Владелец ещё не включил фильм", noneOwner: "Вставь ссылку YouTube и нажми «Вкл»", put: "Вкл", link: "Ссылка YouTube", bad: "Ссылка YouTube не распознана", ducked: "Звук фильма приглушён", talks: "говорит", youTalk: "ты говоришь", seated: "За столом", people: "чел.", empty: "Свободно", left: "Левый диван", right: "Правый диван", chair: "Кресло", solo: "Отдельное кресло", soloSure: "Купить за 100 ❤", soloHas: "Ты в кресле", hearts: "Не хватает сердец (нужно 100 ❤)", ask: "хочет поменяться с тобой местами. Если согласишься, места поменяются.", askTitle: "Обмен местами", yes: "Согласен", no: "Нет", sent: "Запрос на обмен отправлен, ждём ответа", over: "Срок кинозала закончился", sound: "Нажми на экран, чтобы включить звук", swap: "Поменяться", soloNo: "С тем, кто в кресле, меняться нельзя", ended: "Фильм закончился. Экран пуст, пока владелец не включит новый.", endedOwner: "Фильм закончился. Вставь новую ссылку YouTube и нажми «Вкл»", del: "Удалить стол", delAsk: "Удалить кинозал? Оставшиеся дни и кристаллы не возвращаются. Потом можно открыть новый во вкладке «Кино».", delPeople: "За столом есть другие, удалить нельзя" },
   en: { hall: "Film table", locked: "Password", voice: "Voice", none: "The owner has not started a film yet", noneOwner: "Paste a YouTube link and press “Play”", put: "Play", link: "YouTube link", bad: "Not a YouTube link", ducked: "Film volume lowered", talks: "is talking", youTalk: "you are talking", seated: "At the table", people: "people", empty: "Free seat", left: "Left sofa", right: "Right sofa", chair: "Armchair", solo: "Single armchair", soloSure: "Buy for 100 ❤", soloHas: "You are in an armchair", hearts: "Not enough hearts (100 ❤ needed)", ask: "wants to swap seats with you. If you agree, your seats swap.", askTitle: "Seat swap request", yes: "Agree", no: "No", sent: "Seat swap request sent, waiting for an answer", over: "This film table has expired", sound: "Tap the screen for sound", swap: "Swap seats", soloNo: "No swaps with a player in an armchair", ended: "The film has ended. The screen stays empty until the owner starts a new one.", endedOwner: "The film has ended. Paste a new YouTube link and press “Play”", del: "Delete table", delAsk: "Delete this film table? The remaining days and crystals are not refunded. You can open a new one from the “Film” tab.", delPeople: "Someone else is at the table, it cannot be deleted" },
 };
-export type FilmWords = (typeof WORDS)["az"];
-export const filmWords = (locale: string): FilmWords => (locale === "az" || locale === "tr" ? WORDS.az : locale === "ka" ? WORDS.ka : locale === "ru" ? WORDS.ru : WORDS.en);
+// (paket-SP) The owner finds a film by search: YouTube (search or link) or RaveFILM (search only). These words override the
+// link-only texts above.
+const MORE = {
+  az: { noneOwner: "Film axtar və ya YouTube linki yaz", endedOwner: "Film bitdi. Yeni film axtar və ya YouTube linki yaz", link: "Film adı və ya YouTube linki", linkRf: "Film adı", find: "Axtar", long: "Yalnız uzun filmlər", searching: "Axtarılır…", nothing: "Heç nə tapılmadı", searchBad: "Axtarış alınmadı, bir az sonra yenə yoxla", close: "Bağla" },
+  ka: { noneOwner: "მოძებნე ფილმი ან ჩასვი YouTube-ის ბმული", endedOwner: "ფილმი დასრულდა. მოძებნე ახალი ან ჩასვი YouTube-ის ბმული", link: "ფილმის სახელი ან YouTube-ის ბმული", linkRf: "ფილმის სახელი", find: "ძებნა", long: "მხოლოდ გრძელი ფილმები", searching: "ვეძებთ…", nothing: "ვერაფერი მოიძებნა", searchBad: "ძებნა ვერ მოხერხდა, ცოტა ხანში სცადე", close: "დახურვა" },
+  ru: { noneOwner: "Найди фильм или вставь ссылку YouTube", endedOwner: "Фильм закончился. Найди новый или вставь ссылку YouTube", link: "Название фильма или ссылка YouTube", linkRf: "Название фильма", find: "Найти", long: "Только длинные фильмы", searching: "Ищем…", nothing: "Ничего не найдено", searchBad: "Поиск не удался, попробуй чуть позже", close: "Закрыть" },
+  en: { noneOwner: "Search for a film or paste a YouTube link", endedOwner: "The film has ended. Search for a new one or paste a YouTube link", link: "Film title or YouTube link", linkRf: "Film title", find: "Search", long: "Long films only", searching: "Searching…", nothing: "Nothing found", searchBad: "Search failed, try again a bit later", close: "Close" },
+};
+export type FilmWords = (typeof WORDS)["az"] & (typeof MORE)["az"];
+export const filmWords = (locale: string): FilmWords => {
+  const key = locale === "az" || locale === "tr" ? "az" : locale === "ka" ? "ka" : locale === "ru" ? "ru" : "en";
+  return { ...WORDS[key], ...MORE[key] };
+};
+
+// RaveFILM: the films come from Dailymotion through our own player (x1p51y); the site never names Dailymotion. A RaveFILM film
+// is stored as "rf:<id>", a YouTube film as its 11-character id.
+type RfState = { videoTime?: number; videoDuration?: number; playerIsPlaying?: boolean; adIsPlaying?: boolean };
+type RfPlayer = { play(): Promise<unknown>; pause(): Promise<unknown>; seek(secs: number): Promise<unknown>; setMute(mute: boolean): Promise<unknown>; setVolume(level: number): Promise<unknown>; getState(): Promise<RfState>; on(event: string, run: () => void): void; destroy(): void };
+type RfLib = { createPlayer(id: string, options: { video: string; params?: Record<string, unknown> }): Promise<RfPlayer>; events: { VIDEO_END: string } };
+const RF_PLAYER = "x1p51y";
+let rfLib: Promise<RfLib | null> | null = null;
+const loadRf = () => {
+  rfLib ??= new Promise<RfLib | null>((done) => {
+    const holder = window as unknown as { dailymotion?: RfLib };
+    if (holder.dailymotion) { done(holder.dailymotion); return; }
+    const tag = document.createElement("script");
+    tag.src = `https://geo.dailymotion.com/libs/player/${RF_PLAYER}.js`;
+    tag.async = true;
+    tag.onload = () => done(holder.dailymotion ?? null);
+    tag.onerror = () => { rfLib = null; done(null); };
+    document.head.appendChild(tag);
+  });
+  return rfLib;
+};
+
+type Found = { ref: string; title: string; thumb: string; secs: number };
+const findRf = async (query: string, long: boolean): Promise<Found[]> => {
+  const res = await fetch(`https://api.dailymotion.com/videos?search=${encodeURIComponent(query)}&fields=id,title,duration,thumbnail_240_url,allow_embed&limit=20${long ? "&longer_than=40" : ""}`);
+  if (!res.ok) throw new Error("search");
+  const data = (await res.json()) as { list?: { id: string; title: string; duration: number; thumbnail_240_url?: string; allow_embed?: boolean }[] };
+  return (data.list ?? []).filter((item) => /^x[a-z0-9]{4,10}$/.test(item.id) && item.allow_embed !== false)
+    .map((item) => ({ ref: `rf:${item.id}`, title: item.title, thumb: item.thumbnail_240_url ?? "", secs: item.duration }));
+};
+// YouTube search with the site's keys, the same quota rules as the music search (a key that ran out rests until 08:00 UTC),
+// and every answer kept for 7 days on this device so a repeated search costs nothing.
+const findYt = async (query: string, long: boolean): Promise<Found[]> => {
+  const cacheKey = `film-yt:${long ? "L:" : ""}${query.trim().toLowerCase()}`;
+  try { const kept = JSON.parse(window.localStorage.getItem(cacheKey) ?? "null") as { at: number; list: Found[] } | null; if (kept?.list && Date.now() - kept.at < 7 * 86400_000) return kept.list; } catch { /* no cache */ }
+  const keys = (process.env.NEXT_PUBLIC_YOUTUBE_API_KEY ?? "").split(",").map((item) => item.trim()).filter(Boolean);
+  if (!keys.length) throw new Error("key");
+  const deadUntil = () => { const d = new Date(); d.setUTCHours(8, 0, 0, 0); if (d.getTime() <= Date.now()) d.setUTCDate(d.getUTCDate() + 1); return d.getTime(); };
+  const isDead = (k: string) => { try { return Number(window.localStorage.getItem(`bottle-yt-dead:${k.slice(-8)}`) ?? 0) > Date.now(); } catch { return false; } };
+  const get = async (path: string) => {
+    const alive = keys.filter((k) => !isDead(k));
+    const order = alive.length ? alive : keys;
+    const start = Math.floor(Math.random() * order.length);
+    for (let n = 0; n < order.length; n++) {
+      const k = order[(start + n) % order.length];
+      const res = await fetch(`https://www.googleapis.com/youtube/v3/${path}&key=${k}`);
+      if (res.ok) return res.json();
+      const text = await res.text();
+      if (/quota|dailyLimit|rateLimit/i.test(text)) { try { window.localStorage.setItem(`bottle-yt-dead:${k.slice(-8)}`, String(deadUntil())); } catch { /* storage blocked */ } continue; }
+      break;
+    }
+    throw new Error("search");
+  };
+  const found = (await get(`search?part=snippet&type=video&videoEmbeddable=true&maxResults=20&q=${encodeURIComponent(query)}${long ? "&videoDuration=long" : ""}`)) as { items?: { id?: { videoId?: string }; snippet?: { title?: string; thumbnails?: { medium?: { url?: string } } } }[] };
+  const items = (found.items ?? []).filter((item) => /^[A-Za-z0-9_-]{11}$/.test(item.id?.videoId ?? ""));
+  const secs = new Map<string, number>();
+  if (items.length) {
+    try {
+      const more = (await get(`videos?part=contentDetails&id=${items.map((item) => item.id?.videoId).join(",")}`)) as { items?: { id: string; contentDetails?: { duration?: string } }[] };
+      for (const item of more.items ?? []) {
+        const part = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(item.contentDetails?.duration ?? "");
+        if (part) secs.set(item.id, Number(part[1] ?? 0) * 3600 + Number(part[2] ?? 0) * 60 + Number(part[3] ?? 0));
+      }
+    } catch { /* durations are only a hint */ }
+  }
+  const unescape = (text: string) => { const box = document.createElement("textarea"); box.innerHTML = text; return box.value; };
+  const list = items.map((item) => ({ ref: item.id?.videoId ?? "", title: unescape(item.snippet?.title ?? ""), thumb: item.snippet?.thumbnails?.medium?.url ?? "", secs: secs.get(item.id?.videoId ?? "") ?? 0 }));
+  try { window.localStorage.setItem(cacheKey, JSON.stringify({ at: Date.now(), list })); } catch { /* storage is full or blocked */ }
+  return list;
+};
 
 // A YouTube link (watch, youtu.be, shorts, live, embed) or a bare 11-character id.
 export const youtubeId = (text: string) => {
@@ -56,10 +137,20 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
   const talkers = useMemo(() => { const list = new Set(speaking); if (micOn) list.add(meId); return list; }, [speaking, micOn, meId]);
   const duck = talkers.size > 0;
   const firstTalker = seats.find((seat) => !seat.empty && talkers.has(seat.id));
-  const call = useCallback((func: string, args: unknown[] = []) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"), []);
+  // A RaveFILM film plays in our own player, a YouTube film in the YouTube frame; both take the same commands.
+  const rf = film.ref?.startsWith("rf:") ? film.ref.slice(3) : null;
+  const rfBox = useRef<HTMLDivElement | null>(null);
+  const rfPlayer = useRef<RfPlayer | null>(null);
+  const call = useCallback((func: string, args: unknown[] = []) => {
+    const player = rfPlayer.current;
+    if (!player) { frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"); return; }
+    const job = func === "pauseVideo" ? player.pause() : func === "playVideo" ? player.play() : func === "seekTo" ? player.seek(Number(args[0])) : func === "mute" ? player.setMute(true) : func === "unMute" ? player.setMute(false) : func === "setVolume" ? player.setVolume(Number(args[0]) / 100) : null;
+    void job?.catch(() => undefined);
+  }, []);
+  const showing = Boolean(film.ref) && !ended && film.active;
   // The film starts muted (browsers allow autoplay only without sound) at the second everybody else is at.
   const startAt = useMemo(() => Math.floor(want()), [film.ref, ended]); // eslint-disable-line react-hooks/exhaustive-deps
-  const src = film.ref && !ended ? `https://www.youtube.com/embed/${film.ref}?autoplay=1&mute=1&playsinline=1&rel=0&iv_load_policy=3&controls=0&disablekb=1&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}${startAt > 1 ? `&start=${startAt}` : ""}` : null;
+  const src = film.ref && !rf && !ended ? `https://www.youtube.com/embed/${film.ref}?autoplay=1&mute=1&playsinline=1&rel=0&iv_load_policy=3&controls=0&disablekb=1&modestbranding=1&enablejsapi=1&origin=${encodeURIComponent(typeof window !== "undefined" ? window.location.origin : "")}${startAt > 1 ? `&start=${startAt}` : ""}` : null;
   useEffect(() => {
     const hear = (event: MessageEvent) => {
       if (!frameRef.current || event.source !== frameRef.current.contentWindow) return;
@@ -81,10 +172,47 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
     if (touched && volume > 0) { call("unMute"); call("setVolume", [duck ? Math.round(volume / 4) : volume]); } else call("mute");
   }, [touched, volume, duck, call]);
   useEffect(sound, [sound]);
+  const soundRef = useRef(sound);
+  soundRef.current = sound;
+  // The RaveFILM player: made for each film inside the screen box, gone when the film changes, ends or the table expires.
+  useEffect(() => {
+    const box = rfBox.current;
+    if (!rf || !showing || !box) return undefined;
+    let gone = false;
+    let made: RfPlayer | null = null;
+    const slot = document.createElement("div");
+    slot.id = `rf-${Date.now()}`;
+    box.appendChild(slot);
+    void loadRf().then((lib) => {
+      if (gone || !lib) return undefined;
+      return lib.createPlayer(slot.id, { video: rf, params: { mute: true, startTime: Math.max(0, Math.floor(want())) } }).then((player) => {
+        if (gone) { try { player.destroy(); } catch { /* already gone */ } return; }
+        made = player;
+        rfPlayer.current = player;
+        player.on(lib.events.VIDEO_END, () => { if (live.current.film.ref) setSawEnd(live.current.film.ref); });
+        soundRef.current();
+      });
+    }).catch(() => undefined);
+    return () => {
+      gone = true;
+      if (made) { try { made.destroy(); } catch { /* already gone */ } }
+      if (rfPlayer.current === made) rfPlayer.current = null;
+      info.current = { cur: 0, dur: 0, state: -1 };
+      box.innerHTML = "";
+    };
+  }, [rf, showing, want]);
   // Keep everybody on the same second: play/pause like the owner, jump back in when more than 3 seconds off.
   useEffect(() => {
     if (!film.ref) return undefined;
     const timer = window.setInterval(() => {
+      // RaveFILM tells its state only when asked; while an advert runs nobody is moved (state 3 = wait).
+      const player = rfPlayer.current;
+      if (player) void player.getState().then((got) => {
+        info.current.cur = got.videoTime ?? 0;
+        if ((got.videoDuration ?? 0) > 0) info.current.dur = got.videoDuration ?? 0;
+        info.current.state = got.adIsPlaying ? 3 : got.playerIsPlaying ? 1 : 2;
+      }).catch(() => undefined);
+      if (player && info.current.state === 3) return;
       const at = want();
       const { cur, state, dur } = info.current;
       if (live.current.film.paused) {
@@ -108,11 +236,27 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
 
   // Owner controls.
   const [link, setLink] = useState("");
-  const [linkBad, setLinkBad] = useState(false);
   const [drag, setDrag] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const run = (job: Promise<unknown>) => { setBusy(true); void job.finally(() => { setBusy(false); onRefresh(); }); };
-  const put = () => { const id = youtubeId(link); if (!id) { setLinkBad(true); return; } setLinkBad(false); setLink(""); run(bottleFilmPut(id, null)); };
+  // YouTube: a link starts the film at once, anything else is a search. RaveFILM: search only.
+  const [from, setFrom] = useState<"yt" | "rf">("yt");
+  const [long, setLong] = useState(true);
+  const [found, setFound] = useState<Found[] | null>(null);
+  const [finding, setFinding] = useState(false);
+  const [findNote, setFindNote] = useState<string | null>(null);
+  const put = () => {
+    const text = link.trim();
+    if (!text) return;
+    const id = from === "yt" ? youtubeId(text) : null;
+    if (id) { setFound(null); setFindNote(null); setLink(""); run(bottleFilmPut(id, null)); return; }
+    setFinding(true); setFindNote(null); setFound(null);
+    void (from === "rf" ? findRf(text, long) : findYt(text, long))
+      .then((list) => { setFound(list); if (!list.length) setFindNote(w.nothing); })
+      .catch(() => setFindNote(w.searchBad))
+      .finally(() => setFinding(false));
+  };
+  const pick = (item: Found) => { setFound(null); setFindNote(null); setLink(""); run(bottleFilmPut(item.ref, item.title)); };
   const seek = (secs: number) => run(bottleFilmCtl("seek", Math.max(0, secs)));
 
   // The hall: left sofa (seats 0-5), the armchairs, right sofa (seats 6-11).
@@ -188,14 +332,16 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
       {/* The screen between two red velvet curtains, a valance on top. */}
       <div className="relative mx-[1.4cqmin] mt-[1.2cqmin] shrink-0">
         <div className="relative mx-[13%] aspect-video max-h-[44cqh] overflow-hidden rounded-lg bg-black shadow-[0_0_50px_rgba(124,58,237,0.55)]">
-          {src && film.active ? (
+          {showing && rf ? (
+            <div key={film.ref} ref={rfBox} className="rf-screen pointer-events-none absolute inset-0" />
+          ) : src && film.active ? (
             <iframe key={film.ref} ref={frameRef} src={src} title={film.title || "YouTube"} allow="autoplay; encrypted-media; picture-in-picture" onLoad={() => { frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); sound(); }} className="pointer-events-none absolute inset-0 h-full w-full border-0" />
           ) : (
             <div className={cn("absolute inset-0 flex items-center justify-center p-3 text-center text-[clamp(10px,2.4cqmin,14px)] font-bold", ended ? "bg-[#05030A] text-[#8B7AA8]" : "bg-[linear-gradient(135deg,#0F172A,#1E3A8A_45%,#7C3AED)] text-white/90")}>{!film.active ? w.over : ended ? (owner ? w.endedOwner : w.ended) : owner ? w.noneOwner : w.none}</div>
           )}
-          {src && film.active && !touched ? <div className="pointer-events-none absolute inset-x-0 top-2 text-center"><span className="rounded-full bg-black/60 px-2 py-0.5 text-[clamp(9px,1.9cqmin,11px)] font-bold text-white">🔇 {w.sound}</span></div> : null}
-          {duck && src ? <span className="absolute bottom-[14%] left-2 rounded-full bg-black/60 px-2 py-0.5 text-[clamp(8px,1.8cqmin,11px)] font-extrabold text-white">🔉 {w.ducked} — {firstTalker ? (firstTalker.id === meId ? w.youTalk : `${firstTalker.name} ${w.talks}`) : w.youTalk}</span> : null}
-          {src ? <>
+          {showing && !touched ? <div className="pointer-events-none absolute inset-x-0 top-2 text-center"><span className="rounded-full bg-black/60 px-2 py-0.5 text-[clamp(9px,1.9cqmin,11px)] font-bold text-white">🔇 {w.sound}</span></div> : null}
+          {duck && showing ? <span className="absolute bottom-[14%] left-2 rounded-full bg-black/60 px-2 py-0.5 text-[clamp(8px,1.8cqmin,11px)] font-extrabold text-white">🔉 {w.ducked} — {firstTalker ? (firstTalker.id === meId ? w.youTalk : `${firstTalker.name} ${w.talks}`) : w.youTalk}</span> : null}
+          {showing ? <>
             <span className="absolute bottom-[5%] right-2 text-[clamp(8px,1.8cqmin,11px)] font-bold tabular-nums text-white [text-shadow:0_1px_2px_#000]">{clock(pos)}{dur > 0 ? ` / ${clock(dur)}` : ""}</span>
             <span className="absolute inset-x-2 bottom-[2%] h-1 rounded bg-white/30"><span className="absolute inset-y-0 left-0 rounded bg-[#EF4444]" style={{ width: dur > 0 ? `${Math.min(100, (pos / dur) * 100)}%` : "0%" }} /></span>
           </> : null}
@@ -206,16 +352,33 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
       </div>
       {owner && film.active ? (
         <div className="mx-[2.4cqmin] mt-[1.2cqmin] shrink-0 space-y-1">
+          <div className="flex items-center gap-1">
+            <button type="button" onClick={() => { setFrom("yt"); setFound(null); setFindNote(null); }} className={cn("h-[clamp(22px,4.6cqmin,28px)] flex-1 rounded-lg text-[clamp(9px,2cqmin,12px)] font-black", from === "yt" ? "bg-[#DC2626] text-white" : "bg-white/10 text-[#E9D5FF]")}>▶ YouTube</button>
+            <button type="button" onClick={() => { setFrom("rf"); setFound(null); setFindNote(null); }} className={cn("h-[clamp(22px,4.6cqmin,28px)] flex-1 rounded-lg text-[clamp(9px,2cqmin,12px)] font-black", from === "rf" ? "bg-[#7C3AED] text-white" : "bg-white/10 text-[#E9D5FF]")}>🎞 RaveFILM</button>
+            <label className="flex shrink-0 items-center gap-1 whitespace-nowrap px-1 text-[clamp(8px,1.8cqmin,11px)] font-bold text-[#E9D5FF]"><input type="checkbox" checked={long} onChange={(event) => { setLong(event.target.checked); setFound(null); }} className="accent-[#7C3AED]" />{w.long}</label>
+          </div>
           <form onSubmit={(event) => { event.preventDefault(); put(); }} className="flex items-center gap-1">
-            <input value={link} onChange={(event) => { setLink(event.target.value); setLinkBad(false); }} placeholder={w.link} aria-label={w.link} className="h-[clamp(26px,5.4cqmin,34px)] min-w-0 flex-1 rounded-lg border-0 bg-white px-2 text-[clamp(10px,2.2cqmin,13px)] text-[#1F2937] outline-none" />
-            <button type="submit" disabled={busy || !link.trim()} className="h-[clamp(26px,5.4cqmin,34px)] rounded-lg bg-[#7C3AED] px-2.5 text-[clamp(10px,2.2cqmin,13px)] font-black text-white disabled:opacity-50">{w.put}</button>
+            <input value={link} onChange={(event) => { setLink(event.target.value); setFindNote(null); }} placeholder={from === "rf" ? w.linkRf : w.link} aria-label={from === "rf" ? w.linkRf : w.link} className="h-[clamp(26px,5.4cqmin,34px)] min-w-0 flex-1 rounded-lg border-0 bg-white px-2 text-[clamp(10px,2.2cqmin,13px)] text-[#1F2937] outline-none" />
+            <button type="submit" disabled={busy || finding || !link.trim()} className="h-[clamp(26px,5.4cqmin,34px)] rounded-lg bg-[#7C3AED] px-2.5 text-[clamp(10px,2.2cqmin,13px)] font-black text-white disabled:opacity-50">{finding ? "…" : from === "yt" && youtubeId(link) ? w.put : w.find}</button>
             {film.ref ? <>
               <button type="button" disabled={busy} onClick={() => seek(want() - 10)} aria-label="-10" className="h-[clamp(26px,5.4cqmin,34px)] rounded-lg bg-white/15 px-1.5 text-[clamp(10px,2.2cqmin,13px)] font-black text-white">⏪</button>
               <button type="button" disabled={busy} onClick={() => run(bottleFilmCtl(film.paused ? "play" : "pause"))} aria-label={film.paused ? "▶" : "⏸"} className="h-[clamp(26px,5.4cqmin,34px)] rounded-lg bg-white/15 px-2 text-[clamp(10px,2.2cqmin,13px)] font-black text-white">{film.paused ? "▶" : "⏸"}</button>
               <button type="button" disabled={busy} onClick={() => seek(want() + 10)} aria-label="+10" className="h-[clamp(26px,5.4cqmin,34px)] rounded-lg bg-white/15 px-1.5 text-[clamp(10px,2.2cqmin,13px)] font-black text-white">⏩</button>
             </> : null}
           </form>
-          {linkBad ? <p className="text-[clamp(9px,2cqmin,12px)] font-bold text-[#FCA5A5]">{w.bad}</p> : null}
+          {finding ? <p className="text-[clamp(9px,2cqmin,12px)] font-bold text-[#C4B5FD]">{w.searching}</p> : null}
+          {findNote ? <p className="text-[clamp(9px,2cqmin,12px)] font-bold text-[#FCA5A5]">{findNote}</p> : null}
+          {found && found.length ? (
+            <div className="relative max-h-[30cqh] space-y-1 overflow-y-auto rounded-lg bg-black/30 p-1">
+              <button type="button" onClick={() => setFound(null)} className="sticky top-0 z-[1] ml-auto block rounded-full bg-black/70 px-2 py-0.5 text-[clamp(8px,1.8cqmin,11px)] font-extrabold text-white">✕ {w.close}</button>
+              {found.map((item) => (
+                <button key={item.ref} type="button" disabled={busy} onClick={() => pick(item)} className="flex w-full items-center gap-2 rounded-lg bg-white/[0.08] p-1 text-left text-white hover:bg-[#7C3AED]/45">
+                  <span className="relative block aspect-video w-[clamp(56px,14cqmin,84px)] shrink-0 overflow-hidden rounded-md bg-black">{item.thumb ? <img src={item.thumb} alt="" loading="lazy" className="h-full w-full object-cover" /> : null}</span>
+                  <span className="min-w-0 flex-1"><span className="line-clamp-2 text-[clamp(9px,2cqmin,12px)] font-bold leading-tight">{item.title}</span>{item.secs > 0 ? <span className="block text-[clamp(8px,1.8cqmin,11px)] font-extrabold text-[#C4B5FD]">⏱ {clock(item.secs)}</span> : null}</span>
+                </button>
+              ))}
+            </div>
+          ) : null}
           {film.ref && dur > 0 ? <input type="range" min={0} max={Math.floor(dur)} value={Math.floor(pos)} onChange={(event) => setDrag(Number(event.target.value))} onPointerUp={() => { if (drag !== null) { seek(drag); setDrag(null); } }} onKeyUp={() => { if (drag !== null) { seek(drag); setDrag(null); } }} aria-label="⏱" className="h-3 w-full accent-[#EF4444]" /> : null}
         </div>
       ) : null}
