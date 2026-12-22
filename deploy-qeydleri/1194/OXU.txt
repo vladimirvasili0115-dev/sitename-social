@@ -1,0 +1,6 @@
+Yenilik 1194: Banner - PC yerleri ve yungul videolar
+
+SQL yoxdur, yalniz deploy.
+
+- Ana sehife banneri: PC-de Butulka Global ve Butulka Azerbaycan istifadecinin oz tenzimlediyi yerlerde (telefon deyismeyib).
+- Global kartindaki videolar yungul kvadrat parcalardir (public/bottle2/video/reel, cemi 1.8 MB, evvel 14 MB).

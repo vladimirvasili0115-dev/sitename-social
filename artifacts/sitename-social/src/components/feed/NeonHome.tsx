@@ -28,7 +28,7 @@ const games: { name: string; href?: string; img?: string; emoji: string; bg: str
 ];
 
 // Game logo with the emoji as a fallback, so a missing or stale picture never shows a broken image.
-// Butulka Global banner: the big crystal gift videos of Bottle2, played fast one after another behind the Global bottle.
+// Butulka Global banner: light square cuts (reel/, 360x360, ~200 KB) of the big crystal gift videos of Bottle2, played fast one after another behind the Global bottle.
 const GLOBAL_REEL = ["kingaslan", "alovejdaha", "denizkral", "neondrift", "pegas", "melekdoyusu", "qarsahzadesi", "kralayi"];
 function GlobalReel() {
   const [at, setAt] = useState(0);
@@ -40,7 +40,7 @@ function GlobalReel() {
   }, []);
   if (off) return null;
   return <span className="absolute inset-0 overflow-hidden rounded-[22%] bg-black shadow-[0_0_0_3px_rgba(255,255,255,.75),0_0_28px_6px_rgba(168,85,247,.85)]">
-    <video key={GLOBAL_REEL[at]} src={`/bottle2/video/${GLOBAL_REEL[at]}.mp4`} autoPlay muted playsInline preload="auto" onLoadedMetadata={(event) => { event.currentTarget.playbackRate = 1.8; }}
+    <video key={GLOBAL_REEL[at]} src={`/bottle2/video/reel/${GLOBAL_REEL[at]}.mp4`} autoPlay muted playsInline preload="auto" onLoadedMetadata={(event) => { event.currentTarget.playbackRate = 1.8; }}
       className="h-full w-full object-cover [animation:global-reel_2.6s_ease-out]" />
   </span>;
 }
@@ -120,7 +120,7 @@ export function NeonHome({ name }: { name: string }) {
       {/* Right column: Butulka Global (video tile) with its button under it, then the Butulka Azərbaycan button with its bottle under it. */}
       <div className="absolute bottom-[12px] right-[8px] top-[16px] z-[1] flex flex-col items-center justify-between gap-1 sm:bottom-[18px] sm:right-[24px] sm:top-[24px]">
         {/* Bottle Global (V2): the flags of the other site languages (Russia, Georgia, Turkey). */}
-        <div className="max-sm:translate-x-[25px] max-sm:translate-y-[65px] max-sm:scale-[1.25]"><span aria-hidden="true" className="pointer-events-none relative -rotate-[6deg]">
+        <div className="max-sm:translate-x-[25px] max-sm:translate-y-[65px] max-sm:scale-[1.25] sm:translate-x-[47px] sm:-translate-y-[3px]"><span aria-hidden="true" className="pointer-events-none relative -rotate-[6deg]">
           <GlobalReel />
           <span className="block h-[70px] w-[70px] sm:h-[118px] sm:w-[118px] min-[1680px]:h-[180px] min-[1680px]:w-[180px]" />
           <img src="/bottle-hero.png" alt="" className="absolute -bottom-4 -left-5 h-[46px] w-[46px] -scale-x-100 sm:h-[68px] sm:w-[68px] min-[1680px]:h-[100px] min-[1680px]:w-[100px]" style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,.45)) hue-rotate(200deg)" }} />
@@ -129,9 +129,9 @@ export function NeonHome({ name }: { name: string }) {
           <svg viewBox="0 0 90 56" className="absolute -right-1 top-0 rotate-[14deg] h-[18px] w-[29px] rounded-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.6),0_4px_8px_rgba(0,0,0,.45)] sm:h-[26px] sm:w-[42px]"><rect width="90" height="56" fill="#E30A17"/><circle cx="34" cy="28" r="14" fill="#fff"/><circle cx="37.5" cy="28" r="11.2" fill="#E30A17"/><polygon points="52.0,28.0 55.0,26.7 55.0,23.5 57.1,25.9 60.2,24.9 58.5,27.7 60.2,30.4 57.1,29.4 55.0,31.8 55.0,28.6" fill="#fff"/></svg>
           <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-black text-white shadow sm:text-xs">Global</span>
         </span></div>
-        <div className="max-sm:translate-x-[24px] max-sm:-translate-y-[98px]"><Link href="/bottle2" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white whitespace-nowrap px-3 py-1.5 text-center text-xs sm:px-4 sm:py-2 sm:text-sm font-bold text-[#7a1d45] shadow-[0_6px_16px_-6px_rgba(0,0,0,.4)]"><span aria-hidden="true">🍾</span><span>{w.bottle} Global</span></Link></div>
-        <div className="max-sm:-translate-x-[61px] max-sm:translate-y-[54px] max-sm:scale-[0.8]"><Link href="/bottle" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white whitespace-nowrap px-3 py-1.5 text-center text-xs sm:px-4 sm:py-2 sm:text-sm font-bold text-[#7a1d45] shadow-[0_6px_16px_-6px_rgba(0,0,0,.4)]"><span aria-hidden="true">🍾</span><span>{w.bottle} {w.country}</span></Link></div>
-        <div className="max-sm:translate-x-[47px] max-sm:-translate-y-[43px] max-sm:scale-[1.35]"><span aria-hidden="true" className="pointer-events-none relative rotate-[8deg]">
+        <div className="max-sm:translate-x-[24px] max-sm:-translate-y-[98px] sm:-translate-x-[112px] sm:-translate-y-[117px]"><Link href="/bottle2" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white whitespace-nowrap px-3 py-1.5 text-center text-xs sm:px-4 sm:py-2 sm:text-sm font-bold text-[#7a1d45] shadow-[0_6px_16px_-6px_rgba(0,0,0,.4)]"><span aria-hidden="true">🍾</span><span>{w.bottle} Global</span></Link></div>
+        <div className="max-sm:-translate-x-[61px] max-sm:translate-y-[54px] max-sm:scale-[0.8] sm:-translate-x-[11px] sm:translate-y-[126px]"><Link href="/bottle" className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white whitespace-nowrap px-3 py-1.5 text-center text-xs sm:px-4 sm:py-2 sm:text-sm font-bold text-[#7a1d45] shadow-[0_6px_16px_-6px_rgba(0,0,0,.4)]"><span aria-hidden="true">🍾</span><span>{w.bottle} {w.country}</span></Link></div>
+        <div className="max-sm:translate-x-[47px] max-sm:-translate-y-[43px] max-sm:scale-[1.35] sm:-translate-x-[14px] sm:-translate-y-[76px] sm:scale-[1.55]"><span aria-hidden="true" className="pointer-events-none relative rotate-[8deg]">
           <img src="/bottle-hero.png" alt="" className="h-[64px] w-[64px] sm:h-[96px] sm:w-[96px] min-[1680px]:h-[150px] min-[1680px]:w-[150px]" style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,.45))" }} />
           <svg viewBox="0 0 90 56" className="absolute -left-3 top-1 h-[26px] w-[42px] -rotate-[10deg] rounded-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.6),0_4px_8px_rgba(0,0,0,.45)] sm:h-[32px] sm:w-[52px]"><rect width="90" height="56" fill="#509E2F"/><rect width="90" height="37.3" fill="#EF3340"/><rect width="90" height="18.7" fill="#00B5E2"/><circle cx="41" cy="28" r="10.5" fill="#fff"/><circle cx="44.2" cy="28" r="8.4" fill="#EF3340"/><polygon points="63.00,21.50 63.99,25.60 67.60,23.40 65.40,27.01 69.50,28.00 65.40,28.99 67.60,32.60 63.99,30.40 63.00,34.50 62.01,30.40 58.40,32.60 60.60,28.99 56.50,28.00 60.60,27.01 58.40,23.40 62.01,25.60" fill="#fff"/></svg>
         </span></div>
