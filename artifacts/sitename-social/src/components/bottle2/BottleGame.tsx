@@ -325,9 +325,6 @@ function PackNote({ note, locale }: { note: { kind: "wait" | "ok" | "okc" | "bal
 }
 // Auto-clicker guard: at most this many gifts a second from one device (enough for fast tapping at a full table of 12).
 const GIFT_BUCKET = 120;
-// At most this many gifts in the air on one screen (mine and everybody else's). A live stream reached 572 at once and froze phones.
-// When the sky is full a new gift lands on the photo at once without a flight; as soon as one lands the next one flies, so the stream never stops.
-const AIR_MAX = 120;
 // Defending yourself from a kick always costs 300 hearts (paket-KH, was 50); saving somebody else stays half of their kick price.
 // How long a kicked player has before leaving the table (the server removes them after this many seconds).
 const KICK_SECONDS = 60; // paket-LX: the server kicks after 60 s
@@ -3620,13 +3617,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       liveSend({ from: net?.me ?? "", to: player.me ? net?.me ?? "" : player.id, gift, seed });
     }
     const key = flyId.current++;
-    const full = flightStore.current.list.length >= AIR_MAX; // the sky is full: this one lands straight away
-    if (full) ms = 400;
-    else giftSound(gift, "send");
+    giftSound(gift, "send");
     // Drinks fly like every other gift (one by one); on landing the receiver gets the "+1 heart" burst.
     const pour = isDrink(gift) && index !== meIndex;
     const plan = planLanding(gift, seed);
-    if (!full) {
+    {
       // My own gifts always fly on my screen: when the sky is full, the oldest gift from someone else makes room.
       // A gift already in the air is never removed before it arrives. When the sky is full, someone else's oldest gift makes room;
       // if all of them are mine, the new one simply lands without a flight.
@@ -3661,8 +3656,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const pour = isDrink(gift) && fromAt >= 0 && fromAt !== toAt;
     // A flood of gifts from other players: past 70 in the air, a new one lands straight away (no flight and no "sent" sound),
     // so nothing is heard without being seen.
-    const busy = flightStore.current.list.length >= AIR_MAX;
-    if (busy) ms = 400;
+    const busy = false; // no limit: every gift from other players flies too
+    if (busy) ms = 500;
     else giftSound(gift, "send");
     const plan = planLanding(gift, seed);
     {

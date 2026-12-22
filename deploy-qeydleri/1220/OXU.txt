@@ -1,0 +1,5 @@
+Zip 1220 - Havada hediyye limiti goturuldu (V1 kimi)
+
+Deyisen fayl: BottleGame.tsx
+Oz ekraninda ve qarsi terefin ekraninda ucan hediyye limiti yoxdur.
+SQL lazim deyil.
