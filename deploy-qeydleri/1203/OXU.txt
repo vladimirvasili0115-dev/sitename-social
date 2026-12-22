@@ -1,0 +1,6 @@
+Yenilik 1203: Banner genis ekranda
+
+SQL yoxdur, yalniz deploy.
+
+- 1680 px-den genis ekranlarda bannerin elave boyutmesi silindi (basliq 54px, plite 180px, butulka 150px ve s.).
+- PC-de basliq eni en cox 272px: her PC ekraninda eyni setre kecir, duymeler basligin ustune dusmur.
