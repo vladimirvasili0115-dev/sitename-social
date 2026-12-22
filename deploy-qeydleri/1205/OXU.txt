@@ -1,0 +1,5 @@
+Yenilik 1205: Kristal hediyye karti yungul
+
+SQL yoxdur, yalniz deploy.
+
+- Kristal (video) hediyye kartinda 26 canli blur(12px) bulud ve backdrop-filter blur silindi; buludlar bir qatda yumsaq qradientle bir defe cekilir. Telefonlarda donma ucun.

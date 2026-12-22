@@ -73,6 +73,16 @@ const CARD_PUFFS: [number, number, number][] = (() => {
   }
   return out;
 })();
+// The cloud puffs painted once as soft gradients in one layer. They were 26 layers with a live blur(12px) each, plus a
+// backdrop blur, redrawn on every video frame: phones froze while a crystal gift played. A wider fade stands in for the blur.
+// ratio = card width / height, so every puff stays round.
+function puffBackground(ratio: number) {
+  return CARD_PUFFS.map(([x, y, s]) => {
+    // the layer reaches 30% past each side of the card (1.6x its size), so puffs on the oval are not cut
+    const rx = (s * 0.62) / 1.6, ry = rx * ratio, px = (x + 30) / 1.6, py = (y + 30) / 1.6;
+    return `radial-gradient(ellipse ${rx.toFixed(2)}% ${ry.toFixed(2)}% at ${px.toFixed(2)}% ${py.toFixed(2)}%, rgba(255,255,255,0.43) 0%, rgba(255,246,248,0.3) 30%, rgba(253,232,238,0.14) 58%, rgba(253,232,238,0) 100%)`;
+  }).join(", ");
+}
 // Room kept free under the card (the chat input) and over it (the game's top buttons), in px.
 const INPUT_ROOM = 52;
 const TOP_ROOM = 56;
@@ -148,12 +158,10 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
       <style>{`
         .arkana-card { position: absolute; pointer-events: none; }
         .arkana-haze { position: absolute; inset: -16%; border-radius: 50%; background: radial-gradient(ellipse 55% 55% at 50% 50%, rgba(253,232,237,0.75) 0%, rgba(255,243,246,0.45) 70%, rgba(255,245,247,0) 100%);
-          -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
           -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 40%, transparent 100%); }
         .arkana-card-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
           -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,0.55) 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 34%, rgba(0,0,0,0.55) 62%, transparent 100%); }
-        .arkana-puff { position: absolute; aspect-ratio: 1; border-radius: 50%; filter: blur(12px); opacity: 0.45; transform: translate(-50%, -50%);
-          background: radial-gradient(circle at 45% 42%, rgba(255,255,255,0.95) 0%, rgba(255,246,248,0.7) 35%, rgba(253,232,238,0.35) 60%, rgba(253,232,238,0) 75%); }
+        .arkana-puffs { position: absolute; inset: -30%; }
         .arkana-spark { position: absolute; width: 4px; height: 4px; border-radius: 50%; background: #FFF6C8; box-shadow: 0 0 6px 2px rgba(255,220,120,0.8); animation: arkanaTw 2.4s ease-in-out infinite; pointer-events: none; }
         @keyframes arkanaTw { 0%, 100% { opacity: .2; transform: scale(.6); } 50% { opacity: 1; transform: scale(1.2); } }
         @keyframes arkanaIn { from { opacity: 0; transform: scale(1.06); } to { opacity: 1; transform: scale(1); } }
@@ -165,7 +173,7 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
       <div className="arkana-card" style={box ? { left: box.left, width: box.width, top: box.top, height: box.height } : undefined}>
         <div className="arkana-haze" />
         <video ref={ref} src={gift.video} poster={gift.thumb} playsInline preload="auto" className="arkana-card-video" />
-        {CARD_PUFFS.map(([x, y, s], n) => <div key={n} className="arkana-puff" style={{ left: `${x}%`, top: `${y}%`, width: `${s}%` }} />)}
+        {box ? <div className="arkana-puffs" style={{ background: puffBackground(box.width / box.height) }} /> : null}
         {[[6, 8, 0], [90, 12, 0.8], [10, 90, 1.4], [88, 88, 0.4]].map(([x, y, d], n) => <span key={n} className="arkana-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />)}
       </div>
       </div>
