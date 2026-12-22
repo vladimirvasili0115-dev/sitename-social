@@ -1,4 +1,5 @@
 "use client";
+import { ZIP_HAT_DEFAULT, ZIP_HAT_SPOTS } from "./zipHatSpots";
 import { SkullLabel, SKULL_LABEL_ID } from "./SkullLabel";
 import { LockMark, VerifiedMark } from "./GlitchText";
 import { VoiceRecorder } from "@/components/messages/VoiceRecorder";
@@ -372,7 +373,7 @@ function planLanding(gift: string, seed: number = Math.random() * 1e9) {
   // drink = bottom-right corner, ava = on the photo at a random point, hat = top-left corner turned −45°.
   if (land.startsWith("z:")) {
     const p = zipPoint(land);
-    if (p === "hat") { const size = 59; spot = { ...at(size, -18, -18, "hatL"), r: -47 }; } // Butulka v2: fixed spot picked by hand in the 200-hat preview — x=-18%, y=-18%, size=59%, rotation -47°
+    if (p === "hat") { const [hx, hy, size, turn] = ZIP_HAT_SPOTS[land] ?? ZIP_HAT_DEFAULT; spot = { ...at(size, hx, hy, "hatL"), r: turn }; } // Butulka v2: fixed spot picked by hand in the 200-hat preview — x=-18%, y=-18%, size=59%, rotation -47°
     else if (p === "ava") { const size = 44; const x = rnd() * 100 - size / 2, y = rnd() * 100 - size / 2; spot = { ...at(size, x, y, "rand"), r: Math.round(rnd() * 360) }; }
     else /* drink */ { const size = 52; spot = at(size, 65, 49, "corner"); } // Butulka v2: fixed spot picked by hand in the 20-gift preview — x=65%, y=49%, size=52% of the seat
   }

@@ -1,0 +1,6 @@
+Yenilik 1184: V2 yuxari sol kunc hediyyeleri
+
+SQL yoxdur, yalniz deploy.
+
+- 75 standart yuxari sol kunc hediyyesinin yeri, olcusu ve bucagi sahibin onizleme aletinde secdiyi kimi (zipHatSpots.ts).
+- Qalan kunc hediyyeleri evvelki umumi yerde qalir.
