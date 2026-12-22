@@ -428,6 +428,20 @@ function Countdown({ deadline }: { deadline: number }) {
   useEffect(() => { const timer = window.setInterval(() => setTick((n) => n + 1), 250); return () => window.clearInterval(timer); }, []);
   return <>{Math.max(0, Math.ceil((deadline - Date.now()) / 1000))}</>;
 }
+// The paid-mute clock on the unmute button ("🔇 m:ss · "): it ticks by itself, the game is not redrawn every second.
+function MuteClock({ until }: { until: number }) {
+  const [, setTick] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setTick((n) => n + 1), 1000); return () => window.clearInterval(timer); }, []);
+  const left = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+  return left > 0 ? <>{`🔇 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")} · `}</> : null;
+}
+// The kicked-toast bar: shrinks every second by itself (no full game redraw).
+function KickBar({ deadline }: { deadline: number }) {
+  const [, setTick] = useState(0);
+  useEffect(() => { const timer = window.setInterval(() => setTick((n) => n + 1), 1000); return () => window.clearInterval(timer); }, []);
+  const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+  return <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#F7C1C1]"><div className="h-full rounded-full bg-[#E24B4A] transition-[width] duration-1000 ease-linear" style={{ width: `${Math.min(100, (left / KICK_SECONDS) * 100)}%` }} /></div>;
+}
 function SongRing({ frac, className, children }: { frac: () => number; className?: string; children: ReactNode }) {
   // Only this small ring re-draws every half second (it used to re-draw the whole game).
   const [, setTick] = useState(0);
@@ -1059,14 +1073,16 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [arkanaBusy, setArkanaBusy] = useState(false);
   // One crystal gift at a time per table (paket-SE): until when the last crystal gift's video plays (ms); the gift menu counts down.
   const [crystalLock, setCrystalLock] = useState(0);
-  const [lockNow, setLockNow] = useState(() => Date.now());
+  // Only "locked or not" lives here (it changes twice); the seconds tick inside <Countdown>, so the whole game is not redrawn 4 times a second while a crystal video plays.
+  const [lockOn, setLockOn] = useState(false);
   useEffect(() => {
-    if (crystalLock <= Date.now()) return;
-    const timer = window.setInterval(() => { setLockNow(Date.now()); if (Date.now() >= crystalLock) window.clearInterval(timer); }, 250);
-    return () => window.clearInterval(timer);
+    const left = crystalLock - Date.now();
+    if (left <= 0) { setLockOn(false); return; }
+    setLockOn(true);
+    const timer = window.setTimeout(() => setLockOn(false), left);
+    return () => window.clearTimeout(timer);
   }, [crystalLock]);
   useEffect(() => { setCrystalLock(0); }, [net?.table]); // another table: its own lock
-  const lockLeft = Math.max(0, Math.ceil((crystalLock - lockNow) / 1000));
   const [arkanaShow, setArkanaShow] = useState<{ id: number; kind: VideoGiftKind; from: string; to: string; amount: number } | null>(null); // the Arkana / Kral Aslan video over the whole chat
   // Gifter levels (paket-HU): the server sends each seated player's level ('lv'); the look follows it (30 Qızıl, 40 Alov, 50 Almaz, 60 VIP).
   const lvOf = (player?: Player | null) => { if (!online || !player) return 0; const id = player.me ? net?.me : player.id; return net?.seats.find((seat) => seat.id === id)?.lv ?? 0; };
@@ -1234,9 +1250,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [localActive] = useState(() => Date.now());
   const names = useRef<Record<string, { name: string; avatar: string }>>({});
   const [defendNote, setDefendNote] = useState<string | null>(null);
-  const [, setKickTick] = useState(0);
   useEffect(() => { if (meKicked) setKickedToast(true); else { setKickedToast(false); setDefendNote(null); } }, [meKicked]);
-  useEffect(() => { if (!kickedToast) return; const timer = window.setInterval(() => setKickTick((n) => n + 1), 1000); return () => window.clearInterval(timer); }, [kickedToast]);
   // Private rooms (VIP opens them; anyone with the password can come in).
   const [roomsData, setRoomsData] = useState<BottleRooms | null>(null);
   const [roomSearch, setRoomSearch] = useState("");
@@ -1789,7 +1803,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         // Coming in, the chat starts clean, but my own "joined the table" line (the newest one) stays, so I see my own entrance too.
         const fresh = entered ? all.filter((item) => (item.kind === "lvl_join" || item.kind === "vip_join") && item.from === data!.me).slice(-1) : all.filter((item) => item.kind !== "fresh" && item.kind !== "compliment" && item.kind !== "kiss" && (item.kind !== "admire_lost" || item.to === data!.me) && (item.kind !== "gift" || (first && item.from !== data!.me)));
         // A new Arkana (paket-HO): its video covers the whole chat on every screen at the table, the sender's too.
-        if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) { const until = Date.now() + VIDEO_LOCK_SECONDS[ark.kind] * 1000; setCrystalLock((value) => Math.max(value, until)); setLockNow(Date.now()); if (prefsRef.current.premiumFx) setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); } }
+        if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) { const until = Date.now() + VIDEO_LOCK_SECONDS[ark.kind] * 1000; setCrystalLock((value) => Math.max(value, until)); if (prefsRef.current.premiumFx) setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); } }
         if (all.length) lastChat.current = all[all.length - 1].id;
         // paket-IJ: a new dog collar at the table: the dog barks on every screen
         if (!first && !entered && all.some((item) => item.kind === "leash")) playBark();
@@ -1802,9 +1816,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         const sig = JSON.stringify({ ...data, now: 0 });
         // A playing song alone is not "counting": its ring follows the song clock by itself (SongRing), so a table with music
         // but nothing else changing is no longer re-drawn every second.
-        // The turn countdown ticks by itself too (<Countdown> with a deadline), so only a kick timer (drawn from net.now) still needs a fresh net every second.
-        const counting = data.seats.some((seat) => Boolean((seat as { kicked?: unknown }).kicked) || Boolean(seat.chain));
-        if (entered || counting || sig !== netSig.current.sig || Date.now() - netSig.current.at > 4000) { netSig.current = { sig, at: Date.now() }; setNet(data); }
+        // The turn, kick and chain countdowns all tick by themselves (<Countdown> with a deadline), so nothing needs a fresh net every second.
+        if (entered || sig !== netSig.current.sig || Date.now() - netSig.current.at > 4000) { netSig.current = { sig, at: Date.now() }; setNet(data); }
         if (entered) {
           const tableAtEntry = data.table;
           // lastChat is still 0 when nothing was said at the table in the last moments (the first sync brings only fresh rows): then every gift is asked for,
@@ -1922,7 +1935,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       if (!list.length) return setGiftNote(az ? "Əvvəl oyunçu seçin" : ka ? "ჯერ აირჩიე მოთამაშე" : "Pick a player first");
       for (const player of list) say({ from: "me", to: player.id, arkana: { kind, amount: gift.price, auto: false } });
       setCrystalLock(Date.now() + VIDEO_LOCK_SECONDS[kind] * 1000);
-      setLockNow(Date.now());
       setGiftNote(null);
       // "Premium hədiyyə effektləri" off: no video card on this screen (the chat row still shows the gift).
       if (!prefsRef.current.premiumFx) return;
@@ -1936,7 +1948,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         if (result?.error === "busy") {
           const wait = Math.max(1, result.wait ?? 1);
           setCrystalLock(Date.now() + wait * 1000);
-          setLockNow(Date.now());
           return setGiftNote(az ? `Növbəti kristal hədiyyəsi ${wait} saniyədən sonra` : ka ? `შემდეგი კრისტალის საჩუქარი ${wait} წამში` : `Next crystal gift in ${wait} s`);
         }
         if (!result || result.error) return setGiftNote(result?.error === "crystals" ? (az ? `Kristal çatmır: ${gift.name} ${gift.price} 💎` : ka ? `კრისტალი არ გყოფნის: ${videoGiftName(kind, "ka", gift.name)} ${gift.price} 💎` : `Not enough crystals: ${gift.name} costs ${gift.price} 💎`) : (az ? "Göndərmək olmadı" : ka ? "გაგზავნა ვერ მოხერხდა" : "Could not send"));
@@ -2075,7 +2086,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // VIP+ table mute (paket-RF): 10 minutes (50 hearts of the owner); the muted player can pay 100 hearts to speak again at once.
   const tableMuted = Boolean(online && net?.muted);
   const [muteUntil, setMuteUntil] = useState<number | null>(null);
-  const [, setMuteTick] = useState(0);
   useEffect(() => {
     if (!tableMuted) { setMuteUntil(null); return undefined; }
     let live = true;
@@ -2084,10 +2094,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   }, [tableMuted, net?.table]);
   useEffect(() => {
     if (!muteUntil) return undefined;
-    const timer = window.setInterval(() => { setMuteTick((v) => v + 1); if (Date.now() >= muteUntil) { window.clearInterval(timer); void bottleMuteInfo().then(() => pullRef.current()); } }, 1000);
-    return () => window.clearInterval(timer);
+    // only the end matters here; the seconds tick inside <MuteClock>
+    const timer = window.setTimeout(() => { void bottleMuteInfo().then(() => pullRef.current()); }, Math.max(0, muteUntil - Date.now()));
+    return () => window.clearTimeout(timer);
   }, [muteUntil]);
-  const muteLeft = muteUntil ? Math.max(0, Math.ceil((muteUntil - Date.now()) / 1000)) : 0;
   const payUnmute = () => {
     void bottleMutePay().then((result) => {
       if (result?.error === "hearts") flashRefusal((locale === "ka" ? "გული არ გყოფნის (საჭიროა 100 ❤)." : locale === "ru" ? "Не хватает сердец (нужно 100 ❤)." : locale === "en" ? "Not enough hearts (100 ❤ needed)." : locale === "tr" ? "Kalp yetmiyor (100 ❤ gerekli)." : "Ürək çatmır (100 ❤ lazımdır)."));
@@ -4287,7 +4297,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               {(() => {
                 const kick = online ? net?.seats.find((seat) => seat.id === (player.me ? net.me : player.id))?.kicked : null;
                 if (!kick || !net) return null;
-                const left = Math.max(0, Math.ceil(KICK_SECONDS - (net.now - kick.at) / 1000));
+                // ticks by itself (<Countdown>): a kick no longer redraws the whole game every second
+                const left = <Countdown deadline={netSig.current.at + kick.at + KICK_SECONDS * 1000 - net.now} />;
                 const self = Boolean(player.me);
                 const canSave = self || kick.by !== net.me;
                 return (
@@ -4306,7 +4317,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 const chain = online && net ? net.seats.find((seat) => seat.id === pid)?.chain : null;
                 const fx = chainFx.filter((item) => item.to === (player.me ? "me" : player.id));
                 if (!chain && !fx.length) return null;
-                const left = chain && net ? Math.max(0, Math.ceil(CHAIN_SECONDS - (net.now - chain.at) / 1000)) : 0;
+                const left = chain && net ? <Countdown deadline={netSig.current.at + chain.at + CHAIN_SECONDS * 1000 - net.now} /> : 0;
                 return <>{chain && net ? <ChainOverlay left={left} fresh={net.now - chain.at < 2500} self={Boolean(player.me)} canCut={chain.by !== net.me} onCut={() => setChainFor({ mode: "cut", id: pid, name: player.name, avatar: player.avatar, self: Boolean(player.me) })} /> : null}{fx.map((item) => <ChainBurst key={item.key} />)}</>;
               })()}
               {/* Ad üst qatda ayrıca çəkilir (aşağıda), burada yalnız yer tutur */}
@@ -5432,8 +5443,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   </div>
                   {giftTab === "premium" && !alone ? (
                     <div className={grid}>
-                      {lockLeft > 0 ? <p role="status" className="col-span-full rounded-lg bg-[#FEF3C7] px-2 py-1 text-center text-[12px] font-bold text-[#92400E]">⏳ {locale === "az" ? `Növbəti kristal hədiyyəsi: ${lockLeft} san` : locale === "ka" ? `შემდეგი კრისტალის საჩუქარი: ${lockLeft} წმ` : locale === "ru" ? `Следующий кристальный подарок: ${lockLeft} с` : locale === "tr" ? `Sonraki kristal hediye: ${lockLeft} sn` : `Next crystal gift: ${lockLeft} s`}</p> : null}
-                      {VIDEO_GIFT_ORDER.map((kind) => <button key={kind} type="button" role="menuitem" disabled={arkanaBusy || lockLeft > 0} onClick={() => void sendArkana(giftTargets, kind)} aria-label={`${videoGiftName(kind, locale, VIDEO_GIFTS[kind].name)} ${VIDEO_GIFTS[kind].price}`} className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1] disabled:opacity-60", wide ? "h-[95px]" : "h-[84px]")}>
+                      {lockOn ? <p role="status" className="col-span-full rounded-lg bg-[#FEF3C7] px-2 py-1 text-center text-[12px] font-bold text-[#92400E]">⏳ {locale === "az" ? <>Növbəti kristal hədiyyəsi: <Countdown deadline={crystalLock} /> san</> : locale === "ka" ? <>შემდეგი კრისტალის საჩუქარი: <Countdown deadline={crystalLock} /> წმ</> : locale === "ru" ? <>Следующий кристальный подарок: <Countdown deadline={crystalLock} /> с</> : locale === "tr" ? <>Sonraki kristal hediye: <Countdown deadline={crystalLock} /> sn</> : <>Next crystal gift: <Countdown deadline={crystalLock} /> s</>}</p> : null}
+                      {VIDEO_GIFT_ORDER.map((kind) => <button key={kind} type="button" role="menuitem" disabled={arkanaBusy || lockOn} onClick={() => void sendArkana(giftTargets, kind)} aria-label={`${videoGiftName(kind, locale, VIDEO_GIFTS[kind].name)} ${VIDEO_GIFTS[kind].price}`} className={cn("group flex select-none flex-col items-center justify-around rounded-[9px] transition-colors duration-500 hover:bg-[#F2F2F2] active:bg-[#D1D1D1] disabled:opacity-60", wide ? "h-[95px]" : "h-[84px]")}>
                         <span className={cn("relative flex items-center", wide ? "h-[60px]" : "h-[52px]")}>
                           <img src={VIDEO_GIFTS[kind].thumb} alt={videoGiftName(kind, locale, VIDEO_GIFTS[kind].name)} className={cn("rounded-md object-cover transition-transform duration-150 group-hover:scale-110", wide ? "h-[60px] w-[42px]" : "h-[50px] w-[35px]")} />
                         </span>
@@ -5695,7 +5706,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           })()}
         </div>
         <form onSubmit={handleChat} className={cn("relative flex h-[39px] shrink-0 items-center bg-white shadow-[0_0_4px_rgba(0,0,0,0.07)]", picked !== null && "hidden")}>
-          {iMuted && !staffBanLeft && tableMuted ? <button type="button" onClick={payUnmute} title={locale === "ka" ? "გადაიხადე 100 ❤ და ჩართე ხმა" : locale === "ru" ? "Заплати 100 ❤ и снова пиши" : locale === "en" ? "Pay 100 ❤ to speak again" : "100 ❤ ödə, səssizdən çıx"} className="ml-2 h-[27px] shrink-0 rounded-full bg-[#7C3AED] px-3 text-[12px] font-bold tabular-nums text-white">{muteLeft > 0 ? `🔇 ${Math.floor(muteLeft / 60)}:${String(muteLeft % 60).padStart(2, "0")} · ` : ""}{locale === "ka" ? "🔊 100 ❤" : locale === "ru" ? "🔊 Выйти · 100 ❤" : locale === "en" ? "🔊 Unmute · 100 ❤" : "🔊 Çıx · 100 ❤"}</button> : null}
+          {iMuted && !staffBanLeft && tableMuted ? <button type="button" onClick={payUnmute} title={locale === "ka" ? "გადაიხადე 100 ❤ და ჩართე ხმა" : locale === "ru" ? "Заплати 100 ❤ и снова пиши" : locale === "en" ? "Pay 100 ❤ to speak again" : "100 ❤ ödə, səssizdən çıx"} className="ml-2 h-[27px] shrink-0 rounded-full bg-[#7C3AED] px-3 text-[12px] font-bold tabular-nums text-white">{muteUntil ? <MuteClock until={muteUntil} /> : null}{locale === "ka" ? "🔊 100 ❤" : locale === "ru" ? "🔊 Выйти · 100 ❤" : locale === "en" ? "🔊 Unmute · 100 ❤" : "🔊 Çıx · 100 ❤"}</button> : null}
           <input ref={chatRef} data-hint="chat-input" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} aria-label={t("messages.placeholder")} placeholder={dynOn ? (locale === "ka" ? "დამადუმებელი დინამიტი აქტიურია" : "Susdurucu dinamit aktivdir") : staffBanText || (iMuted ? t("bottle.plusMuted") : t("messages.placeholder"))} disabled={iMuted} autoComplete="off" className={cn(tour === 5 && "ring-4 ring-[#FFD84D]", "ml-[13px] h-full min-w-[100px] flex-1 border-0 bg-transparent text-[14px] text-black outline-none placeholder:text-[#CFCFCF]")} />
           {online && net?.room ? <button type="button" onClick={() => { if (!voiceRoom || !voice.supported) { flashRefusal((locale === "ka" ? "ამ ბრაუზერში ხმოვანი საუბარი არ მუშაობს. განაახლე Chrome ან გახსენი საიტი Chrome-ში." : "Bu brauzerdə səsli danışıq işləmir. Chrome-u yeniləyin və ya saytı Chrome-da açın.")); return; } void voice.toggle(); }} disabled={voiceMuted} aria-pressed={voice.micOn} aria-label={locale === "ka" ? "მიკროფონი" : "Mikrofon"} title={locale === "ka" ? (voice.error === "mic" ? "მიკროფონზე წვდომა არ მოგვცეს" : voice.micOn ? "მიკროფონი ჩართულია (გამორთე)" : "მიკროფონის ჩართვა") : voice.error === "mic" ? "Mikrofona icazə verilmədi" : voice.micOn ? "Mikrofon açıqdır (bağla)" : "Mikrofonu aç"} className={cn("ml-1 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40", voice.micOn && !voiceMuted ? "bg-[#22C55E] shadow-[0_0_0_3px_rgba(34,197,94,0.3)]" : voice.error === "mic" ? "bg-[#E5484D]" : "bg-[#9CA3AF]", voice.micOn && voice.speaking.includes(net?.me ?? "") && "animate-pulse")}>{voice.micOn && !voiceMuted ? <Mic size={15} strokeWidth={2.5} /> : <MicOff size={15} strokeWidth={2.5} />}</button> : null}
           <button type="button" onClick={() => setEmojiOpen((value) => !value)} aria-expanded={emojiOpen} aria-label={t("messages.placeholder")} title="😊" className="ml-1 mr-1.5 h-[26px] w-[26px] shrink-0 rounded-full bg-contain bg-center bg-no-repeat active:brightness-75" style={{ backgroundImage: "url(/custom/orig/chat_btn_emoji.svg)" }} />
@@ -5898,7 +5909,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       <ChainStyle />
       {kickedToast ? (() => {
         const kick = online && net ? net.seats.find((seat) => seat.id === net.me)?.kicked : null;
-        const left = kick && net ? Math.max(0, Math.ceil(KICK_SECONDS - (net.now + Math.max(0, Date.now() - netSig.current.at) - kick.at) / 1000)) : null;
+        const left = kick && net ? <Countdown deadline={netSig.current.at + kick.at + KICK_SECONDS * 1000 - net.now} /> : null;
         const price = defendPrice ?? SELF_DEFEND_PRICE;
         const defend = () => {
           if (!net) return;
@@ -5912,11 +5923,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               <img src={emojiSrc("🦶")} alt="" className="h-8 w-8 shrink-0" />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-[#791F1F]">{t("bottle.kickedTitle")}</p>
-                <p className="text-xs text-[#5F5E5A]">{left === null ? t("bottle.kickedYou") : t("bottle.kickedLeft").replace("{n}", String(left))}</p>
+                <p className="text-xs text-[#5F5E5A]">{left === null ? t("bottle.kickedYou") : (() => { const [before, after = ""] = t("bottle.kickedLeft").split("{n}"); return <>{before}{left}{after}</>; })()}</p>
               </div>
               <button onClick={() => setKickedToast(false)} aria-label={t("photos.close")} title={t("photos.close")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[#6B7280] hover:text-[#111827]"><X size={16} /></button>
             </div>
-            {left !== null ? <div className="mt-2 h-1 overflow-hidden rounded-full bg-[#F7C1C1]"><div className="h-full rounded-full bg-[#E24B4A] transition-[width] duration-1000 ease-linear" style={{ width: `${Math.min(100, (left / KICK_SECONDS) * 100)}%` }} /></div> : null}
+            {kick && net ? <KickBar deadline={netSig.current.at + kick.at + KICK_SECONDS * 1000 - net.now} /> : null}
             {kick ? <button onClick={defend} className="mt-2.5 flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[linear-gradient(180deg,#9BD65A,#5DB13A)] text-sm font-bold text-white shadow-md hover:brightness-105"><img src={emojiSrc("🛟")} alt="" className="h-5 w-5" />{t("bottle.kickDefend")} · {price} ❤</button> : null}
             {defendNote ? <p className="mt-1.5 text-center text-xs font-semibold text-[#B91C1C]">{defendNote}</p> : null}
           </div>

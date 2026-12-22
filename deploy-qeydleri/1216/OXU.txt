@@ -1,0 +1,5 @@
+Zip 1216 - Oyun daha az yeniden cekilir
+
+Deyisen fayllar: BottleGame.tsx, ChainKit.tsx
+Kristal, tepik, zencir ve sessiz saniye sayqaclari oz-ozune sayir, butun oyunu her saniye yenilemir.
+SQL lazim deyil.

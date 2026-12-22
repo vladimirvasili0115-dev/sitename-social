@@ -86,7 +86,7 @@ const ckCss = (css: string) => Object.fromEntries(css.split(";").map((rule) => {
 
 /** On a photo while the chain is on: real chains round the photo's edge and two across it, the seconds and (when allowed) the cutter button.
  *  fresh: it was just put on (the chains lock on one by one: | X | _ ‾); an older chain (the player came to the table later) is drawn at once. */
-export function ChainOverlay({ left, canCut, self, onCut, fresh = true }: { left: number; canCut: boolean; self: boolean; onCut: () => void; fresh?: boolean }) {
+export function ChainOverlay({ left, canCut, self, onCut, fresh = true }: { left: React.ReactNode; canCut: boolean; self: boolean; onCut: () => void; fresh?: boolean }) {
   const L = useKa();
   return (
     <div className="pointer-events-none absolute left-0 top-0 z-[3] aspect-square w-full">
