@@ -1,0 +1,7 @@
+Yenilik 1196: It xaltasi - yeni it ve nazik zencir
+
+SQL yoxdur, yalniz deploy. (1195 deploy olunmayib, bu onu evez edir.)
+
+- Butulka Global: xaltali oyuncunun seklinde cekilmis itin yerine istifadecinin videosundaki it (seffaf animasiya, chain/dog.webp, 450 KB), boynunda qirmizi xalta ve halqa.
+- It profil kartinin sol asagi kuncunde, kartin enin 54%-i, kartdan asagi cixmir.
+- Ite atilan zencir nazik (halqalar evvelkinin 60%-i).

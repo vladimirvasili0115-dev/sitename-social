@@ -36,7 +36,7 @@ export function CollarIcon({ className }: { className?: string }) {
 }
 
 // Where the leash ends on a leashed photo: the ring on the dog's collar (offset from the photo centre, in photo widths).
-export const DOG_RING = { x: -0.21, y: 0.35 };
+export const DOG_RING = { x: -0.187, y: 0.177 };
 
 // The chained dog on a leashed photo: a sad puppy sitting in the lower-left corner, a red studded collar with the ring the
 // leash hangs from; it blinks, its ears sway and a tear rolls while it waits to be freed.
@@ -44,47 +44,20 @@ export const DOG_RING = { x: -0.21, y: 0.35 };
 export function CollarOverlay({ button, onFree }: { button: string | null; onFree: () => void }) {
   return (
     <div className="dog-pop pointer-events-none absolute left-0 top-0 z-[4] aspect-square w-full">
-      <svg viewBox="0 0 100 100" className="dog-breathe absolute left-[-6%] top-[36%] h-[70%] w-[70%] overflow-visible" aria-hidden="true">
-        <defs>
-          <radialGradient id="dog-fur" cx=".4" cy=".35" r=".7"><stop offset="0" stopColor="#E2A970" /><stop offset=".7" stopColor="#C0824A" /><stop offset="1" stopColor="#8E5A2E" /></radialGradient>
-          <radialGradient id="dog-muzzle" cx=".5" cy=".4" r=".6"><stop offset="0" stopColor="#FFF1DC" /><stop offset="1" stopColor="#E9C79C" /></radialGradient>
-          <linearGradient id="dog-ear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#7A4A24" /><stop offset="1" stopColor="#4A2A12" /></linearGradient>
-          <linearGradient id="dog-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F87171" /><stop offset=".55" stopColor="#B91C1C" /><stop offset="1" stopColor="#7F1D1D" /></linearGradient>
-          <linearGradient id="dog-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FEF3C7" /><stop offset=".45" stopColor="#F5C542" /><stop offset="1" stopColor="#B45309" /></linearGradient>
-        </defs>
-        <ellipse cx="50" cy="97" rx="32" ry="4" fill="rgba(0,0,0,0.3)" />
-        {/* body and front legs */}
-        <path d="M24 96 C20 74 30 60 50 60 C70 60 80 74 76 96 Z" fill="url(#dog-fur)" />
-        <path d="M38 96 C36 80 42 68 50 68 C58 68 64 80 62 96 Z" fill="#F3D2A6" />
-        <rect x="34" y="78" width="11" height="19" rx="5.5" fill="#C98B52" /><rect x="55" y="78" width="11" height="19" rx="5.5" fill="#C98B52" />
-        <ellipse cx="39.5" cy="96" rx="7" ry="3.6" fill="#F3D2A6" /><ellipse cx="60.5" cy="96" rx="7" ry="3.6" fill="#F3D2A6" />
-        {/* droopy ears (behind the head) */}
-        <path className="dog-ear-l" d="M30 24 C16 26 13 48 20 60 C26 62 31 52 33 40 Z" fill="url(#dog-ear)" />
-        <path className="dog-ear-r" d="M70 24 C84 26 87 48 80 60 C74 62 69 52 67 40 Z" fill="url(#dog-ear)" />
-        {/* head */}
-        <circle cx="50" cy="38" r="23" fill="url(#dog-fur)" />
-        <ellipse cx="50" cy="50" rx="14" ry="10.5" fill="url(#dog-muzzle)" />
-        {/* sad brows: the inner ends raised */}
-        <path d="M33 27 Q39 27 45 23" fill="none" stroke="#5B3416" strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M67 27 Q61 27 55 23" fill="none" stroke="#5B3416" strokeWidth="2.2" strokeLinecap="round" />
-        {/* big wet eyes looking up */}
-        <ellipse cx="41" cy="36" rx="6.4" ry="7.4" fill="#fff" /><ellipse cx="59" cy="36" rx="6.4" ry="7.4" fill="#fff" />
-        <circle cx="41.5" cy="34.5" r="4.9" fill="#2B1B12" /><circle cx="58.5" cy="34.5" r="4.9" fill="#2B1B12" />
-        <circle cx="43" cy="32.6" r="1.7" fill="#fff" /><circle cx="60" cy="32.6" r="1.7" fill="#fff" />
-        <circle cx="40" cy="36.6" r=".8" fill="#fff" opacity=".8" /><circle cx="57" cy="36.6" r=".8" fill="#fff" opacity=".8" />
-        <path d="M35.5 41.5 Q41 44 46.5 41.5" fill="none" stroke="#93C5FD" strokeWidth="1.2" opacity=".8" />
-        <g className="dog-blink"><ellipse cx="41" cy="36" rx="6.8" ry="7.8" fill="#C0824A" /><ellipse cx="59" cy="36" rx="6.8" ry="7.8" fill="#C0824A" /></g>
-        <path className="dog-tear" d="M37 44 q-1.6 3 0 4.2 q1.6 -1.2 0 -4.2 z" fill="#7DD3FC" />
-        {/* nose and a small frown */}
-        <ellipse cx="50" cy="47" rx="4.8" ry="3.4" fill="#2B1B12" /><ellipse cx="48.6" cy="45.9" rx="1.5" ry=".9" fill="#fff" opacity=".6" />
-        <path d="M50 50.4 V53" stroke="#2B1B12" strokeWidth="1.2" strokeLinecap="round" />
-        <path d="M44.5 56.5 Q50 53 55.5 56.5" fill="none" stroke="#2B1B12" strokeWidth="1.4" strokeLinecap="round" />
-        {/* the collar with studs and the ring */}
-        <path d="M30 62 Q50 72 70 62" fill="none" stroke="#450A0A" strokeOpacity=".35" strokeWidth="7.5" strokeLinecap="round" transform="translate(0 1.2)" />
-        <path d="M30 62 Q50 72 70 62" fill="none" stroke="url(#dog-band)" strokeWidth="7" strokeLinecap="round" />
-        {[35, 42, 58, 65].map((x) => { const t = (x - 30) / 40; return <circle key={x} cx={x} cy={(1 - t) * (1 - t) * 62 + 2 * (1 - t) * t * 72 + t * t * 62} r="1.6" fill="url(#dog-gold)" />; })}
-        <circle cx="50" cy="70" r="3.6" fill="none" stroke="url(#dog-gold)" strokeWidth="2.2" />
-      </svg>
+      {/* The owner's own puppy (cut from the video he made, chain/dog.webp, a 2.6 s loop); the red studded collar with the ring sits on its neck. */}
+      <div className="absolute bottom-0 left-0 aspect-[200/229] w-[54%]" aria-hidden="true">
+        <img src="/bottle2/chain/dog.webp" alt="" draggable={false} className="absolute inset-0 h-full w-full select-none object-contain [filter:drop-shadow(0_3px_4px_rgba(0,0,0,0.45))]" />
+        <svg viewBox="0 0 100 115" className="absolute inset-0 h-full w-full overflow-visible">
+          <defs>
+            <linearGradient id="dog-band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#F87171" /><stop offset=".55" stopColor="#B91C1C" /><stop offset="1" stopColor="#7F1D1D" /></linearGradient>
+            <linearGradient id="dog-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FEF3C7" /><stop offset=".45" stopColor="#F5C542" /><stop offset="1" stopColor="#B45309" /></linearGradient>
+          </defs>
+          <path d="M43 48 Q58 57 73 48" fill="none" stroke="#450A0A" strokeOpacity=".35" strokeWidth="5.5" strokeLinecap="round" transform="translate(0 1)" />
+          <path d="M43 48 Q58 57 73 48" fill="none" stroke="url(#dog-band)" strokeWidth="5" strokeLinecap="round" />
+          {[47, 53, 63, 69].map((x) => { const t = (x - 43) / 30; return <circle key={x} cx={x} cy={(1 - t) * (1 - t) * 48 + 2 * (1 - t) * t * 57 + t * t * 48} r="1.2" fill="url(#dog-gold)" />; })}
+          <circle cx="58" cy="55" r="2.8" fill="none" stroke="url(#dog-gold)" strokeWidth="1.8" />
+        </svg>
+      </div>
       {button ? (
         <button type="button" onClick={(event) => { event.stopPropagation(); onFree(); }} className="pointer-events-auto absolute right-[3%] top-[4%] whitespace-nowrap rounded-full bg-[linear-gradient(180deg,#F59E0B,#B45309)] px-[1.4cqmin] py-[0.3cqmin] text-[2.2cqmin] font-black text-white shadow-[0_1px_4px_rgba(0,0,0,0.45)] ring-1 ring-white/70 active:scale-95">{button}</button>
       ) : null}
@@ -334,10 +307,10 @@ export function LeashLayer({ leashes, throws = {} }: { leashes: { key: string; f
       {box ? leashes.map(({ key, from, to }) => {
         const q = Math.min(box.w, box.h) / 100;
         const sFrom = from.size * q, sTo = to.size * q;
-        const hx = (from.x / 100) * box.w + from.dx * q - sFrom * 0.4, hy = (from.y / 100) * box.h + sFrom * 0.42, rx = (to.x / 100) * box.w + to.dx * q + sTo * DOG_RING.x, ry = (to.y / 100) * box.h + sTo * DOG_RING.y, link = Math.max(8, q * 2.6);
+        const hx = (from.x / 100) * box.w + from.dx * q - sFrom * 0.4, hy = (from.y / 100) * box.h + sFrom * 0.42, rx = (to.x / 100) * box.w + to.dx * q + sTo * DOG_RING.x, ry = (to.y / 100) * box.h + sTo * DOG_RING.y, link = Math.max(5, q * 1.6);
         const flying = throws[key];
         if (flying) { thrown.current.add(key); return <LeashThrow key={`throw-${key}-${flying.at}`} hx={hx} hy={hy} rx={rx} ry={ry} link={link} q={q} at={flying.at} />; }
-        return <LeashChain key={key} noFade={thrown.current.has(key)} hx={(from.x / 100) * box.w + from.dx * q - sFrom * 0.4} hy={(from.y / 100) * box.h + sFrom * 0.42} rx={(to.x / 100) * box.w + to.dx * q + sTo * DOG_RING.x} ry={(to.y / 100) * box.h + sTo * DOG_RING.y} link={Math.max(8, q * 2.6)} />;
+        return <LeashChain key={key} noFade={thrown.current.has(key)} hx={(from.x / 100) * box.w + from.dx * q - sFrom * 0.4} hy={(from.y / 100) * box.h + sFrom * 0.42} rx={(to.x / 100) * box.w + to.dx * q + sTo * DOG_RING.x} ry={(to.y / 100) * box.h + sTo * DOG_RING.y} link={Math.max(5, q * 1.6)} />;
       }) : null}
     </svg>
   );
