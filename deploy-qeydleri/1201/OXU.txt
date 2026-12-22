@@ -1,0 +1,6 @@
+Yenilik 1201: Butulka Global loqosu telefonda
+
+SQL yoxdur, yalniz deploy.
+
+- Telefonda Global plitesinde video yox, sabit loqo: sir, acarli bala aslan ve melek yan-yana, qizili xetlerle (video/reel/logo.webp, 34 KB).
+- PC-de evvelki tek video (reel/all.mp4) oynayir, loqo altinda ehtiyatdir.

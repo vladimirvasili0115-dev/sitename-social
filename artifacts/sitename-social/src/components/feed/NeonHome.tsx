@@ -28,27 +28,20 @@ const games: { name: string; href?: string; img?: string; emoji: string; bg: str
 ];
 
 // Game logo with the emoji as a fallback, so a missing or stale picture never shows a broken image.
-// Butulka Global banner: light square cuts (reel/, 360x360, ~200 KB) of the big crystal gift videos of Bottle2, played fast one after another behind the Global bottle.
-const GLOBAL_REEL = ["kingaslan", "alovejdaha", "denizkral", "neondrift", "pegas", "melekdoyusu", "qarsahzadesi", "kralayi"];
+// The Bottle Global tile. Phone: one still picture of three crystal gifts side by side (the lion, the lion cub, the angel),
+// phones often do not autoplay. PC: the eight crystal gift clips in one fast looping video (reel/all.mp4) over that picture.
 function GlobalReel() {
-  const [at, setAt] = useState(0);
-  const [still, setStill] = useState(false); // reduced motion: one picture, no clips
-  const [noVideo, setNoVideo] = useState(false); // the phone refused to autoplay (low power mode, data saver): pictures only
-  useEffect(() => { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setStill(true); }, []);
-  // The pictures change only when there is no video.
+  const [video, setVideo] = useState(false);
   useEffect(() => {
-    if (!noVideo || still) return;
-    const timer = window.setInterval(() => setAt((n) => (n + 1) % GLOBAL_REEL.length), 2600);
-    return () => window.clearInterval(timer);
-  }, [noVideo, still]);
-  const name = GLOBAL_REEL[at];
-  // One file with all eight clips (reel/all.mp4, already fast, soft cuts): a phone loads it once and loops it.
-  // A still picture always lies under it, so the tile is never empty when a phone does not play it.
+    const pc = window.matchMedia("(min-width: 640px)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const check = () => setVideo(pc.matches && !calm.matches);
+    check();
+    pc.addEventListener("change", check);
+    return () => pc.removeEventListener("change", check);
+  }, []);
   return <span className="absolute inset-0 overflow-hidden rounded-[22%] bg-black shadow-[0_0_0_3px_rgba(255,255,255,.75),0_0_28px_6px_rgba(168,85,247,.85)]">
-    <img key={`p-${name}`} src={`/bottle2/video/reel/${name}.webp`} alt="" draggable={false} className={`absolute inset-0 h-full w-full object-cover ${noVideo && !still ? "[animation:global-reel_2.6s_ease-out]" : ""}`} />
-    {still || noVideo ? null : <video src="/bottle2/video/reel/all.mp4" poster={`/bottle2/video/reel/${GLOBAL_REEL[0]}.webp`} autoPlay muted playsInline loop preload="auto"
-      ref={(el) => { if (!el || el.dataset.go) return; el.dataset.go = "1"; el.muted = true; el.defaultMuted = true; el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); const p = el.play(); if (p) p.catch((error: unknown) => { if ((error as { name?: string })?.name === "NotAllowedError") setNoVideo(true); }); }}
-      className="absolute inset-0 h-full w-full object-cover" />}
+    <img src="/bottle2/video/reel/logo.webp" alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+    {video ? <video src="/bottle2/video/reel/all.mp4" autoPlay muted playsInline loop preload="auto" className="absolute inset-0 h-full w-full object-cover" /> : null}
   </span>;
 }
 function GameLogo({ img, emoji }: { img?: string; emoji: string }) {
