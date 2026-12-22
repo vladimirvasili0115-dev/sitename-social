@@ -327,7 +327,7 @@ function PackNote({ note, locale }: { note: { kind: "wait" | "ok" | "okc" | "bal
 const GIFT_BUCKET = 120;
 // At most this many gifts in the air on one screen (mine and everybody else's). A live stream reached 572 at once and froze phones.
 // When the sky is full a new gift lands on the photo at once without a flight; as soon as one lands the next one flies, so the stream never stops.
-const AIR_MAX = 30;
+const AIR_MAX = 120;
 // Defending yourself from a kick always costs 300 hearts (paket-KH, was 50); saving somebody else stays half of their kick price.
 // How long a kicked player has before leaving the table (the server removes them after this many seconds).
 const KICK_SECONDS = 60; // paket-LX: the server kicks after 60 s

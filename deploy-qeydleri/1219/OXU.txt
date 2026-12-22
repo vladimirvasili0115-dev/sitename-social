@@ -1,0 +1,5 @@
+Zip 1219 - Havada en cox 120 hediyye
+
+Deyisen fayl: BottleGame.tsx
+Limit 30-dan 120-ye qaldirildi.
+SQL lazim deyil.
