@@ -9,7 +9,7 @@ import { bottleFilmCreate, bottleFilmCtl, bottleFilmJoin, bottleFilmList, bottle
 // sitting there. A player can buy a single armchair (100 hearts, this visit only). Whoever talks gets a green rim, and the film
 // gets quieter while somebody talks.
 
-type Seat = { id: string; name: string; avatar: string; me?: boolean; empty?: boolean };
+type Seat = { id: string; gid?: string; name: string; avatar: string; me?: boolean; empty?: boolean };
 
 const WORDS = {
   az: { hall: "Film masası", locked: "Şifrəli", voice: "Səsli", none: "Sahib hələ film qoymayıb", noneOwner: "YouTube linkini yaz və «Qoy» düyməsinə bas", put: "Qoy", link: "YouTube linki", bad: "YouTube linki tanınmadı", ducked: "Film səsi azaldıldı", talks: "danışır", youTalk: "sən danışırsan", seated: "Masada", people: "nəfər", empty: "Boş yer", left: "Sol divan", right: "Sağ divan", chair: "Kreslo", solo: "Tək kreslo", soloSure: "100 ❤ ilə al", soloHas: "Kreslodasan", hearts: "Ürək çatmır (100 ❤ lazımdır)", ask: "sizinlə yer dəyişmək istəyir. Razılaşsanız yerləriniz dəyişəcək.", askTitle: "Yer dəyişmə sorğusu", yes: "Razıyam", no: "Yox", sent: "Yer dəyişmə sorğusu göndərildi, cavab gözlənilir", over: "Film masasının vaxtı bitib", sound: "Səsi açmaq üçün ekrana toxun", swap: "Yer dəyiş", soloNo: "Kresloda oturanla yer dəyişmək olmaz", ended: "Film bitdi. Sahib yeni film qoyana qədər ekran boşdur.", endedOwner: "Film bitdi. Yeni YouTube linki yaz və «Qoy» düyməsinə bas", del: "Masanı sil", delAsk: "Film masası silinsin? Qalan günlər və kristallar geri qaytarılmır. Sonra «Film» bölməsindən yeni masa aça bilərsiniz.", delPeople: "Masada başqa adam var, silmək olmaz" },
@@ -265,7 +265,17 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
   const seatedCount = seats.filter((seat) => !seat.empty).length;
   const rail = useRef<HTMLDivElement | null>(null);
   const [ends, setEnds] = useState({ start: true, end: false });
-  const measure = useCallback(() => { const node = rail.current; if (!node) return; setEnds({ start: node.scrollLeft < 4, end: node.scrollLeft + node.clientWidth >= node.scrollWidth - 4 }); }, []);
+  const measure = useCallback(() => {
+    const node = rail.current;
+    if (!node) return;
+    setEnds({ start: node.scrollLeft < 4, end: node.scrollLeft + node.clientWidth >= node.scrollWidth - 4 });
+    const box = node.getBoundingClientRect();
+    node.querySelectorAll<HTMLElement>("[data-film-seat]").forEach((el) => {
+      const card = el.parentElement?.getBoundingClientRect();
+      const mid = card ? card.left + card.width / 2 : 0;
+      el.style.display = card && mid > box.left && mid < box.right ? "" : "none";
+    });
+  }, []);
   useEffect(() => { measure(); }, [measure, seats, film.solo]);
   const slide = (dir: number) => rail.current?.scrollBy({ left: dir * rail.current.clientWidth * 0.8, behavior: "smooth" });
   const card = (seat: Seat, index: number) => {
@@ -278,6 +288,9 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
     const talking = talkers.has(seat.id);
     return (
       <button key={seat.id} type="button" onClick={(event) => { event.stopPropagation(); onPick(index); }} title={seat.name} className="relative flex w-[clamp(38px,10.5cqmin,66px)] shrink-0 flex-col items-center">
+        {/* The gift box of this seat: the whole white card, like the seat card on the table. The gift layer reads its place every frame,
+            so gifts land on the card and move with it; hidden while the card is scrolled out of the hall. */}
+        <span aria-hidden="true" data-seat={seat.gid ?? seat.id} data-film-seat="" className="pointer-events-none absolute left-0 top-0 aspect-square w-full" />
         <span className={cn("relative block aspect-square w-full overflow-hidden rounded-[14%] border-[3px] bg-[#2a1f3d] shadow-[0_4px_10px_rgba(0,0,0,0.45)] transition-[border-color,box-shadow]", talking ? "border-[#22C55E] shadow-[0_0_0_3px_rgba(34,197,94,0.45),0_0_16px_rgba(34,197,94,0.85)]" : "border-white")}>
           <img src={seat.avatar} alt="" draggable={false} className="h-full w-full object-cover" />
         </span>

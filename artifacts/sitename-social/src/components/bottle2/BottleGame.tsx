@@ -1500,6 +1500,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     setPhase("waiting");
   }, [players.length]);
 
+  // Bottle game sounds; silent at a film table (filmOnRef is set where the film table is known, further down).
+  const filmOnRef = useRef(false);
+  const tableSound = (kind: Parameters<typeof playSound>[0]) => { if (!filmOnRef.current) playSound(kind); };
+
   const spin = useCallback(() => {
     const spinner = players[turn];
     const options = players.map((_, index) => index).filter((index) => index !== turn && players[index].female !== spinner.female && (accept || index !== meIndex));
@@ -1515,7 +1519,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (online) return;
     if (phase === "waiting") {
       if (!enoughGirls) return;
-      playSound("turn");
+      tableSound("turn");
       if (turn !== meIndex) {
         const timer = window.setTimeout(spin, 1500 + Math.random() * 1200);
         return () => window.clearTimeout(timer);
@@ -1525,7 +1529,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       return () => window.clearTimeout(timer);
     }
     if (phase === "spinning") {
-      const timer = window.setTimeout(() => { playSound("chosen"); setPhase("choice"); }, 4700);
+      const timer = window.setTimeout(() => { tableSound("chosen"); setPhase("choice"); }, 4700);
       return () => window.clearTimeout(timer);
     }
     if (phase === "kissed" || phase === "declined") {
@@ -1558,7 +1562,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       if (answers.spinner) say({ from: a.id, to: b.id });
       if (answers.target) say({ from: b.id, to: a.id });
       const both = answers.spinner && answers.target;
-      playSound(both ? "kiss" : "decline");
+      tableSound(both ? "kiss" : "decline");
       setPhase(both ? "kissed" : "declined");
     }, 900);
     return () => window.clearTimeout(timer);
@@ -1923,7 +1927,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const fresh = chats.find((chat) => chat.unread > (before.get(chat.userId) ?? 0));
     if (!fresh) return;
     if (dm?.id === fresh.userId) return void openRemoteChat(fresh.userId);
-    playSound("chosen");
+    tableSound("chosen");
     setDmToast({ id: fresh.userId, name: gameName(fresh.person.user.name), avatar: fresh.person.user.avatar });
   }, [chats, online, dm]);
   useEffect(() => {
@@ -1951,9 +1955,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const myTurnLive = online && phase === "waiting" && turn === meIndex;
   useEffect(() => {
     if (!online) return;
-    if (phase === "choice") playSound("chosen");
-    if (phase === "kissed") playSound("kiss");
-    if (phase === "declined") playSound("decline");
+    if (phase === "choice") tableSound("chosen");
+    if (phase === "kissed") tableSound("kiss");
+    if (phase === "declined") tableSound("decline");
   }, [online, phase]);
   // Private rooms: the player can switch off the "your turn" ding (Settings → "Butulka səsi"). Kept on this device.
   const [turnDingOff, setTurnDingOff] = useState(false);
@@ -1962,7 +1966,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const turnDingMuted = Boolean(net?.room) && turnDingOff;
   const turnDingMutedRef = useRef(turnDingMuted);
   turnDingMutedRef.current = turnDingMuted;
-  useEffect(() => { if (myTurnLive && !turnDingMutedRef.current) playSound("turn"); }, [myTurnLive]);
+  useEffect(() => { if (myTurnLive && !turnDingMutedRef.current) tableSound("turn"); }, [myTurnLive]);
   // New lines keep the chat at the bottom, unless the person has scrolled up to read (then it is left alone).
   const stickRef = useRef(true);
   const userScrollAt = useRef(0);
@@ -2046,6 +2050,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     return () => window.clearInterval(timer);
   }, [filmRoom, pullFilm]);
   const filmOn = Boolean(film && filmRoom && film.data.id === filmRoom);
+  // (paket-SN) The film table has no bottle game sounds (spin, turn, chosen, kiss, decline) for anybody; the film, the voice chat
+  // and the gift sounds stay.
+  filmOnRef.current = filmOn;
   const musicOut = voiceDuck ? Math.round(music / 4) : music;
   const ytCall = useCallback((func: string, args: unknown[] = []) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"), []);
   const pushMusic = useCallback(() => {
@@ -2568,7 +2575,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       if (result.gained > 0) {
         if (typeof result.hearts === "number") { heartsRef.current = result.hearts; setHearts(result.hearts); }
         say({ from: "me", text: t("bottle.achReward").replace("{n}", String(result.gained)) });
-        playSound("kiss");
+        tableSound("kiss");
       }
     });
   };
@@ -4060,7 +4067,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
         {pixiOn ? <PixiTable wood={wide ? tableSrc : null} onFail={pixiFail} /> : null}
         {filmOn && film ? <FilmStage locale={locale} film={film.data} filmAt={film.at} wide={wide} meId={net?.me ?? ""} speaking={voice.speaking} micOn={voice.micOn && !voiceMuted} volume={music} touched={touched}
-          seats={players.map((player) => ({ id: player.me ? net?.me ?? "me" : player.id, name: player.name, avatar: !player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar, me: player.me, empty: player.empty }))}
+          seats={players.map((player) => ({ id: player.me ? net?.me ?? "me" : player.id, gid: player.id, name: player.name, avatar: !player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar, me: player.me, empty: player.empty }))}
           onPick={(index) => { setCardOut(null); setPicked(index); setCard(true); void loadProfile(players[index]); }} onRefresh={() => { pullFilm(); pullRef.current(); }}
           onHearts={(value) => { heartsRef.current = value; setHearts(value); }} onDelete={() => void deleteRoom()} /> : null}
         {centerNote ? <div role="status" className="pointer-events-none absolute inset-0 z-[45] flex items-center justify-center"><span className="max-w-[80%] animate-[bottle-pop_0.25s_ease-out] rounded-xl bg-black/75 px-4 py-2 text-center text-[max(13px,3.2cqmin)] font-bold text-white shadow-lg">{centerNote}</span></div> : null}

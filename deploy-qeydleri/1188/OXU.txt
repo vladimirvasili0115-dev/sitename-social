@@ -1,0 +1,7 @@
+Yenilik 1188: Film masasinda hediyyeler kartlara, butulka sesleri baglidir
+
+SQL yoxdur, yalniz deploy.
+
+- Butulka V2 film masasi: hediyyeler divan ve kreslodaki oyuncunun kartina ucur ve duser (kunc hediyyeleri kartin kuncune).
+- Zali surusdurende hediyyeler kartla birlikde gedir.
+- Film masasinda butulka oyununun sesleri (firlanma, secildi, opus, imtina, novbe) hamida baglidir.
