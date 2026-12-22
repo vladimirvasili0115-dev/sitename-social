@@ -1,0 +1,6 @@
+Yenilik 1202: Banner - kohne brauzer ve Daxil olun duymeleri
+
+SQL yoxdur, yalniz deploy.
+
+- Global plitesi kohne brauzerlerde de gorunur (inset evezine left/top + tam olcu, dasiyici blok).
+- Butulka Global ve Butulka Azerbaycan duymeleri qizili isiqla yanib-sonur, adi ile "Daxil olun" novbe ile yazilir (5 dilde). Hereketi azalt acigdirsa animasiya yoxdur.

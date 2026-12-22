@@ -202,6 +202,16 @@ button { cursor: pointer; }
 @keyframes film-bulb { 0%, 66% { opacity: 1; } 67%, 100% { opacity: 0.28; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .film-bulb { animation: none; } }
 /* Home banner: each Butulka Global gift video bursts in (zoom + flash). */
+/* Home banner: the two bottle buttons glow and their name gives way to "Daxil olun" for a moment, so people see they are buttons. */
+.enter-glow { animation: enter-glow 1.6s ease-in-out infinite; }
+@keyframes enter-glow { 0%, 100% { box-shadow: 0 6px 16px -6px rgba(0,0,0,.4), 0 0 0 0 rgba(255,215,0,0); } 50% { box-shadow: 0 6px 16px -6px rgba(0,0,0,.4), 0 0 0 3px rgba(255,255,255,.7), 0 0 18px 5px rgba(255,200,40,.85); } }
+.enter-swap { display: inline-grid; }
+.enter-a, .enter-b { grid-area: 1 / 1; text-align: center; }
+.enter-a { animation: enter-a 4s ease-in-out infinite; }
+.enter-b { opacity: 0; animation: enter-b 4s ease-in-out infinite; }
+@keyframes enter-a { 0%, 55% { opacity: 1; } 62%, 93% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes enter-b { 0%, 55% { opacity: 0; } 62%, 93% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .enter-glow, .enter-a { animation: none; } .enter-b { display: none; } }
 @keyframes global-reel { 0% { opacity: 0; transform: scale(1.6) rotate(-4deg); filter: brightness(2.2); } 25% { opacity: 1; filter: brightness(1.2); } 100% { transform: scale(1.1) rotate(0deg); filter: brightness(1); } }
 @keyframes boost-photo {
   0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
