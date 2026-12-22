@@ -1,0 +1,5 @@
+1211 - Telefonda hediyye sesleri mehdud
+
+Deyisen fayl: artifacts/sitename-social/src/components/bottle2/BottleGame.tsx
+Telefonda hediyye axininda saniyede en cox 3-4 ses calir (kompyuterde evvelki kimi).
+SQL lazim deyil.

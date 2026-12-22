@@ -3529,7 +3529,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     return true;
   }
   const soundAt = useRef(0);
-  const giftSound = (gift: string, moment: "send" | "land") => { if (silentRef.current || !prefsRef.current.giftSound) return; const now = performance.now(); if (now - soundAt.current < 70) return; soundAt.current = now; playGiftSound(SOUND_LIKE[gift] ?? gift, moment); };
+  const giftSound = (gift: string, moment: "send" | "land") => { if (silentRef.current || !prefsRef.current.giftSound) return; const now = performance.now(); const phone = !window.matchMedia("(min-width: 1024px)").matches; if (now - soundAt.current < (phone ? 270 : 70)) return; /* phone (narrow screen, as GameWindow decides): at most ~3-4 gift sounds a second in a gift stream (each sound costs a weak phone a lot); a computer keeps the old 70 ms also outside full screen */ soundAt.current = now; playGiftSound(SOUND_LIKE[gift] ?? gift, moment); };
   // paket-IM: this player takes no in-game heart gifts; sending one shows a red "!" note for a few seconds.
   const noGifts = (player: Player) => online ? NO_GIFT_IDS.has(player.me ? net?.me ?? "" : player.id) : process.env.NODE_ENV === "development" && player.id === players.find((item) => !item.empty && (!demoSkullMe || item.me))?.id;
   // The skull account is written to as "Admin" in the table chat (owner, 19.12.2026).
