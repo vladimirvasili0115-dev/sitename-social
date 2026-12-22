@@ -714,7 +714,25 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [scatters, setScatters] = useState<{ key: number; to: string; names: string[]; dirs: [number, number][] }[]>([]);
   // A gift lands: worn ones go on the head, the rest take their spot; family gifts first burst over the whole photo.
   // A Super gift (5000 ❤) flies to the photo and is gone: it does not stay on the photo (its full-screen show is the gift).
-  const landGift = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => { if (isSuper(plan.land)) return; startTransition(() => landGiftNow(key, toId, plan)); };
+  // In a fast gift stream the landings are put on the photos together, once every 0.2 s (one game redraw instead of one per gift).
+  // A single gift (nothing landed in the last 0.2 s) still lands at once, as before.
+  const landQueue = useRef<{ key: number; toId: string; plan: ReturnType<typeof planLanding>; gen: number }[]>([]);
+  const landTimer = useRef(0);
+  const landLast = useRef(0);
+  const landGift = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
+    if (isSuper(plan.land)) return;
+    const now = performance.now();
+    if (!landTimer.current && now - landLast.current > 200) { landLast.current = now; startTransition(() => landGiftNow(key, toId, plan)); return; }
+    landQueue.current.push({ key, toId, plan, gen: tableGen.current });
+    if (landTimer.current) return;
+    landTimer.current = window.setTimeout(() => {
+      landTimer.current = 0;
+      landLast.current = performance.now();
+      const list = landQueue.current.filter((item) => item.gen === tableGen.current); // moved to another table meanwhile: the old table's gifts never land here
+      landQueue.current = [];
+      if (list.length) startTransition(() => { for (const item of list) landGiftNow(item.key, item.toId, item.plan); });
+    }, 200);
+  };
   const landGiftNow = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
     // Three places on a photo: the left corner, the right corner and the middle. A new gift replaces only the gift
     // in its own place; the others stay until a new gift comes to their place.

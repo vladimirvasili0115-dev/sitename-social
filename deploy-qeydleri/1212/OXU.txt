@@ -1,0 +1,5 @@
+1212 - Hediyyeler qrupla dusur
+
+Deyisen fayl: artifacts/sitename-social/src/components/bottle2/BottleGame.tsx
+Suretli hediyye axininda dusen hediyyeler 0.2 saniyede bir defe birlikde sekillerin ustune yerlesir. Tek hediyye evvelki kimi derhal dusur.
+SQL lazim deyil.
