@@ -1,0 +1,6 @@
+Yenilik 1186: Ehtirasli opus ve Sille effekti
+
+SQL yoxdur, yalniz deploy.
+
+- Butulka V2: ehtirasli opus ve sille guclendiricisinde cutun ustunde boyuk sekil (benovseyi alovlu opus, qirmizi isiqli sille), altinda 4 dilde yazi.
+- Kohne emoji ve kicik ikon effekti cixarildi (Pixi rejiminde de).

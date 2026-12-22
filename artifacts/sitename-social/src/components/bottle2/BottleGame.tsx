@@ -443,22 +443,17 @@ export function songInfo(raw: string) {
 function Equalizer({ className }: { className?: string }) {
   return <span aria-hidden="true" className={cn("flex items-end gap-[3px]", className)}>{[0.9, 0.5, 1.1, 0.7, 0.95].map((speed, n) => <span key={n} className="w-[4px] rounded-full bg-[linear-gradient(180deg,#F9A8D4,#EC4899)]" style={{ height: "100%", transformOrigin: "bottom", animation: `eq-bar ${speed}s ease-in-out ${n * 0.12}s infinite alternate` }} />)}</span>;
 }
-// The booster effect over the pair in the middle: burning lips with rising flames, or a hand that flies in and slaps.
-function BoostFx({ kind, fromLeft, x, y }: { kind: "kiss_fire" | "refuse_slap"; fromLeft: boolean; x: number; y: number }) {
-  if (kind === "kiss_fire") {
-    return (
-      <div aria-hidden="true" className="pointer-events-none absolute z-40 h-0 w-0" style={{ left: `${x}%`, top: `${y}%` }}>
-        {Array.from({ length: 10 }, (_, n) => (
-          <span key={n} className="absolute text-[6cqmin]" style={{ left: `${(n - 4.5) * 2.6}cqmin`, top: "2cqmin", ["--fx" as string]: `${((n * 37) % 9) - 4}cqmin`, animation: `boost-flame 1.4s ease-out ${n * 90}ms both` }}>🔥</span>
-        ))}
-        <img src="/custom/ui/kiss_fire.webp" alt="" className="absolute left-0 top-0 h-[24cqmin] w-[24cqmin] max-w-none object-contain drop-shadow-[0_0_18px_rgba(255,120,40,0.95)]" style={{ animation: "boost-pop 2.4s ease-out both" }} />
-      </div>
-    );
-  }
+// The booster effect over the pair in the middle: a big picture (passionate kiss in violet flames, or a slap with red light)
+// that pops up, stays about two seconds and fades, with its name under it in the player's language.
+const BOOST_WORDS = { kiss_fire: { az: "Ehtiraslı öpüş!", ru: "Страстный поцелуй!", en: "Passionate kiss!", ka: "ვნებიანი კოცნა!" }, refuse_slap: { az: "Şillə!", ru: "Пощёчина!", en: "Slap!", ka: "სილა!" } } as const;
+function BoostFx({ kind, locale, x, y }: { kind: "kiss_fire" | "refuse_slap"; locale: string; x: number; y: number }) {
+  const kiss = kind === "kiss_fire";
+  const words = BOOST_WORDS[kind];
+  const text = locale === "az" || locale === "tr" ? words.az : locale === "ru" ? words.ru : locale === "ka" ? words.ka : words.en;
   return (
-    <div aria-hidden="true" className="pointer-events-none absolute z-40 h-0 w-0" style={{ left: `${x}%`, top: `${y}%` }}>
-      <span className="absolute left-0 top-0 text-[16cqmin]" style={{ animation: "boost-bang 1.6s ease-out both" }}>💥</span>
-      <img src="/custom/ui/refuse_slap.webp" alt="" className="absolute left-0 top-0 h-[22cqmin] w-[22cqmin] max-w-none object-contain drop-shadow-[0_0_14px_rgba(160,120,255,0.9)]" style={{ ["--sx" as string]: fromLeft ? "-180%" : "80%", ["--sr" as string]: fromLeft ? "-40deg" : "40deg", animation: "boost-slap 2.2s ease-out both" }} />
+    <div aria-hidden="true" className="pointer-events-none absolute z-40 w-[64cqmin]" style={{ left: `${x}%`, top: `${y}%`, animation: "boost-photo 2.8s ease-out both" }}>
+      <img src={kiss ? "/bottle2/fx/kiss.webp" : "/bottle2/fx/slap.webp"} alt="" draggable={false} className="block w-full drop-shadow-[0_10px_24px_rgba(0,0,0,0.55)]" />
+      <span className="absolute -bottom-[3%] left-1/2 -translate-x-1/2 whitespace-nowrap text-[6.2cqmin] font-black text-white [paint-order:stroke_fill]" style={{ WebkitTextStroke: `0.5cqmin ${kiss ? "#7C3AED" : "#B91C1C"}`, textShadow: `0 0.6cqmin 1.6cqmin rgba(0,0,0,0.6), 0 0 3cqmin ${kiss ? "#C084FC" : "#F87171"}` }}>{text}</span>
     </div>
   );
 }
@@ -3293,7 +3288,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const seatXq = (index: number) => (staged && (index === turn || index === target) ? `(${CENTER_X}cqw ${index === leftOne ? "-" : "+"} 12.5cqmin)` : `${seats[index][0]}cqw`);
   const seatYq = (index: number) => (staged && (index === turn || index === target) ? `${STAGE_Y}cqh` : `${seats[index][1]}cqh`);
   flightGeometry.current = { seats, cx: CENTER_X, cy: STAGE_Y, staged, turn: leftOne, target: rightOne }; // turn = the one standing left
-  pixiFx.current = { shows, bursts, seats, shower: tableVfx ? { key: tableVfx.key, emoji: tableVfx.emoji } : null, boost: boostFx ? { key: boostFx.key, kind: boostFx.kind, fromLeft: boostFx.fromLeft } : null, cx: CENTER_X, cy: STAGE_Y };
+  pixiFx.current = { shows, bursts, seats, shower: tableVfx ? { key: tableVfx.key, emoji: tableVfx.emoji } : null, boost: null /* the booster picture is drawn by BoostFx (HTML) in every mode */, cx: CENTER_X, cy: STAGE_Y };
   if (canvasSeats) {
     const last = canvasLast.current;
     // art: the list of gift pictures comes a little later than the gifts after a page reload; until then a gift has no picture and the canvas drew nothing, so it has to draw again once the list is there
@@ -4252,7 +4247,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {pixiOn ? null : shows.map((item) => <Fireworks key={`fw-${item.key}`} at={seats[item.to]} level={item.level} seed={item.key} />)}
         <SuperGiftFx show={superQ[0] ?? null} title={(() => { const item = superQ[0] ? SUPER_BY_ID.get(superQ[0].gift) : undefined; return item ? (locale === "az" ? item.az : locale === "ka" ? (SUPER_KA[item.id] ?? item.en) : item.en) : ""; })()} onDone={(key) => setSuperQ((list) => list.filter((item) => item.key !== key))} onStart={(gift) => { if (!silentRef.current && prefsRef.current.giftSound) playSuperSound(SUPER_BY_ID.get(gift)?.scene.sound ?? []); }} />
         {tableVfx && !pixiOn ? <TableShower key={tableVfx.key} emoji={tableVfx.emoji} seed={tableVfx.key % 1000} /> : null}
-        {boostFx && !pixiOn ? <BoostFx key={boostFx.key} kind={boostFx.kind} fromLeft={boostFx.fromLeft} x={CENTER_X} y={STAGE_Y} /> : null}
+        {boostFx ? <BoostFx key={boostFx.key} kind={boostFx.kind} locale={locale} x={CENTER_X} y={STAGE_Y} /> : null}
         {pixiOn ? <PixiLayer flights={canvasFlights} geometry={flightGeometry} seatData={seatGiftData} fx={pixiFx} onFail={pixiFail} /> : <FlightCanvas flights={canvasFlights} geometry={flightGeometry} />}
         <ZipSpineOverlay flying={flying} seats={seats} />
         {flying.filter((item) => !flightUrl(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* moved with transform only (GPU): smooth like butter, no layout work while flying */ transform: item.moved ? `translate(calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx + (item.corner === "r" ? -item.base / 2 : item.corner === "l" ? item.base / 2 : 0)}cqmin), calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty - (item.corner ? item.base / 2 : 0)}cqmin))` : "translate(0, 0)", transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { transform: `rotate(${item.moved ? item.rot ?? 0 : 0}deg)`, transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className={cn("h-full w-full", item.corner === "r" && "object-right-bottom", item.corner === "l" && "object-left-bottom")} /></span></span></span></div>)}
