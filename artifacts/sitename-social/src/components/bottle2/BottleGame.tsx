@@ -3297,6 +3297,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (plan.spot.kind === "rand") return { tx, ty, end: 1, base: (size / 100) * w };
     // Corner gifts (right and left corner) fly the whole way at exactly the size they sit at on the photo: no swelling, no shrinking.
     if (plan.spot.kind === "corner") return { tx, ty, end: 1, base: (size / 100) * w, steady: true, corner };
+    // (film table) The top-left corner gifts (hats, crowns) also fly at the size they sit at on the card: no big start, no shrinking.
+    if (filmOn) return { tx, ty, end: 1, base: (size / 100) * w };
     return { tx, ty, end: ((size / 100) * w) / base, base };
   };
   // Where a seat really is right now: the two players kissing stand in the middle of the table.

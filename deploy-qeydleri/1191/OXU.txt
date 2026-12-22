@@ -1,0 +1,6 @@
+Yenilik 1191: Film masasinda sol kunc hediyyeleri (tac, papaq) eyni olcude ucur
+
+SQL yoxdur, yalniz deploy.
+
+- Butulka V2 film masasi: yuxari sol kunc hediyyeleri evvel boyuk olub sonra kicilmir, kartdaki olcusu ile birbasa ucur.
+- Adi masalarda hec ne deyismeyib.
