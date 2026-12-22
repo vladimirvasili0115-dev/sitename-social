@@ -2617,7 +2617,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const seatGiftData = useRef<SeatGiftData>({ piles: {}, spots: {}, ids: [], seats: [], box: 17.5, cx: 50, cy: 50, staged: false, turn: null, target: null, url: () => null, pileMs: PILE_MS, version: 0 });
   // (paket-SN) At the film table the seats are cards in the hall, drawn only by the canvas: there the V2 gifts (z:), which the
   // table otherwise draws as HTML, are drawn by the canvas too, so they fly to the card and sit on it.
-  const giftUrl = (id: string) => flightUrl(id) ?? (filmOn && isZipGift(id) ? zipSrc(id) || null : null);
+  // Zip gifts (paket-HI) are drawn by the canvas / Pixi layer too (they were DOM flights outside the film table: hundreds of them froze phones).
+  const giftUrl = (id: string) => flightUrl(id) ?? (isZipGift(id) ? zipSrc(id) || null : null);
   // The film card side in cqmin (the gift box of a card), for aiming a flight at the card instead of a table seat.
   const filmSeatSize = () => {
     const board = boardRef.current;

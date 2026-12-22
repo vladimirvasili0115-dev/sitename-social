@@ -1,0 +1,5 @@
+Zip 1221 - Zip hediyyeler canvas/PIXI ile ucur
+
+Deyisen fayl: BottleGame.tsx
+V2 zip hediyyeleri artiq HTML elementi yox, kohne hediyyeler kimi canvas uzerinde ucur ve dusur.
+SQL lazim deyil.
