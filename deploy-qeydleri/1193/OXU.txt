@@ -1,0 +1,7 @@
+Yenilik 1193: Ana sehife banneri - Butulka Global ve Butulka Azerbaycan
+
+EVVEL SQL: paket-SU.sql (artiq isledilib). SONRA deploy.
+
+- Bannerde iki giris: Butulka Global (/bottle2, RU/GE/TR bayraqlari, kristal hediyye videolari suretli oynayir) ve Butulka Azerbaycan (/bottle, AZ bayragi).
+- Telefonda yerler istifadecinin oz tenzimlemesi ile.
+- Butulka Global hamiya aciq (bloklananlar xaric).

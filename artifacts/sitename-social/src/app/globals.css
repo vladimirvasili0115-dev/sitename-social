@@ -201,6 +201,8 @@ button { cursor: pointer; }
 .film-bulb { width: clamp(4px, 1cqmin, 7px); height: clamp(4px, 1cqmin, 7px); border-radius: 9999px; background: #ffe9a3; box-shadow: 0 0 4px 1px rgba(255,214,102,0.9), 0 0 9px 2px rgba(255,170,40,0.55); animation: film-bulb 1.2s steps(1, end) infinite; }
 @keyframes film-bulb { 0%, 66% { opacity: 1; } 67%, 100% { opacity: 0.28; box-shadow: none; } }
 @media (prefers-reduced-motion: reduce) { .film-bulb { animation: none; } }
+/* Home banner: each Butulka Global gift video bursts in (zoom + flash). */
+@keyframes global-reel { 0% { opacity: 0; transform: scale(1.6) rotate(-4deg); filter: brightness(2.2); } 25% { opacity: 1; filter: brightness(1.2); } 100% { transform: scale(1.1) rotate(0deg); filter: brightness(1); } }
 @keyframes boost-photo {
   0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
   12% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }
