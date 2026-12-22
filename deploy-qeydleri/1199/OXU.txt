@@ -1,0 +1,6 @@
+Yenilik 1199: Butulka Global - qonaq ucun giris ekrani
+
+SQL yoxdur, yalniz deploy.
+
+- Sayta daxil olmayan /bottle2 acanda "Butulka v2 hele hazirlanir" evezine "Oynamaq ucun evvel sayta daxil olun" ve Daxil ol / Qeydiyyat duymeleri (5 dilde).
+- Devet linki qaydasi deyismeyib.

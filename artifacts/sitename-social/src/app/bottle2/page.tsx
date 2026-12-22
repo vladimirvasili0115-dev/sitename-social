@@ -17,11 +17,17 @@ export default function Bottle2Page() {
   const [can, setCan] = useState<boolean | null>(demo ? true : null);
   // why the game is closed for an invite link: not signed in, or the link is over
   const [invite, setInvite] = useState<"login" | "expired" | null>(null);
+  // not signed in (and no invite link): the game is open to every signed-in user, so ask to sign in
+  const [guest, setGuest] = useState(false);
   useEffect(() => {
     if (demo || !supabase) return;
     const client = supabase;
     const code = new URLSearchParams(window.location.search).get("davet");
     void (async () => {
+      if (!code) {
+        const { data } = await client.auth.getSession();
+        if (!data.session) { setGuest(true); setCan(false); return; }
+      }
       if (code) {
         const { data } = await client.auth.getSession();
         if (!data.session) { setInvite("login"); setCan(false); return; }
@@ -44,6 +50,18 @@ export default function Bottle2Page() {
   }, []);
   const exit = () => router.push("/games");
   if (can === null) return <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#120B24] text-white/70">…</div>;
+  if (!can && guest) {
+    return (
+      <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 bg-[#120B24] px-4 text-center text-white">
+        <p className="text-lg font-semibold">{(locale === "az" ? "Butulka Global" : locale === "ru" ? "Бутылочка Global" : locale === "tr" ? "Şişe Global" : locale === "ka" ? "ბოთლი Global" : "Bottle Global")}</p>
+        <p className="max-w-sm text-sm text-white/80">{(locale === "az" ? "Oynamaq üçün əvvəl sayta daxil olun." : locale === "ru" ? "Чтобы играть, сначала войдите на сайт." : locale === "tr" ? "Oynamak için önce siteye giriş yapın." : locale === "ka" ? "სათამაშოდ ჯერ შედი საიტზე." : "Sign in to play.")}</p>
+        <div className="flex gap-2">
+          <button onClick={() => router.push("/login")} className="rounded-lg bg-[#7C3AED] px-4 py-2 font-semibold">{(locale === "az" ? "Daxil ol" : locale === "ru" ? "Войти" : locale === "tr" ? "Giriş yap" : locale === "ka" ? "შესვლა" : "Sign in")}</button>
+          <button onClick={() => router.push("/register")} className="rounded-lg border border-white/40 px-4 py-2 font-semibold">{(locale === "az" ? "Qeydiyyat" : locale === "ru" ? "Регистрация" : locale === "tr" ? "Kayıt ol" : locale === "ka" ? "რეგისტრაცია" : "Sign up")}</button>
+        </div>
+      </div>
+    );
+  }
   if (!can) {
     return (
       <div className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-3 bg-[#120B24] px-4 text-center text-white">
