@@ -97,7 +97,7 @@ export const bottlePlay = (to: string | null, kind: "youtube" | "mp3", ref: stri
 export const bottleSeek = (delta: number) => call<boolean>("bottle2_seek", { p_delta: delta });
 export type BottleTopRow = { id: string; name: string | null; avatar: string | null; count: number; place: number; gender?: string | null; vip?: boolean };
 export type BottleTop = { list: BottleTopRow[]; me: { place: number; count: number } | null };
-export const bottleTop = (kind: "kisses" | "songs" | "cocktails" | "smiles" | "dear" | "influence", period: "all" | "month" | "week" | "day") => call<BottleTop>("bottle2_top", { p_kind: kind, p_period: period });
+export const bottleTop = (kind: "kisses" | "songs" | "cocktails" | "smiles" | "dear" | "influence" | "crystals", period: "all" | "month" | "week" | "day") => call<BottleTop>("bottle2_top", { p_kind: kind, p_period: period });
 export const bottleGift = (to: string, gift: string, price: number, seed?: number) => call<number>("bottle2_gift", seed ? { p_to: to, p_gift: gift, p_price: price, p_seed: seed } : { p_to: to, p_gift: gift, p_price: price });
 export const bottleGiftMany = (items: { to: string; gift: string; price: number; seed: number }[]) => call<number>("bottle2_gift_many", { p_items: items });
 export const bottleGiftShare = () => call<{ min: number; pct: number }>("bottle2_gift_share");

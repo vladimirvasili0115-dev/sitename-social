@@ -1,0 +1,6 @@
+Yenilik 1206: Reytinqde En cox kristal atanlar
+
+SQL: paket-TC.sql (artiq islenib: 533 setir, 1700384 kristal).
+
+- Butulka Global reytinqlerinde smayldan sonra firlanan kristal nisanli yeni tab: En cox kristal atanlar (her zaman/ay/hefte/gun).
+- 5 dilde tercume.

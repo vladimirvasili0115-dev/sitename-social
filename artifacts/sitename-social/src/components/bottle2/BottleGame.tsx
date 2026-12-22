@@ -1283,7 +1283,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [wheelPrize, setWheelPrize] = useState<number | null>(null);
   const [mySmiles, setMySmiles] = useState(0);
   const wheelLock = useRef(false);
-  const [topKind, setTopKind] = useState<"help" | "kisses" | "songs" | "dear" | "influence" | "smiles">("kisses");
+  const [topKind, setTopKind] = useState<"help" | "kisses" | "songs" | "dear" | "influence" | "smiles" | "crystals">("kisses");
   const [topPeriod, setTopPeriod] = useState<"all" | "month" | "week" | "day">("all");
   const [topHelp, setTopHelp] = useState(false);
   const [topMenu, setTopMenu] = useState(false);
@@ -4769,7 +4769,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 // The original ratings dialog (bottle-html5 TopsDialog + top-dlg CSS): a blue header with five round tabs,
                 // the title and a period picker, then 48px rows on a light background with "Top-10 / Top-25" borders.
                 const O = "/custom/orig/";
-                const kinds = [["kisses", "total_kisses", "ic_top_total_kisses", "32px 24px", "28px 20px", "rgb(219,49,0)"], ["songs", "dj_score", "ic_top_dj_score", "33px 24px", "22px 22px", "rgb(180,93,140)"], ["dear", "price", "ic_top_price", "29px 24px", "26px 20px", "rgb(220,54,0)"], ["influence", "harem_price", "ic_top_harem_price", "34px 24px", "29px 20px", "rgb(220,54,0)"], ["smiles", "gestures", "token", "23px 23px", "20px 20px", "rgb(252,131,0)"]] as const;
+                const kinds = [["kisses", "total_kisses", "ic_top_total_kisses", "32px 24px", "28px 20px", "rgb(219,49,0)"], ["songs", "dj_score", "ic_top_dj_score", "33px 24px", "22px 22px", "rgb(180,93,140)"], ["dear", "price", "ic_top_price", "29px 24px", "26px 20px", "rgb(220,54,0)"], ["influence", "harem_price", "ic_top_harem_price", "34px 24px", "29px 20px", "rgb(220,54,0)"], ["smiles", "gestures", "token", "23px 23px", "20px 20px", "rgb(252,131,0)"], ["crystals", "crystal", "gem", "", "", "rgb(37,99,235)"]] as const;
                 const kind = topKind === "help" ? "kisses" : topKind;
                 const ki = Math.max(0, kinds.findIndex(([key]) => key === kind));
                 const [, code, iconName, iconSize] = kinds[ki];
@@ -4794,7 +4794,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     <div className="relative flex shrink-0 flex-col items-center justify-center rounded-tl-[17px] rounded-tr-[17px] border-b border-black/[0.06] bg-[#83C7FF] px-[15px] pt-1.5">
                       <button onClick={() => setTopHelp(true)} aria-label={t("bottle.topHelp")} title={t("bottle.topHelp")} className="absolute left-0 top-0 h-[33px] w-[33px]"><span aria-hidden="true" className="absolute left-[11px] top-[9px] h-[15px] w-[11px] bg-contain bg-no-repeat" style={{ backgroundImage: `url(${O}league_manual_icon_up_down.svg)` }} /></button>
                       <div role="tablist" className="flex h-12 shrink-0 items-center justify-center">
-                        {kinds.map(([key, , icon, on, off]) => <button key={key} role="tab" aria-selected={kind === key} aria-label={t(`bottle.topT_${key}`)} title={t(`bottle.topT_${key}`)} onClick={() => go(kinds.findIndex(([k]) => k === key) - ki)} className="h-12 w-12 shrink-0 cursor-pointer rounded-full bg-center bg-no-repeat transition-colors duration-500 active:bg-[#6DBAF9]" style={{ backgroundImage: `url(${O}${kind === key ? icon : icon === "token" ? "token_blue" : `${icon}_disabled`}.svg)`, backgroundSize: kind === key ? on : off }} />)}
+                        {kinds.map(([key, , icon, on, off]) => key === "crystals" ? (
+                          // paket-TC: the Kristal market's spinning gem stands for "most crystals sent".
+                          <button key={key} role="tab" aria-selected={kind === key} aria-label={t(`bottle.topT_${key}`)} title={t(`bottle.topT_${key}`)} onClick={() => go(kinds.findIndex(([k]) => k === key) - ki)} className={cn("flex h-12 w-12 shrink-0 cursor-pointer items-center justify-center rounded-full transition-[background-color,opacity] duration-500 active:bg-[#6DBAF9]", kind === key ? "" : "opacity-60 grayscale-[0.4]")}><SpinGem size={kind === key ? 28 : 22} glow={kind === key} /></button>
+                        ) : <button key={key} role="tab" aria-selected={kind === key} aria-label={t(`bottle.topT_${key}`)} title={t(`bottle.topT_${key}`)} onClick={() => go(kinds.findIndex(([k]) => k === key) - ki)} className="h-12 w-12 shrink-0 cursor-pointer rounded-full bg-center bg-no-repeat transition-colors duration-500 active:bg-[#6DBAF9]" style={{ backgroundImage: `url(${O}${kind === key ? icon : icon === "token" ? "token_blue" : `${icon}_disabled`}.svg)`, backgroundSize: kind === key ? on : off }} />)}
                       </div>
                       <div className="mb-1.5 flex h-6 w-full items-center justify-between">
                         <p className="truncate text-[14px] leading-[14px] text-white">{t(`bottle.topT_${kind}`)}</p>
@@ -4820,7 +4823,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                               <div className={cn("flex h-9 min-w-0 flex-1 items-center rounded-r-[7px]", viewer && "bg-[#FFF5AE]")}>
                                 <b className="ml-2 shrink-0 text-[14px] tabular-nums">{row.place ? `${row.place}. ` : ""}</b>
                                 <button onClick={open} className={cn("ml-0.5 w-px min-w-0 flex-1 truncate text-left text-[14px] leading-4", row.place && row.place <= 3 ? "gold-name font-extrabold" : topNameClass(row.id) ? topNameClass(row.id) : nameColors[row.id] ? nameColorClass(nameColors[row.id]) : row.place && row.place > 10 ? ("vip" in row && row.vip ? ("gender" in row && row.gender === "female" ? "bg-[linear-gradient(90deg,#FF2D55,#FF6FB5,#B15CFF)] bg-clip-text font-extrabold text-transparent" : "font-extrabold text-[#1E3A8A]") : "gender" in row && row.gender === "female" ? "font-bold text-[#E11D48]" : "font-bold text-[#2563EB]") : topKind === "dear" ? "font-bold text-[#16A34A]" : topKind === "songs" || topKind === "smiles" || topKind === "influence" ? "font-bold text-[#E0A100]" : "")}>{viewer ? me?.name ?? row.name : row.name}</button>
-                                <span aria-hidden="true" className="shrink-0 bg-contain bg-no-repeat" style={{ backgroundImage: `url(${O}${iconName}.svg)`, width: iconSize.split(" ")[0], height: iconSize.split(" ")[1] }} />
+                                {kind === "crystals" ? <PremiumGem size={22} glow={false} className="shrink-0" /> : <span aria-hidden="true" className="shrink-0 bg-contain bg-no-repeat" style={{ backgroundImage: `url(${O}${iconName}.svg)`, width: iconSize.split(" ")[0], height: iconSize.split(" ")[1] }} />}
                                 <b className="ml-[7px] min-w-[73px] shrink-0 text-left text-[14px] tabular-nums" style={{ color }}>{row.count.toLocaleString("ru-RU")}</b>
                               </div>
                             </li>
