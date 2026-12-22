@@ -1067,6 +1067,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [prefs, setPrefs] = useState<Prefs>(PREFS_DEFAULT);
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
+  // "Premium hədiyyə effektləri" turned off: a crystal video already playing closes too.
+  useEffect(() => { if (!prefs.premiumFx) setArkanaShow(null); }, [prefs.premiumFx]);
   useEffect(() => { try { const saved = JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "null") as Partial<Prefs> | null; if (saved) setPrefs({ ...PREFS_DEFAULT, ...saved }); } catch { /* storage is blocked */ } }, []);
   const setPref = (patch: Partial<Prefs>) => setPrefs((old) => { const next = { ...old, ...patch }; try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch { /* storage is blocked */ } return next; });
   const [blockedOpen, setBlockedOpen] = useState(false);
@@ -1715,7 +1717,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         // Coming in, the chat starts clean, but my own "joined the table" line (the newest one) stays, so I see my own entrance too.
         const fresh = entered ? all.filter((item) => (item.kind === "lvl_join" || item.kind === "vip_join") && item.from === data!.me).slice(-1) : all.filter((item) => item.kind !== "fresh" && item.kind !== "compliment" && item.kind !== "kiss" && (item.kind !== "admire_lost" || item.to === data!.me) && (item.kind !== "gift" || (first && item.from !== data!.me)));
         // A new Arkana (paket-HO): its video covers the whole chat on every screen at the table, the sender's too.
-        if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) { const until = Date.now() + VIDEO_LOCK_SECONDS[ark.kind] * 1000; setCrystalLock((value) => Math.max(value, until)); setLockNow(Date.now()); setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); } }
+        if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) { const until = Date.now() + VIDEO_LOCK_SECONDS[ark.kind] * 1000; setCrystalLock((value) => Math.max(value, until)); setLockNow(Date.now()); if (prefsRef.current.premiumFx) setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); } }
         if (all.length) lastChat.current = all[all.length - 1].id;
         // paket-IJ: a new dog collar at the table: the dog barks on every screen
         if (!first && !entered && all.some((item) => item.kind === "leash")) playBark();
@@ -1850,6 +1852,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       setCrystalLock(Date.now() + VIDEO_LOCK_SECONDS[kind] * 1000);
       setLockNow(Date.now());
       setGiftNote(null);
+      // "Premium hədiyyə effektləri" off: no video card on this screen (the chat row still shows the gift).
+      if (!prefsRef.current.premiumFx) return;
       return setArkanaShow({ id: Date.now(), kind, from: "me", to: list[list.length - 1].id, amount: gift.price });
     }
     if (!list.length) return setGiftNote(az ? "Əvvəl oyunçu seçin" : ka ? "ჯერ აირჩიე მოთამაშე" : "Pick a player first");

@@ -1,0 +1,5 @@
+Yenilik 1207: Premium effektler kristal videonu da baglayir
+
+SQL yoxdur, yalniz deploy.
+
+- "Premium hediyye effektleri" bagli olanda kristal hediyye videosu da gosterilmir; oynayan video da baglanir. Sohbet setri qalir.
