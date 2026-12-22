@@ -44,12 +44,14 @@ const SVG: Record<string, string> = {
   kr: `<rect width="30" height="20" fill="#fff"/><path d="M10.2 10a4.8 4.8 0 0 1 9.6 0a2.4 2.4 0 0 1-4.8 0a2.4 2.4 0 0 0-4.8 0Z" fill="#CD2E3A"/><path d="M10.2 10a4.8 4.8 0 0 0 9.6 0a2.4 2.4 0 0 0-4.8 0a2.4 2.4 0 0 1-4.8 0Z" fill="#0047A0"/>${[[5, 4.5, 35], [25, 4.5, -35], [5, 15.5, -35], [25, 15.5, 35]].map(([x, y, r]) => `<g transform="rotate(${r} ${x} ${y})">${[-1.3, 0, 1.3].map((d) => `<rect x="${x - 2}" y="${y + d - 0.4}" width="4" height=".8" fill="#000"/>`).join("")}</g>`).join("")}`,
   in: `${h3("#FF9933", "#fff", "#138808")}<circle cx="15" cy="10" r="2.6" fill="none" stroke="#000080" stroke-width=".5"/><circle cx="15" cy="10" r=".6" fill="#000080"/>`,
   br: `<rect width="30" height="20" fill="#009C3B"/><path d="M15 2.4L27.4 10L15 17.6L2.6 10Z" fill="#FFDF00"/><circle cx="15" cy="10" r="4.4" fill="#002776"/><path d="M10.8 9.2Q15 8 19.2 10.6" stroke="#fff" stroke-width=".7" fill="none"/>`,
+  // Not offered as a table flag; used by the "Spin the Bottle Global" games tile.
+  tj: `<rect width="30" height="20" fill="#fff"/><rect width="30" height="5.7" fill="#CC0000"/><rect y="14.3" width="30" height="5.7" fill="#006600"/><path d="M13.4 11.2h3.2l-.4-1.6-.8.7-.8-1.1-.8 1.1-.8-.7z" fill="#F8C300"/>${[[11.2, 9.6], [12, 8.2], [13.4, 7.4], [15, 7.1], [16.6, 7.4], [18, 8.2], [18.8, 9.6]].map(([x, y]) => star(x, y, 0.55, "#F8C300")).join("")}`,
   eg: `${h3("#CE1126", "#fff", "#000")}<path d="M15 7.8l1.6 1.2-.6 2.4h-2l-.6-2.4z" fill="#C09300"/>`,
 };
 
 // Order in the picker (the server accepts exactly these codes).
 export const TABLE_FLAGS = ["az", "tr", "ru", "ge", "ua", "kz", "uz", "by", "de", "fr", "gb", "us", "it", "es", "nl", "pl", "ae", "sa", "ir", "il", "ca", "cn", "jp", "kr", "in", "br", "eg"] as const;
-export const isTableFlag = (code: string | null | undefined): code is (typeof TABLE_FLAGS)[number] => !!code && Object.prototype.hasOwnProperty.call(SVG, code);
+export const isTableFlag = (code: string | null | undefined): code is (typeof TABLE_FLAGS)[number] => !!code && (TABLE_FLAGS as readonly string[]).includes(code);
 
 const NAMES: Record<string, [string, string]> = {
   az: ["Azərbaycan", "აზერბაიჯანი"], tr: ["Türkiyə", "თურქეთი"], ru: ["Rusiya", "რუსეთი"], ge: ["Gürcüstan", "საქართველო"], ua: ["Ukrayna", "უკრაინა"],
@@ -93,4 +95,11 @@ export function TableFlag({ code, height = 14, still = false, className, title }
       ))}
     </span>
   );
+}
+
+// A still flag of any drawn country (also ones that are not table flags), as an <img>.
+export function FlagArt({ code, className }: { code: string; className?: string }) {
+  if (!Object.prototype.hasOwnProperty.call(SVG, code)) return null;
+  const src = flagUrl(code).slice(5, -2);
+  return <img src={src} alt="" draggable={false} className={className} />;
 }

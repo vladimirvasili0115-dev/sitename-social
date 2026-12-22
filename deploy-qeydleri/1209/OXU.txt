@@ -1,0 +1,6 @@
+Yenilik 1209: Oyunlarda Spin the Bottle Global
+
+SQL yoxdur, yalniz deploy.
+
+- Oyunlar sehifesinde ikinci oyun: Spin the Bottle Global (/bottle2). Butulka loqosu, yuxarida yanib-sonen 5 bayraq (TR, RU, GE, TJ, UZ), asagida Global.
+- TableFlag.tsx: Tacikistan bayragi ve FlagArt.

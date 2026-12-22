@@ -8,6 +8,7 @@ import type { TranslationKey } from "@/i18n/LanguageProvider";
 import { Card } from "@/components/ui/Card";
 import { BottleCover } from "@/components/bottle/BottleArt";
 import { GameWindow } from "@/components/bottle/GameWindow";
+import { FlagArt } from "@/components/bottle2/TableFlag";
 
 // The game picture: put your own picture at public/games/bottle.png and it is shown here (any size; it is fitted into the square).
 // Without that file the drawn picture is used.
@@ -15,6 +16,29 @@ function BottleTile() {
   const [own, setOwn] = useState(true);
   return own ? <img src="/games/bottle.png" alt="" onError={() => setOwn(false)} className="h-full w-full object-cover" /> : <BottleCover className="h-full w-full" />;
 }
+
+// "Spin the Bottle Global" picture: the bottle picture, a row of square country flags on top that light up one after
+// another, and the purple "Global" badge below (no video).
+const GLOBAL_FLAGS = ["tr", "ru", "ge", "tj", "uz"];
+function GlobalBottleIcon() {
+  return (
+    <span className="relative block h-full w-full">
+      <style>{"@keyframes gflag{0%,100%{opacity:.55;transform:scale(.92);box-shadow:0 1px 3px rgba(0,0,0,.4)}50%{opacity:1;transform:scale(1.08);box-shadow:0 0 8px 2px rgba(255,236,150,.95)}}@media (prefers-reduced-motion: reduce){.gflag{animation:none!important;opacity:1!important}}"}</style>
+      <BottleTile />
+      <span className="absolute left-[4%] right-[4%] top-[5%] flex justify-between">
+        {GLOBAL_FLAGS.map((code, i) => <span key={code} className="gflag block aspect-square w-[18%] overflow-hidden rounded-[3px] border-[1.5px] border-white bg-white" style={{ animation: `gflag 1.6s ease-in-out ${i * 0.32}s infinite` }}><FlagArt code={code} className="h-full w-full object-cover" /></span>)}
+      </span>
+      <span className="absolute bottom-[5%] left-1/2 -translate-x-1/2 rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-black text-white shadow">Global</span>
+    </span>
+  );
+}
+const globalText: Record<string, string> = {
+  az: "Türkiyə, Rusiya, Gürcüstan, Tacikistan və Özbəkistandan oyunçularla butulka fırlat!",
+  tr: "Türkiye, Rusya, Gürcistan, Tacikistan ve Özbekistan oyuncularıyla şişe çevir!",
+  ru: "Крути бутылочку с игроками из Турции, России, Грузии, Таджикистана и Узбекистана!",
+  ka: "დაატრიალე ბოთლი თურქეთის, რუსეთის, საქართველოს, ტაჯიკეთისა და უზბეკეთის მოთამაშეებთან!",
+  en: "Spin the bottle with players from Turkey, Russia, Georgia, Tajikistan and Uzbekistan!",
+};
 
 // Domino picture: public/games/domino-ravetill-v2.png (the Canva logo), otherwise a drawn neon tile.
 function DominoIcon() {
@@ -76,6 +100,16 @@ export default function GamesPage() {
               </span>
               <span className="hidden shrink-0 rounded-full bg-accent px-4 py-2 text-xs font-bold text-bg sm:block">{t("games.play")}</span>
             </button>
+          </li>
+          <li>
+            <Link href="/bottle2" className={`${row} bg-surface-2 hover:brightness-110`}>
+              <span aria-hidden="true" className={icon}><GlobalBottleIcon /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-base font-bold text-text">Spin the Bottle Global</span>
+                <span className="mt-1 block text-[13px] leading-5 text-muted">{globalText[locale] ?? globalText.en}</span>
+              </span>
+              <span className="hidden shrink-0 rounded-full bg-accent px-4 py-2 text-xs font-bold text-bg sm:block">{t("games.play")}</span>
+            </Link>
           </li>
           <li>
             <Link href="/mafia" className={`${row} bg-surface-2 hover:brightness-110`}>
