@@ -1,0 +1,7 @@
+Yenilik 1208: VIP+ masa bayragi
+
+SQL: paket-TF.sql (artiq islenib: true,true,true).
+
+- Premium pencere: Masa bayragi (27 olke), sil duymesi.
+- Bayraq masa siyahisinda ve yuxarida "Masa N" yaninda dalgalanir.
+- Yeni fayl: components/bottle2/TableFlag.tsx

@@ -71,7 +71,7 @@ export const bottleSmiles = () => call<number>("bottle2_smiles");
 export const bottleBuySmiles = (pack: number) => call<{ hearts: number; smiles: number } | null>("bottle2_buy_smiles", { p_pack: pack });
 export const bottleWheel = () => call<{ sector: number; hearts: number; chances: number }>("bottle2_wheel_spin");
 export const bottleSong = (to: string, kind: "video" | "mp3") => call<number>("bottle2_song", { p_to: to, p_kind: kind });
-export type BottleTables = { tables: { id: number; boys: number; girls: number; ban?: number | null; banwhy?: string | null; plus?: boolean; color?: string | null; lock?: boolean; skin?: number | null; on?: boolean; mine?: boolean }[]; friends: { id: string; name: string | null; avatar: string | null; table: number; friend?: boolean; mutual?: boolean }[] };
+export type BottleTables = { tables: { id: number; boys: number; girls: number; ban?: number | null; banwhy?: string | null; plus?: boolean; color?: string | null; flag?: string | null; lock?: boolean; skin?: number | null; on?: boolean; mine?: boolean }[]; friends: { id: string; name: string | null; avatar: string | null; table: number; friend?: boolean; mutual?: boolean }[] };
 export type BottleMove = { table?: number; full?: boolean; position?: number; gone?: boolean; banned?: boolean; password?: boolean; wait?: number }; // wait: seconds left before the next table change is allowed (paket-GN.sql)
 export const bottleTables = () => call<BottleTables>("bottle2_tables_list");
 export const bottleMove = (table: number | null, password?: string) => call<BottleMove>("bottle2_move", password ? { p_table: table, p_password: password } : { p_table: table });
@@ -80,6 +80,9 @@ export type PlusCreate = { table?: number; error?: "plus" | "num" | "has" | "tak
 export const bottlePlusCreate = (num: number, password: string) => call<PlusCreate>("bottle2_plus_create", { p_num: num, p_password: password });
 export const bottlePlusPass = (password: string) => call<boolean>("bottle2_plus_pass", { p_password: password });
 export const bottlePlusNumColor = (color: string) => call<boolean>("bottle2_plus_numcolor", { p_color: color });
+// VIP+ table flag (paket-TF): the owner sets it ("" = none); anybody reads the flag of a table.
+export const bottlePlusFlag = (flag: string) => call<boolean>("bottle2_plus_flag", { p_flag: flag });
+export const bottleTableFlag = (table: number) => call<string | null>("bottle2_table_flag", { p_table: table });
 export const bottlePlusNameColor = (color: string) => call<boolean>("bottle2_plus_name_color", { p_color: color });
 // VIP+ owner (paket-IB): one look for the whole table. kind bg 0..6 / style 0..5 (level n*10 needed), ncolor = a name colour id or "".
 export type PlusLook = { ok?: boolean; error?: "plus" | "owner" | "bad" | "level"; need?: number; left?: number };
