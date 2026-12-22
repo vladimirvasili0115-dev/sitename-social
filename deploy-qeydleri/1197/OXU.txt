@@ -1,0 +1,7 @@
+Yenilik 1197: Butulka Global plitesi telefonda
+
+SQL yoxdur, yalniz deploy.
+
+- Her reel videosunun altinda sekil (video/reel/*.webp, 8 eded, 70 KB): telefon videonu oynatmasa sekiller deyisir.
+- Hereketi azalt acigdirsa bir sabit sekil.
+- Video sessiz avtomatik oynamaga mecbur edilir (muted, playsinline, play()).
