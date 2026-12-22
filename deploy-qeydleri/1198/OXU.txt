@@ -1,0 +1,5 @@
+Yenilik 1198: Ana banner PC yerleri
+
+SQL yoxdur, yalniz deploy.
+
+- Butulka Global plitesi, Global yazisi, Azerbaycan yazisi ve AZ butulkasi PC-de istifadecinin tenzimlediyi yerlere kecdi. Telefon yerleri deyismeyib.
