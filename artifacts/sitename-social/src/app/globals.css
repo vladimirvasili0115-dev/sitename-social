@@ -196,6 +196,11 @@ button { cursor: pointer; }
 /* (paket-SP) The RaveFILM player fills the film screen. */
 .rf-screen > div, .rf-screen iframe { width: 100% !important; height: 100% !important; }
 
+/* Film table: the wooden rail over the curtains and its blinking theatre bulbs. */
+.film-rail { background: linear-gradient(to bottom, #b07a45 0%, #8a5a2e 45%, #5e3a1a 100%); box-shadow: 0 3px 6px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,230,190,0.35); }
+.film-bulb { width: clamp(4px, 1cqmin, 7px); height: clamp(4px, 1cqmin, 7px); border-radius: 9999px; background: #ffe9a3; box-shadow: 0 0 4px 1px rgba(255,214,102,0.9), 0 0 9px 2px rgba(255,170,40,0.55); animation: film-bulb 1.2s steps(1, end) infinite; }
+@keyframes film-bulb { 0%, 66% { opacity: 1; } 67%, 100% { opacity: 0.28; box-shadow: none; } }
+@media (prefers-reduced-motion: reduce) { .film-bulb { animation: none; } }
 @keyframes boost-photo {
   0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
   12% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; }

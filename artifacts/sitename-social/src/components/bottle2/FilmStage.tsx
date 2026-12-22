@@ -339,7 +339,9 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
   const dur = shown.dur;
 
   return (
-    <div className={cn("absolute z-[40] flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,#3B1F5E_0%,#160B26_60%,#07030D_100%)]", wide ? "inset-y-0 left-[13%] right-0" : "inset-x-0 bottom-0 top-[10%]")} onClick={(event) => event.stopPropagation()}>
+    <div className={cn("absolute z-[40] flex flex-col overflow-hidden", wide ? "inset-y-0 left-[13%] right-0" : "inset-x-0 bottom-0 top-[10%]")} onClick={(event) => event.stopPropagation()}>
+      {/* The hall colour fades in over the wood (top edge on a phone, left edge on a PC), so there is no hard line between them. */}
+      <div aria-hidden="true" className={cn("pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_50%_0%,#3B1F5E_0%,#160B26_60%,#07030D_100%)]", wide ? "[mask-image:linear-gradient(to_right,transparent,black_9%)]" : "[mask-image:linear-gradient(to_bottom,transparent,black_14%)]")} />
       <div className="flex shrink-0 items-center gap-1.5 px-[2.4cqmin] pt-[1.4cqmin] text-[clamp(9px,2cqmin,12px)] font-extrabold text-white">
         <span className="rounded-full bg-black/45 px-2 py-0.5">🎬 {film.name || w.hall}</span>
         <span className="rounded-full bg-black/45 px-2 py-0.5">🔒 {w.locked}</span>
@@ -364,8 +366,12 @@ export function FilmStage({ locale, film, filmAt, seats, meId, speaking, micOn, 
           </> : null}
         </div>
         {/* Real red velvet curtains (Pixabay #3204668, Pixabay licence), the right one mirrored. */}
-        <img src="/bottle2/film/curtain.webp" alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute -top-[4px] h-[calc(100%+10px)] left-0 w-[17%] object-fill [filter:drop-shadow(4px_6px_8px_rgba(0,0,0,0.6))]" />
-        <img src="/bottle2/film/curtain.webp" alt="" aria-hidden="true" draggable={false} className="pointer-events-none absolute -top-[4px] h-[calc(100%+10px)] right-0 w-[17%] -scale-x-100 object-fill [filter:drop-shadow(4px_6px_8px_rgba(0,0,0,0.6))]" />
+        <img src="/bottle2/film/curtain.webp" alt="" aria-hidden="true" draggable={false} className={cn("pointer-events-none absolute -top-[4px] h-[calc(100%+10px)] left-0 w-[17%] object-fill [filter:drop-shadow(4px_6px_8px_rgba(0,0,0,0.6))]")} />
+        <img src="/bottle2/film/curtain.webp" alt="" aria-hidden="true" draggable={false} className={cn("pointer-events-none absolute -top-[4px] h-[calc(100%+10px)] right-0 w-[17%] -scale-x-100 object-fill [filter:drop-shadow(4px_6px_8px_rgba(0,0,0,0.6))]")} />
+        {/* A straight wooden rail over the curtains with a row of theatre bulbs that blink in turn. */}
+        <div aria-hidden="true" className="film-rail pointer-events-none absolute inset-x-0 -top-[clamp(5px,1.2cqmin,8px)] flex h-[clamp(11px,2.6cqmin,17px)] items-center justify-around rounded-[3px] px-[1.5%]">
+          {Array.from({ length: 22 }, (_, i) => <span key={i} className="film-bulb" style={{ animationDelay: `${(i % 3) * 0.4}s` }} />)}
+        </div>
       </div>
       {owner && film.active ? (
         <div className="mx-[2.4cqmin] mt-[1.2cqmin] shrink-0 space-y-1">

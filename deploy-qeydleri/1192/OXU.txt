@@ -1,0 +1,6 @@
+Yenilik 1192: Film masasinda isiqli taxta karniz ve yumsaq kecid
+
+SQL yoxdur, yalniz deploy.
+
+- Butulka V2 film masasi: taxta ile benovseyi fon arasinda kesgin xett yoxdur, reng yavas-yavas kecir (telefonda yuxarida, PC-de solda).
+- Perdelerin ustunde duz taxta karniz, uzerinde novbe ile yanib-sonen sari lampalar.
