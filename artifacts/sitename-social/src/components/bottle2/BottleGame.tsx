@@ -545,6 +545,19 @@ function TableOwnerMark({ female, title }: { female: boolean; title: string }) {
   return <svg viewBox="0 0 24 24" width="15" height="15" role="img" aria-label={title} className="ml-1 inline align-[-3px]" style={{ filter: female ? "drop-shadow(0 0 1px #8A1D45)" : "drop-shadow(0 0 1px #1D3F8A)" }}><title>{title}</title><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill={female ? "#E0457B" : "#3B82F6"} /></svg>;
 }
 // Daily bonus hearts for day 1–5 in a row (the server uses the same numbers, see bottle_daily).
+// Flying gifts live in their own small store (not in the game's state): a gift taking off, moving and landing
+// redraws only the flight layer below, not the whole game (the whole game redrawn 3 times per gift froze phones in a gift stream).
+type Flight = { key: number; gift: string; from: number; to: number; moved: boolean; ms: number; rot?: number; fixed?: boolean; mine?: boolean; still?: boolean; toId?: string; look?: string; t0?: number; tx: number; ty: number; end: number; base: number; steady?: boolean; corner?: "l" | "r" };
+type FlightStore = { list: Flight[]; subs: Set<() => void>; onChange: (list: Flight[]) => void };
+const FLIGHTS_NONE: Flight[] = [];
+function FlightLayer({ store, render }: { store: FlightStore; render: (list: Flight[]) => ReactNode }) {
+  const list = useSyncExternalStore(
+    (cb) => { store.subs.add(cb); return () => { store.subs.delete(cb); }; },
+    () => store.list,
+    () => FLIGHTS_NONE,
+  );
+  return <>{render(list)}</>;
+}
 // Shown for players who have no photo (the original shows a "NO PHOTO" silhouette).
 const NO_PHOTO = "/custom/profile/nophoto.svg";
 // Table 21 is shown as "021" and table 14 as "014" everywhere the table number is written (the real number in the database stays 21 / 14).
@@ -940,7 +953,17 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [chosen, setChosen] = useState<string[]>([]);
   const [songMany, setSongMany] = useState<number[]>([]);
   const nameColors = useNameColors();
-  const [flying, setFlying] = useState<{ key: number; gift: string; from: number; to: number; moved: boolean; ms: number; rot?: number; fixed?: boolean; mine?: boolean; still?: boolean; toId?: string; look?: string; t0?: number; tx: number; ty: number; end: number; base: number; steady?: boolean; corner?: "l" | "r" }[]>([]);
+  const flightStore = useRef<FlightStore>(null as unknown as FlightStore);
+  if (!flightStore.current) flightStore.current = { list: FLIGHTS_NONE, subs: new Set(), onChange: () => {} };
+  // Same call shape as the old React state setter, so every caller stays as it was.
+  const setFlying = useCallback((next: Flight[] | ((list: Flight[]) => Flight[])) => {
+    const store = flightStore.current;
+    const value = typeof next === "function" ? next(store.list) : next;
+    if (value === store.list) return;
+    store.list = value;
+    store.onChange(value);
+    for (const cb of store.subs) cb();
+  }, []);
   // Super gifts (5000 ❤): their full-screen shows wait in a queue and play one by one (at most 6 waiting).
   const [superQ, setSuperQ] = useState<SuperShow[]>([]);
   const superKey = useRef(0);
@@ -949,13 +972,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const playersRef = useRef(players);
   playersRef.current = players;
   useEffect(() => { setFlying((list) => { const next = list.filter((item) => !item.toId || players[item.to]?.id === item.toId); return next.length === list.length ? list : next; }); }, [players]);
-  useEffect(() => { airborne.current = flying.length; }, [flying.length]);
   // Safety net: a gift that is still "in the air" long after its flight should have ended (tab was in the background, a timer was lost) is removed.
   useEffect(() => {
-    if (!flying.length) return;
-    const timer = window.setInterval(() => setFlying((list) => { const now = performance.now(); const next = list.filter((item) => item.t0 === undefined || now - item.t0 < item.ms + 6000); return next.length === list.length ? list : next; }), 3000);
+    const timer = window.setInterval(() => { if (flightStore.current.list.length) setFlying((list) => { const now = performance.now(); const next = list.filter((item) => item.t0 === undefined || now - item.t0 < item.ms + 6000); return next.length === list.length ? list : next; }); }, 3000);
     return () => window.clearInterval(timer);
-  }, [flying.length]);
+  }, [setFlying]);
   // Somebody left the table: their gifts go with them (if they come back they start clean); everybody else keeps theirs.
   const seatedIds = players.map((player) => player.id).join(",");
   useEffect(() => {
@@ -2513,7 +2534,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [lite, setLite] = useState(false);
   const liteRef = useRef(false);
   const flyingCount = useRef(0);
-  flyingCount.current = flying.length;
   useEffect(() => {
     let force = false;
     try { force = new URLSearchParams(window.location.search).get("lite") === "1"; } catch { /* no query */ }
@@ -3331,12 +3351,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     seatGiftData.current = { piles, spots, ids: players.map((player) => player.id), seats, box: seatSize, cx: CENTER_X, cy: STAGE_Y, staged, turn: leftOne, target: rightOne, url: canvasUrl, pileMs: PILE_MS, version: canvasCount.current };
   }
   // The canvas draws every flight that has a picture; it reads this list on each frame.
-  useEffect(() => {
+  const toCanvas = (flying: Flight[]) => {
     canvasFlights.current = flying.flatMap((item) => {
       const url = (pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift);
       return url ? [{ key: item.key, url, from: item.from, to: item.to, t0: item.t0 ?? performance.now(), ms: item.ms, tx: item.tx, ty: item.ty, base: item.base, end: item.end, rot: item.rot ?? 0, fixed: item.fixed, spin: SPIN_FLIGHT.test(item.gift), steady: item.steady, corner: item.corner }] : [];
     });
-  }, [flying, art, filmOn]); // eslint-disable-line react-hooks/exhaustive-deps
+  };
+  // Every change of the flying list: the counters and the canvas list follow at once (no game redraw needed).
+  flightStore.current.onChange = (list) => { airborne.current = list.length; flyingCount.current = list.length; toCanvas(list); };
+  useEffect(() => { toCanvas(flightStore.current.list); }, [art, filmOn]); // eslint-disable-line react-hooks/exhaustive-deps
   // Realtime: every gift is also announced on the table's live channel at once, so everybody at the table sees it fly
   // within a fraction of a second (the database is not asked for it). The 1-second sync stays as the backup; a gift that
   // already came over the live channel (same seed) is not flown a second time.
@@ -4284,8 +4307,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {tableVfx && !pixiOn ? <TableShower key={tableVfx.key} emoji={tableVfx.emoji} seed={tableVfx.key % 1000} /> : null}
         {boostFx ? <BoostFx key={boostFx.key} kind={boostFx.kind} locale={locale} x={CENTER_X} y={STAGE_Y} /> : null}
         {pixiOn ? <PixiLayer flights={canvasFlights} geometry={flightGeometry} seatData={seatGiftData} fx={pixiFx} onFail={pixiFail} /> : <FlightCanvas flights={canvasFlights} geometry={flightGeometry} />}
-        <ZipSpineOverlay flying={flying} seats={seats} />
-        {flying.filter((item) => !(pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* moved with transform only (GPU): smooth like butter, no layout work while flying */ transform: item.moved ? `translate(calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx + (item.corner === "r" ? -item.base / 2 : item.corner === "l" ? item.base / 2 : 0)}cqmin), calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty - (item.corner ? item.base / 2 : 0)}cqmin))` : "translate(0, 0)", transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { transform: `rotate(${item.moved ? item.rot ?? 0 : 0}deg)`, transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className={cn("h-full w-full", item.corner === "r" && "object-right-bottom", item.corner === "l" && "object-left-bottom")} /></span></span></span></div>)}
+        <FlightLayer store={flightStore.current} render={(flying) => <><ZipSpineOverlay flying={flying} seats={seats} />{flying.filter((item) => !(pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* moved with transform only (GPU): smooth like butter, no layout work while flying */ transform: item.moved ? `translate(calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx + (item.corner === "r" ? -item.base / 2 : item.corner === "l" ? item.base / 2 : 0)}cqmin), calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty - (item.corner ? item.base / 2 : 0)}cqmin))` : "translate(0, 0)", transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { transform: `rotate(${item.moved ? item.rot ?? 0 : 0}deg)`, transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className={cn("h-full w-full", item.corner === "r" && "object-right-bottom", item.corner === "l" && "object-left-bottom")} /></span></span></span></div>)}</>} />
 
         {staged && target !== null ? (
           <>

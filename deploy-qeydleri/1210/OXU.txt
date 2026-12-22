@@ -1,0 +1,5 @@
+1210 - Ucan hediyyeler ayri qatda
+
+Deyisen fayl: artifacts/sitename-social/src/components/bottle2/BottleGame.tsx
+Ucan hediyyeler ayrica qata kocuruldu: her hediyye butun oyunu yeniden cekmir (telefonda hediyye axininda donmani azaltmaq ucun).
+SQL lazim deyil.
