@@ -545,7 +545,25 @@ const raw: [string, number, string, number, string | null, string | null, string
 export const ZIP_GIFTS: ZipGift[] = raw.map(([id, price, img, premium, spine, endSound, startSound, point]) => ({ id, price, img, premium: premium === 1, spine, endSound, startSound, point: point as ZipPoint }));
 export const ZIP_BY_ID = new Map(ZIP_GIFTS.map((gift) => [gift.id, gift]));
 export const isZipGift = (id: string) => id.startsWith("z:");
+// These top-left (hat) gifts looked a little blurry in the v2 bundle, so they show the sharper picture the site already had
+// (public/custom/gifts/<name>.webp). Only the picture changes: the place, size and turn on the photo stay as they are (zipHatSpots.ts).
+const ZIP_SHARP = new Map<string, string>([
+  ["z:winterhat", "winterhat"], ["z:ushanka", "ushanka"], ["z:strawhat", "strawhat"], ["z:pilotka", "pilotka"], ["z:cylinder", "cylinder"], ["z:colander", "colander"],
+  ["z:napoleon", "napoleon"], ["z:rasta", "rasta"], ["z:musketeer", "musketeer"], ["z:bosscap", "bosscap"], ["z:indianhat", "indianhat"], ["z:vipcrown", "vipcrown"],
+  ["z:horseheadhat", "horseheadhat2"], ["z:monomachhat", "monomachhat"], ["z:viking", "viking"], ["z:leathercathat", "leathercathat"], ["z:leathermousehat", "leathermousehat"], ["z:leatherzipmask", "leatherzipmask"],
+  ["z:rubyglasses", "rubyglasses2"], ["z:babecap", "babecap"], ["z:baseballaz", "baseballaz"], ["z:blackoverlordcap", "blackoverlordcap"], ["z:bow1", "bow_1"], ["z:bow2", "bow_2"],
+  ["z:bow4", "bow_4"], ["z:boybyecap", "boybyecap"], ["z:carnivalmask1", "carnivalmask1"], ["z:carnivalmask2", "carnivalmask2"], ["z:classycap", "classycap"], ["z:cylinderw", "cylinderw"],
+  ["z:ears1", "ears1_2"], ["z:ears2", "ears2_2"], ["z:ears3", "ears3_2"], ["z:ears4", "ears4_2"], ["z:ears5", "ears5_2"], ["z:ears8", "ears8"],
+  ["z:ears9a", "ears9a"], ["z:goodenuffcap", "goodenuffcap"], ["z:goodvibescap", "goodvibescap"], ["z:icecrown", "icecrown"], ["z:kingcap", "kingcap"], ["z:knight", "knight"],
+  ["z:kokoshnik", "kokoshnik"], ["z:migalka", "migalka"], ["z:minerhat", "minerhat"], ["z:mrcoolcap", "mrcoolcap"], ["z:noteshatb", "noteshatb"], ["z:noteshatw", "noteshatw"],
+  ["z:nurse", "nurse"], ["z:ololosh", "ololosh"], ["z:omgcap", "omgcap"], ["z:partycap", "partycap"], ["z:partyhat", "partyhat1"], ["z:pirat", "pirat"],
+  ["z:queencap", "queencap"], ["z:rabbitcap", "rabbitcap"], ["z:savagecap", "savagecap"], ["z:shitcap", "shitcap"], ["z:spaghetti", "spaghetti"], ["z:sparta", "sparta"],
+  ["z:springwreath", "springwreath"], ["z:sultan", "sultan"], ["z:supermecap", "supermecap"], ["z:bowidle", "bowidle"], ["z:taxi", "taxi"], ["z:ledglasses", "ledglasses"],
+  ["z:pharaoh", "pharaoh2"],
+]);
 export const zipSrc = (id: string) => {
+  const sharp = ZIP_SHARP.get(id);
+  if (sharp) return `/custom/gifts/${sharp}.webp`;
   const gift = ZIP_BY_ID.get(id);
   return gift ? `/bottle2/gifts/${gift.img}.webp` : "";
 };

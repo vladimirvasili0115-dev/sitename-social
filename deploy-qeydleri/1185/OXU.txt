@@ -1,0 +1,6 @@
+Yenilik 1185: V2 kunc hediyyelerinin aydin sekilleri
+
+SQL yoxdur, yalniz deploy.
+
+- 67 yuxari sol kunc hediyyesi V2-nin bulaniq sekli evezine saytin kohne aydin seklini gosterir (zipGifts.ts).
+- Yer, olcu ve bucaq ayarlari sahibin yeniden ayarladigi kimi (zipHatSpots.ts, 80 hediyye).
