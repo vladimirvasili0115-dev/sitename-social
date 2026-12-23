@@ -1,0 +1,4 @@
+Zip 1222 - V1 "Ayin son sansi" endirimi 25 dekabr 23:59-a qeder
+
+EVVEL: paket-TG.sql Supabase SQL Editor-da (Ctrl+A, Run). SONRA deploy.
+Deyisen fayl: components/bottle/PromoPopup.tsx (yalniz tarix metni, 4 dil).
