@@ -1,0 +1,3 @@
+Zip 1224 - V2 Marketde "Masa fonu": 8 fon, 250-400 kristal, 30 gun, yalniz VIP+ masa sahibi.
+EVVEL: paket-TH.sql Supabase SQL Editor-da (Ctrl+A, Run). SONRA deploy.
+Sahibe avtomatik gorunen ulduzlu fon goturulub, sade masalar taxtadir.

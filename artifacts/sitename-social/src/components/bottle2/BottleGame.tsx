@@ -72,11 +72,12 @@ import { useSettings } from "@/components/settings/useSettings";
 import { ensureMessagesLoaded, openRemoteChat, remoteChats, sendRemoteMessage } from "@/lib/messagesSync";
 import { uploadBlob } from "@/lib/media";
 import { refreshGifts } from "@/lib/giftsSync";
-import { bottleGiftArkana, bottleGiftKralAslan, bottleGiftKingAslan, bottleGiftVideo, bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleBuyCrystals, bottleBuyHeartsCrystals, bottleEffectsInfo, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusFlag, bottleTableFlag, bottlePlusNameColor, bottlePlusLook, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
+import { bottleTableBgAt, bottleGiftArkana, bottleGiftKralAslan, bottleGiftKingAslan, bottleGiftVideo, bottleFresh, bottleSetHidden, bottleStaffMute, bottleSeek, bottleLogIp, bottleAdminIpLookup, type BottleIpRow, bottleAnswer, bottleRoundReset, bottleAchSync, bottleAchView, bottleGesture, bottleSmiles, bottleBuyHearts, bottleBuyCrystals, bottleBuyHeartsCrystals, bottleEffectsInfo, bottleGiftAllow, bottleLovesparkLeft, bottleBuySmiles, bottleProgress, bottleGesturesOpenMe, bottleSkin, bottleBg, bottleBgInfo, bottleBadges, bottleGetAccept, bottleSetAccept, bottleBuyChances, bottleJoin, bottleMove, bottleMoveWaitStart, bottleRejoin, bottleQueueLeave, bottleActiveClaim, bottleAdmire, bottleProfile, type BottleProfile, bottleDaily, bottleItems, bottleItemBuy, bottleBooster, bottleTutorial, bottleAdminIds, bottleOwnerIds, type BottleItems, bottleLeagueInfo, bottleLeagueClaim, type BottleLeague, bottleGiftShare, bottlePass, bottlePassBuy, bottlePassChest, bottlePassClaim, bottleCompliment, bottleComplimentPeople, bottleFrame, bottleKick, bottleRefSet, bottleRefStatus, bottleSave, bottleKickPrice, bottleKickDefendPrice, bottlePlusCreate, bottlePlusPass, bottlePlusNumColor, bottlePlusFlag, bottleTableFlag, bottlePlusNameColor, bottlePlusLook, bottlePlusMute, bottleMuteInfo, bottleMutePay, bottleGift, bottleGiftMany, bottlePlay, bottleRoomCreate, bottleRoomDelete, bottleRoomJoin, bottleRoomsList, type BottleRooms, bottleTables, bottleTop, type BottleTop, bottleWheel, type BottleTables, bottleLeave, bottleSay, bottleSpend, bottleSpin, bottleSync, bottleClaim, type BottleState, type BottleSeat, bottleEffectOf, bottleYtGet, bottleYtPut, bottleTableGifts, type BottleSeatGift } from "@/lib/bottle2Sync";
 import { ytHint, ytReason } from "./ytHints";
 import { WeeklyPanel, WeekPrizePopup } from "./WeeklyTop";
 import { BonusMarket, DaisyEffect, EnigmaEffect, arrivalLabel, marketLabel } from "./BonusMarket";
 import { ButterflyEffect } from "./ButterflyEffect";
+import { TableBgMarket, isTableBg, tableBgLabel, tableBgSrc, tableBgVars } from "./TableBgMarket";
 import { isSwarmEffect, isWingEffect, isWingsFx, swarmScene } from "./butterflySwarms";
 import { PLUS_BGS, PLUS_STYLES, PlusStyleCss, plusBgSrc, plusStyleVars } from "./PlusLook";
 import { GemBadge, GemStyle, JoinDust, LEVEL_MAX, LEVEL_PREMIUM, LvBadge, LvStyle, lookFor, type PremiumLook } from "./GifterLevel";
@@ -647,8 +648,8 @@ const packs: { hearts: number; price: number; bonus?: number; tag?: "best" | "hi
   { hearts: 30000, price: 45, bonus: 33, tag: "hit", art: "🍯" }, { hearts: 15000, price: 25, art: "👝" }, { hearts: 7500, price: 15, art: "💕" },
 ];
 const toolWood = "flex h-[min(50px,8cqmin)] w-[min(50px,8cqmin)] shrink-0 items-center justify-center rounded-full bg-[#E3893A]/85 text-white shadow-[0_2px_4px_rgba(90,40,0,0.25)] hover:bg-[#EE9545] [&_svg]:stroke-[2.4]";
-// The same buttons in night blue, for the starry night background.
-const toolNight = "flex h-[min(50px,8cqmin)] w-[min(50px,8cqmin)] shrink-0 items-center justify-center rounded-full bg-[#12203C]/85 text-white shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-[#9DB8FF]/30 hover:bg-[#21386A] [&_svg]:stroke-[2.4]";
+// The same buttons in the colours of the photo background (paket-TH, tableBgVars on the root).
+const toolPhoto = "flex h-[min(50px,8cqmin)] w-[min(50px,8cqmin)] shrink-0 items-center justify-center rounded-full bg-[color:var(--tool-bg)] text-white shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-[color:var(--tool-rim)] hover:bg-[color:var(--tool-hover)] [&_svg]:stroke-[2.4]";
 function youtubeId(value: string) {
   const match = value.trim().match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/) ?? value.trim().match(/^([A-Za-z0-9_-]{11})$/);
   return match ? match[1] : null;
@@ -1095,7 +1096,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const iAmAdmin = useIsAdmin() === true;
   // The table background (/bottle/table8s.jpg, plain wood, kept shuffled: see scrambled.tsx) and the carved pattern under the bottle, for everybody.
   const woodSrc = "/bottle/table8s.jpg";
-  // The owner only (server is_owner): sees new looks first, now the starry night table background.
+  // Test (owner only): the names under the photos in Arial, to compare.
   const [ownerTest, setOwnerTest] = useState(false);
   useEffect(() => { if (iAmAdmin) void fetchIsOwner().then(setOwnerTest); }, [iAmAdmin]);
   // The cherry cocktail is hidden for accounts the admin did not allow (the server refuses it too).
@@ -1138,6 +1139,21 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const timer = window.setInterval(loadTableFlag, 60000);
     return () => window.clearInterval(timer);
   }, [flagTable, loadTableFlag]);
+  // Photo background of the table (paket-TH): only a VIP+ table can have one, its owner buys it. Read when the table changes, then every 20 seconds.
+  const [tableBg, setTableBg] = useState<string | null>(null);
+  const bgTable = online && net?.plus && net?.table != null ? net.table : null;
+  const bgAsk = useRef(0);
+  const loadTableBg = useCallback(() => {
+    const ask = ++bgAsk.current; // only the newest answer counts (the table may have changed meanwhile)
+    if (bgTable == null) { setTableBg(null); return; }
+    void bottleTableBgAt(bgTable).then((id) => { if (ask === bgAsk.current) setTableBg(isTableBg(id) ? id : null); }).catch(() => undefined);
+  }, [bgTable]);
+  useEffect(() => {
+    loadTableBg();
+    if (bgTable == null) return;
+    const timer = window.setInterval(loadTableBg, 20000);
+    return () => window.clearInterval(timer);
+  }, [bgTable, loadTableBg]);
   useEffect(() => { try { const saved = JSON.parse(window.localStorage.getItem(PREFS_KEY) ?? "null") as Partial<Prefs> | null; if (saved) setPrefs({ ...PREFS_DEFAULT, ...saved }); } catch { /* storage is blocked */ } }, []);
   const setPref = (patch: Partial<Prefs>) => setPrefs((old) => { const next = { ...old, ...patch }; try { window.localStorage.setItem(PREFS_KEY, JSON.stringify(next)); } catch { /* storage is blocked */ } return next; });
   const [blockedOpen, setBlockedOpen] = useState(false);
@@ -1215,7 +1231,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     acceptLoaded.current = true;
     void bottleGetAccept().then((value) => { if (typeof value === "boolean") setAccept(value); });
   }, [online, net]);
-  const [panel, setPanel] = useState<"gestures" | "settings" | "top" | "rules" | "shop" | "menu" | "vip" | "bottles" | "frames" | "tablebg" | "achievements" | "boosters" | "wheel" | "chances" | "tables" | "rooms" | "active" | "invite" | "compliments" | "kick" | "pass" | "league" | "market" | "smiles" | "plus" | "plusbuy" | null>(null);
+  const [panel, setPanel] = useState<"gestures" | "settings" | "top" | "rules" | "shop" | "menu" | "vip" | "bottles" | "frames" | "tablebg" | "bgmarket" | "achievements" | "boosters" | "wheel" | "chances" | "tables" | "rooms" | "active" | "invite" | "compliments" | "kick" | "pass" | "league" | "market" | "smiles" | "plus" | "plusbuy" | null>(null);
   // The home page's "Activity bonus" card opens the game as /bottle?panel=active: the bonus window opens at once (the address is cleaned).
   useEffect(() => { try { const url = new URL(window.location.href); if (url.searchParams.get("panel") === "active") { setPanel("active"); url.searchParams.delete("panel"); window.history.replaceState(window.history.state, "", url.toString()); } } catch { /* no query */ } }, []);
   // Panels drop down from the top like a hanging sign and go back up when closed.
@@ -1374,10 +1390,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const plusStyle = online && net?.plus?.style ? net.plus.style : 0;
   const plusNColor = online && net?.plus?.ncolor ? net.plus.ncolor : "";
   const plusSrc = plusBg > 0 && plusBg <= 6 ? plusBgSrc(plusBg) : null;
-  // Starry night background (owner only for now): instead of the wood; a VIP+ table keeps the background its owner picked.
-  const starBg = ownerTest && !plusSrc;
-  const tableSrc = plusSrc ?? (starBg ? `/bottle2/fon/${wide ? "ulduz-pc" : "ulduz-tel"}.webp` : woodSrc);
-  const tool = starBg ? toolNight : toolWood;
+  // The photo background the VIP+ owner bought (paket-TH) comes before his free one (paket-IB); every other table stays wood.
+  const photoBg = tableBg ? tableBgSrc(tableBg, wide) : null;
+  const tableSrc = photoBg ?? plusSrc ?? woodSrc;
+  const tool = photoBg ? toolPhoto : toolWood;
   const [payNote, setPayNote] = useState(false);
   // Bank packs are paid from the site balance (topped up on the site's market page).
   const [packNote, setPackNote] = useState<{ kind: "wait" | "ok" | "okc" | "balance" | "fail"; n?: number; need?: number } | null>(null);
@@ -4133,7 +4149,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     );
   }
   return (
-    <div data-bottle-root className={cn("relative flex h-full w-full bg-surface text-text", wide ? "flex-row" : "flex-col")}>
+    <div data-bottle-root style={tableBgVars(tableBg)} className={cn("relative flex h-full w-full bg-surface text-text", wide ? "flex-row" : "flex-col")}>
       {waitFor ? (() => {
         const ahead = Math.max(0, waitFor.position - 1);
         const words: Record<string, { title: string; text: string; first: string; ahead: string; other: string }> = {
@@ -4227,7 +4243,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         </div>
 
         {/* The carved pattern is pinned to the bottle's centre (not baked into the wood, which is cropped differently on every screen). */}
-        {starBg ? null : <ScrambledPic under src="/bottle/naxis1s.webp" className="pointer-events-none absolute h-[44cqmin] w-[44cqmin] max-w-none -translate-x-1/2 -translate-y-1/2 select-none" style={{ left: `${CENTER_X}%`, top: `${STAGE_Y}%` }} />}
+        {photoBg ? null : <ScrambledPic under src="/bottle/naxis1s.webp" className="pointer-events-none absolute h-[44cqmin] w-[44cqmin] max-w-none -translate-x-1/2 -translate-y-1/2 select-none" style={{ left: `${CENTER_X}%`, top: `${STAGE_Y}%` }} />}
         <button type="button" disabled={staged} onClick={(event) => { event.stopPropagation(); if (myTurn) { bumpStat("spins"); return online ? void bottleSpin().then(pullRef.current) : spin(); } setWaitNote(true); window.setTimeout(() => setWaitNote(false), 1800); }} aria-label={t("bottle.spin")} className={cn(tour === 1 && "rounded-full ring-[1cqmin] ring-[#FFD84D] motion-safe:animate-pulse", "absolute h-[30cqmin] transition-transform duration-[4500ms] ease-[cubic-bezier(0.15,0.6,0.2,1)] motion-reduce:duration-0", staged ? "pointer-events-none" : myTurn ? "z-20 cursor-pointer" : "cursor-default")} style={{ left: `${CENTER_X}%`, top: `${STAGE_Y}%`, transform: `translate(-50%, -50%) rotate(${rotation}deg)`, filter: skinFilter(skin) }}>
           <span key={rotation} className="block h-full motion-safe:animate-[bottle-kick_0.35s_ease-out]"><SkinBottle className={cn("h-full drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] transition-opacity duration-700", staged && "opacity-0")} /></span>
         </button>
@@ -4520,10 +4536,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         <PromoPopup locale={locale} online={online} wide={wide} onBuy={() => { setPayNote(false); setPanel("shop"); }} onPct={(pct, end) => setPromo(pct ? { pct, end } : null)} />
 
         {panel ? panelHost(
-          <div style={tablesSplit ? tablesPad : undefined} className={cn(((panel === "top" || panel === "league" || panel === "market") && !wide) || tablesSplit ? "fixed inset-0 z-[90]" : "absolute inset-0 z-50", cn("flex items-center overflow-hidden bg-black/35 p-3", (panel === "tables" || panel === "top") && wide ? "justify-end" : "justify-center"), closing ? "animate-[panel-fade_0.28s_ease-in_reverse_forwards]" : "animate-[panel-fade_0.25s_ease-out]")} onClick={(event) => { event.stopPropagation(); closePanel(); }}>
-            <div role="dialog" aria-modal="true" aria-label={panel === "market" ? marketLabel(locale) : panel === "smiles" ? smileText.title : panel === "plus" ? "Premium" : t(`bottle.${panel}`)} onClick={(event) => event.stopPropagation()} className={cn("relative max-h-full origin-top rounded-2xl shadow-2xl motion-reduce:animate-none", tablesSplit && "flex flex-col", panel !== "top" && panel !== "shop" && panel !== "league" && panel !== "kick" && panel !== "pass" && "p-3", panel === "shop" ? "w-auto" : "w-full", closing ? "animate-[panel-up_0.28s_ease-in_forwards]" : "animate-[panel-drop_0.7s_cubic-bezier(0.22,1,0.36,1)]", panel === "shop" ? "flex max-h-[94%] max-w-[93%] flex-col rounded-[17px] bg-[#FFF0F0]" : panel === "wheel" || panel === "chances" || panel === "smiles" ? "max-w-[380px] bg-[linear-gradient(180deg,#12998C,#7FD8C8)]" : panel === "top" ? "flex h-[93%] max-w-[420px] flex-col rounded-[17px] bg-white p-0" : panel === "league" ? "flex max-h-[90%] max-w-[420px] flex-col rounded-[17px] bg-white" : panel === "kick" ? "max-w-[360px] rounded-[17px] bg-white" : panel === "achievements" ? "max-w-[400px] bg-white" : panel === "market" ? "flex h-[94%] max-w-[460px] flex-col bg-white" : panel === "frames" || panel === "tablebg" ? "max-w-[440px] bg-[#F7F7F8]" : panel === "pass" ? "flex h-[90%] max-w-[420px] flex-col rounded-[17px] bg-white" : panel === "rooms" ? "max-w-[400px] border border-[#F5C451]/30 bg-[linear-gradient(165deg,#2B1D4E,#4E2D7C)]" : panel === "tables" && wide ? "max-w-[min(440px,100%)] bg-white" : "max-w-[340px] bg-white")}>
+          <div style={tablesSplit ? tablesPad : undefined} className={cn(((panel === "top" || panel === "league" || panel === "market" || panel === "bgmarket") && !wide) || tablesSplit ? "fixed inset-0 z-[90]" : "absolute inset-0 z-50", cn("flex items-center overflow-hidden bg-black/35 p-3", (panel === "tables" || panel === "top") && wide ? "justify-end" : "justify-center"), closing ? "animate-[panel-fade_0.28s_ease-in_reverse_forwards]" : "animate-[panel-fade_0.25s_ease-out]")} onClick={(event) => { event.stopPropagation(); closePanel(); }}>
+            <div role="dialog" aria-modal="true" aria-label={panel === "market" ? marketLabel(locale) : panel === "bgmarket" ? tableBgLabel(locale) : panel === "smiles" ? smileText.title : panel === "plus" ? "Premium" : t(`bottle.${panel}`)} onClick={(event) => event.stopPropagation()} className={cn("relative max-h-full origin-top rounded-2xl shadow-2xl motion-reduce:animate-none", tablesSplit && "flex flex-col", panel !== "top" && panel !== "shop" && panel !== "league" && panel !== "kick" && panel !== "pass" && "p-3", panel === "shop" ? "w-auto" : "w-full", closing ? "animate-[panel-up_0.28s_ease-in_forwards]" : "animate-[panel-drop_0.7s_cubic-bezier(0.22,1,0.36,1)]", panel === "shop" ? "flex max-h-[94%] max-w-[93%] flex-col rounded-[17px] bg-[#FFF0F0]" : panel === "wheel" || panel === "chances" || panel === "smiles" ? "max-w-[380px] bg-[linear-gradient(180deg,#12998C,#7FD8C8)]" : panel === "top" ? "flex h-[93%] max-w-[420px] flex-col rounded-[17px] bg-white p-0" : panel === "league" ? "flex max-h-[90%] max-w-[420px] flex-col rounded-[17px] bg-white" : panel === "kick" ? "max-w-[360px] rounded-[17px] bg-white" : panel === "achievements" ? "max-w-[400px] bg-white" : panel === "market" || panel === "bgmarket" ? "flex h-[94%] max-w-[460px] flex-col bg-white" : panel === "frames" || panel === "tablebg" ? "max-w-[440px] bg-[#F7F7F8]" : panel === "pass" ? "flex h-[90%] max-w-[420px] flex-col rounded-[17px] bg-white" : panel === "rooms" ? "max-w-[400px] border border-[#F5C451]/30 bg-[linear-gradient(165deg,#2B1D4E,#4E2D7C)]" : panel === "tables" && wide ? "max-w-[min(440px,100%)] bg-white" : "max-w-[340px] bg-white")}>
               <button onClick={() => closePanel()} aria-label={t("photos.close")} title={t("photos.close")} className={cn("absolute -right-2 -top-2 z-10 flex h-9 w-9 items-center justify-center rounded-full border-2 bg-white shadow", panel === "shop" ? "z-20 h-8 w-8 border-0 bg-[url(/custom/orig/popup_btn_close.svg)] bg-[length:16px_16px] bg-center bg-no-repeat text-transparent shadow-[0_4px_8px_rgba(0,0,0,0.2)] [&>svg]:hidden" : panel === "wheel" || panel === "chances" || panel === "smiles" ? "border-[#0E8478] text-[#0E8478]" : panel === "top" || panel === "pass" || (panel === "league" && leagueHead === "up") ? "border-0 text-transparent [&>svg]:hidden bg-[url(/custom/orig/popup_btn_close_league_up.svg)] bg-[length:16px_16px] bg-center bg-no-repeat" : panel === "league" && leagueHead === "down" ? "border-0 text-transparent [&>svg]:hidden bg-[url(/custom/orig/popup_btn_close_league_down.svg)] bg-[length:16px_16px] bg-center bg-no-repeat" : panel === "league" || panel === "kick" ? "border-0 text-transparent [&>svg]:hidden bg-[url(/custom/orig/popup_btn_close.svg)] bg-[length:16px_16px] bg-center bg-no-repeat" : panel === "rooms" ? "border-[#F5C451] text-[#C08A12]" : "border-[#8CC63F] text-[#8CC63F]")}><X size={18} strokeWidth={3} /></button>
-              <p className={cn("mb-1 text-center text-sm font-bold", panel === "wheel" || panel === "chances" || panel === "smiles" || panel === "rooms" ? "mb-2 text-white" : panel === "tables" ? "font-[Arial,Helvetica,sans-serif] text-[#BDBDBD]" : "text-[#9CA3AF]", (panel === "top" || panel === "achievements" || panel === "league" || panel === "shop" || panel === "kick" || panel === "pass") && "sr-only")}>{panel === "market" ? marketLabel(locale) : panel === "smiles" ? smileText.title : panel === "plus" ? "Premium" : t(`bottle.${panel}`)}</p>
+              <p className={cn("mb-1 text-center text-sm font-bold", panel === "wheel" || panel === "chances" || panel === "smiles" || panel === "rooms" ? "mb-2 text-white" : panel === "tables" ? "font-[Arial,Helvetica,sans-serif] text-[#BDBDBD]" : "text-[#9CA3AF]", (panel === "top" || panel === "achievements" || panel === "league" || panel === "shop" || panel === "kick" || panel === "pass") && "sr-only")}>{panel === "market" ? marketLabel(locale) : panel === "bgmarket" ? tableBgLabel(locale) : panel === "smiles" ? smileText.title : panel === "plus" ? "Premium" : t(`bottle.${panel}`)}</p>
               {panel === "rooms" ? (() => {
                 const passBox = (value: string, change: (next: string) => void, label: string, focus?: boolean) => (
                   <span className="relative block min-w-0 flex-1">
@@ -4771,7 +4787,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   <button onClick={() => setPanel("wheel")} className="mt-2 w-full text-center text-xs font-bold text-white underline">{t("bottle.wheelBack")}</button>
                 </div>
               ) : panel === "shop" ? (
-                <ShopPanel onTableBg={() => { setBgPick(null); setBgNote(plusMine ? null : (locale === "ka" ? "მაგიდის ფონის შეცვლა მხოლოდ VIP+ მაგიდის მფლობელს შეუძლია, საკუთარ მაგიდაზე" : "Masa fonunu yalnız VIP+ masanın sahibi öz masasında dəyişə bilər")); setPanel("tablebg"); }} onAnimations={() => setPanel("market")} crystalMode={shopCrystal} onCrystalMarket={() => setShopCrystal((value) => !value)} crystals={shopCrystals} onCrystal={(pack) => void buyCrystalPack(pack)} hearts={hearts} coins={coins} activeSecs={activeSecs} payNote={payNote} onActive={() => setPanel("active")} onVip={() => { setPayNote(false); setPanel("vip"); }} onPlus={() => { setPayNote(false); setPanel("plusbuy"); }} onInvite={openInvite} onCompliments={() => setPanel("compliments")} onPack={(pack) => void buyHeartPack(pack)} packNote={packNote && packNote.kind !== "ok" ? <PackNote note={packNote} locale={locale} /> : null} onPass={openPass} promoPct={promo && Date.now() < promo.end ? promo.pct : null} />
+                <ShopPanel onTableBg={() => setPanel("bgmarket")} onAnimations={() => setPanel("market")} crystalMode={shopCrystal} onCrystalMarket={() => setShopCrystal((value) => !value)} crystals={shopCrystals} onCrystal={(pack) => void buyCrystalPack(pack)} hearts={hearts} coins={coins} activeSecs={activeSecs} payNote={payNote} onActive={() => setPanel("active")} onVip={() => { setPayNote(false); setPanel("vip"); }} onPlus={() => { setPayNote(false); setPanel("plusbuy"); }} onInvite={openInvite} onCompliments={() => setPanel("compliments")} onPack={(pack) => void buyHeartPack(pack)} packNote={packNote && packNote.kind !== "ok" ? <PackNote note={packNote} locale={locale} /> : null} onPass={openPass} promoPct={promo && Date.now() < promo.end ? promo.pct : null} />
               ) : panel === "pass" ? (
                 <>
                   <PassPanel data={online ? passData : null} hearts={hearts} now={net?.now ?? Date.now()} onBuy={() => void passAction("buy")} onClaim={(level, premium) => void passAction({ level, premium })} onChest={() => void passAction("chest")} />
@@ -5128,6 +5144,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                   </div>
                   {payNote ? <p role="status" className="mt-2 rounded-lg bg-[#EDE9FE] p-2 text-center text-xs font-semibold text-[#5B21B6]">{t("bottle.paySoon")}</p> : null}
                 </div>
+              ) : panel === "bgmarket" ? (
+                <TableBgMarket locale={locale} online={online} onChange={loadTableBg} />
               ) : panel === "market" ? (
                 <BonusMarket locale={locale} online={online} hearts={hearts} onHearts={(value) => { heartsRef.current = value; setHearts(value); }} avatar={players.find((player) => player.me && !player.empty)?.avatar ?? user?.avatar ?? undefined} name={players.find((player) => player.me && !player.empty)?.name} />
               ) : panel === "bottles" ? (

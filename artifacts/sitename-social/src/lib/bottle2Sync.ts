@@ -82,6 +82,12 @@ export const bottlePlusPass = (password: string) => call<boolean>("bottle2_plus_
 export const bottlePlusNumColor = (color: string) => call<boolean>("bottle2_plus_numcolor", { p_color: color });
 // VIP+ table flag (paket-TF): the owner sets it ("" = none); anybody reads the flag of a table.
 export const bottlePlusFlag = (flag: string) => call<boolean>("bottle2_plus_flag", { p_flag: flag });
+// "Masa fonu" market (paket-TH): photo backgrounds for crystals, 30 days, for VIP+ table owners only; bottle2_tablebg_at says which one the table shows.
+export type BottleTableBgInfo = { crystals: number; plus: boolean; owned: { bg: string; expires_at: string; on: boolean }[] };
+export const bottleTableBgInfo = () => call<BottleTableBgInfo>("bottle2_tablebg_info");
+export const bottleTableBgBuy = (bg: string) => call<{ ok?: boolean; crystals?: number; expires_at?: string; error?: "bad" | "plus" | "crystals"; need?: number }>("bottle2_tablebg_buy", { p_bg: bg });
+export const bottleTableBgSet = (bg: string) => call<{ ok?: boolean; error?: "bad" | "plus" | "none" }>("bottle2_tablebg_set", { p_bg: bg });
+export const bottleTableBgAt = (table: number) => call<string | null>("bottle2_tablebg_at", { p_table: table });
 export const bottleTableFlag = (table: number) => call<string | null>("bottle2_table_flag", { p_table: table });
 export const bottlePlusNameColor = (color: string) => call<boolean>("bottle2_plus_name_color", { p_color: color });
 // VIP+ owner (paket-IB): one look for the whole table. kind bg 0..6 / style 0..5 (level n*10 needed), ncolor = a name colour id or "".
