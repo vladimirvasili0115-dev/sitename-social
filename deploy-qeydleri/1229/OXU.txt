@@ -1,0 +1,1 @@
+Zip 1229 - V2: masa fonunu her kes alib istenilen Premium masaya qoya bilir, alinmis fonu yeniden qoymaq 50 kristal. EVVEL paket-TJ.sql.

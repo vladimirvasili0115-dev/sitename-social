@@ -1139,7 +1139,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const timer = window.setInterval(loadTableFlag, 60000);
     return () => window.clearInterval(timer);
   }, [flagTable, loadTableFlag]);
-  // Photo background of the table (paket-TH): only a VIP+ table can have one, its owner buys it. Read when the table changes, then every 20 seconds.
+  // Photo background of the table (paket-TH): only a VIP+ table can have one, any player there puts the one they bought (paket-TJ). Read when the table changes, then every 20 seconds.
   const [tableBg, setTableBg] = useState<string | null>(null);
   const bgTable = online && net?.plus && net?.table != null ? net.table : null;
   const bgAsk = useRef(0);
@@ -1390,7 +1390,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const plusStyle = online && net?.plus?.style ? net.plus.style : 0;
   const plusNColor = online && net?.plus?.ncolor ? net.plus.ncolor : "";
   const plusSrc = plusBg > 0 && plusBg <= 6 ? plusBgSrc(plusBg) : null;
-  // The photo background the VIP+ owner bought (paket-TH) comes before his free one (paket-IB); every other table stays wood.
+  // The photo background a player put on this VIP+ table (paket-TH, TJ) comes before his free one (paket-IB); every other table stays wood.
   const photoBg = tableBg ? tableBgSrc(tableBg, wide) : null;
   const tableSrc = photoBg ?? plusSrc ?? woodSrc;
   const tool = photoBg ? toolPhoto : toolWood;
