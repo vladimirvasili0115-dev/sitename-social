@@ -1,0 +1,1 @@
+Zip 1227 - V2: hediyye effektleri hamiya aciqdir (giftFxOn = true). 1226-dan sonra qoyulur. SQL lazim deyil.

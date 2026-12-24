@@ -2657,8 +2657,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const flightGeometry = useRef<FlightGeometry>({ seats: [], cx: 50, cy: 50, staged: false, turn: null, target: null });
   // What the Pixi layer needs for the fireworks and heart bursts (read on every frame).
   const pixiFx = useRef<PixiFx>({ shows: [], bursts: [], seats: [] });
-  // Gift effects (trail, smoke, a glass filling up, animated pictures): the owner only for now.
-  const giftFxOn = ownerTest;
+  // Gift effects (trail, smoke, a glass filling up, animated pictures): for everybody. Lite mode (a struggling phone) switches them off.
+  const giftFxOn = true;
   const giftFx = useRef<GiftFxMode>({ on: false, lite: false, wide: false });
   giftFx.current = { on: giftFxOn, lite, wide };
   function chooseSkin(n: number) {
