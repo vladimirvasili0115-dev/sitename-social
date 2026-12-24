@@ -1,0 +1,3 @@
+Zip 1226 - V2: hediyye effektleri, YALNIZ SAHIB gorur (giftFxOn = ownerTest).
+Ucus izi (tac, salyut, kometa: ulduz; biber: alov), animasiyali hediyyeler, tustu/buxar/urek/parilti, ickilerin dolmasi.
+SQL lazim deyil.

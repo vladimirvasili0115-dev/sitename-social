@@ -6,7 +6,7 @@ import { useEffect, useRef, type MutableRefObject } from "react";
 // hundreds of gifts in the air cost about as much as one, so a big gift storm stays smooth on phones too.
 export type CanvasFlight = {
   key: number; url: string; from: number; to: number; t0: number; ms: number;
-  tx: number; ty: number; base: number; end: number; rot: number; spin: boolean; fixed?: boolean; steady?: boolean; corner?: "l" | "r";
+  tx: number; ty: number; base: number; end: number; rot: number; spin: boolean; fixed?: boolean; steady?: boolean; corner?: "l" | "r"; gift?: string;
 };
 export type FlightGeometry = {
   seats: readonly (readonly [number, number])[]; cx: number; cy: number; staged: boolean; turn: number | null; target: number | null;

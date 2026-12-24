@@ -45,7 +45,7 @@ import { startCall } from "@/lib/callSync";
 import { clock as callClock, parseCallLog } from "@/lib/callLog";
 import type { SeatGiftData } from "./SeatGiftCanvas";
 import { FlightCanvas, type CanvasFlight, type FlightGeometry } from "./FlightCanvas";
-import { PixiLayer, type PixiFx } from "./PixiLayer";
+import { PixiLayer, type GiftFxMode, type PixiFx } from "./PixiLayer";
 import { PixiTable } from "./PixiTable";
 import { FIRST_ORIGINAL, FRAME_PRICE, FrameArt, FrameMark, ORIGINAL_FRAMES, frameFit, frameLooks, frameStone } from "./FrameArt";
 import { PassPanel, type PassData } from "./PassPanel";
@@ -2657,6 +2657,10 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const flightGeometry = useRef<FlightGeometry>({ seats: [], cx: 50, cy: 50, staged: false, turn: null, target: null });
   // What the Pixi layer needs for the fireworks and heart bursts (read on every frame).
   const pixiFx = useRef<PixiFx>({ shows: [], bursts: [], seats: [] });
+  // Gift effects (trail, smoke, a glass filling up, animated pictures): the owner only for now.
+  const giftFxOn = ownerTest;
+  const giftFx = useRef<GiftFxMode>({ on: false, lite: false, wide: false });
+  giftFx.current = { on: giftFxOn, lite, wide };
   function chooseSkin(n: number) {
     if (!online && n !== skin) say({ from: "me", bottle: { a: skin, b: n } });
     setSkin(n);
@@ -3428,7 +3432,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const toCanvas = (flying: Flight[]) => {
     canvasFlights.current = flying.flatMap((item) => {
       const url = (pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift);
-      return url ? [{ key: item.key, url, from: item.from, to: item.to, t0: item.t0 ?? performance.now(), ms: item.ms, tx: item.tx, ty: item.ty, base: item.base, end: item.end, rot: item.rot ?? 0, fixed: item.fixed, spin: SPIN_FLIGHT.test(item.gift), steady: item.steady, corner: item.corner }] : [];
+      return url ? [{ key: item.key, url, from: item.from, to: item.to, t0: item.t0 ?? performance.now(), ms: item.ms, tx: item.tx, ty: item.ty, base: item.base, end: item.end, rot: item.rot ?? 0, fixed: item.fixed, spin: SPIN_FLIGHT.test(item.gift), steady: item.steady, corner: item.corner, gift: WHOLE_FLIGHT.has(item.gift) ? undefined : item.look ?? item.gift }] : [];
     });
   };
   // Every change of the flying list: the counters and the canvas list follow at once (no game redraw needed).
@@ -4390,8 +4394,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         <SuperGiftFx show={superQ[0] ?? null} title={(() => { const item = superQ[0] ? SUPER_BY_ID.get(superQ[0].gift) : undefined; return item ? (locale === "az" ? item.az : locale === "ka" ? (SUPER_KA[item.id] ?? item.en) : item.en) : ""; })()} onDone={(key) => setSuperQ((list) => list.filter((item) => item.key !== key))} onStart={(gift) => { if (!silentRef.current && prefsRef.current.giftSound) playSuperSound(SUPER_BY_ID.get(gift)?.scene.sound ?? []); }} />
         {tableVfx && !pixiOn ? <TableShower key={tableVfx.key} emoji={tableVfx.emoji} seed={tableVfx.key % 1000} /> : null}
         {boostFx ? <BoostFx key={boostFx.key} kind={boostFx.kind} locale={locale} x={CENTER_X} y={STAGE_Y} /> : null}
-        {pixiOn ? <PixiLayer flights={canvasFlights} geometry={flightGeometry} seatData={seatGiftData} fx={pixiFx} onFail={pixiFail} /> : <FlightCanvas flights={canvasFlights} geometry={flightGeometry} />}
-        <FlightLayer store={flightStore.current} render={(flying) => <><ZipSpineOverlay flying={flying} seats={seats} />{flying.filter((item) => !(pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* a CSS animation (GPU) that starts the moment the gift appears: no waiting on the sender's photo for a second update */ ["--fx" as string]: `calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx + (item.corner === "r" ? -item.base / 2 : item.corner === "l" ? item.base / 2 : 0)}cqmin)`, ["--fy" as string]: `calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty - (item.corner ? item.base / 2 : 0)}cqmin)`, animation: `gift-fly-move ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9) both` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { ["--rot" as string]: `${item.rot ?? 0}deg`, animation: `gift-fly-rot ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9) both` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} flat id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className={cn("h-full w-full", item.corner === "r" && "object-right-bottom", item.corner === "l" && "object-left-bottom")} /></span></span></span></div>)}</>} />
+        {pixiOn ? <PixiLayer flights={canvasFlights} geometry={flightGeometry} seatData={seatGiftData} fx={pixiFx} giftFx={giftFx} onFail={pixiFail} /> : <FlightCanvas flights={canvasFlights} geometry={flightGeometry} />}
+        <FlightLayer store={flightStore.current} render={(flying) => <>{giftFxOn && pixiOn ? null : <ZipSpineOverlay flying={flying} seats={seats} />}{flying.filter((item) => !(pixiOn ? giftUrl : flightUrl)(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* a CSS animation (GPU) that starts the moment the gift appears: no waiting on the sender's photo for a second update */ ["--fx" as string]: `calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx + (item.corner === "r" ? -item.base / 2 : item.corner === "l" ? item.base / 2 : 0)}cqmin)`, ["--fy" as string]: `calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty - (item.corner ? item.base / 2 : 0)}cqmin)`, animation: `gift-fly-move ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9) both` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { ["--rot" as string]: `${item.rot ?? 0}deg`, animation: `gift-fly-rot ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9) both` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} flat id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className={cn("h-full w-full", item.corner === "r" && "object-right-bottom", item.corner === "l" && "object-left-bottom")} /></span></span></span></div>)}</>} />
 
         {staged && target !== null ? (
           <>

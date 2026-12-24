@@ -3,6 +3,8 @@
 import { useEffect, useRef, type MutableRefObject } from "react";
 import type { CanvasFlight, FlightGeometry } from "./FlightCanvas";
 import type { SeatGiftData } from "./SeatGiftCanvas";
+import { infoOf } from "./OnceImg";
+import { LAND, dotsAt, drawLook, fxEnd, giftAnim, poseAt, pourOf, trailOf, type Dot, type Look } from "./giftFx";
 
 // Test (owner and moderators only for now): ONE PixiJS (WebGL) layer over the table paints the flying gifts, the gifts lying
 // on the photos and the fireworks / heart bursts. It replaces FlightCanvas, SeatGiftCanvas and the DOM Fireworks / HeartBurst.
@@ -18,6 +20,8 @@ export type PixiFx = {
   boost?: { key: number; kind: string; fromLeft: boolean } | null;
   cx?: number; cy?: number;
 };
+// Gift effects (giftFx.ts): on = this viewer sees them, lite = the phone is struggling (nothing extra is drawn), wide = computer.
+export type GiftFxMode = { on: boolean; lite: boolean; wide: boolean };
 // CSS-like keyframes: [time 0..1, value] stops, each part eased out (like `ease-out` per keyframe interval).
 function kf(p: number, stops: [number, number][]) {
   if (p <= stops[0][0]) return stops[0][1];
@@ -63,12 +67,13 @@ const FW_COLORS = ["#FFD84D", "#FF5A7A", "#5BD1FF", "#9BFF6B", "#C38BFF", "#FF9F
 const hex = (c: string) => parseInt(c.slice(1), 16);
 const HEART_SPREAD: [number, number][] = [[-7, -8], [7, -8], [-10, -1], [10, -1], [-4, -12], [4, -12]];
 
-export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
+export function PixiLayer({ flights, geometry, seatData, fx, giftFx, onFail }: {
   onFail?: () => void;
   flights: MutableRefObject<CanvasFlight[]>;
   geometry: MutableRefObject<FlightGeometry>;
   seatData: MutableRefObject<SeatGiftData>;
   fx: MutableRefObject<PixiFx>;
+  giftFx: MutableRefObject<GiftFxMode>;
 }) {
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -95,9 +100,15 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
       console.info("[pixi] on", app.renderer.name);
 
       const seatLayer = new PIXI.Container(); seatLayer.sortableChildren = true;
+      const trailLayer = new PIXI.Container(); // under the flying gifts: their trails and the empty glasses
       const flightLayer = new PIXI.Container();
+      const dotLayer = new PIXI.Container(); // over the gifts: smoke, steam, sparkles
       const fxLayer = new PIXI.Container();
-      app.stage.addChild(seatLayer, flightLayer, fxLayer);
+      app.stage.addChild(seatLayer, trailLayer, flightLayer, dotLayer, fxLayer);
+      // Animated gift pictures play as <img> right over the canvas (WebGL shows only the first frame of an animated WebP).
+      const animHost = document.createElement("div");
+      animHost.style.cssText = "position:absolute;inset:0;pointer-events:none;overflow:hidden";
+      node.appendChild(animHost);
 
       // Pictures: loaded once as <img>, turned into textures when ready (an animated webp shows its first frame, like the canvas version).
       const textures = new Map<string, import("pixi.js").Texture | null>();
@@ -176,6 +187,137 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
         return [(seat[0] / 100) * w, (seat[1] / 100) * h] as const;
       };
 
+      // --- gift effects: one entry per gift from the moment it takes off until its last effect is over ---
+      type Sprite = import("pixi.js").Sprite;
+      type Anim = { img: HTMLImageElement; blob: string; t0: number; ms: number };
+      type Live = { gift: string; t0: number; ms: number; landed: number; end: number; seen: number; lastDot: number; anim: Anim | null; asked: boolean; gone: boolean; at: Sprite | null; flying: boolean; ghost: Sprite | null; mask: import("pixi.js").Graphics | null };
+      const lives = new Map<number, Live>();
+      let animsBusy = 0;
+      const looks = new Map<Look, import("pixi.js").Texture>();
+      const lookTex = (look: Look) => { let tex = looks.get(look); if (!tex) { tex = PIXI.Texture.from(drawLook(look)); looks.set(look, tex); } return tex; };
+      const endAnim = (live: Live) => { if (!live.anim) return; live.anim.img.remove(); URL.revokeObjectURL(live.anim.blob); live.anim = null; animsBusy -= 1; };
+      const endPour = (live: Live) => { if (live.at && !live.at.destroyed) live.at.mask = null; live.ghost?.destroy(); live.mask?.destroy(); live.ghost = null; live.mask = null; };
+      const endLive = (key: number, live: Live) => { live.gone = true; endAnim(live); endPour(live); lives.delete(key); };
+      const startAnim = (live: Live) => {
+        live.asked = true;
+        const found = giftAnim(live.gift);
+        if (!found || animsBusy >= (giftFx.current.wide ? 8 : 5)) return;
+        animsBusy += 1; // the place is taken while the file loads
+        const asked = performance.now();
+        void infoOf(`/custom/anim/${found[0]}.webp`).then((info) => {
+          if (dead || live.gone || !info || performance.now() - asked > 2500) { animsBusy -= 1; return; }
+          // Its own address for every play: the same file shown twice would share one clock and start in the middle.
+          const blob = URL.createObjectURL(new Blob([info.buf], { type: "image/webp" }));
+          const img = new Image(); img.alt = ""; img.draggable = false;
+          img.style.cssText = "position:absolute;left:0;top:0;width:200px;height:200px;max-width:none;transform-origin:0 0;will-change:transform;visibility:hidden";
+          live.anim = { img, blob, t0: 0, ms: info.ms };
+          img.onload = () => { if (live.anim?.img === img) { live.anim.t0 = performance.now(); dirtyUntil = Math.max(dirtyUntil, live.anim.t0 + 50); } };
+          img.onerror = () => endAnim(live);
+          animHost.appendChild(img);
+          img.src = blob;
+        });
+      };
+      // Called for every gift drawn this frame: in the air, then on the photo (the same key).
+      const follow = (key: number, s: Sprite, now: number, flight?: CanvasFlight) => {
+        let live = lives.get(key);
+        if (!live) {
+          if (!flight?.gift || !giftFx.current.on || giftFx.current.lite) return;
+          const end = fxEnd(flight.gift);
+          if (!end && !trailOf(flight.gift) && !giftAnim(flight.gift)) return;
+          live = { gift: flight.gift, t0: flight.t0, ms: flight.ms, landed: 0, end, seen: now, lastDot: now, anim: null, asked: false, gone: false, at: null, flying: true, ghost: null, mask: null };
+          lives.set(key, live);
+          startAnim(live);
+        }
+        if (!flight && !live.landed) live.landed = now;
+        live.at = s; live.flying = Boolean(flight); live.seen = now;
+      };
+      type Trail = { s: Sprite; born: number; life: number; size: number; spin: number; rise: number };
+      const trails: Trail[] = [];
+      const dots: Sprite[] = [];
+      const TRAIL_COLORS = [0xFFD84D, 0xB98BFF, 0x7FE3FF, 0xFFFFFF, 0xFF9AD5];
+      const list: Dot[] = [];
+      const drawGiftFx = (now: number, unit: number) => {
+        if (!giftFx.current.on || giftFx.current.lite) for (const [key, live] of lives) endLive(key, live);
+        let used = 0, flyers = 0;
+        for (const live of lives.values()) if (live.flying && trailOf(live.gift)) flyers += 1;
+        for (const [key, live] of lives) {
+          const s = live.at;
+          const shown = live.seen === now && s && !s.destroyed;
+          const t = live.landed ? LAND + (now - live.landed) / 1000 : clamp01((now - live.t0) / live.ms) * LAND;
+          const playing = live.anim && live.anim.t0 > 0 ? now - live.anim.t0 : -1;
+          if (live.anim && playing >= live.anim.ms - 30) endAnim(live); // before the file starts again from its first frame
+          if (now - live.seen > 3000 || (live.landed && t > live.end && !live.anim)) { endLive(key, live); continue; }
+          if (!shown) { if (live.anim) live.anim.img.style.visibility = "hidden"; if (live.ghost) live.ghost.visible = false; continue; }
+          const alpha = s.alpha, dw = s.width, dh = s.height, rot = s.rotation, side = Math.max(dw, dh);
+          const ox = (0.5 - s.anchor.x) * dw, oy = (0.5 - s.anchor.y) * dh, cos = Math.cos(rot), sin = Math.sin(rot);
+          const cx = s.x + ox * cos - oy * sin, cy = s.y + ox * sin + oy * cos;
+          const fit = giftAnim(live.gift);
+          if (live.anim && playing >= 0 && fit) {
+            const [, k, ax, ay] = fit;
+            const size = (side * k) / 200, mx = ax * side, my = ay * side;
+            const left = live.anim.ms - playing; // the last 0.18 s: melts into the still picture
+            live.anim.img.style.transform = `translate(${(cx + mx * cos - my * sin).toFixed(2)}px,${(cy + mx * sin + my * cos).toFixed(2)}px) rotate(${rot.toFixed(4)}rad) scale(${size.toFixed(4)}) translate(-100px,-100px)`;
+            live.anim.img.style.opacity = String(alpha * Math.min(1, left / 180));
+            live.anim.img.style.visibility = "visible";
+            s.alpha = left < 180 ? alpha : 0;
+          } else {
+            const pose = poseAt(live.gift, t);
+            if (pose) { s.y += pose.dy * dh; s.scale.set(s.scale.x * pose.sx, s.scale.y * pose.sy); s.rotation += pose.rot; }
+          }
+          // The glass fills up: the picture is cut above the liquid's level, a pale copy of it stands behind as the empty glass.
+          const pour = live.flying ? pourOf(live.gift) : null;
+          if (pour && t < pour.to) {
+            if (!live.ghost || !live.mask) { live.ghost = new PIXI.Sprite(s.texture); live.mask = new PIXI.Graphics(); trailLayer.addChild(live.ghost, live.mask); }
+            const g = live.ghost, m = live.mask, tw = s.texture.width, th = s.texture.height, [l, top, r, b] = pour.box;
+            const p = clamp01((t - pour.from) / (pour.to - pour.from)), level = b - (b - top) * p * p * (3 - 2 * p);
+            g.visible = true; g.texture = s.texture; g.anchor.copyFrom(s.anchor); g.alpha = 0.32 * alpha;
+            for (const c of [g, m]) { c.position.copyFrom(s.position); c.scale.copyFrom(s.scale); c.rotation = s.rotation; }
+            const px = -s.anchor.x * tw, py = -s.anchor.y * th;
+            m.clear().rect(px, py, tw, top * th).rect(px, py + level * th, tw, (1 - level) * th).fill(0xFFFFFF);
+            if (l > 0.02) m.rect(px, py + top * th, l * tw, (level - top) * th).fill(0xFFFFFF);
+            if (r < 0.98) m.rect(px + r * tw, py + top * th, (1 - r) * tw, (level - top) * th).fill(0xFFFFFF);
+            s.mask = m;
+          } else if (live.ghost) endPour(live);
+          // Trail: little stars (or flames) left where the gift has just been.
+          const kind = live.flying ? trailOf(live.gift) : null;
+          if (kind) {
+            const every = 40 * Math.max(1, flyers / 3), most = giftFx.current.wide ? 420 : 180;
+            if (now - live.lastDot > 200) live.lastDot = now - every;
+            while (now - live.lastDot >= every) {
+              live.lastDot += every;
+              if (trails.length >= most) continue;
+              const star = new PIXI.Sprite(lookTex(kind === "fire" ? "flame" : "wand"));
+              const a = Math.random() * Math.PI * 2, far = Math.random() * 1.8 * unit;
+              star.anchor.set(0.5); star.position.set(cx + Math.cos(a) * far, cy + Math.sin(a) * far);
+              star.blendMode = kind === "fire" ? "add" : "normal"; star.rotation = Math.random() * 3;
+              if (kind === "magic") star.tint = TRAIL_COLORS[Math.floor(Math.random() * TRAIL_COLORS.length)];
+              trailLayer.addChild(star);
+              trails.push({ s: star, born: now, life: kind === "fire" ? 1000 + Math.random() * 250 : 1500 + Math.random() * 700, size: 5 * (0.7 + Math.random() * 0.6), spin: kind === "fire" ? 0 : 2.4, rise: kind === "fire" ? 3 : 0 });
+            }
+          }
+          list.length = 0;
+          dotsAt(live.gift, t, list);
+          for (const d of list) {
+            let dot = dots[used];
+            if (!dot) { dot = new PIXI.Sprite(); dot.anchor.set(0.5); dotLayer.addChild(dot); dots.push(dot); }
+            used += 1;
+            dot.visible = true; dot.texture = lookTex(d.look);
+            dot.position.set(cx + (d.x - 0.5) * dw, cy + (d.y - 0.5) * dh);
+            dot.scale.set((d.size * dh) / 64); dot.rotation = d.rot; dot.alpha = clamp01(d.alpha) * alpha;
+            dot.blendMode = d.look === "glow" || d.look === "spark" || d.look === "star" ? "add" : "normal";
+          }
+        }
+        for (let n = used; n < dots.length; n++) dots[n].visible = false;
+        for (let n = trails.length - 1; n >= 0; n--) {
+          const item = trails[n], p = (now - item.born) / item.life;
+          if (p >= 1 || !giftFx.current.on || giftFx.current.lite) { item.s.destroy(); trails.splice(n, 1); continue; }
+          item.s.scale.set((item.size * unit * (1 - p)) / 64);
+          item.s.rotation += item.spin / 60;
+          item.s.y -= (item.rise * unit) / 60;
+        }
+        return lives.size > 0 || trails.length > 0;
+      };
+
       const drawFlights = (now: number, unit: number) => {
         const list = flights.current;
         const seen = new Set<number>();
@@ -195,8 +337,9 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
           s.anchor.set(0.5);
           const fx = item.corner === "r" ? ex - dw / 2 : item.corner === "l" ? ex + dw / 2 : ex, fy = item.corner ? ey - dh / 2 : ey; // corner gifts land pinned to the corner, as they stand
           s.position.set(sx + (fx - sx) * p, sy + (fy - sy) * p);
-          s.width = dw; s.height = dh;
+          s.width = dw; s.height = dh; s.alpha = 1;
           s.rotation = ((item.spin ? 360 * raw : item.fixed ? item.rot : item.rot * p) * Math.PI) / 180;
+          follow(item.key, s, now, item);
         }
         sweep(flightSprites as Map<string | number, import("pixi.js").Sprite>, seen);
         return list.length > 0;
@@ -211,7 +354,7 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
         for (const id of d.ids) if (d.piles[id]?.length || d.spots[id]?.length) { any = true; break; }
         if (!any) { if (drewSeats) { sweep(seatSprites as Map<string | number, import("pixi.js").Sprite>, new Set()); drewSeats = false; return true; } return false; }
         const young = (at: number, ms: number) => wall - at < ms;
-        let animating = now < busyUntil || force || seatsMoving;
+        let animating = now < busyUntil || force || seatsMoving || lives.size > 0;
         if (!animating) {
           for (const id of d.ids) {
             for (const p of d.piles[id] ?? []) if (young(p.at, 400) || wall - p.at > d.pileMs - 3200) { animating = true; break; }
@@ -232,7 +375,7 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
           const [cx, cy] = box ? [box.x, box.y] : seatAt(index, unit);
           const side = box ? box.side : d.box * unit;
           const left = cx - side / 2, top = cy - side / 2;
-          const put = (key: string, gift: string, x: number, y: number, size: number, rot: number, alpha: number, scale: number, corner: "l" | "r" | null) => {
+          const put = (key: string, gift: string, x: number, y: number, size: number, rot: number, alpha: number, scale: number, corner: "l" | "r" | null, liveKey: number) => {
             const url = d.url(gift);
             if (!url) return;
             const tex = texture(url);
@@ -251,13 +394,14 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
             s.rotation = (rot * Math.PI) / 180;
             s.alpha = alpha;
             s.zIndex = z++;
+            follow(liveKey, s, now);
           };
           for (const p of piles) {
             const age = wall - p.at;
             const scale = age < 350 ? 1.12 - 0.12 * Math.min(1, age / 350) : 1;
             const fade = age > d.pileMs - 3000 ? Math.max(0, 1 - (age - (d.pileMs - 3000)) / 2000) : 1;
             if (fade <= 0) continue;
-            put(`${id}:p${p.key}`, p.gift, p.x, p.y, p.s, p.r, fade, scale, null);
+            put(`${id}:p${p.key}`, p.gift, p.x, p.y, p.s, p.r, fade, scale, null, p.key);
           }
           // random gifts first, so the corner gifts (hats, drinks...) always stay on top of them
           for (const s of [...spots.filter((x) => x.kind === "rand"), ...spots.filter((x) => x.kind !== "rand")]) {
@@ -269,7 +413,7 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
             // a gift pushed out by a new one: still there for 5 s, then it fades (0.9 s)
             const leave = s.leaveAt ? (wall < s.leaveAt ? 1 : Math.max(0, 1 - (wall - s.leaveAt) / 900)) : 1;
             if (leave <= 0) continue;
-            put(`${id}:s${s.key}`, s.gift, s.x, s.y, s.s, rot, leave, grow, s.kind === "corner" || s.kind === "balloon" ? corner : null);
+            put(`${id}:s${s.key}`, s.gift, s.x, s.y, s.s, rot, leave, grow, s.kind === "corner" || s.kind === "balloon" ? corner : null, s.key);
           }
         });
         sweep(seatSprites as Map<string | number, import("pixi.js").Sprite>, seen);
@@ -485,7 +629,8 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
         if (flights.current.length || sd.ids.some((id) => sd.piles[id]?.length || sd.spots[id]?.length)) measure(now);
         const flying = drawFlights(now, unit);
         const seatsMoved = drawSeats(now, unit, force);
-        const effects = drawFx(now, unit);
+        const giftsAlive = drawGiftFx(now, unit); // after both: it moves the sprites that were just placed
+        const effects = drawFx(now, unit) || giftsAlive;
         // Draw only when something changed or moves; a still table renders nothing.
         if (force || flying || hadFlights || seatsMoved || effects || hadFx) app.render();
         hadFlights = flying; hadFx = effects; resized = false;
@@ -507,6 +652,8 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
         watch.disconnect();
         cancelAnimationFrame(raf);
         app.renderer.off("resize", onResize);
+        for (const [key, live] of lives) endLive(key, live);
+        for (const t of looks.values()) t.destroy(true);
         for (const t of textures.values()) t?.destroy(true);
         heartTex.destroy(true);
         for (const t of emojiTex.values()) t.destroy(true);
@@ -514,6 +661,6 @@ export function PixiLayer({ flights, geometry, seatData, fx, onFail }: {
       };
     })();
     return () => { dead = true; stop(); };
-  }, [flights, geometry, seatData, fx]);
+  }, [flights, geometry, seatData, fx, giftFx]);
   return <div ref={host} aria-hidden="true" className="pointer-events-none absolute inset-0 z-40" />;
 }
