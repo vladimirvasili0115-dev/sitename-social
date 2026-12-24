@@ -646,7 +646,9 @@ const packs: { hearts: number; price: number; bonus?: number; tag?: "best" | "hi
   { hearts: 240000, price: 220, bonus: 118, tag: "best", art: "🛒" }, { hearts: 120000, price: 140, bonus: 71, art: "🧰" }, { hearts: 60000, price: 75, bonus: 60, art: "🛢️" },
   { hearts: 30000, price: 45, bonus: 33, tag: "hit", art: "🍯" }, { hearts: 15000, price: 25, art: "👝" }, { hearts: 7500, price: 15, art: "💕" },
 ];
-const tool = "flex h-[min(50px,8cqmin)] w-[min(50px,8cqmin)] shrink-0 items-center justify-center rounded-full bg-[#E3893A]/85 text-white shadow-[0_2px_4px_rgba(90,40,0,0.25)] hover:bg-[#EE9545] [&_svg]:stroke-[2.4]";
+const toolWood = "flex h-[min(50px,8cqmin)] w-[min(50px,8cqmin)] shrink-0 items-center justify-center rounded-full bg-[#E3893A]/85 text-white shadow-[0_2px_4px_rgba(90,40,0,0.25)] hover:bg-[#EE9545] [&_svg]:stroke-[2.4]";
+// The same buttons in night blue, for the starry night background.
+const toolNight = "flex h-[min(50px,8cqmin)] w-[min(50px,8cqmin)] shrink-0 items-center justify-center rounded-full bg-[#12203C]/85 text-white shadow-[0_2px_6px_rgba(0,0,0,0.45)] ring-1 ring-inset ring-[#9DB8FF]/30 hover:bg-[#21386A] [&_svg]:stroke-[2.4]";
 function youtubeId(value: string) {
   const match = value.trim().match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/) ?? value.trim().match(/^([A-Za-z0-9_-]{11})$/);
   return match ? match[1] : null;
@@ -1093,7 +1095,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const iAmAdmin = useIsAdmin() === true;
   // The table background (/bottle/table8s.jpg, plain wood, kept shuffled: see scrambled.tsx) and the carved pattern under the bottle, for everybody.
   const woodSrc = "/bottle/table8s.jpg";
-  // Test (owner only): the names under the photos in Arial, to compare.
+  // The owner only (server is_owner): sees new looks first, now the starry night table background.
   const [ownerTest, setOwnerTest] = useState(false);
   useEffect(() => { if (iAmAdmin) void fetchIsOwner().then(setOwnerTest); }, [iAmAdmin]);
   // The cherry cocktail is hidden for accounts the admin did not allow (the server refuses it too).
@@ -1371,7 +1373,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const plusBg = online && net?.plus?.bg ? net.plus.bg : 0;
   const plusStyle = online && net?.plus?.style ? net.plus.style : 0;
   const plusNColor = online && net?.plus?.ncolor ? net.plus.ncolor : "";
-  const tableSrc = plusBg > 0 && plusBg <= 6 ? plusBgSrc(plusBg) : woodSrc;
+  const plusSrc = plusBg > 0 && plusBg <= 6 ? plusBgSrc(plusBg) : null;
+  // Starry night background (owner only for now): instead of the wood; a VIP+ table keeps the background its owner picked.
+  const starBg = ownerTest && !plusSrc;
+  const tableSrc = plusSrc ?? (starBg ? `/bottle2/fon/${wide ? "ulduz-pc" : "ulduz-tel"}.webp` : woodSrc);
+  const tool = starBg ? toolNight : toolWood;
   const [payNote, setPayNote] = useState(false);
   // Bank packs are paid from the site balance (topped up on the site's market page).
   const [packNote, setPackNote] = useState<{ kind: "wait" | "ok" | "okc" | "balance" | "fail"; n?: number; need?: number } | null>(null);
@@ -4221,7 +4227,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         </div>
 
         {/* The carved pattern is pinned to the bottle's centre (not baked into the wood, which is cropped differently on every screen). */}
-        <ScrambledPic under src="/bottle/naxis1s.webp" className="pointer-events-none absolute h-[44cqmin] w-[44cqmin] max-w-none -translate-x-1/2 -translate-y-1/2 select-none" style={{ left: `${CENTER_X}%`, top: `${STAGE_Y}%` }} />
+        {starBg ? null : <ScrambledPic under src="/bottle/naxis1s.webp" className="pointer-events-none absolute h-[44cqmin] w-[44cqmin] max-w-none -translate-x-1/2 -translate-y-1/2 select-none" style={{ left: `${CENTER_X}%`, top: `${STAGE_Y}%` }} />}
         <button type="button" disabled={staged} onClick={(event) => { event.stopPropagation(); if (myTurn) { bumpStat("spins"); return online ? void bottleSpin().then(pullRef.current) : spin(); } setWaitNote(true); window.setTimeout(() => setWaitNote(false), 1800); }} aria-label={t("bottle.spin")} className={cn(tour === 1 && "rounded-full ring-[1cqmin] ring-[#FFD84D] motion-safe:animate-pulse", "absolute h-[30cqmin] transition-transform duration-[4500ms] ease-[cubic-bezier(0.15,0.6,0.2,1)] motion-reduce:duration-0", staged ? "pointer-events-none" : myTurn ? "z-20 cursor-pointer" : "cursor-default")} style={{ left: `${CENTER_X}%`, top: `${STAGE_Y}%`, transform: `translate(-50%, -50%) rotate(${rotation}deg)`, filter: skinFilter(skin) }}>
           <span key={rotation} className="block h-full motion-safe:animate-[bottle-kick_0.35s_ease-out]"><SkinBottle className={cn("h-full drop-shadow-[0_6px_10px_rgba(0,0,0,0.45)] transition-opacity duration-700", staged && "opacity-0")} /></span>
         </button>
