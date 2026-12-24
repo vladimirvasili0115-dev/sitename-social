@@ -87,10 +87,12 @@ export const remoteFriendActions = {
   remove: (id: string) => void unlink(id),
 };
 
-// Marks the account as online. Skipped while invisible mode hides the online status.
+// Marks the account as online. While invisible mode hides the online status, last_seen stays as it is and only the
+// anonymous home page number counts the account (site_ping, paket-TK: nobody can read who it was).
 export async function sendHeartbeat() {
   const userId = await sessionUserId();
   const invisible = invisibleStore.read();
-  if (!supabase || !userId || (invisible.enabled && invisible.hideOnline)) return;
+  if (!supabase || !userId) return;
+  if (invisible.enabled && invisible.hideOnline) { await supabase.rpc("site_ping"); return; }
   await supabase.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", userId);
 }
