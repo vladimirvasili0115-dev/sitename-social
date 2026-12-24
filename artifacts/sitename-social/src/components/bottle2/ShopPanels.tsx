@@ -161,7 +161,7 @@ export const formatActive = (secs: number, t: (key: TranslationKey) => string) =
 // "Masa fonu" card logo: three real table backgrounds fanned out like cards in gold frames, a bottle on the front one, twinkling sparks.
 function TableBgLogo() {
   const tile = (id: string, rot: number, x: number, z: number, big = false) => (
-    <span className={cn("absolute top-1/2 block overflow-hidden rounded-[5px] bg-cover bg-center shadow-[0_2px_5px_rgba(0,0,0,0.35)] ring-[1.5px] ring-[#F5C542]", big ? "h-[38px] w-[32px]" : "h-[31px] w-[26px]")} style={{ backgroundImage: `url(/bottle2/fon/${id}-kicik.webp)`, left: `calc(50% + ${x}px)`, transform: `translate(-50%, -50%) rotate(${rot}deg)`, zIndex: z }} />
+    <span className={cn("absolute top-1/2 block overflow-hidden rounded-[5px] bg-cover bg-center shadow-[0_2px_5px_rgba(0,0,0,0.35)] ring-[1.5px] ring-[#F5C542]", big ? "h-[38px] w-[32px]" : "h-[31px] w-[26px]")} style={{ backgroundImage: `url(/bottle2/fon/${id}-kicik.webp?v=1224)`, left: `calc(50% + ${x}px)`, transform: `translate(-50%, -50%) rotate(${rot}deg)`, zIndex: z }} />
   );
   return (
     <span aria-hidden="true" className="relative block h-[46px] w-[76px]">

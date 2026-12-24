@@ -22,8 +22,9 @@ export const tableBgVars = (id: string | null): CSSProperties | undefined => {
   const tool = TABLE_BGS.find((item) => item.id === id)?.tool;
   return tool ? ({ "--tool-bg": tool[0], "--tool-hover": tool[1], "--tool-rim": tool[2] } as CSSProperties) : undefined;
 };
-export const tableBgSrc = (id: string, wide: boolean) => `/bottle2/fon/${id}-${wide ? "pc" : "tel"}.webp`;
-export const tableBgThumb = (id: string) => `/bottle2/fon/${id}-kicik.webp`;
+// ?v: a new address, so an old answer kept by the CDN is not used; raise it when a picture changes.
+export const tableBgSrc = (id: string, wide: boolean) => `/bottle2/fon/${id}-${wide ? "pc" : "tel"}.webp?v=1224`;
+export const tableBgThumb = (id: string) => `/bottle2/fon/${id}-kicik.webp?v=1224`;
 
 const words = {
   az: { title: "Masa fonu", blurb: "Yalnız VIP+ masa sahibləri üçün: aldığın fon öz VIP+ masanda görünür, masadakı hamı görür. Sadə masalar dəyişmir.", days: "30 gün", buy: "Al", extend: "30 gün də uzat", put: "Masaya qoy", off: "Söndür", on: "Masadadır", mine: "Səndə var", left: "gün qalıb", poor: "Kristal çatmır", offline: "Masa fonu yalnız onlayn oyunda alınır.", bought: "Alındı və masaya qoyuldu!", putDone: "Fon masaya qoyuldu", offDone: "Fon söndürüldü", fail: "Alınmadı, yenidən cəhd et", plus: "Fon almaq üçün əvvəl VIP+ masa al" },
