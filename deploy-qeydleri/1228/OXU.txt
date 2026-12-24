@@ -1,0 +1,1 @@
+Zip 1228 - V1 ve V2: oyunda "Blok et" edilen oyuncu masalar penceresinde "Dostlar ve tanislar" siyahisinda gorunmur. SQL-siz isleyir.
