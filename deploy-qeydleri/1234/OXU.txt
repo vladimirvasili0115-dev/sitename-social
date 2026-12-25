@@ -1,0 +1,4 @@
+1234 - Cat oyundan ayrildi (yalniz V2)
+- Herf yazanda yalniz yazi sahesi yenilenir.
+- Deyismeyen cat setirleri yeniden hazirlanmir.
+- Gorunus deyismir. SQL yoxdur.

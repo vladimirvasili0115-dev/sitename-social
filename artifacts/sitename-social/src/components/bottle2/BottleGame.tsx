@@ -12,7 +12,7 @@ import { DeskEmblem } from "./DeskEmblem";
 import { WarningPopup } from "./WarningPopup";
 import { staffWarn, warnLabel, warnResultText } from "@/lib/staffWarn";
 import { NO_GIFT_IDS, noGiftText } from "./giftBlock";
-import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ComponentProps, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Phone, Mic, MicOff, Bell, BellOff, AtSign,ChevronDown, ChevronLeft, LifeBuoy, Pause, Play, Clock, Flame, Search, Star, Ban, Flag, Mail, Gift as GiftIcon, Drama as DramaIcon, Heart, Home, Maximize, ArrowUpRight, BadgeCheck, Crown, DoorOpen, Eye, EyeOff, KeyRound, Lock, Mars, Trash2, Venus, BookOpen, MessageSquare, Check, Menu, UserRound, Minimize, Music, Plus, UserCheck, Music2, RefreshCw, SendHorizontal, Settings, Trophy, UserPlus, UserRoundCog, Users, Volume2, X } from "lucide-react";
@@ -106,6 +106,26 @@ function giftFamily(gift: string) {
 }
 // The same gift sent again and again by the same person makes one chat line "🌹 ×5 » receivers" instead of many lines.
 const CHAT_KEEP = 40;
+// The text being typed in the chat lives outside the game component: a letter redraws only the input and the send button, not the whole table.
+type DraftStore = { get: () => string; set: (next: string | ((value: string) => string)) => void; sub: (fn: () => void) => () => void };
+function makeDraftStore(): DraftStore {
+  let value = "";
+  const subs = new Set<() => void>();
+  return {
+    get: () => value,
+    set: (next) => { const now = typeof next === "function" ? next(value) : next; if (now === value) return; value = now; subs.forEach((fn) => fn()); },
+    sub: (fn) => { subs.add(fn); return () => { subs.delete(fn); }; },
+  };
+}
+const noDraft = () => "";
+function DraftInput({ store, ...props }: { store: DraftStore } & ComponentProps<"input">) {
+  const value = useSyncExternalStore(store.sub, store.get, noDraft);
+  return <input {...props} value={value} onChange={(event) => store.set(event.target.value)} />;
+}
+function DraftSend({ store, ...props }: { store: DraftStore } & ComponentProps<"button">) {
+  const value = useSyncExternalStore(store.sub, store.get, noDraft);
+  return <button type="submit" {...props} disabled={!value.trim()} />;
+}
 // Bonus hearts only the owner and moderators can send: the receiver gets this many hearts (paket-LC).
 const BONUS: Record<string, number> = { "c:heart100": 100, "c:heart250": 250, "c:heart500": 500, "c:heart1000": 1000 };
 function mergeLines(list: Line[], fresh: Line[]) {
@@ -858,7 +878,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     return () => window.clearTimeout(timer);
   }, [piles, pileNow]);
   const [lines, setLines] = useState<Line[]>([{ id: 1, from: "b3", text: smallTalk[0] }, { id: 2, from: "b6", to: "b1" }]);
-  const [draft, setDraft] = useState("");
+  const [draftStore] = useState(makeDraftStore);
+  const setDraft = draftStore.set;
   // Price of a gift by its id (used by the "send it back" button in the chat).
   const priceOf = (gift: string) => gift.startsWith("c:") ? GIFT_PRICES[gift.slice(2)] ?? customPrice(gift.slice(2)) : gift.startsWith("z:") ? ZIP_BY_ID.get(gift)?.price ?? 0 : [...giftChoices, ...SUPER_LIST, ...PREMIUM_GIFTS, ...EMOJI_STANDARD, ...EMOJI_NEW, ...lockedGifts].find(([id]) => id === gift)?.[1] ?? 0;
   // A small gem next to the name in the chat for players with a frame or the premium pass.
@@ -2255,6 +2276,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Somebody who left the table: his lines stay in the chat for everyone (name and photo are remembered).
   // "me" is not in the seats while I sit hidden (paket-KC): my own chat lines still show, with my name and photo.
   const lineWho = (id: string) => byId(id) ?? (names.current[id] ? { id, name: names.current[id].name, age: 0, female: false, avatar: names.current[id].avatar } as Player : id === "me" ? { id: "me", name: gameName(user?.name) || "?", age: 0, female: details?.gender === "female", avatar: user?.avatar || NO_PHOTO, me: true } as Player : undefined);
+  // Chat lines that did not change are not built again (see the chat list): their drawn rows are kept here.
+  const lineCache = useRef<{ all: unknown[]; rows: Map<number, { line: Line; sig: string; row: ReactNode }> }>({ all: [], rows: new Map() });
+  // A kept row must open the person where he sits NOW, so its tap goes through this ref.
+  const openLineWho = useRef<(player: Player) => void>(() => {});
+  openLineWho.current = (player) => { const index = players.findIndex((item) => item.id === player.id); if (index >= 0) { setPicked(index); setCard(true); } else showUserCard({ id: player.id, name: player.name, avatar: player.avatar }); };
   const staged = phase !== "waiting" && phase !== "spinning" && target !== null;
   // The pair in the middle: the spinner used to go always to the left and the chosen one to the right, so their paths could cross.
   // Test (owner, moderators): each goes to the side of the bottle they sit on — the one sitting more to the left stands left.
@@ -3016,6 +3042,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const mentionRef = useRef<{ id: string; name: string } | null>(null);
   function handleChat(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const draft = draftStore.get();
     if (!draft.trim() || iMuted) return;
     setEmojiOpen(false);
     bumpStat("chat");
@@ -5514,12 +5541,27 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           {noChat ? null : (() => {
             const O = "/custom/orig/";
             const ic = (name: string, w: number, h: number, extra = "") => <span aria-hidden="true" className={cn("inline-block shrink-0 bg-contain bg-center bg-no-repeat", extra)} style={{ width: w, height: h, backgroundImage: `url(${O}${name}.svg)` }} />;
-            const photo = (player: Player | null | undefined, extra = "") => player ? <button type="button" onClick={() => { const index = players.findIndex((item) => item.id === player.id); if (index >= 0) { setPicked(index); setCard(true); } else showUserCard({ id: player.id, name: player.name, avatar: player.avatar }); }} title={player.name} className={cn("h-[30px] w-[30px] shrink-0 rounded-[4px] bg-cover bg-top", extra)} style={{ backgroundImage: `url(${player.avatar || NO_PHOTO})` }} /> : null;
+            const photo = (player: Player | null | undefined, extra = "") => player ? <button type="button" onClick={() => openLineWho.current(player)} title={player.name} className={cn("h-[30px] w-[30px] shrink-0 rounded-[4px] bg-cover bg-top", extra)} style={{ backgroundImage: `url(${player.avatar || NO_PHOTO})` }} /> : null;
             const arrows = ic("chat_icon_arrows", 11, 11, "mx-[5px]");
             const myNameLower = (names.current[net?.me ?? ""]?.name ?? "").toLowerCase(); // a message that starts with my name is written to me: darker bubble
             const nameColor = (player: Player) => (player.female ? "#D6336C" : "#2F6FD6");
             const info = "flex min-h-[30px] max-w-full items-center px-[7px]";
-            return lines.map((line) => {
+            const sameName = myNameLower ? players.filter((player) => player.name.toLowerCase() === myNameLower).length <= 1 : false;
+            // Everything a row shows besides the line itself: shared things (a change builds all rows again) and the people in it.
+            const all: unknown[] = [locale, t, lang, prefs.chatFont, prefs.chatSmiles, net?.me, net?.plus?.owner, art, myNameLower, sameName, online];
+            if (all.some((item, n) => item !== lineCache.current.all[n])) lineCache.current = { all, rows: new Map() };
+            const whoSigs = new Map<string, string>();
+            const whoSig = (id: string) => {
+              let sig = whoSigs.get(id);
+              if (sig === undefined) {
+                const player = lineWho(id);
+                const real = player?.me ? net?.me ?? "" : player?.id ?? "";
+                sig = player ? JSON.stringify([player.id, player.name, player.avatar, player.female, player.me, noGifts(player), isAdminPlayer(player), topNameClass(real), nameColors[real], lvOf(player), decorOf(id)]) : "-";
+                whoSigs.set(id, sig);
+              }
+              return sig;
+            };
+            const drawLine = (line: Line): ReactNode => {
             const from = lineWho(line.from);
             const to = line.to ? lineWho(line.to) : null;
             if (line.smute) {
@@ -5583,7 +5625,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               const amount = line.arkana.amount;
               const face = (player: Player | null | undefined, ring: boolean) => (
                 <span className="flex w-[54px] shrink-0 flex-col items-center">
-                  <button type="button" title={player?.name} onClick={() => { if (!player) return; const index = players.findIndex((item) => item.id === player.id); if (index >= 0) { setPicked(index); setCard(true); } else showUserCard({ id: player.id, name: player.name, avatar: player.avatar }); }} className={cn("h-[38px] w-[38px] rounded-lg bg-cover bg-top", ring && "ring-2 ring-[#F5C542]")} style={{ backgroundImage: `url(${player?.avatar || NO_PHOTO})` }} />
+                  <button type="button" title={player?.name} onClick={() => { if (player) openLineWho.current(player); }} className={cn("h-[38px] w-[38px] rounded-lg bg-cover bg-top", ring && "ring-2 ring-[#F5C542]")} style={{ backgroundImage: `url(${player?.avatar || NO_PHOTO})` }} />
                   <span className="mt-0.5 max-w-full truncate text-[10px] leading-[12px] text-[#C4B5FD]">{player?.name ?? "?"}</span>
                 </span>
               );
@@ -5743,12 +5785,24 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               </div>
             );
             return null;
-          });
+            };
+            const kept = lineCache.current.rows;
+            const rows = new Map<number, { line: Line; sig: string; row: ReactNode }>();
+            const drawn = lines.map((line) => {
+              if (lineMenu === line.id || bangMenu === line.id || bangShow === line.id) return drawLine(line); // an open menu is always drawn fresh
+              const sig = [line.from, line.to, ...(line.tos ?? [])].map((id) => (id ? whoSig(id) : "")).join("|") + (hiddenLine(line) ? "h" : "");
+              const old = kept.get(line.id);
+              const item = old && old.line === line && old.sig === sig ? old : { line, sig, row: drawLine(line) };
+              rows.set(line.id, item);
+              return item.row;
+            });
+            lineCache.current.rows = rows;
+            return drawn;
           })()}
         </div>
         <form onSubmit={handleChat} className={cn("relative flex h-[39px] shrink-0 items-center bg-white shadow-[0_0_4px_rgba(0,0,0,0.07)]", picked !== null && "hidden")}>
           {iMuted && !staffBanLeft && tableMuted ? <button type="button" onClick={payUnmute} title={locale === "ka" ? "გადაიხადე 100 ❤ და ჩართე ხმა" : locale === "ru" ? "Заплати 100 ❤ и снова пиши" : locale === "en" ? "Pay 100 ❤ to speak again" : "100 ❤ ödə, səssizdən çıx"} className="ml-2 h-[27px] shrink-0 rounded-full bg-[#7C3AED] px-3 text-[12px] font-bold tabular-nums text-white">{muteUntil ? <MuteClock until={muteUntil} /> : null}{locale === "ka" ? "🔊 100 ❤" : locale === "ru" ? "🔊 Выйти · 100 ❤" : locale === "en" ? "🔊 Unmute · 100 ❤" : "🔊 Çıx · 100 ❤"}</button> : null}
-          <input ref={chatRef} data-hint="chat-input" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={200} aria-label={t("messages.placeholder")} placeholder={dynOn ? (locale === "ka" ? "დამადუმებელი დინამიტი აქტიურია" : "Susdurucu dinamit aktivdir") : staffBanText || (iMuted ? t("bottle.plusMuted") : t("messages.placeholder"))} disabled={iMuted} autoComplete="off" className={cn(tour === 5 && "ring-4 ring-[#FFD84D]", "ml-[13px] h-full min-w-[100px] flex-1 border-0 bg-transparent text-[14px] text-black outline-none placeholder:text-[#CFCFCF]")} />
+          <DraftInput store={draftStore} ref={chatRef} data-hint="chat-input" maxLength={200} aria-label={t("messages.placeholder")} placeholder={dynOn ? (locale === "ka" ? "დამადუმებელი დინამიტი აქტიურია" : "Susdurucu dinamit aktivdir") : staffBanText || (iMuted ? t("bottle.plusMuted") : t("messages.placeholder"))} disabled={iMuted} autoComplete="off" className={cn(tour === 5 && "ring-4 ring-[#FFD84D]", "ml-[13px] h-full min-w-[100px] flex-1 border-0 bg-transparent text-[14px] text-black outline-none placeholder:text-[#CFCFCF]")} />
           {online && net?.room ? <button type="button" onClick={() => { if (!voiceRoom || !voice.supported) { flashRefusal((locale === "ka" ? "ამ ბრაუზერში ხმოვანი საუბარი არ მუშაობს. განაახლე Chrome ან გახსენი საიტი Chrome-ში." : "Bu brauzerdə səsli danışıq işləmir. Chrome-u yeniləyin və ya saytı Chrome-da açın.")); return; } void voice.toggle(); }} disabled={voiceMuted} aria-pressed={voice.micOn} aria-label={locale === "ka" ? "მიკროფონი" : "Mikrofon"} title={locale === "ka" ? (voice.error === "mic" ? "მიკროფონზე წვდომა არ მოგვცეს" : voice.micOn ? "მიკროფონი ჩართულია (გამორთე)" : "მიკროფონის ჩართვა") : voice.error === "mic" ? "Mikrofona icazə verilmədi" : voice.micOn ? "Mikrofon açıqdır (bağla)" : "Mikrofonu aç"} className={cn("ml-1 flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full text-white disabled:opacity-40", voice.micOn && !voiceMuted ? "bg-[#22C55E] shadow-[0_0_0_3px_rgba(34,197,94,0.3)]" : voice.error === "mic" ? "bg-[#E5484D]" : "bg-[#9CA3AF]", voice.micOn && voice.speaking.includes(net?.me ?? "") && "animate-pulse")}>{voice.micOn && !voiceMuted ? <Mic size={15} strokeWidth={2.5} /> : <MicOff size={15} strokeWidth={2.5} />}</button> : null}
           <button type="button" onClick={() => setEmojiOpen((value) => !value)} aria-expanded={emojiOpen} aria-label={t("messages.placeholder")} title="😊" className="ml-1 mr-1.5 h-[26px] w-[26px] shrink-0 rounded-full bg-contain bg-center bg-no-repeat active:brightness-75" style={{ backgroundImage: "url(/custom/orig/chat_btn_emoji.svg)" }} />
           {emojiOpen ? (
@@ -5764,7 +5818,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
               </div>
             </>
           ) : null}
-          <button type="submit" data-hint="chat-send" disabled={!draft.trim()} aria-label={t("messages.send")} className="mr-2 h-[26px] w-[26px] shrink-0 rounded-full bg-contain bg-center bg-no-repeat active:brightness-75 disabled:opacity-40" style={{ backgroundImage: "url(/custom/orig/chat_btn_send.svg)" }} />
+          <DraftSend store={draftStore} data-hint="chat-send" aria-label={t("messages.send")} className="mr-2 h-[26px] w-[26px] shrink-0 rounded-full bg-contain bg-center bg-no-repeat active:brightness-75 disabled:opacity-40" style={{ backgroundImage: "url(/custom/orig/chat_btn_send.svg)" }} />
         </form>
       </div>
       {tour > 0 ? (
