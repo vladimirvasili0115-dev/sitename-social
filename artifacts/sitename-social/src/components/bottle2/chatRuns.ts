@@ -1,4 +1,4 @@
-// Gift rows in the chat (zip 1244, test: only Ravetill_Admin). Every sender has a "run": the gifts of one run stand in the chat once per kind
+// Gift rows in the chat (zip 1244; for everybody since zip 1245). Every sender has a "run": the gifts of one run stand in the chat once per kind
 // and only their counts grow, also when other people send at the same time.
 //  - more than PAUSE_MS without a gift from this sender: a new run;
 //  - a kind this sender has not sent yet in the unbroken stream: a new run (the old rows stay as they are, new rows start under them);

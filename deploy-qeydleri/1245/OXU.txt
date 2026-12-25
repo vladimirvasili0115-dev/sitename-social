@@ -1,0 +1,3 @@
+1245 - 1242, 1243 ve 1244 V2-de hamiya acildi
+- Urek balansi 0,3, fotoya oturma 0,35 saniyelik desteyle; oturma oyunu yenilemir; catda her hediyye bir setirde.
+SQL yoxdur. Geri qaytarmaq ucun: 1246.

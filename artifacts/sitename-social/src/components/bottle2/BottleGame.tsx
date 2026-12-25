@@ -135,7 +135,7 @@ function mergeLines(list: Line[], fresh: Line[]) {
   const out = [...list];
   for (const line of fresh) {
     let at = out.length - 1;
-    // Test (Ravetill_Admin only, chatRuns.ts): the gift joins the row of its own run and kind, wherever it stands under the last written message; no such row: a new one.
+    // (chatRuns.ts) The gift joins the row of its own run and kind, wherever it stands under the last written message; no such row: a new one.
     if (line.run) {
       while (at >= 0 && !out[at].text && !(out[at].run === line.run && giftFamily(out[at].gift ?? "") === giftFamily(line.gift ?? ""))) at -= 1;
       if (at < 0 || out[at].text) { out.push(line); continue; }
@@ -583,8 +583,6 @@ function LeagueBadge({ league, className }: { league: number; className?: string
 }
 // IMPARATOR: this player shows a small yellow SUV after his name in every table chat (instead of the VIP+ owner crown on his own table) and after his name under his photo at the table. The mark follows his account id, so a changed name keeps it.
 const SPECIAL_MARK_USER = "015c0753-f296-4ff9-8483-f10ef997f1d2";
-// Test (zip 1242): only this account (Ravetill_Admin) gets the grouped gift redraws; everybody else keeps the usual ones.
-const GROUP_GIFTS_USER = "2d628338-2edb-40ec-bfcd-9dc74f28c033";
 // The owner of a VIP+ table gets a small crown after the name in that table's chat: pink for girls, blue for boys.
 function TableOwnerMark({ female, title }: { female: boolean; title: string }) {
   return <svg viewBox="0 0 24 24" width="15" height="15" role="img" aria-label={title} className="ml-1 inline align-[-3px]" style={{ filter: female ? "drop-shadow(0 0 1px #8A1D45)" : "drop-shadow(0 0 1px #1D3F8A)" }}><title>{title}</title><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill={female ? "#E0457B" : "#3B82F6"} /></svg>;
@@ -757,7 +755,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [deadline, setDeadline] = useState(0);
   const setSeconds = useCallback((n: number) => { const at = Date.now() + n * 1000; setDeadline((prev) => (Math.abs(prev - at) > 600 ? at : prev)); }, []);
   const [kisses, setKisses] = useState<Record<string, number>>({ b1: 3, b4: 8, b7: 1 });
-  const groupGifts = online && net?.me === GROUP_GIFTS_USER; // test (Ravetill_Admin only): in a gift stream the game redraws in groups (sending 0.3 s, landing 0.35 s) and a gift landing on a photo does not redraw the game (photoGifts.ts)
+  const groupGifts = online; // for everybody since zip 1245 (tested on Ravetill_Admin in 1242-1244): in a gift stream the game redraws in groups (sending 0.3 s, landing 0.35 s) and a gift landing on a photo does not redraw the game (photoGifts.ts)
   const photoStickers = usePhotoGifts<string>(groupGifts, { b2: ["tea"], b5: ["rose"] });
   const photoSpots = usePhotoGifts<Spot>(groupGifts, {});
   const stickers = photoStickers.value, setStickers = photoStickers.set;
@@ -774,7 +772,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Before, the flying one went first and in a gift stream the gift was missing for up to 0.2 s: the pile on a photo blinked.
   const [landedKeys, setLandedKeys] = useState<number[]>([]);
   // Puts these gifts on the photos. If the game itself had to be redrawn for them, the flying pictures go after that redraw (as before);
-  // if only the canvas changed (test: Ravetill_Admin), they go at once, in the same frame in which the canvas shows them on the photo.
+  // if only the canvas changed they go at once, in the same frame in which the canvas shows them on the photo.
   const landAll = (list: { key: number; toId: string; plan: ReturnType<typeof planLanding> }[]) => {
     photoSpots.redrawn.current = false;
     photoStickers.redrawn.current = false;
@@ -787,7 +785,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const landGift = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
     if (isSuper(plan.land)) { setFlying((list) => list.filter((item) => item.key !== key)); return; }
     const now = performance.now();
-    const landMs = groupGifts ? 350 : 200; // test (Ravetill_Admin only): landings together every 0.35 s, everybody else 0.2 s
+    const landMs = groupGifts ? 350 : 200; // landings together every 0.35 s (the local demo: 0.2 s)
     if (!landTimer.current && now - landLast.current > landMs) { landLast.current = now; startTransition(() => landAll([{ key, toId, plan }])); return; }
     landQueue.current.push({ key, toId, plan, gen: tableGen.current });
     if (landTimer.current) return;
@@ -1646,7 +1644,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Chat lines are a low-priority update: in a gift storm the page can draw the flying gifts first and the list right after.
   // In a fast gift stream the gift lines are added together, once every 0.3 s (one game redraw instead of one per gift).
   // A single gift (nothing written in the last 0.3 s) and every other line (messages, kisses...) still show at once, after the waiting gift lines.
-  const giftRunsOn = useRef(false); // test (Ravetill_Admin only): see chatRuns.ts
+  const giftRunsOn = useRef(false); // see chatRuns.ts
   giftRunsOn.current = groupGifts;
   const [giftRun] = useState(makeGiftRuns);
   const sayQueue = useRef<Line[]>([]);
@@ -2732,7 +2730,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const canvasCorners = (spot: Spot) => spot.kind !== "behind" && Boolean(canvasUrl(spot.gift));
   const canvasCount = useRef(0);
   const canvasLast = useRef<unknown[]>([]);
-  // Test (Ravetill_Admin only, photoGifts.ts): the canvas gets the new gifts on the photos at once, without a game redraw. The game is redrawn
+  // (photoGifts.ts) The canvas gets the new gifts on the photos at once, without a game redraw. The game is redrawn
   // only when a gift that the page draws itself (not the canvas) came, went or starts to fade, or when a photo got its first / lost its last gift.
   photoSpots.hooks.current = {
     needsGame: (before, after) => {
@@ -3714,7 +3712,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [giftRefused, setGiftRefused] = useState(0);
   useEffect(() => { if (!giftRefused) return; const timer = window.setTimeout(() => setGiftRefused(0), 3500); return () => window.clearTimeout(timer); }, [giftRefused]);
   const refusedNote = giftRefused ? <p role="alert" key={giftRefused} className="flex items-center justify-center gap-1.5 border-t border-[#FCA5A5] bg-[#FEE2E2] px-3 py-2 text-center text-[13px] font-bold text-[#DC2626]"><span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DC2626] text-[13px] font-black leading-none text-white">!</span>{noGiftText(locale)}</p> : null;
-  // Test (Ravetill_Admin only): gifts I send within 0.3 s update my balance and my counter together (one game redraw instead of one per gift).
+  // Gifts I send within 0.3 s update my balance and my counter together (one game redraw instead of one per gift).
   // The first gift after a pause still shows at once. The hearts themselves are taken from heartsRef at once, as before.
   const spendTimer = useRef(0);
   const spendLast = useRef(0);
