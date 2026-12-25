@@ -5,6 +5,7 @@ export const GIFT_ORDER_V2: readonly string[] = [
   "z:dynamite",
   "chainset",
   "leash",
+  "c:lovespark",
   "z:crown4",
   "z:crown2",
   "z:crown3",

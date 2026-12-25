@@ -1503,7 +1503,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     setPayNote(false);
     setPackNote({ kind: "wait" });
     const result = await bottleBuyHeartsCrystals(pack.hearts);
-    if (result && typeof result.hearts === "number") { heartsRef.current = result.hearts; setHearts(result.hearts); if (typeof result.crystals === "number") setShopCrystals(result.crystals); setPackNote({ kind: "ok", n: pack.hearts }); }
+    if (result && typeof result.hearts === "number") { heartsRef.current = result.hearts; setHearts(result.hearts); if (typeof result.crystals === "number") setShopCrystals(result.crystals); setPackNote({ kind: "ok", n: pack.hearts }); loadSpark(); }
     else if (result?.error === "crystals") { setPackNote(null); setShopCrystal(true); }
     else setPackNote({ kind: "fail" });
   }
@@ -5527,7 +5527,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 // (by kisses, from the nearest to the farthest, and the VIP ones last). Locked gifts are grey with a lock.
                 // Butulka v2: only the standard zip gifts (572) are in the catalog; everything else is empty for now.
                 // The YouTube video and MP3 song gifts first and second in the standard list, before every zip gift.
-                const all: [string, number, number][] = [...giftChoices.map(([id, price]) => [id, price, 0] as [string, number, number]), ...ZIP_GIFTS.filter((gift) => !gift.premium && !GIFT_HIDDEN_V2.has(gift.id)).map((gift) => [gift.id, gift.price, 0] as [string, number, number])];
+                const all: [string, number, number][] = [...giftChoices.map(([id, price]) => [id, price, 0] as [string, number, number]), ...(giftHidden("lovespark") ? [] : [["c:lovespark", 2, 0] as [string, number, number]]) /* paket-TS: only with a credit left (or owner / moderator) */, ...ZIP_GIFTS.filter((gift) => !gift.premium && !GIFT_HIDDEN_V2.has(gift.id)).map((gift) => [gift.id, gift.price, 0] as [string, number, number])];
                 const isLocked = (need: number) => (need === -1 ? !vip : need === -2 ? true : need > 0);
                 const rankOf = (id: string, index: number) => GIFT_ORDER_RANK.get(id) ?? (id === "z:dynamite" ? -1e9 : GIFT_LAST.get(id) ?? GIFT_PINNED_RANK.get(id) ?? GIFT_SHOP_RANK[id] ?? (BONUS[id] || giftChoices.slice(0, 2).some(([g]) => g === id) ? index - 1e3 : 1e6 + index));
                 const byShop = (list: [string, number, number][]) => list.map((item, index) => ({ item, index })).sort((x, y) => rankOf(x.item[0], x.index) - rankOf(y.item[0], y.index)).map(({ item }) => item);

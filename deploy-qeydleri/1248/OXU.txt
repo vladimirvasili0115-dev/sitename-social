@@ -1,0 +1,2 @@
+1248 - V2 hediyye penceresine urekli kokteyl (c:lovespark): yalniz haqqi olanlar, admin ve moderatorlar gorur
+EVVEL paket-TS.sql (Supabase), SONRA bu zip. Geri: 1249 ve paket-TS-geri.sql
