@@ -1117,7 +1117,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     return () => window.clearTimeout(timer);
   }, [crystalLock]);
   useEffect(() => { setCrystalLock(0); }, [net?.table]); // another table: its own lock
-  const [arkanaShow, setArkanaShow] = useState<{ id: number; kind: VideoGiftKind; from: string; to: string; amount: number } | null>(null); // the Arkana / Kral Aslan video over the whole chat
+  // The crystal gift videos over the chat, one after another: the first one plays, the others wait for it to end (a new gift used to cut it off).
+  type ArkanaItem = { id: number; kind: VideoGiftKind; from: string; to: string; amount: number };
+  const [arkanaQueue, setArkanaQueue] = useState<ArkanaItem[]>([]);
+  const arkanaShow = arkanaQueue[0] ?? null;
+  // At most five wait; past that the oldest waiting one is skipped (its chat row stays).
+  const queueArkana = (items: ArkanaItem[]) => setArkanaQueue((list) => { const next = [...list, ...items.filter((item) => !list.some((old) => old.id === item.id))]; return next.length > 6 ? [next[0], ...next.slice(-5)] : next; });
+  useEffect(() => { setArkanaQueue((list) => (list.length > 1 ? list.slice(0, 1) : list)); }, [net?.table]); // another table: its gifts do not wait here
   // Gifter levels (paket-HU): the server sends each seated player's level ('lv'); the look follows it (30 Qızıl, 40 Alov, 50 Almaz, 60 VIP).
   const lvOf = (player?: Player | null) => { if (!online || !player) return 0; const id = player.me ? net?.me : player.id; return net?.seats.find((seat) => seat.id === id)?.lv ?? 0; };
   const [card, setCard] = useState(false);
@@ -1158,7 +1164,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
   // "Premium hədiyyə effektləri" turned off: a crystal video already playing closes too.
-  useEffect(() => { if (!prefs.premiumFx) setArkanaShow(null); }, [prefs.premiumFx]);
+  useEffect(() => { if (!prefs.premiumFx) setArkanaQueue([]); }, [prefs.premiumFx]);
   // The neon chat row of a crystal gift moves only while its video plays and NEON_AFTER_MS more; then it stands still.
   // (Every row on the screen used to twinkle for ever: five of them took about 40% of the frames.)
   const [neonOn, setNeonOn] = useState<number[]>([]);
@@ -1865,7 +1871,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         // Coming in, the chat starts clean, but my own "joined the table" line (the newest one) stays, so I see my own entrance too.
         const fresh = entered ? all.filter((item) => (item.kind === "lvl_join" || item.kind === "vip_join") && item.from === data!.me).slice(-1) : all.filter((item) => item.kind !== "fresh" && item.kind !== "compliment" && item.kind !== "kiss" && (item.kind !== "admire_lost" || item.to === data!.me) && (item.kind !== "gift" || (first && item.from !== data!.me)));
         // A new Arkana (paket-HO): its video covers the whole chat on every screen at the table, the sender's too.
-        if (!first && !entered) { const ark = all.filter((item) => isVideoGift(item.kind)).pop(); if (ark && isVideoGift(ark.kind)) { const until = Date.now() + VIDEO_LOCK_SECONDS[ark.kind] * 1000; setCrystalLock((value) => Math.max(value, until)); if (prefsRef.current.premiumFx) setArkanaShow({ id: ark.id, kind: ark.kind, from: who(ark.from), to: who(ark.to), amount: Number(ark.body) || VIDEO_GIFTS[ark.kind].price }); } }
+        // The newest two of one answer at most: a phone waking up does not play everything it missed.
+        if (!first && !entered) { const arks = all.flatMap((item) => (isVideoGift(item.kind) ? [{ id: item.id, kind: item.kind, from: who(item.from), to: who(item.to), amount: Number(item.body) || VIDEO_GIFTS[item.kind].price }] : [])).slice(-2); if (arks.length) { const until = Date.now() + VIDEO_LOCK_SECONDS[arks[arks.length - 1].kind] * 1000; setCrystalLock((value) => Math.max(value, until)); if (prefsRef.current.premiumFx) queueArkana(arks); } }
         if (all.length) lastChat.current = all[all.length - 1].id;
         // paket-IJ: a new dog collar at the table: the dog barks on every screen
         if (!first && !entered && all.some((item) => item.kind === "leash")) playBark();
@@ -2001,7 +2008,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       setGiftNote(null);
       // "Premium hədiyyə effektləri" off: no video card on this screen (the chat row still shows the gift).
       if (!prefsRef.current.premiumFx) return;
-      return setArkanaShow({ id: rowId, kind, from: "me", to: list[list.length - 1].id, amount: gift.price });
+      return queueArkana([{ id: rowId, kind, from: "me", to: list[list.length - 1].id, amount: gift.price }]);
     }
     if (!list.length) return setGiftNote(az ? "Əvvəl oyunçu seçin" : ka ? "ჯერ აირჩიე მოთამაშე" : "Pick a player first");
     setArkanaBusy(true);
@@ -5330,7 +5337,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         <LvStyle />
         {plusStyle ? <PlusStyleCss /> : null}
         <TableFlagCss />
-        {arkanaShow ? <ArkanaOverlay key={arkanaShow.id} kind={arkanaShow.kind} from={lineWho(arkanaShow.from)?.name ?? "?"} to={lineWho(arkanaShow.to)?.name ?? "?"} amount={arkanaShow.amount} onClose={() => setArkanaShow(null)} /> : null}
+        {arkanaShow ? <ArkanaOverlay key={arkanaShow.id} kind={arkanaShow.kind} from={lineWho(arkanaShow.from)?.name ?? "?"} to={lineWho(arkanaShow.to)?.name ?? "?"} amount={arkanaShow.amount} onClose={() => setArkanaQueue((list) => list.filter((item) => item.id !== arkanaShow.id))} /> : null}
         {video && wide && !musicMode ? (
           <div className={cn("relative w-full shrink-0 bg-black", picked !== null || dedicate ? "h-0 overflow-hidden" : "aspect-video max-h-[42%]")}>
             <iframe ref={frameRef} onLoad={() => { window.setTimeout(pushMusic, 800); frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "listening", id: 1 }), "*"); }} src={ytSrc(video)} title="YouTube" referrerPolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture" allowFullScreen className="h-full w-full" />

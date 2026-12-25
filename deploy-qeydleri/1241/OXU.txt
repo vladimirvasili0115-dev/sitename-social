@@ -1,0 +1,5 @@
+1241 - Butulka V2
+
+Premium videolar: evvel yuklenir sonra acilir, yavas internete gore baglanmir (yalniz 10 san tam dayananda),
+her kadr bir defe cekilir, yeni hediyye evvelkini kesmir - novbeye durur.
+SQL lazim deyil.

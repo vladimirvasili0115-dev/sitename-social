@@ -113,6 +113,13 @@ const SIDE_BLEED = 20;
 // Card height = video shape x this part of the chat width (the width itself is the whole chat).
 const CARD_TALL = 0.77;
 
+// The card opens when enough of the video is here to play to the end without a stop, after this long at the latest.
+const OPEN_WAIT_MS = 10000;
+// A video closes early only when it stands completely still (no new frame, nothing new loaded) for this long.
+const STALL_MS = 10000;
+// ...and never holds the next gift in the queue longer than this.
+const LIFE_MS = 90000;
+
 // Every video gift plays in an oval card with wide, see-through cloud edges (no frame, no title, no ✕).
 // The card is as wide as the chat; its bottom sits just above the chat input and a tall (portrait) video
 // rises above the chat line, over the table. The chat stays usable around it; the video closes by itself.
@@ -123,6 +130,7 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
   const rootRef = useRef<HTMLDivElement>(null);
   const [muted, setMuted] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [open, setOpen] = useState(false); // the card stays hidden while the video loads ahead
   // height / width of the video: most are portrait 360x640 until the file says otherwise
   const [shape, setShape] = useState(640 / 360);
   const [box, setBox] = useState<{ clipTop: number; left: number; width: number; top: number; height: number } | null>(null);
@@ -132,23 +140,48 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
   useEffect(() => {
     const video = ref.current;
     if (!video) return;
-    let gone = false;
-    const end = () => { if (gone) return; gone = true; setLeaving(true); window.setTimeout(() => close.current(), 350); };
-    video.muted = false;
-    video.play().catch(() => {
-      video.muted = true;
-      setMuted(true);
-      void video.play().catch(end);
-    });
-    video.addEventListener("ended", end);
-    // never stays forever (a video that does not load): 17 s, or the video length + 3 s once it is known (Kral Ayı is 30 s)
-    let guard = window.setTimeout(end, 17000);
-    const fit = () => {
-      if (video.videoWidth > 0 && video.videoHeight > 0) setShape(video.videoHeight / video.videoWidth);
-      if (Number.isFinite(video.duration) && video.duration > 0) { window.clearTimeout(guard); guard = window.setTimeout(end, video.duration * 1000 + 3000); }
+    const born = performance.now();
+    let gone = false, started = false;
+    let last = born, moved = born, at = 0, had = 0;
+    const end = () => { if (gone) return; gone = true; window.clearInterval(timer); setLeaving(true); window.setTimeout(() => close.current(), 350); };
+    const start = () => {
+      if (started || gone) return;
+      started = true;
+      moved = performance.now();
+      setOpen(true);
+      video.muted = false;
+      video.play().catch(() => {
+        if (gone) return;
+        video.muted = true;
+        setMuted(true);
+        void video.play().catch(end);
+      });
     };
+    const loaded = () => (video.buffered.length ? video.buffered.end(video.buffered.length - 1) : 0);
+    // Enough = the rest arrives, at the speed so far, before the video gets there. A browser that stops loading ahead by itself
+    // (iPhone may wait for play) opens right away: waiting longer would bring nothing.
+    const enough = (now: number) => {
+      const length = video.duration, have = loaded();
+      if (video.readyState < 1 || !Number.isFinite(length) || length <= 0) return false;
+      if (have >= length - 0.3 || video.networkState === HTMLMediaElement.NETWORK_IDLE) return true;
+      if (video.readyState < 3 || have < 1) return false;
+      return (length - have) / (have / ((now - born) / 1000)) <= length * 0.9;
+    };
+    const tick = () => {
+      const now = performance.now(), have = loaded();
+      if (now - last > 3000) moved = now; // the page itself was asleep (another app, a locked phone)
+      last = now;
+      if (video.currentTime !== at || have !== had) { at = video.currentTime; had = have; moved = now; }
+      if (now - moved > STALL_MS || now - born > LIFE_MS) return end();
+      if (!started && (enough(now) || (now - born > OPEN_WAIT_MS && video.readyState >= 2))) start();
+    };
+    const timer = window.setInterval(tick, 150);
+    const fit = () => { if (video.videoWidth > 0 && video.videoHeight > 0) setShape(video.videoHeight / video.videoWidth); };
+    fit();
+    video.addEventListener("ended", end);
+    video.addEventListener("error", end);
     video.addEventListener("loadedmetadata", fit);
-    return () => { gone = true; video.removeEventListener("ended", end); video.removeEventListener("loadedmetadata", fit); window.clearTimeout(guard); };
+    return () => { gone = true; window.clearInterval(timer); video.removeEventListener("ended", end); video.removeEventListener("error", end); video.removeEventListener("loadedmetadata", fit); };
   }, []);
 
   // The video is not shown itself: each frame is painted on a canvas and its edges are faded there.
@@ -158,7 +191,7 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
     const video = ref.current, canvas = canvasRef.current;
     const g = canvas?.getContext("2d");
     if (!video || !canvas || !g) return;
-    let stop = false, raf = 0;
+    let stop = false, raf = 0, waiting = false;
     const size = () => {
       const r = canvas.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1);
       const w = Math.max(1, Math.round(r.width * d)), h = Math.max(1, Math.round(r.height * d));
@@ -187,17 +220,20 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
       }
       next();
     };
+    // One loop only: a frame asked for already is not asked for again, so every video frame is painted once.
+    // (The start, "loadeddata" and "play" each began a loop of their own: the same frame was painted up to three times.)
     const next = () => {
-      if (stop) return;
+      if (stop || waiting) return;
       const v = video as HTMLVideoElement & { requestVideoFrameCallback?: (cb: () => void) => number };
-      if (typeof v.requestVideoFrameCallback === "function" && !video.paused) v.requestVideoFrameCallback(draw);
-      else raf = window.requestAnimationFrame(draw);
+      const go = () => { waiting = false; draw(); };
+      if (typeof v.requestVideoFrameCallback === "function") { waiting = true; v.requestVideoFrameCallback(go); }
+      else if (!video.paused) { waiting = true; raf = window.requestAnimationFrame(go); }
     };
     draw();
     const kick = () => draw();
     video.addEventListener("loadeddata", kick);
-    video.addEventListener("play", kick);
-    return () => { stop = true; window.cancelAnimationFrame(raf); video.removeEventListener("loadeddata", kick); video.removeEventListener("play", kick); };
+    video.addEventListener("play", next);
+    return () => { stop = true; window.cancelAnimationFrame(raf); video.removeEventListener("loadeddata", kick); video.removeEventListener("play", next); };
   }, []);
 
   // Place the card: full chat width, bottom above the input, as tall as the video wants but never above the game's top buttons.
@@ -225,7 +261,7 @@ export function ArkanaOverlay({ kind = "arkana", from, to, amount, onClose }: { 
   }, [shape]);
 
   return (
-    <div ref={rootRef} role="dialog" aria-label={gift.name} className={`pointer-events-none absolute inset-0 z-[40] ${leaving ? "arkana-out" : "arkana-in"}`}>
+    <div ref={rootRef} role="dialog" aria-label={gift.name} style={open ? undefined : { visibility: "hidden" }} className={`pointer-events-none absolute inset-0 z-[40] ${leaving ? "arkana-out" : open ? "arkana-in" : ""}`}>
       <style>{`
         .arkana-card { position: absolute; pointer-events: none; }
         .arkana-haze { position: absolute; inset: -16%; border-radius: 50%; background: radial-gradient(ellipse 55% 55% at 50% 50%, rgba(253,232,237,0.75) 0%, rgba(255,243,246,0.45) 70%, rgba(255,245,247,0) 100%);
