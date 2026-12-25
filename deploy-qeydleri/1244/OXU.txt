@@ -1,0 +1,5 @@
+1244 - Catda hediyye setirleri (yalniz V2, yalniz Ravetill_Admin hesabi, sinaq)
+- Her gonderenin her hediyyesi bir setirde qalir, yalniz say artir (bir nece nefer eyni anda atsa da).
+- Axina yeni hediyye qatilanda hemin gonderenin kohne setirleri baglanir, yenileri x1-den baslayir.
+- 10 saniyeden cox fasileden sonra ve yazilan mesajdan sonra yeni setir acilir.
+SQL yoxdur. Fayllar: src/components/bottle2/BottleGame.tsx, chatRuns.ts (yeni)
