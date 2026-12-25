@@ -1,0 +1,3 @@
+1236 - Catdaki hereketli smayllar bir defe oynayib dayanir (yalniz V2)
+- gm smayllari catda sonsuz dovr edirdi, indi son kadrda dayanir.
+- SQL yoxdur.

@@ -5709,7 +5709,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                     // The same smiley sent again and again stands once with a counter (×N): far fewer pictures and rows in the chat.
                     const runs: { id: string; n: number }[] = [];
                     for (const id of line.gestures ?? [line.gesture ?? ""]) { const last = runs[runs.length - 1]; if (last && last.id === id) last.n += 1; else runs.push({ id, n: 1 }); }
-                    return runs.map((run, n) => <span key={n} className="inline-flex items-end">{isGmGesture(run.id) ? <GmGestureImg id={run.id} className="-mb-1 ml-[4px] -mt-[2px] h-7 w-7 shrink-0 object-contain" /> : <OnceImg src={`/custom/anim/ges_${run.id}.webp`} freezeKey={`chat-${line.id}-${n}`} className="-mb-1 ml-[4px] -mt-[2px] h-7 w-7 shrink-0 object-contain" />}{run.n > 1 ? <b className="mb-0.5 ml-0.5 text-[12px] font-extrabold leading-none text-[#6B7280]">×{run.n}</b> : null}</span>);
+                    return runs.map((run, n) => <span key={n} className="inline-flex items-end">{isGmGesture(run.id) ? <GmGestureImg id={run.id} once={`chat-${line.id}-${n}-${run.id}`} className="-mb-1 ml-[4px] -mt-[2px] h-7 w-7 shrink-0 object-contain" /> : <OnceImg src={`/custom/anim/ges_${run.id}.webp`} freezeKey={`chat-${line.id}-${n}`} className="-mb-1 ml-[4px] -mt-[2px] h-7 w-7 shrink-0 object-contain" />}{run.n > 1 ? <b className="mb-0.5 ml-0.5 text-[12px] font-extrabold leading-none text-[#6B7280]">×{run.n}</b> : null}</span>);
                   })()}
                 </div>
               </div>
