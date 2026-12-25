@@ -757,10 +757,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const landQueue = useRef<{ key: number; toId: string; plan: ReturnType<typeof planLanding>; gen: number }[]>([]);
   const landTimer = useRef(0);
   const landLast = useRef(0);
+  // Gifts whose picture on the photo is already on the screen: only then the flying picture is taken away (see the effect after setFlying).
+  // Before, the flying one went first and in a gift stream the gift was missing for up to 0.2 s: the pile on a photo blinked.
+  const [landedKeys, setLandedKeys] = useState<number[]>([]);
   const landGift = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
-    if (isSuper(plan.land)) return;
+    if (isSuper(plan.land)) { setFlying((list) => list.filter((item) => item.key !== key)); return; }
     const now = performance.now();
-    if (!landTimer.current && now - landLast.current > 200) { landLast.current = now; startTransition(() => landGiftNow(key, toId, plan)); return; }
+    if (!landTimer.current && now - landLast.current > 200) { landLast.current = now; startTransition(() => { landGiftNow(key, toId, plan); setLandedKeys((list) => [...list.slice(-400), key]); }); return; }
     landQueue.current.push({ key, toId, plan, gen: tableGen.current });
     if (landTimer.current) return;
     landTimer.current = window.setTimeout(() => {
@@ -768,7 +771,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       landLast.current = performance.now();
       const list = landQueue.current.filter((item) => item.gen === tableGen.current); // moved to another table meanwhile: the old table's gifts never land here
       landQueue.current = [];
-      if (list.length) startTransition(() => { for (const item of list) landGiftNow(item.key, item.toId, item.plan); });
+      if (list.length) startTransition(() => { for (const item of list) landGiftNow(item.key, item.toId, item.plan); setLandedKeys((all) => [...all.slice(-400), ...list.map((item) => item.key)]); });
     }, 200);
   };
   const landGiftNow = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
@@ -1021,6 +1024,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     store.onChange(value);
     for (const cb of store.subs) cb();
   }, []);
+  useLayoutEffect(() => {
+    if (!landedKeys.length) return;
+    const done = new Set(landedKeys);
+    setFlying((list) => { const next = list.filter((item) => !done.has(item.key)); return next.length === list.length ? list : next; });
+  }, [landedKeys, setFlying]);
   // Super gifts (5000 ❤): their full-screen shows wait in a queue and play one by one (at most 6 waiting).
   const [superQ, setSuperQ] = useState<SuperShow[]>([]);
   const superKey = useRef(0);
@@ -3686,8 +3694,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const gen = tableGen.current;
     const startedAt = performance.now();
     window.setTimeout(() => {
-      setFlying((list) => list.filter((item) => item.key !== key));
-      if (gen !== tableGen.current || playersRef.current[index]?.id !== player.id || (freshAt.current[player.id] ?? 0) > startedAt) return;
+      if (gen !== tableGen.current || playersRef.current[index]?.id !== player.id || (freshAt.current[player.id] ?? 0) > startedAt) { setFlying((list) => list.filter((item) => item.key !== key)); return; }
       giftSound(gift, "land");
       // (paket-IN) a cocktail no longer gives the receiver a heart: no "+1" burst any more
       if (BONUS[gift]) heartBurst(key + 0.5, index, BONUS[gift]);
@@ -3722,8 +3729,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const gen = tableGen.current;
     const startedAt = performance.now();
     window.setTimeout(() => {
-      setFlying((list) => list.filter((item) => item.key !== key));
-      if (gen !== tableGen.current || playersRef.current[toAt]?.id !== toId || (freshAt.current[toId] ?? 0) > startedAt) return;
+      if (gen !== tableGen.current || playersRef.current[toAt]?.id !== toId || (freshAt.current[toId] ?? 0) > startedAt) { setFlying((list) => list.filter((item) => item.key !== key)); return; }
       giftSound(gift, "land");
       // (paket-IN) a cocktail no longer gives the receiver a heart: no "+1" burst any more
       if (BONUS[gift]) heartBurst(key + 0.5, toAt, BONUS[gift]);

@@ -1,0 +1,3 @@
+1235 - Hediyye fotoya dusende yanib-sonmur (yalniz V2)
+- Ucan hediyye fotodaki sekil cixana qeder yerinde qalir.
+- SQL yoxdur.
