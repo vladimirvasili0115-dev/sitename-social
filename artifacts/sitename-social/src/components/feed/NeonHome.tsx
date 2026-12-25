@@ -4,11 +4,12 @@ import { Fragment, useEffect, useState, type CSSProperties } from "react";
 import { Video } from "lucide-react";
 import { useTranslation } from "@/i18n/useTranslation";
 import { useSiteCounts } from "./siteCounts";
+import { HomeBanner } from "./HomeBanner";
 
-// The home page's top part: the big banner (the bottle picture with hearts floating up on both sides), the live strip
+// The home page's top part: the big banner (HomeBanner.tsx: the night picture and two game logos), the live strip
 // (people online now and registered) and the game cards. It does not touch the games: the cards only open their pages.
 const words = {
-  az: { day: "Son 24 saatda", enter: "Daxil olun", country: "Azərbaycan", bottle: "Butulka", badge: "Dostlarla daha əyləncəli", title: "Bu axşam kim ilə oynayırsan", sub: "Butulka, Mafiya, Domino — hamısı bir yerdə", play: "Oyuna gir", all: "Hamısına bax", get: "Yüklə", online: "İndi onlayn", registered: "Qeydiyyatdan keçən", people: "nəfər", pick: "Bir oyun seç, söhbət başlasın", go: "Oyna", soon: "Tezliklə", video: "Video zəng", videoTag: "Üz-üzə tanış ol", old: "Telefonda köhnə Ravetill tətbiqi varsa, əvvəl onu sil" },
+  az: { day: "Son 24 saatda", enter: "Daxil ol", country: "Azərbaycan", bottle: "Butulka", badge: "Dostlarla daha əyləncəli", title: "Bu axşam kim ilə oynayırsan", sub: "Butulka, Mafiya, Domino — hamısı bir yerdə", play: "Oyuna gir", all: "Hamısına bax", get: "Yüklə", online: "İndi onlayn", registered: "Qeydiyyatdan keçən", people: "nəfər", pick: "Bir oyun seç, söhbət başlasın", go: "Oyna", soon: "Tezliklə", video: "Video zəng", videoTag: "Üz-üzə tanış ol", old: "Telefonda köhnə Ravetill tətbiqi varsa, əvvəl onu sil" },
   en: { day: "In the last 24 hours", enter: "Enter", country: "Azerbaijan", bottle: "Bottle", badge: "More fun with friends", title: "Who are you playing with tonight", sub: "Bottle, Mafia, Domino — all in one place", play: "Play Spin the Bottle", all: "All games", get: "Install app", online: "Online now", registered: "Registered", people: "people", pick: "Pick a game, start a chat", go: "Play", soon: "Coming soon", video: "Video chat", videoTag: "Meet face to face", old: "If an old Ravetill app is on your phone, remove it first" },
   ru: { day: "За последние 24 часа", enter: "Войти", country: "Азербайджан", bottle: "Бутылочка", badge: "С друзьями веселее", title: "С кем играешь сегодня вечером", sub: "Бутылочка, Мафия, Домино — всё в одном месте", play: "Играть в бутылочку", all: "Все игры", get: "Скачать", online: "Сейчас онлайн", registered: "Зарегистрировано", people: "чел.", pick: "Выбери игру — начни общение", go: "Играть", soon: "Скоро", video: "Видеочат", videoTag: "Знакомься лицом к лицу", old: "Если на телефоне есть старое приложение Ravetill, сначала удалите его" },
   tr: { day: "Son 24 saatte", enter: "Giriş yap", country: "Azerbaycan", bottle: "Şişe", badge: "Arkadaşlarla daha eğlenceli", title: "Bu akşam kiminle oynuyorsun", sub: "Şişe çevirme, Mafya, Domino — hepsi bir arada", play: "Şişe çevirmeye gir", all: "Tüm oyunlar", get: "Yükle", online: "Şu an çevrimiçi", registered: "Kayıtlı üye", people: "kişi", pick: "Bir oyun seç, sohbet başlasın", go: "Oyna", soon: "Yakında", video: "Görüntülü sohbet", videoTag: "Yüz yüze tanış", old: "Telefonda eski Ravetill uygulaması varsa önce onu sil" },
@@ -28,22 +29,6 @@ const games: { name: string; href?: string; img?: string; emoji: string; bg: str
 ];
 
 // Game logo with the emoji as a fallback, so a missing or stale picture never shows a broken image.
-// The Bottle Global tile. Phone: one still picture of three crystal gifts side by side (the lion, the lion cub, the angel),
-// phones often do not autoplay. PC: the eight crystal gift clips in one fast looping video (reel/all.mp4) over that picture.
-function GlobalReel() {
-  const [video, setVideo] = useState(false);
-  useEffect(() => {
-    const pc = window.matchMedia("(min-width: 640px)"), calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const check = () => setVideo(pc.matches && !calm.matches);
-    check();
-    pc.addEventListener("change", check);
-    return () => pc.removeEventListener("change", check);
-  }, []);
-  return <span className="absolute left-0 top-0 h-full w-full overflow-hidden rounded-[22%] bg-black shadow-[0_0_0_3px_rgba(255,255,255,.75),0_0_28px_6px_rgba(168,85,247,.85)]">
-    <img src="/bottle2/video/reel/logo.webp" alt="" draggable={false} className="absolute left-0 top-0 h-full w-full object-cover" />
-    {video ? <video src="/bottle2/video/reel/all.mp4" autoPlay muted playsInline loop preload="auto" className="absolute left-0 top-0 h-full w-full object-cover" /> : null}
-  </span>;
-}
 function GameLogo({ img, emoji }: { img?: string; emoji: string }) {
   const [ok, setOk] = useState(true);
   return img && ok
@@ -88,16 +73,6 @@ function VideoCallCard({ name, tag, soon }: { name: string; tag: string; soon: s
   </div>;
 }
 
-// Hearts floating up on the left and right side of the banner (they stand still when the phone asks for less motion).
-const hearts = [
-  { side: "left", x: 4, bottom: 18, size: 18, delay: 0, dur: 5.5 },
-  { side: "left", x: 12, bottom: 6, size: 13, delay: 2.2, dur: 6.5 },
-  { side: "left", x: 2, bottom: 40, size: 11, delay: 3.8, dur: 5 },
-  { side: "right", x: 4, bottom: 14, size: 20, delay: 1.1, dur: 6 },
-  { side: "right", x: 14, bottom: 4, size: 14, delay: 3, dur: 5.2 },
-  { side: "right", x: 26, bottom: 30, size: 12, delay: 4.4, dur: 6.8 },
-] as const;
-
 export function NeonHome({ name }: { name: string }) {
   const { locale } = useTranslation();
   const w = words[locale as keyof typeof words] ?? words.az;
@@ -112,40 +87,7 @@ export function NeonHome({ name }: { name: string }) {
     } catch { setCanInstall(false); }
   }, []);
   return <>
-    <section className="relative mb-3 overflow-hidden rounded-3xl p-5 text-white sm:p-8" style={{ background: "linear-gradient(120deg,#3b1236 0%,#9d2b5b 48%,#f0643c 100%)", boxShadow: "0 0 0 1px rgba(255,255,255,.12) inset, 0 16px 44px -14px rgba(240,100,60,.55)" }}>
-      {hearts.map((heart, index) => (
-        <span key={index} aria-hidden="true" className="home-anim pointer-events-none absolute text-[#ffd1dc]"
-          style={{ [heart.side]: `${heart.x}%`, bottom: `${heart.bottom}%`, fontSize: heart.size, animation: `home-heart ${heart.dur}s ease-in ${heart.delay}s infinite both`, filter: "drop-shadow(0 2px 4px rgba(0,0,0,.25))" } as CSSProperties}>♥</span>
-      ))}
-      {/* Right column: Butulka Global (video tile) with its button under it, then the Butulka Azərbaycan button with its bottle under it. */}
-      <div className="absolute bottom-[12px] right-[8px] top-[16px] z-[1] flex flex-col items-center justify-between gap-1 sm:bottom-[18px] sm:right-[24px] sm:top-[24px]">
-        {/* Bottle Global (V2): the flags of the other site languages (Russia, Georgia, Turkey). */}
-        <div className="max-sm:translate-x-[25px] max-sm:translate-y-[65px] max-sm:scale-[1.25] sm:translate-x-[40px] sm:translate-y-[36px]"><span aria-hidden="true" className="pointer-events-none relative block">
-          <GlobalReel />
-          <span className="block h-[70px] w-[70px] sm:h-[118px] sm:w-[118px]" />
-          <img src="/bottle-hero.png" alt="" className="absolute -bottom-4 -left-5 h-[46px] w-[46px] -scale-x-100 sm:h-[68px] sm:w-[68px]" style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,.45)) hue-rotate(200deg)" }} />
-          <svg viewBox="0 0 90 56" className="absolute -left-2 -top-1 -rotate-[12deg] h-[18px] w-[29px] rounded-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.6),0_4px_8px_rgba(0,0,0,.45)] sm:h-[26px] sm:w-[42px]"><rect width="90" height="56" fill="#D52B1E"/><rect width="90" height="37.3" fill="#0039A6"/><rect width="90" height="18.7" fill="#fff"/></svg>
-          <svg viewBox="0 0 90 56" className="absolute left-[30%] -top-3 rotate-[4deg] h-[18px] w-[29px] rounded-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.6),0_4px_8px_rgba(0,0,0,.45)] sm:h-[26px] sm:w-[42px]"><rect width="90" height="56" fill="#fff"/><rect x="39" width="12" height="56" fill="#E8112D"/><rect y="22" width="90" height="12" fill="#E8112D"/><g fill="#E8112D"><rect x="17" y="6" width="3" height="11"/><rect x="13" y="10" width="11" height="3"/><rect x="68" y="6" width="3" height="11"/><rect x="64" y="10" width="11" height="3"/><rect x="17" y="39" width="3" height="11"/><rect x="13" y="43" width="11" height="3"/><rect x="68" y="39" width="3" height="11"/><rect x="64" y="43" width="11" height="3"/></g></svg>
-          <svg viewBox="0 0 90 56" className="absolute -right-1 top-0 rotate-[14deg] h-[18px] w-[29px] rounded-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.6),0_4px_8px_rgba(0,0,0,.45)] sm:h-[26px] sm:w-[42px]"><rect width="90" height="56" fill="#E30A17"/><circle cx="34" cy="28" r="14" fill="#fff"/><circle cx="37.5" cy="28" r="11.2" fill="#E30A17"/><polygon points="52.0,28.0 55.0,26.7 55.0,23.5 57.1,25.9 60.2,24.9 58.5,27.7 60.2,30.4 57.1,29.4 55.0,31.8 55.0,28.6" fill="#fff"/></svg>
-          <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full bg-[#7C3AED] px-2 py-0.5 text-[10px] font-black text-white shadow sm:text-xs">Global</span>
-        </span></div>
-        <div className="max-sm:translate-x-[24px] max-sm:-translate-y-[98px] sm:-translate-x-[120px] sm:-translate-y-[87px]"><Link href="/bottle2" className="enter-glow inline-flex items-center justify-center gap-1.5 rounded-xl bg-white whitespace-nowrap px-3 py-1.5 text-center text-xs sm:px-4 sm:py-2 sm:text-sm font-bold text-[#7a1d45] shadow-[0_6px_16px_-6px_rgba(0,0,0,.4)]"><span aria-hidden="true">🍾</span><span className="enter-swap"><span className="enter-a">{w.bottle} Global</span><span className="enter-b" aria-hidden="true">{w.enter}</span></span></Link></div>
-        <div className="max-sm:-translate-x-[61px] max-sm:translate-y-[54px] max-sm:scale-[0.8] sm:-translate-x-[210px] sm:translate-y-[73px]"><Link href="/bottle" className="enter-glow inline-flex items-center justify-center gap-1.5 rounded-xl bg-white whitespace-nowrap px-3 py-1.5 text-center text-xs sm:px-4 sm:py-2 sm:text-sm font-bold text-[#7a1d45] shadow-[0_6px_16px_-6px_rgba(0,0,0,.4)]"><span aria-hidden="true">🍾</span><span className="enter-swap"><span className="enter-a">{w.bottle} {w.country}</span><span className="enter-b" aria-hidden="true">{w.enter}</span></span></Link></div>
-        <div className="max-sm:translate-x-[47px] max-sm:-translate-y-[43px] max-sm:scale-[1.35] sm:-translate-x-[6px] sm:-translate-y-[35px] sm:scale-[1.55]"><span aria-hidden="true" className="pointer-events-none relative rotate-[8deg]">
-          <img src="/bottle-hero.png" alt="" className="h-[64px] w-[64px] sm:h-[96px] sm:w-[96px]" style={{ filter: "drop-shadow(0 10px 18px rgba(0,0,0,.45))" }} />
-          <svg viewBox="0 0 90 56" className="absolute -left-3 top-1 h-[26px] w-[42px] -rotate-[10deg] rounded-[3px] shadow-[0_0_0_2px_rgba(255,255,255,.6),0_4px_8px_rgba(0,0,0,.45)] sm:h-[32px] sm:w-[52px]"><rect width="90" height="56" fill="#509E2F"/><rect width="90" height="37.3" fill="#EF3340"/><rect width="90" height="18.7" fill="#00B5E2"/><circle cx="41" cy="28" r="10.5" fill="#fff"/><circle cx="44.2" cy="28" r="8.4" fill="#EF3340"/><polygon points="63.00,21.50 63.99,25.60 67.60,23.40 65.40,27.01 69.50,28.00 65.40,28.99 67.60,32.60 63.99,30.40 63.00,34.50 62.01,30.40 58.40,32.60 60.60,28.99 56.50,28.00 60.60,27.01 58.40,23.40 62.01,25.60" fill="#fff"/></svg>
-        </span></div>
-      </div>
-      <span className="relative inline-block rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider sm:text-[11px]">{w.badge}</span>
-      <h1 className="relative mt-3 max-w-[52%] text-[26px] font-black leading-[1.1] sm:max-w-[min(52%,272px)] sm:text-[42px]">{w.title}{name ? `, ${name}` : ""}?</h1>
-      <p className="relative mt-2 max-w-[68%] text-xs text-white/85 sm:text-sm">{w.sub}</p>
-      <div className="relative mt-4 flex flex-wrap gap-2 sm:mt-6">
-        {canInstall
-          ? <a href="/ravetill.apk" download="Ravetill.apk" className="rounded-xl border border-white/40 bg-white/15 px-5 py-2.5 text-sm font-bold text-white">📲 {w.get}</a>
-          : <Link href="/games" className="rounded-xl border border-white/40 bg-white/15 px-5 py-2.5 text-sm font-bold text-white">{w.all}</Link>}
-      </div>
-      {canInstall ? <p className="relative mt-2 text-xs text-white/75">{w.old}</p> : null}
-    </section>
+    <HomeBanner name={name} w={w} canInstall={canInstall} />
     {counts?.day ? <p className="mb-1.5 px-1 text-base font-extrabold text-text sm:text-lg"><span aria-hidden="true">🔥</span> {w.day} {num(counts.day)} {w.people}</p> : null}
     <div className="mb-4 flex items-center justify-between gap-2 px-1 text-xs">
       <span className="flex min-w-0 items-center gap-2 font-semibold text-text">
