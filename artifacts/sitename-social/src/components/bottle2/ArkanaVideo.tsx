@@ -5,7 +5,7 @@ import { useTranslation } from "@/i18n/useTranslation";
 // Georgian next to the Azerbaijani text: L(az, ka) gives the Georgian one when the site is in Georgian, otherwise the Azerbaijani one as before.
 const useKa = () => { const { locale } = useTranslation(); return (az: string, ka: string) => (locale === "ka" ? ka : az); };
 // Georgian names of the video gifts (the Azerbaijani "name" stays for every other language).
-const KA_NAMES: Record<string, string> = { surprizqutu: "სიურპრიზ ყუთი", kicikdost: "პატარა მეგობარი", buludpisik: "ღრუბელა კატა", qarbebiri: "თოვლის ჯიქი", arfaperisi: "არფის ფერია", kosmikgul: "კოსმოსური ვარდი", goybalina: "ცისფერი ვეშაპი", alovejdaha: "ცეცხლოვანი დრაკონი", melekdoyusu: "ანგელოზების ბრძოლა", kralayi: "მეფე დათვი", kralaslan: "მეფე ლომი", pegas: "პეგასი", melek: "ანგელოზი", gepard: "გეპარდი", agmaral: "თეთრი ირემი", qarsahzadesi: "თოვლის პრინცესა", denizkral: "ზღვის მეფე", demirlord: "რკინის ლორდი" };
+const KA_NAMES: Record<string, string> = { senbebir: "მხიარული ჯიქი", aslanailesi: "ლომის ოჯახი", qizilbuynuz: "ოქროს რქები", ulduzyagisi: "ვარსკვლავთცვენა", astronavt: "ასტრონავტი", senkaktus: "მხიარული კაქტუსი", reqqaspisik: "მოცეკვავე კატა", aslandovsan: "ლომი და კურდღელი", ucanaslan: "მფრინავი ლომი", ayunikornu: "მთვარის მარტორქა", kosmikbalina: "კოსმოსური ვეშაპი", feniks: "ფენიქსი", periler: "ფერიები", ildirimqartali: "ელვის არწივი", surprizqutu: "სიურპრიზ ყუთი", kicikdost: "პატარა მეგობარი", buludpisik: "ღრუბელა კატა", qarbebiri: "თოვლის ჯიქი", arfaperisi: "არფის ფერია", kosmikgul: "კოსმოსური ვარდი", goybalina: "ცისფერი ვეშაპი", alovejdaha: "ცეცხლოვანი დრაკონი", melekdoyusu: "ანგელოზების ბრძოლა", kralayi: "მეფე დათვი", kralaslan: "მეფე ლომი", pegas: "პეგასი", melek: "ანგელოზი", gepard: "გეპარდი", agmaral: "თეთრი ირემი", qarsahzadesi: "თოვლის პრინცესა", denizkral: "ზღვის მეფე", demirlord: "რკინის ლორდი" };
 // The name shown for a video gift: Georgian on the Georgian site, otherwise the Azerbaijani "name".
 export const videoGiftName = (kind: string, locale: string, name: string) => (locale === "ka" ? KA_NAMES[kind] ?? name : name);
 
@@ -53,11 +53,26 @@ export const VIDEO_GIFTS = {
   // Joker (2000): a film edit of the Joker, square video.
   joker: { name: "Joker", price: 2000, video: "/bottle2/video/joker.mp4", thumb: "/bottle2/gifts/g_joker.webp", color: "#15803D", light: "#BBF7D0" },
   demirlord: { name: "Dəmir Lord", price: 1111, video: "/bottle2/video/demirlord.mp4", thumb: "/bottle2/gifts/g_demirlord.webp", color: "#334155", light: "#CBD5E1" },
+  // Fourteen more (paket-TO), cheap to dear by the length of the video.
+  senbebir: { name: "Şən Bəbir", price: 375, video: "/bottle2/video/senbebir.mp4", thumb: "/bottle2/gifts/g_senbebir.webp", color: "#15803D", light: "#BBF7D0" },
+  aslanailesi: { name: "Aslan Ailəsi", price: 525, video: "/bottle2/video/aslanailesi.mp4", thumb: "/bottle2/gifts/g_aslanailesi.webp", color: "#B45309", light: "#FDE68A" },
+  qizilbuynuz: { name: "Qızıl Buynuz", price: 675, video: "/bottle2/video/qizilbuynuz.mp4", thumb: "/bottle2/gifts/g_qizilbuynuz.webp", color: "#A16207", light: "#FDE68A" },
+  ulduzyagisi: { name: "Ulduz Yağışı", price: 825, video: "/bottle2/video/ulduzyagisi.mp4", thumb: "/bottle2/gifts/g_ulduzyagisi.webp", color: "#1D4ED8", light: "#BFDBFE" },
+  astronavt: { name: "Astronavt", price: 1050, video: "/bottle2/video/astronavt.mp4", thumb: "/bottle2/gifts/g_astronavt.webp", color: "#7E22CE", light: "#E9D5FF" },
+  senkaktus: { name: "Şən Kaktus", price: 1125, video: "/bottle2/video/senkaktus.mp4", thumb: "/bottle2/gifts/g_senkaktus.webp", color: "#15803D", light: "#BBF7D0" },
+  reqqaspisik: { name: "Rəqqas Pişik", price: 1275, video: "/bottle2/video/reqqaspisik.mp4", thumb: "/bottle2/gifts/g_reqqaspisik.webp", color: "#C2410C", light: "#FDBA74" },
+  aslandovsan: { name: "Aslan və Dovşan", price: 1350, video: "/bottle2/video/aslandovsan.mp4", thumb: "/bottle2/gifts/g_aslandovsan.webp", color: "#BE185D", light: "#FBCFE8" },
+  ucanaslan: { name: "Uçan Aslan", price: 1425, video: "/bottle2/video/ucanaslan.mp4", thumb: "/bottle2/gifts/g_ucanaslan.webp", color: "#6D28D9", light: "#DDD6FE" },
+  ayunikornu: { name: "Ay Unikornu", price: 1950, video: "/bottle2/video/ayunikornu.mp4", thumb: "/bottle2/gifts/g_ayunikornu.webp", color: "#1E40AF", light: "#DBEAFE" },
+  kosmikbalina: { name: "Kosmik Balina", price: 2100, video: "/bottle2/video/kosmikbalina.mp4", thumb: "/bottle2/gifts/g_kosmikbalina.webp", color: "#0E7490", light: "#A5F3FC" },
+  feniks: { name: "Feniks", price: 2550, video: "/bottle2/video/feniks.mp4", thumb: "/bottle2/gifts/g_feniks.webp", color: "#C2410C", light: "#FDBA74" },
+  periler: { name: "Pərilər", price: 2850, video: "/bottle2/video/periler.mp4", thumb: "/bottle2/gifts/g_periler.webp", color: "#1D4ED8", light: "#BFDBFE" },
+  ildirimqartali: { name: "İldırım Qartalı", price: 3300, video: "/bottle2/video/ildirimqartali.mp4", thumb: "/bottle2/gifts/g_ildirimqartali.webp", color: "#4338CA", light: "#C7D2FE" },
 } satisfies Record<string, { name: string; price: number; video: string; thumb: string; color: string; light: string; contain?: boolean; sky?: boolean }>;
 export type VideoGiftKind = keyof typeof VIDEO_GIFTS;
 // One crystal gift at a time per table (paket-SE): the next one waits until the video is over —
 // the video length rounded up + 1 s, at most 15 s (paket-SF). The server has the same list (bottle2_video_secs) and refuses with "busy".
-export const VIDEO_LOCK_SECONDS: Record<VideoGiftKind, number> = { arkana: 7, kralaslan: 11, kingaslan: 12, surprizqutu: 11, kicikdost: 15, buludpisik: 10, qarbebiri: 12, arfaperisi: 12, kosmikgul: 12, goybalina: 12, pegas: 12, alovejdaha: 15, melekdoyusu: 13, kralayi: 15, melek: 8, gepard: 9, agmaral: 15, qarsahzadesi: 15, denizkral: 13, king: 15, hobo: 15, neondrift: 14, esreftek: 15, boss: 14, joker: 15, demirlord: 12 };
+export const VIDEO_LOCK_SECONDS: Record<VideoGiftKind, number> = { arkana: 7, kralaslan: 11, kingaslan: 12, surprizqutu: 11, kicikdost: 15, buludpisik: 10, qarbebiri: 12, arfaperisi: 12, kosmikgul: 12, goybalina: 12, pegas: 12, alovejdaha: 15, melekdoyusu: 13, kralayi: 15, melek: 8, gepard: 9, agmaral: 15, qarsahzadesi: 15, denizkral: 13, king: 15, hobo: 15, neondrift: 14, esreftek: 15, boss: 14, joker: 15, demirlord: 12, senbebir: 8, aslanailesi: 8, qizilbuynuz: 9, ulduzyagisi: 10, astronavt: 10, senkaktus: 11, reqqaspisik: 12, aslandovsan: 12, ucanaslan: 12, ayunikornu: 13, kosmikbalina: 15, feniks: 15, periler: 15, ildirimqartali: 15 };
 // Premium tab order: the dearest first.
 export const VIDEO_GIFT_KINDS = (Object.keys(VIDEO_GIFTS) as VideoGiftKind[]).sort((x, y) => VIDEO_GIFTS[y].price - VIDEO_GIFTS[x].price);
 export const isVideoGift = (kind: string | null | undefined): kind is VideoGiftKind => !!kind && Object.prototype.hasOwnProperty.call(VIDEO_GIFTS, kind);

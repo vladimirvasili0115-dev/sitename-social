@@ -1,0 +1,6 @@
+1238 - Butulka V2
+
+14 yeni premium (kristal) video hediyye.
+
+EVVELCE SQL: deploy-qeydleri/1238/paket-TO.sql faylini Supabase SQL Editor-da Ctrl+A, Run edin.
+Son setirde 4 deyerin hamisi true olmalidir. Sonra deploy.
