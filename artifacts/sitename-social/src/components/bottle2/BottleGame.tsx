@@ -44,6 +44,7 @@ import { flashRefusal } from "@/lib/flash";
 import { startCall } from "@/lib/callSync";
 import { clock as callClock, parseCallLog } from "@/lib/callLog";
 import type { SeatGiftData } from "./SeatGiftCanvas";
+import { usePhotoGifts } from "./photoGifts";
 import { FlightCanvas, type CanvasFlight, type FlightGeometry } from "./FlightCanvas";
 import { PixiLayer, type GiftFxMode, type PixiFx } from "./PixiLayer";
 import { PixiTable } from "./PixiTable";
@@ -750,8 +751,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [deadline, setDeadline] = useState(0);
   const setSeconds = useCallback((n: number) => { const at = Date.now() + n * 1000; setDeadline((prev) => (Math.abs(prev - at) > 600 ? at : prev)); }, []);
   const [kisses, setKisses] = useState<Record<string, number>>({ b1: 3, b4: 8, b7: 1 });
-  const [stickers, setStickers] = useState<Record<string, string[]>>({ b2: ["tea"], b5: ["rose"] });
-  const [spots, setSpots] = useState<Record<string, Spot[]>>({});
+  const groupGifts = online && net?.me === GROUP_GIFTS_USER; // test (Ravetill_Admin only): in a gift stream the game redraws in groups (sending 0.3 s, landing 0.35 s) and a gift landing on a photo does not redraw the game (photoGifts.ts)
+  const photoStickers = usePhotoGifts<string>(groupGifts, { b2: ["tea"], b5: ["rose"] });
+  const photoSpots = usePhotoGifts<Spot>(groupGifts, {});
+  const stickers = photoStickers.value, setStickers = photoStickers.set;
+  const spots = photoSpots.value, setSpots = photoSpots.set;
   const [scatters, setScatters] = useState<{ key: number; to: string; names: string[]; dirs: [number, number][] }[]>([]);
   // A gift lands: worn ones go on the head, the rest take their spot; family gifts first burst over the whole photo.
   // A Super gift (5000 ❤) flies to the photo and is gone: it does not stay on the photo (its full-screen show is the gift).
@@ -763,11 +767,22 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // Gifts whose picture on the photo is already on the screen: only then the flying picture is taken away (see the effect after setFlying).
   // Before, the flying one went first and in a gift stream the gift was missing for up to 0.2 s: the pile on a photo blinked.
   const [landedKeys, setLandedKeys] = useState<number[]>([]);
+  // Puts these gifts on the photos. If the game itself had to be redrawn for them, the flying pictures go after that redraw (as before);
+  // if only the canvas changed (test: Ravetill_Admin), they go at once, in the same frame in which the canvas shows them on the photo.
+  const landAll = (list: { key: number; toId: string; plan: ReturnType<typeof planLanding> }[]) => {
+    photoSpots.redrawn.current = false;
+    photoStickers.redrawn.current = false;
+    for (const item of list) landGiftNow(item.key, item.toId, item.plan);
+    if (photoSpots.on.current && !photoSpots.redrawn.current && !photoStickers.redrawn.current) {
+      const done = new Set(list.map((item) => item.key));
+      setFlying((all) => all.filter((item) => !done.has(item.key)));
+    } else setLandedKeys((all) => [...all.slice(-400), ...list.map((item) => item.key)]);
+  };
   const landGift = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
     if (isSuper(plan.land)) { setFlying((list) => list.filter((item) => item.key !== key)); return; }
     const now = performance.now();
     const landMs = groupGifts ? 350 : 200; // test (Ravetill_Admin only): landings together every 0.35 s, everybody else 0.2 s
-    if (!landTimer.current && now - landLast.current > landMs) { landLast.current = now; startTransition(() => { landGiftNow(key, toId, plan); setLandedKeys((list) => [...list.slice(-400), key]); }); return; }
+    if (!landTimer.current && now - landLast.current > landMs) { landLast.current = now; startTransition(() => landAll([{ key, toId, plan }])); return; }
     landQueue.current.push({ key, toId, plan, gen: tableGen.current });
     if (landTimer.current) return;
     landTimer.current = window.setTimeout(() => {
@@ -775,7 +790,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       landLast.current = performance.now();
       const list = landQueue.current.filter((item) => item.gen === tableGen.current); // moved to another table meanwhile: the old table's gifts never land here
       landQueue.current = [];
-      if (list.length) startTransition(() => { for (const item of list) landGiftNow(item.key, item.toId, item.plan); setLandedKeys((all) => [...all.slice(-400), ...list.map((item) => item.key)]); });
+      if (list.length) startTransition(() => landAll(list));
     }, landMs);
   };
   const landGiftNow = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
@@ -1137,7 +1152,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const woodSrc = "/bottle/table8s.jpg";
   // Test (owner only): the names under the photos in Arial, to compare.
   const [ownerTest, setOwnerTest] = useState(false);
-  const groupGifts = online && net?.me === GROUP_GIFTS_USER; // test (Ravetill_Admin only): in a gift stream the game redraws in groups (sending 0.3 s, landing 0.35 s)
   useEffect(() => { if (iAmAdmin) void fetchIsOwner().then(setOwnerTest); }, [iAmAdmin]);
   // The cherry cocktail is hidden for accounts the admin did not allow (the server refuses it too).
   const [giftAllow, setGiftAllow] = useState<string[]>([]);
@@ -2709,6 +2723,23 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const canvasCorners = (spot: Spot) => spot.kind !== "behind" && Boolean(canvasUrl(spot.gift));
   const canvasCount = useRef(0);
   const canvasLast = useRef<unknown[]>([]);
+  // Test (Ravetill_Admin only, photoGifts.ts): the canvas gets the new gifts on the photos at once, without a game redraw. The game is redrawn
+  // only when a gift that the page draws itself (not the canvas) came, went or starts to fade, or when a photo got its first / lost its last gift.
+  photoSpots.hooks.current = {
+    needsGame: (before, after) => {
+      const mine = after.filter((spot) => !canvasCorners(spot));
+      if (before === after) return mine.some((spot) => spot.leaveAt);
+      const old = before.filter((spot) => !canvasCorners(spot));
+      return !before.length !== !after.length || old.length !== mine.length || mine.some((spot, n) => spot !== old[n]);
+    },
+    changed: (value) => {
+      if (!canvasSeats) return;
+      canvasCount.current += 1;
+      canvasLast.current[1] = value;
+      seatGiftData.current = { ...seatGiftData.current, spots: value, version: canvasCount.current };
+    },
+  };
+  photoStickers.hooks.current = { needsGame: (before, after) => before !== after, changed: () => {} };
   const canvasFlights = useRef<CanvasFlight[]>([]);
   const flightGeometry = useRef<FlightGeometry>({ seats: [], cx: 50, cy: 50, staged: false, turn: null, target: null });
   // What the Pixi layer needs for the fireworks and heart bursts (read on every frame).

@@ -1,0 +1,4 @@
+1243 - Hediyyenin fotoya oturmasi oyundan ayrildi (yalniz V2, yalniz Ravetill_Admin hesabi, sinaq)
+- Hediyye tebeqesinin cekdiyi hediyye fotoya oturanda butun oyun yenilenmir.
+- 0,35 ve 0,3 saniye ayarlari oldugu kimi qalir. Diger oyuncularda hecne deyismir.
+SQL yoxdur. Fayllar: src/components/bottle2/BottleGame.tsx, photoGifts.ts (yeni)
