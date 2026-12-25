@@ -1,0 +1,4 @@
+1242 - Hediyye axini sinagi (yalniz V2, yalniz Ravetill_Admin hesabi)
+- Gonderen terefde urek balansi ve saygac 0,3 saniyelik desteyle yenilenir (balans ozu derhal hesablanir).
+- Hediyyeler fotoya 0,35 saniyelik desteyle oturur (diger oyuncularda 0,2 qalir).
+SQL yoxdur. Fayl: src/components/bottle2/BottleGame.tsx

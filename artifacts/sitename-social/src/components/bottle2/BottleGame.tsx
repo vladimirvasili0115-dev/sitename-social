@@ -576,6 +576,8 @@ function LeagueBadge({ league, className }: { league: number; className?: string
 }
 // IMPARATOR: this player shows a small yellow SUV after his name in every table chat (instead of the VIP+ owner crown on his own table) and after his name under his photo at the table. The mark follows his account id, so a changed name keeps it.
 const SPECIAL_MARK_USER = "015c0753-f296-4ff9-8483-f10ef997f1d2";
+// Test (zip 1242): only this account (Ravetill_Admin) gets the grouped gift redraws; everybody else keeps the usual ones.
+const GROUP_GIFTS_USER = "2d628338-2edb-40ec-bfcd-9dc74f28c033";
 // The owner of a VIP+ table gets a small crown after the name in that table's chat: pink for girls, blue for boys.
 function TableOwnerMark({ female, title }: { female: boolean; title: string }) {
   return <svg viewBox="0 0 24 24" width="15" height="15" role="img" aria-label={title} className="ml-1 inline align-[-3px]" style={{ filter: female ? "drop-shadow(0 0 1px #8A1D45)" : "drop-shadow(0 0 1px #1D3F8A)" }}><title>{title}</title><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5L3 8z" fill={female ? "#E0457B" : "#3B82F6"} /></svg>;
@@ -764,7 +766,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const landGift = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
     if (isSuper(plan.land)) { setFlying((list) => list.filter((item) => item.key !== key)); return; }
     const now = performance.now();
-    if (!landTimer.current && now - landLast.current > 200) { landLast.current = now; startTransition(() => { landGiftNow(key, toId, plan); setLandedKeys((list) => [...list.slice(-400), key]); }); return; }
+    const landMs = groupGifts ? 350 : 200; // test (Ravetill_Admin only): landings together every 0.35 s, everybody else 0.2 s
+    if (!landTimer.current && now - landLast.current > landMs) { landLast.current = now; startTransition(() => { landGiftNow(key, toId, plan); setLandedKeys((list) => [...list.slice(-400), key]); }); return; }
     landQueue.current.push({ key, toId, plan, gen: tableGen.current });
     if (landTimer.current) return;
     landTimer.current = window.setTimeout(() => {
@@ -773,7 +776,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       const list = landQueue.current.filter((item) => item.gen === tableGen.current); // moved to another table meanwhile: the old table's gifts never land here
       landQueue.current = [];
       if (list.length) startTransition(() => { for (const item of list) landGiftNow(item.key, item.toId, item.plan); setLandedKeys((all) => [...all.slice(-400), ...list.map((item) => item.key)]); });
-    }, 200);
+    }, landMs);
   };
   const landGiftNow = (key: number, toId: string, plan: ReturnType<typeof planLanding>) => {
     // Three places on a photo: the left corner, the right corner and the middle. A new gift replaces only the gift
@@ -1134,6 +1137,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const woodSrc = "/bottle/table8s.jpg";
   // Test (owner only): the names under the photos in Arial, to compare.
   const [ownerTest, setOwnerTest] = useState(false);
+  const groupGifts = online && net?.me === GROUP_GIFTS_USER; // test (Ravetill_Admin only): in a gift stream the game redraws in groups (sending 0.3 s, landing 0.35 s)
   useEffect(() => { if (iAmAdmin) void fetchIsOwner().then(setOwnerTest); }, [iAmAdmin]);
   // The cherry cocktail is hidden for accounts the admin did not allow (the server refuses it too).
   const [giftAllow, setGiftAllow] = useState<string[]>([]);
@@ -3670,6 +3674,27 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [giftRefused, setGiftRefused] = useState(0);
   useEffect(() => { if (!giftRefused) return; const timer = window.setTimeout(() => setGiftRefused(0), 3500); return () => window.clearTimeout(timer); }, [giftRefused]);
   const refusedNote = giftRefused ? <p role="alert" key={giftRefused} className="flex items-center justify-center gap-1.5 border-t border-[#FCA5A5] bg-[#FEE2E2] px-3 py-2 text-center text-[13px] font-bold text-[#DC2626]"><span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#DC2626] text-[13px] font-black leading-none text-white">!</span>{noGiftText(locale)}</p> : null;
+  // Test (Ravetill_Admin only): gifts I send within 0.3 s update my balance and my counter together (one game redraw instead of one per gift).
+  // The first gift after a pause still shows at once. The hearts themselves are taken from heartsRef at once, as before.
+  const spendTimer = useRef(0);
+  const spendLast = useRef(0);
+  const spendSent = useRef<Record<string, number>>({});
+  const flushSpend = () => {
+    window.clearTimeout(spendTimer.current);
+    spendTimer.current = 0;
+    spendLast.current = performance.now();
+    const added = spendSent.current;
+    spendSent.current = {};
+    setHearts(heartsRef.current);
+    setSent((value) => { const next = { ...value }; for (const [id, n] of Object.entries(added)) next[id] = (next[id] ?? 0) + n; return next; });
+  };
+  useEffect(() => () => window.clearTimeout(spendTimer.current), []);
+  function spendShown(id: string) {
+    spendSent.current[id] = (spendSent.current[id] ?? 0) + 1;
+    if (spendTimer.current) return;
+    if (!groupGifts || performance.now() - spendLast.current > 300) flushSpend();
+    else spendTimer.current = window.setTimeout(flushSpend, 300);
+  }
   function sendGift(index: number, gift: string, price: number, ms = 5200) {
     if (!groupPaid.current && !takeGiftTokens(1)) return true; // too fast: skipped without stopping a hold-to-send stream
     const seed = 1 + Math.floor(Math.random() * 2e9); // goes to the server with the gift, so every screen puts it in the same spot
@@ -3691,7 +3716,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (heartsRef.current < price) return false;
     heartsRef.current -= price;
     giftSpendAt.current = Date.now();
-    setHearts(heartsRef.current);
+    spendShown(player.id);
     if (online) {
       queueGift({ to: player.me ? net?.me ?? "" : player.id, gift, price, seed });
       liveSend({ from: net?.me ?? "", to: player.me ? net?.me ?? "" : player.id, gift, seed });
@@ -3719,7 +3744,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       fireworks(key, index, price, meIndex, gift);
       landGift(key, player.id, plan);
     }, ms + 100);
-    setSent((value) => ({ ...value, [player.id]: (value[player.id] ?? 0) + 1 }));
     bumpStat("giftsSent");
     bumpStat(`gift:${gift}`);
     return true;
