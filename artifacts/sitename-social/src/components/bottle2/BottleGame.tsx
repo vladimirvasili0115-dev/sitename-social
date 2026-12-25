@@ -106,6 +106,7 @@ function giftFamily(gift: string) {
 }
 // The same gift sent again and again by the same person makes one chat line "🌹 ×5 » receivers" instead of many lines.
 const CHAT_KEEP = 40;
+const NEON_AFTER_MS = 5000;
 // The text being typed in the chat lives outside the game component: a letter redraws only the input and the send button, not the whole table.
 type DraftStore = { get: () => string; set: (next: string | ((value: string) => string)) => void; sub: (fn: () => void) => () => void };
 function makeDraftStore(): DraftStore {
@@ -1158,6 +1159,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   prefsRef.current = prefs;
   // "Premium hədiyyə effektləri" turned off: a crystal video already playing closes too.
   useEffect(() => { if (!prefs.premiumFx) setArkanaShow(null); }, [prefs.premiumFx]);
+  // The neon chat row of a crystal gift moves only while its video plays and NEON_AFTER_MS more; then it stands still.
+  // (Every row on the screen used to twinkle for ever: five of them took about 40% of the frames.)
+  const [neonOn, setNeonOn] = useState<number[]>([]);
+  useEffect(() => {
+    if (!arkanaShow) return;
+    const id = arkanaShow.id;
+    setNeonOn((list) => [...list.filter((item) => item !== id), id]);
+    return () => { window.setTimeout(() => setNeonOn((list) => list.filter((item) => item !== id)), NEON_AFTER_MS); };
+  }, [arkanaShow]);
   // VIP+ table flag (paket-TF) next to "Masa N" at the top: read when the table changes, then every minute.
   const [tableFlag, setTableFlag] = useState<string | null>(null);
   const flagTable = online && net?.plus && net?.table != null ? net.table : null;
@@ -1985,12 +1995,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     // Local demo only (no Supabase): show the chat row and the video right here, nothing is paid or sent anywhere.
     if (!online) {
       if (!list.length) return setGiftNote(az ? "Əvvəl oyunçu seçin" : ka ? "ჯერ აირჩიე მოთამაშე" : "Pick a player first");
+      const rowId = lineId.current; // the chat row written next: its neon follows the video
       for (const player of list) say({ from: "me", to: player.id, arkana: { kind, amount: gift.price, auto: false } });
       setCrystalLock(Date.now() + VIDEO_LOCK_SECONDS[kind] * 1000);
       setGiftNote(null);
       // "Premium hədiyyə effektləri" off: no video card on this screen (the chat row still shows the gift).
       if (!prefsRef.current.premiumFx) return;
-      return setArkanaShow({ id: Date.now(), kind, from: "me", to: list[list.length - 1].id, amount: gift.price });
+      return setArkanaShow({ id: rowId, kind, from: "me", to: list[list.length - 1].id, amount: gift.price });
     }
     if (!list.length) return setGiftNote(az ? "Əvvəl oyunçu seçin" : ka ? "ჯერ აირჩიე მოთამაშე" : "Pick a player first");
     setArkanaBusy(true);
@@ -5636,7 +5647,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 </span>
               );
               return (
-                <div key={line.id} className="gift-neon relative mx-[7px] flex shrink-0 items-center gap-1.5 overflow-hidden rounded-[14px] border border-[#6D28D9] bg-[#0F0A1E] px-2 py-1.5 text-white shadow-[inset_0_0_18px_rgba(168,85,247,0.35)]">
+                <div key={line.id} className={cn("gift-neon relative mx-[7px] flex shrink-0 items-center gap-1.5 overflow-hidden rounded-[14px] border border-[#6D28D9] bg-[#0F0A1E] px-2 py-1.5 text-white shadow-[inset_0_0_18px_rgba(168,85,247,0.35)]", neonOn.includes(line.id) && "gift-neon-on")}>
                   <span className="sr-only">{locale === "az" ? `${from?.name ?? "?"} → ${to?.name ?? "?"} adlı oyunçuya ${amount} Kristal dəyərində ${gift.name} hədiyyə göndərildi` : locale === "ka" ? `${from?.name ?? "?"} → ${to?.name ?? "?"}: გაიგზავნა საჩუქარი ${videoGiftName(line.arkana.kind, "ka", gift.name)}, ღირებულება ${amount} კრისტალი` : `${from?.name ?? "?"} → ${to?.name ?? "?"} was sent a ${gift.name} gift worth ${amount} crystals`}</span>
                   <span aria-hidden="true" className="gift-neon-spark left-[30%] top-[16%]" /><span aria-hidden="true" className="gift-neon-spark left-[64%] top-[72%] [animation-delay:0.5s]" /><span aria-hidden="true" className="gift-neon-spark left-[78%] top-[18%] [animation-delay:1s]" /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "8%", top: "30%", animationDelay: "0.2s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "18%", top: "78%", animationDelay: "1.3s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "24%", top: "12%", animationDelay: "0.8s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "40%", top: "60%", animationDelay: "0.1s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "47%", top: "15%", animationDelay: "1.5s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "55%", top: "85%", animationDelay: "0.6s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "70%", top: "45%", animationDelay: "1.1s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "86%", top: "80%", animationDelay: "0.3s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "92%", top: "35%", animationDelay: "0.9s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "12%", top: "55%", animationDelay: "1.7s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "60%", top: "25%", animationDelay: "0.4s" }} /><span aria-hidden="true" className="gift-neon-spark gift-neon-tiny" style={{ left: "35%", top: "88%", animationDelay: "1.2s" }} />
                   {face(from, false)}
@@ -5796,7 +5807,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             const rows = new Map<number, { line: Line; sig: string; row: ReactNode }>();
             const drawn = lines.map((line) => {
               if (lineMenu === line.id || bangMenu === line.id || bangShow === line.id) return drawLine(line); // an open menu is always drawn fresh
-              const sig = [line.from, line.to, ...(line.tos ?? [])].map((id) => (id ? whoSig(id) : "")).join("|") + (hiddenLine(line) ? "h" : "");
+              const sig = [line.from, line.to, ...(line.tos ?? [])].map((id) => (id ? whoSig(id) : "")).join("|") + (hiddenLine(line) ? "h" : "") + (neonOn.includes(line.id) ? "n" : "");
               const old = kept.get(line.id);
               const item = old && old.line === line && old.sig === sig ? old : { line, sig, row: drawLine(line) };
               rows.set(line.id, item);

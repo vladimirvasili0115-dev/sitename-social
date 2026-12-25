@@ -35,6 +35,8 @@ export function LvStyle() {
       .gift-neon-spark { position: absolute; width: 6px; height: 6px; background: #fff; clip-path: polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%); animation: giftNeonSpark 1.6s ease-in-out infinite; pointer-events: none; }
       .gift-neon-tiny { width: 3px; height: 3px; animation-duration: 2.2s; }
       @keyframes giftNeonSpark { 0%,100% { opacity: 0; transform: scale(.3); } 50% { opacity: 1; transform: scale(1.2); } }
+      .gift-neon:not(.gift-neon-on) * { animation: none !important; }
+      .gift-neon:not(.gift-neon-on) .gift-neon-spark { opacity: .6; transform: scale(.8); }
       @media (prefers-reduced-motion: reduce) { .gift-neon-gold, .gift-neon-spark { animation: none; } .gift-neon-spark { opacity: 0; } }
       .lv-vip-row { background: linear-gradient(90deg,#2E1065,#7E22CE,#BE185D,#B45309,#BE185D,#7E22CE,#2E1065); background-size: 300% 100%; animation: lvFlow 4s linear infinite, lvGlow 1.6s ease-in-out infinite }
       .lv-pop { animation: lvPop .5s ease-out }

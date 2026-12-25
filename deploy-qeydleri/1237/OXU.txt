@@ -1,0 +1,3 @@
+1237 - Kristal hediyyenin neon setri dayanir (yalniz V2)
+- Setir video oynayanda parlayir, video bitenden 5 saniye sonra hereketsiz dayanir.
+- SQL yoxdur.
