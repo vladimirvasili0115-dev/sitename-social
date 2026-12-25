@@ -36,7 +36,10 @@ const css = `
 .hb-v:focus-visible{outline:3px solid #fff;outline-offset:6px;border-radius:16px}
 .hb-get{display:flex;align-items:center;gap:12px;margin-top:20px}.hb-dl{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;font-weight:700;font-size:14px;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid #fff;background:rgba(18,3,13,.6)}
 .hb-dl svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.hb-get small{font-size:12px;line-height:1.35;opacity:.9}
-@container (max-width:339px){.hb-lo{width:114px;height:114px}.hb-lo svg{width:30px;height:19px}.hb-lo svg.hb-az{width:44px;height:27px}}
+/* Phone (zip 1252): short, the picture lies behind the greeting instead of standing above it. */
+@container (max-width:559px){.hb-pic{position:absolute;inset:0 0 auto 0;height:190px;background-position:100% 30%}.hb-pic::after{background:linear-gradient(90deg,#12030de6 25%,#12030d66 65%,#12030d00),linear-gradient(0deg,#12030d 2%,#12030d00 45%)}
+.hb-tx{padding:16px 16px 14px}.hb-badge{margin-bottom:4px}.hb h1{font-size:25px;max-width:250px}.hb-sub{margin-top:5px;font-size:13px}.hb-end{margin-top:26px}.hb-v{gap:7px}.hb-in{min-height:36px}.hb-get{margin-top:12px}
+.hb-lo{width:92px;height:92px}.hb-lo svg{width:26px;height:16px}.hb-lo svg.hb-az{width:40px;height:25px;left:-6px}}
 @container (min-width:560px){.hb-pic{position:absolute;inset:0;height:auto;background-size:auto 112%;background-position:78% 0}.hb-pic::after{background:linear-gradient(90deg,#12030df2 18%,#12030d99 48%,#12030d00 75%),linear-gradient(0deg,#12030d 8%,#12030d00 52%)}
 .hb-tx{padding:28px}.hb h1{font-size:42px}.hb-sub{font-size:15px}.hb-end{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-top:44px}.hb-lg{justify-content:flex-start;gap:44px}.hb-lo{width:148px;height:148px}.hb-lo svg{width:38px;height:24px}.hb-lo svg.hb-az{width:56px;height:35px;left:-4px}
 .hb-get{flex-direction:column;align-items:stretch;gap:8px;width:170px;margin-top:0}}

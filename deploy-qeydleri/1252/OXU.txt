@@ -1,0 +1,1 @@
+1252 - ana sehife banneri telefonda qisaldildi (680 -> 380 px). PC deyismeyib. SQL yoxdur. Geri: 1253
