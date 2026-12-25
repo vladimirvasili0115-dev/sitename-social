@@ -540,11 +540,17 @@ export const GIFT_ORDER_V2: readonly string[] = [
 ];
 
 export const PREMIUM_ORDER_V2: readonly string[] = [
+  "qaranliqhokmdar",
+  "gulkaretasi",
+  "sirena",
+  "ulduzseyaheti",
   "king",
   "hobo",
   "neondrift",
+  "ildirimqurd",
   "esreftek",
   "alovejdaha",
+  "qirmiziejdaha",
   "pegas",
   "denizkral",
   "boss",

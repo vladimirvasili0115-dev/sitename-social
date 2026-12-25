@@ -1,0 +1,7 @@
+1239 - Butulka V2
+
+6 yeni premium (kristal) video hediyye (ikinci hisse).
+
+EVVELCE SQL: deploy-qeydleri/1239/paket-TP.sql faylini Supabase SQL Editor-da Ctrl+A, Run edin.
+Son setirde 4 deyerin hamisi true olmalidir. Sonra deploy.
+(paket-TO artiq islenmis olmalidir.)
