@@ -1,0 +1,1 @@
+1254 - V2: oyuncu yerleri ayri hisseye cixarildi (yalniz deyisen oyuncu yeniden cekilir). Gorunus ve qaydalar deyismir. SQL yoxdur. Geri: 1255
