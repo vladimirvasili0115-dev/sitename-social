@@ -1,0 +1,1 @@
+V1: cat ayri hisse kimi. Deyismeyen setirler yeniden cekilmir, mesaj yazanda butun oyun yenilenmir. Gorunus eynidir. SQL lazim deyil. Geri qaytarma: 1263.
