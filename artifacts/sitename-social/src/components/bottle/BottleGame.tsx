@@ -1,5 +1,5 @@
 "use client";
-import { startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { memo, startTransition, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type FormEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Phone, Mic, MicOff, Bell, BellOff, AtSign,ChevronDown, ChevronLeft, LifeBuoy, Pause, Play, Clock, Flame, Search, Star, Ban, Flag, Mail, Gift as GiftIcon, Drama as DramaIcon, Heart, Home, Maximize, ArrowUpRight, BadgeCheck, Crown, DoorOpen, Eye, EyeOff, KeyRound, Lock, Mars, Trash2, Venus, BookOpen, MessageSquare, Check, Menu, UserRound, Minimize, Music, Plus, UserCheck, Music2, RefreshCw, SendHorizontal, Settings, Trophy, UserPlus, UserRoundCog, Users, Volume2, X } from "lucide-react";
@@ -570,6 +570,109 @@ function LipsBadge({ count }: { count: number }) {
     </span>
   );
 }
+// The seats are drawn by their own memo components (zip 1260, the same as V2's 1254): one seat (or name) is redrawn only when something
+// shown on it changes, not every time the big game component is. Everything they show comes in as plain data (compared by value, sameData)
+// and the taps go through one ref with the latest handlers, so a seat that was not redrawn still runs today's code.
+const sameData = (a: unknown, b: unknown): boolean => {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b || Array.isArray(a) !== Array.isArray(b)) return false;
+  const x = a as Record<string, unknown>, y = b as Record<string, unknown>;
+  const keys = Object.keys(x);
+  return keys.length === Object.keys(y).length && keys.every((key) => key in y && sameData(x[key], y[key]));
+};
+type SeatActs = { tap: (player: Player, index: number) => void; save: (player: Player) => void; mention: (player: Player) => void };
+type SeatPlace = { left: string; top: string };
+type SeatViewProps = {
+  player: Player; index: number; acts: { current: SeatActs }; locale: string; lite: boolean;
+  seatW: string; jumped: boolean; place: SeatPlace; mid: boolean; isTurn: boolean;
+  spinning: boolean; tourMark: boolean; admin: boolean; whiteRing: boolean; picked: boolean; photo: string; frame: number; speaking: boolean;
+  arrivedAt: number; arriving: boolean; fxAt: number; fxKind: string | undefined; fxUp: boolean;
+  ges: { id: string; key: number } | undefined; dedicate: boolean; chosen: boolean; kisses: number; stickers: string[];
+  pile: { key: number; gift: string; x: number; y: number; r: number; s: number; fading: boolean }[];
+  hasSpots: boolean; spots: (Spot & { leaving: boolean })[]; scatters: { key: number; names: string[]; dirs: [number, number][] }[];
+  kick: { left: number; canSave: boolean } | null; spinsAt: readonly number[] | null;
+  texts: { save: string; saveShort: string; spins: string };
+};
+const SeatView = memo(function SeatView(p: SeatViewProps) {
+  const { player, index, acts, arrivedAt, arriving, fxAt, fxKind } = p;
+  return (
+    <div className={cn("absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top]", p.seatW, p.jumped ? "duration-0" : " duration-[1100ms] ease-in-out motion-reduce:duration-0", p.mid ? "z-30" : p.isTurn && "z-10", p.fxUp && "z-40")} style={p.place}>
+      <button type="button" onClick={(event) => { event.stopPropagation(); acts.current.tap(player, index); }} aria-label={`${player.name}, ${player.age}`} data-seat={player.id} className={cn("group relative isolate block aspect-square w-full rounded-[14%] bg-surface-2 shadow-[0_4px_10px_rgba(0,0,0,0.4)]", p.spinning && "motion-safe:animate-[seat-wobble_0.4s_ease-out]", p.tourMark && "ring-4 ring-[#FFD84D] motion-safe:animate-pulse", p.admin && "shadow-[0_0_0_0.6cqmin_#F5B400,0_0_14px_4px_rgba(245,180,0,0.65)]", p.whiteRing ? "ring-4 ring-white" : p.picked ? "ring-4 ring-[#8CC63F]" : "")}>
+        {/* own photo: the same white outline on a dark veil as the gift on the others (no 😊 bubble any more) */}
+        <img key={arrivedAt || "photo"} data-photo="" src={p.photo} alt="" className={cn("h-full w-full rounded-[14%] object-cover", arriving && "animate-[seat-arrive_0.8s_ease-out] motion-reduce:animate-none")} />
+        {/* Voice in a private room: a green frame round the photo of whoever is talking now (everyone in the room sees it). */}
+        {p.speaking ? <span aria-hidden="true" className="pointer-events-none absolute -inset-[4%] z-[5] rounded-[17%] border-[max(2px,0.7cqmin)] border-[#5CB82E] shadow-[0_0_10px_rgba(92,184,46,0.85)]" /> : null}
+        {arriving ? <span key={`ring-${arrivedAt}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6] rounded-[14%] animate-[seat-ring_1.1s_ease-out_forwards] motion-reduce:hidden" /> : null}
+        {fxAt > 0 ? (fxKind === "daisy" ? <DaisyEffect key={fxAt} /> : <EnigmaEffect key={fxAt} label={arrivalLabel(p.locale, player.name)} />) : null}
+        {p.frame ? <FrameArt id={p.frame} className={cn("pointer-events-none absolute z-[1]", p.frame >= FIRST_ORIGINAL ? "-inset-[17%] h-[134%] w-[134%]" : "-inset-[9%] h-[118%] w-[118%]")} /> : null}
+        {p.ges ? <img key={p.ges.key} src={`/custom/anim/ges_${p.ges.id}.webp`} alt="" className="pointer-events-none absolute inset-[12%] z-[4] h-[76%] w-[76%] max-w-none animate-[bottle-pop_0.25s_ease-out] object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]" /> : null}
+        {p.dedicate ? null : <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[14%] bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">{player.me ? <DramaIcon className="h-[38%] w-[38%] text-white" strokeWidth={1.6} /> : <GiftIcon className="h-[38%] w-[38%] text-white" strokeWidth={1.6} />}</span>}
+        {p.dedicate && !player.me ? (p.chosen
+          ? <span className="absolute inset-0 z-10 flex items-center justify-center rounded-[14%] bg-[#8CC63F]/85 ring-[0.5cqmin] ring-[#B678E8]"><Check className="h-[45%] w-[45%] text-white drop-shadow" strokeWidth={4} /></span>
+          : <span className="absolute inset-0 z-10 flex items-center justify-center rounded-[14%] bg-black/25"><Plus className="h-[45%] w-[45%] text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]" strokeWidth={3.5} /></span>) : null}
+        {/* TOP lenti masada hələlik gizlidir (yalnız profil kartında görünür) */}
+        {p.kisses ? <LipsBadge count={p.kisses} /> : null}
+        {(() => {
+          const mine = p.stickers;
+          const placeOf = (gift: string) => (gift.startsWith("c:") ? customPlace(gift.slice(2)) : headGifts.has(gift) ? "head" : "body");
+          const ears = [...mine].reverse().find((gift) => placeOf(gift) === "ears");
+          const face = mine.length && placeOf(mine[mine.length - 1]) === "face" ? mine[mine.length - 1] : null;
+          const head = [...mine].reverse().find((gift) => placeOf(gift) === "head");
+          const rest = mine.filter((gift) => placeOf(gift) === "body").slice(-1);
+          const hat = head ? hatSpot(head.startsWith("c:") ? head.slice(2) : giftFileName(head)) : null;
+          return <>
+            {p.pile.map((item) => <span key={item.key} className="pointer-events-none absolute z-[2] animate-[gift-drop_0.35s_ease-out] transition-opacity duration-[2000ms]" style={{ left: `${item.x}%`, top: `${item.y}%`, width: `${item.s}%`, height: `${item.s}%`, transform: `rotate(${item.r}deg)`, opacity: item.fading ? 0 : 1 }}><Gift anim id={item.gift} className="h-full w-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)]" /></span>)}
+            {face ? <Gift id={face} className="absolute left-[8%] top-[10%] z-[2] h-[84%] w-[84%] animate-[gift-drop_0.35s_ease-out]" /> : null}
+            {ears ? <Gift anim id={ears} className="pointer-events-none absolute -left-[54.8%] -top-[33.6%] z-[2] h-[81.2%] w-[145.6%] -rotate-45 animate-[gift-drop_0.35s_ease-out] drop-shadow" /> : null}
+            {head && hat ? <span key={head} className="pointer-events-none absolute z-[5]" style={{ left: `${hat.x}%`, top: `${hat.y}%`, width: `${hat.s}%`, height: `${hat.s}%`, transform: `rotate(${hat.a}deg)` }}><Gift anim id={head} className="h-full w-full animate-[gift-drop_0.35s_ease-out] drop-shadow" /></span> : null}
+            {p.hasSpots ? p.spots.map((spot) => <span key={spot.key} className={cn("pointer-events-none absolute", spot.kind === "behind" ? "-z-[1]" : spot.kind === "hatL" || spot.kind === "hatR" ? "z-[5]" : spot.kind === "rand" ? "z-[1]" : "z-[2]")} style={{ opacity: spot.leaving ? 0 : undefined, transition: spot.leaveAt ? `opacity ${LEAVE_FADE}ms ease-out` : undefined, left: `${spot.x}%`, top: `${spot.y}%`, width: `${spot.s}%`, height: `${spot.s}%`, transform: spot.kind === "hatL" ? "rotate(-45deg)" : spot.kind === "hatR" ? "rotate(45deg)" : spot.r ? `rotate(${spot.r}deg)` : undefined }}><Gift anim once={spot.kind === "corner" || spot.kind === "balloon" ? spot.key : undefined} id={spot.gift} className={cn("h-full w-full drop-shadow", spot.x + spot.s / 2 < 45 ? "origin-bottom-left" : "origin-bottom-right", (spot.kind === "corner" || spot.kind === "balloon") && (spot.x + spot.s / 2 < 45 ? "object-left-bottom" : "object-right-bottom"), spot.kind === "balloon" ? "animate-[gift-grow_0.7s_ease-out_forwards]" : "animate-[gift-drop_0.35s_ease-out]")} /></span>)
+              : rest.map((gift) => <Gift anim key={`${gift}-${mine.length}`} id={gift} className="absolute bottom-0 right-0 z-[2] h-[58%] w-[58%] animate-[gift-drop_0.35s_ease-out] drop-shadow" />)}
+            {p.scatters.flatMap((item) => item.names.map((name, n) => <span key={`${item.key}-${n}`} className="pointer-events-none absolute left-1/2 top-1/2 z-[3] h-[26%] w-[26%]" style={{ animation: "gift-scatter 1s ease-out forwards", ["--dx" as string]: `${item.dirs[n][0]}cqmin`, ["--dy" as string]: `${item.dirs[n][1]}cqmin` }}><Gift anim id={name} className="h-full w-full drop-shadow" /></span>))}
+          </>;
+        })()}
+      </button>
+      {(() => {
+        const kick = p.kick;
+        if (!kick) return null;
+        const { left, canSave } = kick;
+        return (
+          <div className="pointer-events-none absolute left-0 top-0 z-[3] flex aspect-square w-full flex-col items-center justify-center rounded-[14%] bg-[#7F1D1D]/60 ring-[0.6cqmin] ring-[#EF4444]">
+            <img src={emojiSrc("🦶")} alt="" className={cn("animate-pulse", canSave ? "-mt-[3cqmin] h-[50%] w-[50%]" : "h-[42%] w-[42%]")} />
+            {/* the seconds sit inside the defend button; only the kicker (no button) sees them here */}
+            {canSave ? null : <span className="text-[3.4cqmin] font-black tabular-nums text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{left}</span>}
+            {canSave ? <button onClick={(event) => { event.stopPropagation(); acts.current.save(player); }} aria-label={p.texts.save} title={p.texts.save} className="pointer-events-auto absolute bottom-[1cqmin] flex w-max max-w-[96%] items-center gap-[0.5cqmin] whitespace-nowrap rounded-full bg-[linear-gradient(180deg,#9BD65A,#5DB13A)] px-[1.2cqmin] py-[0.4cqmin] text-[2.2cqmin] font-bold text-white shadow-lg"><img src={emojiSrc("🛟")} alt="" className="h-[2.6cqmin] w-[2.6cqmin]" />{p.texts.saveShort} · <span className="tabular-nums">{left}</span></button> : null}
+          </div>
+        );
+      })()}
+      {/* Ad üst qatda ayrıca çəkilir (aşağıda), burada yalnız yer tutur */}
+      <p aria-hidden="true" className="invisible mt-px truncate text-center text-[2.6cqmin] leading-tight">&nbsp;</p>
+      {p.spinsAt ? (() => {
+        // Like the original: the label sits beside the photo on the table side, with an arrow pointing at the player,
+        // so it never covers the seat below or its badges.
+        const [x, y] = p.spinsAt;
+        const side = x < 30 ? "left" : x > 70 ? "right" : null;
+        return <p className={cn("pointer-events-none absolute z-[6] whitespace-nowrap rounded-full bg-black/55 px-[1.6cqmin] py-[0.3cqmin] text-[2.3cqmin] font-semibold leading-tight text-white shadow", side === "left" ? "left-full top-[40%] ml-[1cqmin] -translate-y-1/2" : side === "right" ? "right-full top-[40%] mr-[1cqmin] -translate-y-1/2" : y > 60 ? "bottom-full left-1/2 mb-[0.6cqmin] -translate-x-1/2" : "left-1/2 top-full mt-[3.2cqmin] -translate-x-1/2")}>{side === "left" ? "← " : side === "right" ? "" : y > 60 ? "↓ " : "↑ "}{p.texts.spins}{side === "right" ? " →" : ""}</p>;
+      })() : null}
+    </div>
+  );
+}, sameData);
+type SeatNameProps = {
+  player: Player; acts: { current: SeatActs }; seatW: string; jumped: boolean; place: SeatPlace; frame: number; oldLook: boolean;
+  nameClass: string | undefined; admin: boolean; noGifts: boolean; suffix: number; special: boolean; title: string;
+};
+const SeatName = memo(function SeatName(p: SeatNameProps) {
+  const { player, acts } = p;
+  const framed = Boolean(p.frame);
+  return (
+    <div aria-hidden="true" className={cn("pointer-events-none absolute z-[31] -translate-x-1/2 -translate-y-1/2 transition-[left,top]", p.jumped ? "duration-0" : "duration-[1100ms] ease-in-out motion-reduce:duration-0", p.seatW)} style={p.place}>
+      <div className="aspect-square w-full" />
+      <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); acts.current.mention(player); }} title={player.me ? undefined : p.title} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", p.oldLook
+        // the butulka name look, like V2 (Arial, 2.1cqmin, thin 25% dark outline 0.33cqmin, never wider than the photo: 16cqmin);
+        // in V1 the age stays, so a name that does not fit ends with "…" and a long name shows its first word
+        ? "max-w-[16cqmin] text-[2.1cqmin] font-normal leading-snug [font-family:Arial,Helvetica,sans-serif] [text-shadow:none] [-webkit-text-stroke:0.33cqmin_rgba(0,0,0,0.25)] [paint-order:stroke_fill]" : "text-[2.4cqmin] font-semibold leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]", !player.me && "pointer-events-auto cursor-pointer hover:underline", !framed ? "mt-0" : p.frame >= FIRST_ORIGINAL ? "mt-[1.2cqmin]" : "mt-[0.9cqmin]", !p.oldLook && p.admin ? "text-[#FFD54A]" : "text-white")}><span className={p.nameClass}>{/* test (owner, moderators): every name on the table plain white and thin; colours only in the chat */}{framed && !p.noGifts ? <FrameMark id={p.frame} className="mr-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}{p.admin && !p.noGifts ? "👑 " : ""}{p.oldLook && player.name.length > 10 && player.name.includes(" ") ? player.name.split(" ")[0] : player.name}{!player.me && p.suffix ? ` [${p.suffix}]` : ""}{p.noGifts ? <VerifiedMark className="ml-[0.4cqmin] !h-[2.3cqmin] !w-[2.3cqmin] align-[-0.35cqmin]" /> : null}{player.age ? `, ${player.age}` : ""}{p.special ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-[0.7cqmin] inline h-[2.8cqmin] w-auto align-[-0.5cqmin] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))]" /> : null}{framed ? <FrameMark id={p.frame} className="ml-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}</span></p>
+    </div>
+  );
+}, sameData);
 const SPIN_SECONDS = 8;
 const PILE_MS = 90000;
 const ANSWER_SECONDS = 9;
@@ -1123,6 +1226,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [waitFor, setWaitFor] = useState<{ table: number; position: number; back?: boolean } | null>(null);
   // "Change table" on a phone: the window is centred on the line between the table and the chat, so it is drawn over both (outside the table box).
   const boardRef = useRef<HTMLDivElement>(null);
+  const seatActs = useRef<SeatActs>({ tap: () => undefined, save: () => undefined, mention: () => undefined }); // filled on every render, further down
   const [tablesLine, setTablesLine] = useState<{ y: number; h: number; top: number; bottom: number } | null>(null);
   // The heart shop ("Ürəklər satın al") opens the same way and with the same height as the tables window.
   // The season pass opens over the table and the chat too, as tall as the game window, so its reward list is not squeezed into the table box.
@@ -3481,6 +3585,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     if (!isVip) return "";
     return player.female ? "bg-[linear-gradient(90deg,#FF2D55,#FF6FB5,#B15CFF)] bg-clip-text text-transparent [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))] [text-shadow:none]" : "text-[#1E3A8A] [text-shadow:0_0_3px_#fff,0_0_6px_rgba(255,255,255,0.8)]";
   };
+  // What a tap on a seat or a name does: always the latest version (the seats themselves are memo components).
+  seatActs.current = {
+    tap: (player, index) => { if (dedicate) { if (!player.me) setChosen((list) => (list.includes(player.id) ? list.filter((id) => id !== player.id) : [...list, player.id])); return; } setGiftNote(null); setCardNote(null); setFlagMenu(false); setSignOpen(false); if (player.me) { if (Date.now() - meTap.current > 15000 || picked !== index) { meTap.current = Date.now(); setFrameNote(null); pullProgress.current(); setCard(false); setPicked(index); return; } meTap.current = 0; setCard(true); setPicked(index); return; } setCard(picked === index); setPicked(index); },
+    save: (player) => { if (!net) return; const self = Boolean(player.me); if (self && heartsRef.current < (defendPrice ?? SELF_DEFEND_PRICE)) { setCardNote(`${t("bottle.noHearts")} (${defendPrice ?? SELF_DEFEND_PRICE})`); return; } const doSave = () => void bottleSave(self ? net.me : player.id).then((ok) => { if (ok === false) setCardNote(t("bottle.noHearts")); pullRef.current(); }); if (self) { doSave(); return; } /* paket-LD: saving somebody else costs the same as their own defend price */ void bottleKickDefendPrice(player.id).then((full) => { const price = Math.max(1, typeof full === "number" ? full : kickPrice); if (heartsRef.current < price) { setCardNote(`${t("bottle.noHearts")} (${price})`); return; } doSave(); }); },
+    mention: (player) => { (mentionRef.current = { id: player.id, name: mentionName(player) }, setDraft((value) => (value.startsWith(`${mentionName(player)}, `) ? value : `${mentionName(player)}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); },
+  };
+  const seatPlace = (index: number): SeatPlace => (staged && (index === turn || index === target) ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` });
   function showUserCard(user: { id: string; name: string; avatar: string }) {
     const index = players.findIndex((item) => !item.empty && (item.id === user.id || (item.me && (user.id === "me" || user.id === net?.me))));
     setCardBack([]); setFlagMenu(false); setSignOpen(false); setCardNote(null);
@@ -3955,88 +4066,30 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           if (player.empty) return null;
           const active = index === turn || index === target;
           const arrivedAt = arrivals[player.id] ?? 0;
-          // Test (owner, moderators): no arrival animation and no white ring when a player sits down or changes seat / table.
-          const arriving = !oldLook && arrivedAt > 0 && Date.now() - arrivedAt < 1800;
           const fxAt = seatFx[player.id]?.at ?? 0;
           const fxKind = seatFx[player.id]?.fx;
-          return (
-            <div key={player.id} className={cn("absolute -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatW, seatJumped(player.id, index) ? "duration-0" : " duration-[1100ms] ease-in-out motion-reduce:duration-0", staged && active ? "z-30" : index === turn && "z-10", fxAt > 0 && Date.now() - fxAt < (seatFx[player.id]?.fx === "enigma" ? 8400 : 4200) && "z-40")} style={staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` }}>
-              <button type="button" onClick={(event) => { event.stopPropagation(); if (dedicate) { if (!player.me) setChosen((list) => (list.includes(player.id) ? list.filter((id) => id !== player.id) : [...list, player.id])); return; } setGiftNote(null); setCardNote(null); setFlagMenu(false); setSignOpen(false); if (player.me) { if (Date.now() - meTap.current > 15000 || picked !== index) { meTap.current = Date.now(); setFrameNote(null); pullProgress.current(); setCard(false); setPicked(index); return; } meTap.current = 0; setCard(true); setPicked(index); return; } setCard(picked === index); setPicked(index); }} aria-label={`${player.name}, ${player.age}`} data-seat={player.id} className={cn("group relative isolate block aspect-square w-full rounded-[14%] bg-surface-2 shadow-[0_4px_10px_rgba(0,0,0,0.4)]", phase === "spinning" && index === turn && "motion-safe:animate-[seat-wobble_0.4s_ease-out]", tour === 3 && !player.me && !player.empty && "ring-4 ring-[#FFD84D] motion-safe:animate-pulse", !player.empty && isAdminPlayer(player) && "shadow-[0_0_0_0.6cqmin_#F5B400,0_0_14px_4px_rgba(245,180,0,0.65)]", active && !oldLook ? "ring-4 ring-white" : picked === index ? "ring-4 ring-[#8CC63F]" : "")}>
-                {/* own photo: the same white outline on a dark veil as the gift on the others (no 😊 bubble any more) */}
-                <img key={arrivedAt || "photo"} data-photo="" src={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} alt="" className={cn("h-full w-full rounded-[14%] object-cover", arriving && "animate-[seat-arrive_0.8s_ease-out] motion-reduce:animate-none")} />
-                {/* Voice in a private room: a green frame round the photo of whoever is talking now (everyone in the room sees it). */}
-                {voiceRoom && voice.speaking.includes(player.me ? net?.me ?? "" : player.id) ? <span aria-hidden="true" className="pointer-events-none absolute -inset-[4%] z-[5] rounded-[17%] border-[max(2px,0.7cqmin)] border-[#5CB82E] shadow-[0_0_10px_rgba(92,184,46,0.85)]" /> : null}
-                {arriving ? <span key={`ring-${arrivedAt}`} aria-hidden="true" className="pointer-events-none absolute inset-0 z-[6] rounded-[14%] animate-[seat-ring_1.1s_ease-out_forwards] motion-reduce:hidden" /> : null}
-                {fxAt > 0 ? (fxKind === "daisy" ? <DaisyEffect key={fxAt} /> : <EnigmaEffect key={fxAt} label={arrivalLabel(locale, player.name)} />) : null}
-                {frameOf(player) ? <FrameArt id={frameOf(player)} className={cn("pointer-events-none absolute z-[1]", frameOf(player) >= FIRST_ORIGINAL ? "-inset-[17%] h-[134%] w-[134%]" : "-inset-[9%] h-[118%] w-[118%]")} /> : null}
-                {seatGes[player.me ? "me" : player.id] ? <img key={seatGes[player.me ? "me" : player.id].key} src={`/custom/anim/ges_${seatGes[player.me ? "me" : player.id].id}.webp`} alt="" className="pointer-events-none absolute inset-[12%] z-[4] h-[76%] w-[76%] max-w-none animate-[bottle-pop_0.25s_ease-out] object-contain drop-shadow-[0_3px_4px_rgba(0,0,0,0.4)]" /> : null}
-                {dedicate ? null : <span aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[14%] bg-black/35 opacity-0 transition-opacity group-hover:opacity-100">{player.me ? <DramaIcon className="h-[38%] w-[38%] text-white" strokeWidth={1.6} /> : <GiftIcon className="h-[38%] w-[38%] text-white" strokeWidth={1.6} />}</span>}
-                {dedicate && !player.me ? (chosen.includes(player.id)
-                  ? <span className="absolute inset-0 z-10 flex items-center justify-center rounded-[14%] bg-[#8CC63F]/85 ring-[0.5cqmin] ring-[#B678E8]"><Check className="h-[45%] w-[45%] text-white drop-shadow" strokeWidth={4} /></span>
-                  : <span className="absolute inset-0 z-10 flex items-center justify-center rounded-[14%] bg-black/25"><Plus className="h-[45%] w-[45%] text-white drop-shadow-[0_2px_3px_rgba(0,0,0,0.5)]" strokeWidth={3.5} /></span>) : null}
-                {/* TOP lenti masada hələlik gizlidir (yalnız profil kartında görünür) */}
-                {kisses[player.id] ? <LipsBadge count={kisses[player.id]} /> : null}
-                {(() => {
-                  const mine = stickers[player.id] ?? [];
-                  const placeOf = (gift: string) => (gift.startsWith("c:") ? customPlace(gift.slice(2)) : headGifts.has(gift) ? "head" : "body");
-                  const ears = [...mine].reverse().find((gift) => placeOf(gift) === "ears");
-                  const face = mine.length && placeOf(mine[mine.length - 1]) === "face" ? mine[mine.length - 1] : null;
-                  const head = [...mine].reverse().find((gift) => placeOf(gift) === "head");
-                  const rest = mine.filter((gift) => placeOf(gift) === "body").slice(-1);
-                  const hat = head ? hatSpot(head.startsWith("c:") ? head.slice(2) : giftFileName(head)) : null;
-                  return <>
-                    {(piles[player.id] ?? []).filter((item) => !canvasUrl(item.gift)).map((item) => <span key={item.key} className="pointer-events-none absolute z-[2] animate-[gift-drop_0.35s_ease-out] transition-opacity duration-[2000ms]" style={{ left: `${item.x}%`, top: `${item.y}%`, width: `${item.s}%`, height: `${item.s}%`, transform: `rotate(${item.r}deg)`, opacity: pileNow - item.at > PILE_MS - 3000 ? 0 : 1 }}><Gift anim id={item.gift} className="h-full w-full drop-shadow-[0_2px_2px_rgba(0,0,0,0.35)]" /></span>)}
-                    {face ? <Gift id={face} className="absolute left-[8%] top-[10%] z-[2] h-[84%] w-[84%] animate-[gift-drop_0.35s_ease-out]" /> : null}
-                    {ears ? <Gift anim id={ears} className="pointer-events-none absolute -left-[54.8%] -top-[33.6%] z-[2] h-[81.2%] w-[145.6%] -rotate-45 animate-[gift-drop_0.35s_ease-out] drop-shadow" /> : null}
-                    {head && hat ? <span key={head} className="pointer-events-none absolute z-[5]" style={{ left: `${hat.x}%`, top: `${hat.y}%`, width: `${hat.s}%`, height: `${hat.s}%`, transform: `rotate(${hat.a}deg)` }}><Gift anim id={head} className="h-full w-full animate-[gift-drop_0.35s_ease-out] drop-shadow" /></span> : null}
-                    {spots[player.id]?.length ? spots[player.id].filter((spot) => !canvasCorners(spot)).map((spot) => <span key={spot.key} className={cn("pointer-events-none absolute", spot.kind === "behind" ? "-z-[1]" : spot.kind === "hatL" || spot.kind === "hatR" ? "z-[5]" : spot.kind === "rand" ? "z-[1]" : "z-[2]")} style={{ opacity: spot.leaveAt && Date.now() >= spot.leaveAt ? 0 : undefined, transition: spot.leaveAt ? `opacity ${LEAVE_FADE}ms ease-out` : undefined, left: `${spot.x}%`, top: `${spot.y}%`, width: `${spot.s}%`, height: `${spot.s}%`, transform: spot.kind === "hatL" ? "rotate(-45deg)" : spot.kind === "hatR" ? "rotate(45deg)" : spot.r ? `rotate(${spot.r}deg)` : undefined }}><Gift anim once={spot.kind === "corner" || spot.kind === "balloon" ? spot.key : undefined} id={spot.gift} className={cn("h-full w-full drop-shadow", spot.x + spot.s / 2 < 45 ? "origin-bottom-left" : "origin-bottom-right", (spot.kind === "corner" || spot.kind === "balloon") && (spot.x + spot.s / 2 < 45 ? "object-left-bottom" : "object-right-bottom"), spot.kind === "balloon" ? "animate-[gift-grow_0.7s_ease-out_forwards]" : "animate-[gift-drop_0.35s_ease-out]")} /></span>)
-                      : rest.map((gift) => <Gift anim key={`${gift}-${mine.length}`} id={gift} className="absolute bottom-0 right-0 z-[2] h-[58%] w-[58%] animate-[gift-drop_0.35s_ease-out] drop-shadow" />)}
-                    {scatters.filter((item) => item.to === player.id).flatMap((item) => item.names.map((name, n) => <span key={`${item.key}-${n}`} className="pointer-events-none absolute left-1/2 top-1/2 z-[3] h-[26%] w-[26%]" style={{ animation: "gift-scatter 1s ease-out forwards", ["--dx" as string]: `${item.dirs[n][0]}cqmin`, ["--dy" as string]: `${item.dirs[n][1]}cqmin` }}><Gift anim id={name} className="h-full w-full drop-shadow" /></span>))}
-                  </>;
-                })()}
-              </button>
-              {(() => {
-                const kick = online ? net?.seats.find((seat) => seat.id === (player.me ? net.me : player.id))?.kicked : null;
-                if (!kick || !net) return null;
-                const left = Math.max(0, Math.ceil(KICK_SECONDS - (net.now - kick.at) / 1000));
-                const self = Boolean(player.me);
-                const canSave = self || kick.by !== net.me;
-                return (
-                  <div className="pointer-events-none absolute left-0 top-0 z-[3] flex aspect-square w-full flex-col items-center justify-center rounded-[14%] bg-[#7F1D1D]/60 ring-[0.6cqmin] ring-[#EF4444]">
-                    <img src={emojiSrc("🦶")} alt="" className={cn("animate-pulse", canSave ? "-mt-[3cqmin] h-[50%] w-[50%]" : "h-[42%] w-[42%]")} />
-                    {/* the seconds sit inside the defend button; only the kicker (no button) sees them here */}
-                    {canSave ? null : <span className="text-[3.4cqmin] font-black tabular-nums text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.7)]">{left}</span>}
-                    {canSave ? <button onClick={(event) => { event.stopPropagation(); if (self && heartsRef.current < (defendPrice ?? SELF_DEFEND_PRICE)) { setCardNote(`${t("bottle.noHearts")} (${defendPrice ?? SELF_DEFEND_PRICE})`); return; } const doSave = () => void bottleSave(self ? net.me : player.id).then((ok) => { if (ok === false) setCardNote(t("bottle.noHearts")); pullRef.current(); }); if (self) { doSave(); return; } /* paket-LD: saving somebody else costs the same as their own defend price */ void bottleKickDefendPrice(player.id).then((full) => { const price = Math.max(1, typeof full === "number" ? full : kickPrice); if (heartsRef.current < price) { setCardNote(`${t("bottle.noHearts")} (${price})`); return; } doSave(); }); }} aria-label={self ? t("bottle.kickDefend") : t("bottle.saveBtn")} title={self ? t("bottle.kickDefend") : t("bottle.saveBtn")} className="pointer-events-auto absolute bottom-[1cqmin] flex w-max max-w-[96%] items-center gap-[0.5cqmin] whitespace-nowrap rounded-full bg-[linear-gradient(180deg,#9BD65A,#5DB13A)] px-[1.2cqmin] py-[0.4cqmin] text-[2.2cqmin] font-bold text-white shadow-lg"><img src={emojiSrc("🛟")} alt="" className="h-[2.6cqmin] w-[2.6cqmin]" />{self ? t("bottle.defendShort") : t("bottle.saveBtn")} · <span className="tabular-nums">{left}</span></button> : null}
-                  </div>
-                );
-              })()}
-              {/* Ad üst qatda ayrıca çəkilir (aşağıda), burada yalnız yer tutur */}
-              <p aria-hidden="true" className="invisible mt-px truncate text-center text-[2.6cqmin] leading-tight">&nbsp;</p>
-              {index === turn && !staged ? (() => {
-                // Like the original: the label sits beside the photo on the table side, with an arrow pointing at the player,
-                // so it never covers the seat below or its badges.
-                const [x, y] = seats[index];
-                const side = x < 30 ? "left" : x > 70 ? "right" : null;
-                return <p className={cn("pointer-events-none absolute z-[6] whitespace-nowrap rounded-full bg-black/55 px-[1.6cqmin] py-[0.3cqmin] text-[2.3cqmin] font-semibold leading-tight text-white shadow", side === "left" ? "left-full top-[40%] ml-[1cqmin] -translate-y-1/2" : side === "right" ? "right-full top-[40%] mr-[1cqmin] -translate-y-1/2" : y > 60 ? "bottom-full left-1/2 mb-[0.6cqmin] -translate-x-1/2" : "left-1/2 top-full mt-[3.2cqmin] -translate-x-1/2")}>{side === "left" ? "← " : side === "right" ? "" : y > 60 ? "↓ " : "↑ "}{t("bottle.spinsBottle")}{side === "right" ? " →" : ""}</p>;
-              })() : null}
-            </div>
-          );
+          const kicked = online ? net?.seats.find((seat) => seat.id === (player.me ? net.me : player.id))?.kicked : null;
+          return <SeatView key={player.id} player={player} index={index} acts={seatActs} locale={locale} lite={liteGifts}
+            seatW={seatW} jumped={seatJumped(player.id, index)} place={seatPlace(index)} mid={staged && active} isTurn={index === turn}
+            spinning={phase === "spinning" && index === turn} tourMark={tour === 3 && !player.me} admin={isAdminPlayer(player)} whiteRing={active && !oldLook} picked={picked === index}
+            photo={!player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar} frame={frameOf(player)} speaking={Boolean(voiceRoom && voice.speaking.includes(player.me ? net?.me ?? "" : player.id))}
+            arrivedAt={arrivedAt} arriving={!oldLook && arrivedAt > 0 && Date.now() - arrivedAt < 1800 /* off with the tested look: no arrival animation, no white ring */}
+            fxAt={fxAt} fxKind={fxKind} fxUp={fxAt > 0 && Date.now() - fxAt < (fxKind === "enigma" ? 8400 : 4200)}
+            ges={seatGes[player.me ? "me" : player.id]} dedicate={dedicate} chosen={chosen.includes(player.id)} kisses={kisses[player.id] ?? 0} stickers={stickers[player.id] ?? []}
+            pile={(piles[player.id] ?? []).filter((item) => !canvasUrl(item.gift)).map(({ at, ...item }) => ({ ...item, fading: pileNow - at > PILE_MS - 3000 }))}
+            hasSpots={Boolean(spots[player.id]?.length)} spots={(spots[player.id] ?? []).filter((spot) => !canvasCorners(spot)).map((spot) => ({ ...spot, leaving: Boolean(spot.leaveAt && Date.now() >= spot.leaveAt) }))}
+            scatters={scatters.filter((item) => item.to === player.id).map(({ key, names, dirs }) => ({ key, names, dirs }))}
+            kick={net && kicked ? { left: Math.max(0, Math.ceil(KICK_SECONDS - (net.now - kicked.at) / 1000)), canSave: Boolean(player.me) || kicked.by !== net.me } : null}
+            spinsAt={index === turn && !staged ? seats[index] : null}
+            texts={{ save: player.me ? t("bottle.kickDefend") : t("bottle.saveBtn"), saveShort: player.me ? t("bottle.defendShort") : t("bottle.saveBtn"), spins: t("bottle.spinsBottle") }} />;
         })}
 
         {/* Adlar: çərçivələrin və qonşu oyunçuların üstündə, tam görünür */}
         {players.map((player, index) => {
           if (player.empty) return null;
-          const active = index === turn || index === target;
-          const framed = Boolean(frameOf(player));
-          return (
-            <div key={`name-${player.id}`} aria-hidden="true" className={cn("pointer-events-none absolute z-[31] -translate-x-1/2 -translate-y-1/2 transition-[left,top]", seatJumped(player.id, index) ? "duration-0" : "duration-[1100ms] ease-in-out motion-reduce:duration-0", seatW)} style={staged && active ? { left: `calc(${CENTER_X}% ${index === leftOne ? "-" : "+"} 12.5cqmin)`, top: `${STAGE_Y}%` } : { left: `${seats[index][0]}%`, top: `${seats[index][1]}%` }}>
-              <div className="aspect-square w-full" />
-              <p onClick={player.me ? undefined : (event) => { event.stopPropagation(); (mentionRef.current = { id: player.id, name: mentionName(player) }, setDraft((value) => (value.startsWith(`${mentionName(player)}, `) ? value : `${mentionName(player)}, ${value}`))); setCard(false); setPicked(null); if (dedicate) chooseMode(false); window.setTimeout(() => chatRef.current?.focus(), 50); }} title={player.me ? undefined : t("bottle.chatMention")} className={cn("relative left-1/2 w-max max-w-[26cqmin] -translate-x-1/2 truncate px-[0.5cqmin] text-center", oldLook
-                // the butulka name look, like V2 (Arial, 2.1cqmin, thin 25% dark outline 0.33cqmin, never wider than the photo: 16cqmin);
-                // in V1 the age stays, so a name that does not fit ends with "…" and a long name shows its first word
-                ? "max-w-[16cqmin] text-[2.1cqmin] font-normal leading-snug [font-family:Arial,Helvetica,sans-serif] [text-shadow:none] [-webkit-text-stroke:0.33cqmin_rgba(0,0,0,0.25)] [paint-order:stroke_fill]" : "text-[2.4cqmin] font-semibold leading-snug [text-shadow:0_1px_2px_rgba(0,0,0,0.8)]", !player.me && "pointer-events-auto cursor-pointer hover:underline", !framed ? "mt-0" : frameOf(player) >= FIRST_ORIGINAL ? "mt-[1.2cqmin]" : "mt-[0.9cqmin]", !oldLook && isAdminPlayer(player) ? "text-[#FFD54A]" : "text-white")}><span className={oldLook ? undefined : vipName(player)}>{/* test (owner, moderators): every name on the table plain white and thin; colours only in the chat */}{framed && !noGifts(player) ? <FrameMark id={frameOf(player)} className="mr-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}{isAdminPlayer(player) && !noGifts(player) ? "👑 " : ""}{oldLook && player.name.length > 10 && player.name.includes(" ") ? player.name.split(" ")[0] : player.name}{!player.me && nameSuffix(player) ? ` [${nameSuffix(player)}]` : ""}{noGifts(player) ? <VerifiedMark className="ml-[0.4cqmin] !h-[2.3cqmin] !w-[2.3cqmin] align-[-0.35cqmin]" /> : null}{player.age ? `, ${player.age}` : ""}{(player.me ? net?.me : player.id) === SPECIAL_MARK_USER ? <img src="/custom/ui/imparator-car.webp" alt="" aria-hidden="true" draggable={false} className="ml-[0.7cqmin] inline h-[2.8cqmin] w-auto align-[-0.5cqmin] [filter:drop-shadow(0_1px_1px_rgba(0,0,0,0.6))]" /> : null}{framed ? <FrameMark id={frameOf(player)} className="ml-[0.5cqmin] h-[2.4cqmin] w-[2.4cqmin] align-[-0.4cqmin]" /> : null}</span></p>
-            </div>
-          );
+          return <SeatName key={`name-${player.id}`} player={player} acts={seatActs} seatW={seatW} jumped={seatJumped(player.id, index)} place={seatPlace(index)} frame={frameOf(player)} oldLook={oldLook}
+            nameClass={oldLook ? undefined : vipName(player)} admin={isAdminPlayer(player)} noGifts={noGifts(player)} suffix={nameSuffix(player)}
+            special={(player.me ? net?.me : player.id) === SPECIAL_MARK_USER} title={t("bottle.chatMention")} />;
         })}
 
         {pixiOn ? null : bursts.map((item) => <HeartBurst key={item.key} at={seats[item.to]} amount={item.amount} />)}

@@ -1,0 +1,3 @@
+1260 — Kohne Butulka (V1): oyuncular ve adlar ayri hisse (V2-deki 1254 kimi). Gorunus ve qaydalar deyismir. SQL yoxdur.
+Yoxlanib: tipler, 3000 masa veziyyetinde kohne/yeni cekilis eyni, kliklər eyni. Yoxlanmayib: canli oyun, telefon.
+Geri qaytarma: 1261.
