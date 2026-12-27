@@ -29,7 +29,7 @@ import { startCall } from "@/lib/callSync";
 import { clock as callClock, parseCallLog } from "@/lib/callLog";
 import type { SeatGiftData } from "./SeatGiftCanvas";
 import { FlightCanvas, type CanvasFlight, type FlightGeometry } from "./FlightCanvas";
-import { PixiLayer, type PixiFx } from "./PixiLayer";
+import { PixiLayer, type GiftFxMode, type PixiFx } from "./PixiLayer";
 import { PixiTable } from "./PixiTable";
 import { FIRST_ORIGINAL, FRAME_PRICE, FrameArt, FrameMark, ORIGINAL_FRAMES, frameLooks, frameStone } from "./FrameArt";
 import { PassPanel, type PassData } from "./PassPanel";
@@ -2533,6 +2533,9 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const flightGeometry = useRef<FlightGeometry>({ seats: [], cx: 50, cy: 50, staged: false, turn: null, target: null });
   // What the Pixi layer needs for the fireworks and heart bursts (read on every frame).
   const pixiFx = useRef<PixiFx>({ shows: [], bursts: [], seats: [] });
+  // Gift effects as in V2 (star trail, smoke, a glass filling up, animated pictures), for everybody; lite mode switches them off.
+  const giftFx = useRef<GiftFxMode>({ on: false, lite: false, wide: false });
+  giftFx.current = { on: true, lite, wide };
   function chooseSkin(n: number) {
     if (!online && n !== skin) say({ from: "me", bottle: { a: skin, b: n } });
     setSkin(n);
@@ -3302,7 +3305,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   useEffect(() => {
     canvasFlights.current = flying.flatMap((item) => {
       const url = flightUrl(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift);
-      return url ? [{ key: item.key, url, from: item.from, to: item.to, t0: item.t0 ?? performance.now(), ms: item.ms, tx: item.tx, ty: item.ty, base: item.base, end: item.end, rot: item.rot ?? 0, fixed: item.fixed, spin: SPIN_FLIGHT.test(item.gift), steady: item.steady, snow: item.gift === "c:snowball1" }] : [];
+      return url ? [{ key: item.key, url, from: item.from, to: item.to, t0: item.t0 ?? performance.now(), ms: item.ms, tx: item.tx, ty: item.ty, base: item.base, end: item.end, rot: item.rot ?? 0, fixed: item.fixed, spin: SPIN_FLIGHT.test(item.gift), steady: item.steady, snow: item.gift === "c:snowball1", gift: WHOLE_FLIGHT.has(item.gift) ? undefined : item.look ?? item.gift }] : [];
     });
   }, [flying, art]); // eslint-disable-line react-hooks/exhaustive-deps
   // Realtime: every gift is also announced on the table's live channel at once, so everybody at the table sees it fly
@@ -4153,7 +4156,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {pixiOn ? null : shows.map((item) => <Fireworks key={`fw-${item.key}`} at={seats[item.to]} level={item.level} seed={item.key} />)}
         {tableVfx && !pixiOn ? <TableShower key={tableVfx.key} emoji={tableVfx.emoji} seed={tableVfx.key % 1000} /> : null}
         {boostFx && !pixiOn ? <BoostFx key={boostFx.key} kind={boostFx.kind} fromLeft={boostFx.fromLeft} x={CENTER_X} y={STAGE_Y} /> : null}
-        {pixiOn ? <PixiLayer flights={canvasFlights} geometry={flightGeometry} seatData={seatGiftData} fx={pixiFx} onFail={pixiFail} /> : <FlightCanvas flights={canvasFlights} geometry={flightGeometry} />}
+        {pixiOn ? <PixiLayer flights={canvasFlights} geometry={flightGeometry} seatData={seatGiftData} fx={pixiFx} giftFx={giftFx} onFail={pixiFail} /> : <FlightCanvas flights={canvasFlights} geometry={flightGeometry} />}
         {flying.filter((item) => !flightUrl(WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift)).map((item) => <div key={item.key} className="pointer-events-none absolute z-40 -translate-x-1/2 -translate-y-1/2" style={{ width: `${item.base}cqmin`, height: `${item.base}cqmin`, left: seatLeft(item.from), top: seatTop(item.from) }}><span className="block h-full w-full" style={{ /* moved with transform only (GPU): smooth like butter, no layout work while flying */ transform: item.moved ? `translate(calc(${seatXq(item.to)} - ${seatXq(item.from)} + ${item.tx}cqmin), calc(${seatYq(item.to)} - ${seatYq(item.from)} + ${item.ty}cqmin))` : "translate(0, 0)", transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}><span className="block h-full w-full" style={{ animation: item.steady ? undefined : `gift-fly-to ${item.ms}ms ease-in-out both`, ["--end" as string]: item.end }}><span className="block h-full w-full" style={SPIN_FLIGHT.test(item.gift) ? { animation: `gift-turn ${item.ms}ms linear both` } : item.fixed ? { transform: `rotate(${item.rot ?? 0}deg)` } : { transform: `rotate(${item.moved ? item.rot ?? 0 : 0}deg)`, transition: `transform ${item.ms}ms cubic-bezier(0.3, 0.6, 0.7, 0.9)` }}>{/* one look the whole way: the flower/colour that will land, no colour changes in flight */}<Gift anim={!item.still} id={WHOLE_FLIGHT.has(item.gift) ? item.gift : item.look ?? item.gift} className="h-full w-full" /></span></span></span></div>)}
 
         {staged && target !== null ? (

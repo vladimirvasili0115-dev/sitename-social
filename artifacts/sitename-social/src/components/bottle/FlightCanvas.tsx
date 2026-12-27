@@ -6,7 +6,7 @@ import { useEffect, useRef, type MutableRefObject } from "react";
 // hundreds of gifts in the air cost about as much as one, so a big gift storm stays smooth on phones too.
 export type CanvasFlight = {
   key: number; url: string; from: number; to: number; t0: number; ms: number;
-  tx: number; ty: number; base: number; end: number; rot: number; spin: boolean; fixed?: boolean; steady?: boolean;
+  tx: number; ty: number; base: number; end: number; rot: number; spin: boolean; fixed?: boolean; steady?: boolean; gift?: string;
   snow?: boolean; // a snowball: flies in an arc with a shadow on the table and bursts into snow when it hits
 };
 // A snowball does not turn when it leaves the photo: it starts turning 1 s later and makes one turn by the landing.

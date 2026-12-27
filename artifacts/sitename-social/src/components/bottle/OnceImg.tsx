@@ -22,7 +22,7 @@ function lengthOf(buf: ArrayBuffer): number {
   return frames > 1 ? Math.max(ms, 120) : 0;
 }
 
-function infoOf(src: string): Promise<Info> {
+export function infoOf(src: string): Promise<Info> {
   let found = infos.get(src);
   if (!found) {
     found = fetch(src).then((res) => (res.ok ? res.arrayBuffer() : null)).then((buf) => { const ms = buf ? lengthOf(buf) : 0; return buf && ms ? { ms, buf } : null; }).catch(() => null);
