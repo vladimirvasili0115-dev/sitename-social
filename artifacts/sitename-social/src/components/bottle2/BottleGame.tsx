@@ -60,7 +60,6 @@ import { ActivePanel, ComplimentPill, ComplimentsPanel, InvitePanel, PremiumGem,
 import { bumpStat, markVisit, readStats, syncStats } from "./achievements";
 import { BottleSvg, WaterBottleSvg, WoodTable } from "./BottleArt";
 import { ScrambledPic } from "./scrambled";
-import { SnowFall } from "./SnowFall";
 import { playBark, playGiftSound, playPing, playSfx, playSound, playSuperSound, setVolume, warmPing } from "./sound";
 import { SuperGiftFx, type SuperShow } from "./SuperGiftFx";
 import { SUPER_BY_ID, SUPER_LIST, isSuper } from "./superGifts";
@@ -4447,15 +4446,11 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       {/* On a phone-shaped window the title bar sits on the same wood as the table, with no seam between them. */}
       <div className={cn("relative shrink-0", wide ? "h-full w-[54%]" : "mx-auto w-full max-w-[64dvh]")}>
       {wide ? null : <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" />}
-      {/* Snow: on trial, only the site owner sees it (Redmi 12 check). */}
-      {!ownerTest || wide || lite || filmOn ? null : <SnowFall wide={false} />}
       {wide ? null : header}
       <div ref={boardRef} className={cn("relative shrink-0 overflow-hidden [container-type:size]", wide ? "h-full w-full bg-[#E0A04E]" : "aspect-[100/116] w-full")} onClick={() => { setPicked(null); if (dedicate) chooseMode(false); }}>
-        {/* With the snow the wood is HTML on the wide table too (as on the phone): the flakes fall between it and the photos of the WebGL layer. */}
-        {wide && (!pixiOn || ownerTest) ? <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
-        {!ownerTest || !wide || lite || filmOn ? null : <SnowFall wide />}
+        {wide && !pixiOn ? <WoodTable src={tableSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
-        {pixiOn ? <PixiTable wood={wide && !ownerTest ? tableSrc : null} onFail={pixiFail} /> : null}
+        {pixiOn ? <PixiTable wood={wide ? tableSrc : null} onFail={pixiFail} /> : null}
         {filmOn && film ? <FilmStage locale={locale} film={film.data} filmAt={film.at} wide={wide} meId={net?.me ?? ""} speaking={voice.speaking} micOn={voice.micOn && !voiceMuted} volume={music} touched={touched}
           seats={players.map((player) => ({ id: player.me ? net?.me ?? "me" : player.id, gid: player.id, name: player.name, avatar: !player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar, me: player.me, empty: player.empty }))}
           onPick={(index) => { setCardOut(null); setPicked(index); setCard(true); void loadProfile(players[index]); }} onRefresh={() => { pullFilm(); pullRef.current(); }}
