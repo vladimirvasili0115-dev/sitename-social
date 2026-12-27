@@ -1,0 +1,1 @@
+1274-u geri qaytarir (qar yoxdur). SnowFall.tsx fayli qalir, istifade olunmur.
