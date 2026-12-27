@@ -4085,7 +4085,6 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           {myTurn
             ? <span role="timer" className={cn(tool, "text-[max(14px,3cqmin)] font-bold tabular-nums")}><Countdown deadline={deadline} /></span>
             : <button onClick={changeTable} aria-label={moveLeft > 0 ? `${moveLeft}` : t("bottle.changeTable")} title={t("bottle.changeTable")} className={tool}>{moveLeft > 0 ? <b className="text-[max(14px,3cqmin)] font-bold tabular-nums">{moveLeft}</b> : <RefreshCw size={17} />}</button>}
-          {!wide && !full ? <button onClick={onLeave} aria-label={t("photos.close")} title={t("photos.close")} className={cn(tool, "bg-[#E5484D]/90 hover:bg-[#E5484D] sm:hidden")}><X size={19} strokeWidth={3} /></button> : null}
         </div>
 
         {/* The carved pattern is pinned to the bottle's centre (not baked into the wood, which is cropped differently on every screen). */}

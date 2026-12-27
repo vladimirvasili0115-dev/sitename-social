@@ -1,0 +1,1 @@
+V1: telefonda yuxaridaki qirmizi X silindi. Cixis: Parametrler (disli cark) > Dehlize qayit. SQL lazim deyil. Geri qaytarma: 1267.
