@@ -209,7 +209,7 @@ export function PixiLayer({ flights, geometry, seatData, fx, giftFx, onFail }: {
           // Its own address for every play: the same file shown twice would share one clock and start in the middle.
           const blob = URL.createObjectURL(new Blob([info.buf], { type: "image/webp" }));
           const img = new Image(); img.alt = ""; img.draggable = false;
-          img.style.cssText = "position:absolute;left:0;top:0;width:200px;height:200px;max-width:none;transform-origin:0 0;will-change:transform;visibility:hidden";
+          img.style.cssText = "position:absolute;left:0;top:0;width:200px;height:200px;max-width:none;object-fit:contain;transform-origin:0 0;will-change:transform;visibility:hidden";
           live.anim = { img, blob, t0: 0, ms: info.ms };
           img.onload = () => { if (live.anim?.img === img) { live.anim.t0 = performance.now(); dirtyUntil = Math.max(dirtyUntil, live.anim.t0 + 50); } };
           img.onerror = () => endAnim(live);
