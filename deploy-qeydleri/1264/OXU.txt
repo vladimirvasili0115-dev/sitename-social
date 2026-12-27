@@ -1,0 +1,1 @@
+V1: catda hediyye sayi (xN) V2-deki kimi: her gonderenin her hediyyesi bir setir, 10 san fasile, yeni nov ve ya mesaj yeni setir acir. Icinde 1262 de var. SQL lazim deyil. Geri qaytarma: 1265.

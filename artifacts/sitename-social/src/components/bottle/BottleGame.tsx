@@ -65,6 +65,7 @@ import { DeskEmblem } from "../bottle2/DeskEmblem";
 import { WarningPopup } from "../bottle2/WarningPopup";
 import { staffWarn, warnLabel, warnResultText } from "@/lib/staffWarn";
 import { NO_GIFT_IDS, noGiftText } from "../bottle2/giftBlock";
+import { makeGiftRuns } from "../bottle2/chatRuns";
 // V1: the Bonus market is gone from the menus and nobody's arrival animation plays (owner, 18.12.2026). V2 is untouched.
 const BONUS_MARKET_OFF = true;
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
@@ -76,7 +77,7 @@ const stored = (key: string): Track[] => { try { return JSON.parse(window.localS
 const keep = (key: string, list: Track[]) => { try { window.localStorage.setItem(key, JSON.stringify(list.slice(0, 50))); } catch { /* storage is full or blocked */ } };
 // Save both music lists on the account too (paket-QK), so they survive a cleared browser storage and sync across devices.
 const keepSongs = (fav: Track[], recent: Track[]) => { void bottleSongsSet(fav.slice(0, 50), recent.slice(0, 50)); };
-type Line = { id: number; from: string; mention?: string; smute?: { name: string; minutes: number }; role?: "owner" | "mod"; staff?: { role: "owner" | "mod"; to: string; amount: number }; to?: string; tos?: string[]; per?: Record<string, number>; gesture?: string; gestures?: string[]; count?: number; bottle?: { a: number; b: number }; text?: string; gift?: string; song?: string; admire?: { amount?: number; by?: string; avatar?: string; target?: string; old?: string | null; self?: boolean; lost?: boolean }; event?: { kind: "kick" | "saved" | "kicked" | "muted" | "unmuted" | "restored"; a: string; b: string }; boost?: { kind: "kiss_fire" | "refuse_slap"; a: string; b: string } };
+type Line = { run?: number; id: number; from: string; mention?: string; smute?: { name: string; minutes: number }; role?: "owner" | "mod"; staff?: { role: "owner" | "mod"; to: string; amount: number }; to?: string; tos?: string[]; per?: Record<string, number>; gesture?: string; gestures?: string[]; count?: number; bottle?: { a: number; b: number }; text?: string; gift?: string; song?: string; admire?: { amount?: number; by?: string; avatar?: string; target?: string; old?: string | null; self?: boolean; lost?: boolean }; event?: { kind: "kick" | "saved" | "kicked" | "muted" | "unmuted" | "restored"; a: string; b: string }; boost?: { kind: "kiss_fire" | "refuse_slap"; a: string; b: string } };
 // A gift tile stands for a whole family (e.g. the five kinds of kiss lips): in the chat they all count as the same gift.
 let familyOf: Map<string, string> | null = null;
 function giftFamily(gift: string) {
@@ -112,8 +113,13 @@ function mergeLines(list: Line[], fresh: Line[]) {
   const out = [...list];
   for (const line of fresh) {
     let at = out.length - 1;
+    // (chatRuns.ts) The gift joins the row of its own run and kind, wherever it stands under the last written message; no such row: a new one.
+    if (line.run) {
+      while (at >= 0 && !out[at].text && !(out[at].run === line.run && giftFamily(out[at].gift ?? "") === giftFamily(line.gift ?? ""))) at -= 1;
+      if (at < 0 || out[at].text) { out.push(line); continue; }
+    }
     // A stream of different gifts from one player: the gift joins the earlier row of its own kind inside the unbroken run of that player's gift rows (so rows do not alternate and fill the chat).
-    if (line.gift && line.to) while (at > 0 && out[at].gift && !out[at].text && out[at].from === line.from && giftFamily(out[at].gift ?? "") !== giftFamily(line.gift) && out.length - at < 8) at -= 1;
+    if (!line.run && line.gift && line.to) while (at > 0 && out[at].gift && !out[at].text && out[at].from === line.from && giftFamily(out[at].gift ?? "") !== giftFamily(line.gift) && out.length - at < 8) at -= 1;
     const last = out[at];
     if (line.gift && line.to && last && last.gift && giftFamily(last.gift) === giftFamily(line.gift) && last.from === line.from && !last.text) {
       const tos = [...(last.tos ?? (last.to ? [last.to] : []))];
@@ -1512,7 +1518,32 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [emojiOpen, setEmojiOpen] = useState(false);
   const [emojiCat, setEmojiCat] = useState(0);
   // Chat lines are a low-priority update: in a gift storm the page can draw the flying gifts first and the list right after.
-  const say = useCallback((line: Omit<Line, "id">) => { const id = lineId.current++; startTransition(() => setLines((list) => mergeLines(list, [{ ...line, id }]))); }, []);
+  // In a fast gift stream the gift lines are added together, once every 0.3 s (one game redraw instead of one per gift).
+  // A single gift (nothing written in the last 0.3 s) and every other line (messages, kisses...) still show at once, after the waiting gift lines.
+  const giftRunsOn = useRef(false); // see chatRuns.ts
+  giftRunsOn.current = online;
+  const [giftRun] = useState(makeGiftRuns);
+  const sayQueue = useRef<Line[]>([]);
+  const sayTimer = useRef(0);
+  const sayLast = useRef(0);
+  const sayGen = useRef(0);
+  const flushSay = useCallback(() => {
+    window.clearTimeout(sayTimer.current);
+    sayTimer.current = 0;
+    sayLast.current = performance.now();
+    const fresh = sayQueue.current;
+    sayQueue.current = [];
+    if (sayGen.current !== tableGen.current) return; // moved to another table meanwhile: the old table's lines are not written here
+    if (fresh.length) startTransition(() => setLines((list) => mergeLines(list, fresh)));
+  }, []);
+  const say = useCallback((line: Omit<Line, "id">) => {
+    const id = lineId.current++;
+    if (!sayQueue.current.length) sayGen.current = tableGen.current;
+    else if (sayGen.current !== tableGen.current) { sayQueue.current = []; sayGen.current = tableGen.current; }
+    sayQueue.current.push(giftRunsOn.current && line.gift && line.to ? { ...line, id, run: giftRun(line.from, giftFamily(line.gift), performance.now()) } : { ...line, id });
+    if (!line.gift || (!sayTimer.current && performance.now() - sayLast.current > 300)) { flushSay(); return; }
+    if (!sayTimer.current) sayTimer.current = window.setTimeout(flushSay, 300);
+  }, [flushSay, giftRun]);
   // "!" at the end of someone's chat message (paket-RB): it goes to the admin panel's reports and the Admin account is notified.
   const reportLine = (id: number) => { setLineMenu(null); setBangMenu(null); setGiftNote(null); if (!online) { flashCenter(`⚑ ${centerReportText(locale, 1)}`); return; } void reportChatLine(false, id).then((result) => flashCenter(`⚑ ${centerReportText(locale, result)}`)); };
   const nextTurn = useCallback(() => {
