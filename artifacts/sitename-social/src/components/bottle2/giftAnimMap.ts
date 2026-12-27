@@ -1,5 +1,6 @@
 // Made by a script: which animation (public/custom/anim/<name>.webp) belongs to a gift and how it lies on the gift's still picture:
 // [name, size, x, y] - size and shift of the animation's square, as parts of the still picture's longer side.
+// The Red Bull cans are left out: their narrow file was drawn too wide in the air; they open on the photo instead (steam in giftFx.ts, canOpen in sound.ts).
 // The z: drinks whose new picture shows another glass are left out on purpose (see POUR in giftFx.ts).
 export const GIFT_ANIM: Record<string, [string, number, number, number]> = {
   "c:alarmclock":["alarmclock",1,0,0], "c:3september":["3september",1,0,0], "c:ananas":["ananas",1,0,0], "c:amurchik":["amurchik",1,0,0], "c:astronaut_ch":["astronaut_ch",1,0,0], "c:astronaut_ru":["astronaut_ru",1,0,0],
@@ -30,7 +31,7 @@ export const GIFT_ANIM: Record<string, [string, number, number, number]> = {
   "c:petcat":["petcat",1.02,0,0], "c:petdog":["petdog",1,0,0], "c:perfume":["perfume",1,0,0], "c:pipe":["pipe",1,0,0], "c:pisatower":["pisatower",1,0,0], "c:pirateparrot":["pirateparrot",1,0,0], "c:pinacolada":["pinacolada",1,0,0],
   "c:poison":["poison",1,0,0], "c:polaroid2":["polaroid2",1,0,0], "c:pinguin":["pinguin",1,0,0], "c:polaroid4":["polaroid4",1,0,0], "c:polaroid1":["polaroid1",1,0,0], "c:polaroid3":["polaroid3",1,0,0],
   "c:plunger":["plunger",1.1,0.01,-0.05], "c:rassol":["rassol",1,0,0], "c:polaroid5":["polaroid5",1,0,0], "c:pirateswords":["pirateswords",1,0,0], "c:poop":["poop",1,0,0], "c:rocket":["rocket",1,0,0],
-  "c:redbull":["redbull",1.28,-0.01,-0.14], "c:redbullred":["redbullred",1.3,0,-0.14], "c:redbullyellow":["redbullyellow",1.28,-0.01,-0.14], "c:reindeer":["reindeer",1,0,0], "c:roseinglass":["roseinglass",1,0,0],
+  "c:reindeer":["reindeer",1,0,0], "c:roseinglass":["roseinglass",1,0,0],
   "c:romcola":["romcola",1,0,0], "c:romanticcandle":["romanticcandle",1,0,0], "c:rose":["rose",1,0,0], "c:rubyshoes":["rubyshoes",1,0,0], "c:rubyearrings":["rubyearrings",1,0,0], "c:rubyrose":["rubyrose",1,0,0],
   "c:salute4":["salute4",1,0,0], "c:salute3":["salute3",1,0,0], "c:rubyheart":["rubyheart",1,0,0], "c:salute2":["salute2",1,0,0], "c:rzdtea":["rzdtea",1,0,0], "c:samovar":["samovar",1,0,0],
   "c:sexonthebeach":["sexonthebeach",1,0,0], "c:sigara":["sigara",1,0,0], "c:sheriffstar":["sheriffstar",1,0,0], "c:spaghetti":["spaghetti",1,0,0], "c:smilecup":["smilecup",1,0,0], "c:snakepot":["snakepot",1,0,0],

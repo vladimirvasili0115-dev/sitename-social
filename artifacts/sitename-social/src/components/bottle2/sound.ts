@@ -103,6 +103,17 @@ function pourSynth() {
   }
   tone(2300, 1.5, 0.35, 0.05);
 }
+// A can being opened: the sharp "chist" of the tab, then a long "psss" of the gas. A stream of cans opens at most about three a second.
+let canAt = 0;
+function canOpen() {
+  const now = performance.now();
+  if (now - canAt < 350) return;
+  canAt = now;
+  noise(0, 0.03, 2600, 0.9, undefined, 1.5);
+  glide(900, 300, 0, 0.04, 0.12, "triangle");
+  noise(0.02, 0.2, 5200, 0.9, 7000, 0.8);
+  noise(0.2, 1.9, 6500, 0.3, 8500, 0.7);
+}
 // Recorded sounds. Any gift sound can be replaced by a real recording: put "<name>.mp3" into the site's public/sounds folder
 // (kiss.mp3, frog.mp3, cocktail.mp3 ...). A file that exists is played; for a missing one the synthesized sound is used.
 // The file is downloaded once (raw), decoded into memory when the audio is awake, and every play uses that memory copy.
@@ -297,6 +308,7 @@ export function playGiftSound(gift: string, moment: "send" | "land") {
   loadGiftSfx();
   try {
     if (!audio()) return;
+    if (moment === "land" && /^c:redbull/.test(gift)) return canOpen();
     const sfx = sfxOf(gift);
     const list = sfx ? sfx[moment === "send" ? 0 : 1] : [];
     if (list.length) {

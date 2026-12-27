@@ -18,7 +18,9 @@ export function trailOf(gift: string): "magic" | "fire" | null {
 // --- particles over the gift: [kind, from, to, x, y] (x, y = parts of the picture) ---
 export type PartKind = "steam" | "smoke" | "bubbles" | "sparkle" | "sparks" | "hearts" | "mist" | "glow" | "flash";
 type Part = [PartKind, number, number, number, number];
+const CAN: Part[] = [["steam", 5.12, 8.6, 0.5, 0.01]]; // Red Bull: opens on the photo, about 3.5 s of steam from the top
 const PARTS: Record<string, Part[]> = {
+  redbull: CAN, redbullred: CAN, redbullyellow: CAN,
   astronaut: [["sparkle", 0.3, 4.5, 0.5, 0.3]],
   babycocktail: [["bubbles", 5, 6.9, 0.5, 0.25]],
   banana: [["sparkle", 5.3, 6.1, 0.5, 0.3]],
