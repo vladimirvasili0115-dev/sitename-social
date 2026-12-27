@@ -1,0 +1,3 @@
+1258 — Kohne Butulka (V1): Movsumi icazename penceresi masanin ve catin ustunde tam hundurlukde acilir.
+SQL yoxdur. Yoxlanib: tipler. Yoxlanmayib: brauzer, telefon.
+Geri qaytarma: 1259.
