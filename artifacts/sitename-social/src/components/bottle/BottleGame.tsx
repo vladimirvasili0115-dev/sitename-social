@@ -41,6 +41,7 @@ import { ActivePanel, ComplimentPill, ComplimentsPanel, InvitePanel, ShopPanel, 
 import { bumpStat, markVisit, readStats, syncStats } from "./achievements";
 import { BottleSvg, WaterBottleSvg, WoodTable } from "./BottleArt";
 import { ScrambledPic } from "./scrambled";
+import { SnowFall } from "../bottle2/SnowFall";
 import { playGiftSound, playPing, playSfx, playSound, setVolume, warmPing } from "./sound";
 import { supabase } from "@/lib/supabase";
 import { refreshFriends } from "@/lib/friendsSync";
@@ -4047,11 +4048,15 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
       {/* On a phone-shaped window the title bar sits on the same wood as the table, with no seam between them. */}
       <div className={cn("relative shrink-0", wide ? "h-full w-[54%]" : "mx-auto w-full max-w-[64dvh]")}>
       {wide ? null : <WoodTable src={woodSrc} className="pointer-events-none absolute inset-0 h-full w-full" />}
+      {/* Snow: on trial, only the site owner sees it (Redmi 12 check). */}
+      {!ownerTest || wide || lite ? null : <SnowFall wide={false} />}
       {wide ? null : header}
       <div ref={boardRef} className={cn("relative shrink-0 overflow-hidden [container-type:size]", wide ? "h-full w-full bg-[#E0A04E]" : "aspect-[9/10] w-full")} onClick={() => { setPicked(null); if (dedicate) chooseMode(false); }}>
-        {wide && !pixiOn ? <WoodTable src={woodSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
+        {/* With the snow the wood is HTML on the wide table too (as on the phone): the flakes fall between it and the photos of the WebGL layer. */}
+        {wide && (!pixiOn || ownerTest) ? <WoodTable src={woodSrc} className="pointer-events-none absolute inset-0 h-full w-full" /> : null}
+        {!ownerTest || !wide || lite ? null : <SnowFall wide />}
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
-        {pixiOn ? <PixiTable wood={wide ? woodSrc ?? "/bottle/table2.jpg" : null} onFail={pixiFail} /> : null}
+        {pixiOn ? <PixiTable wood={wide && !ownerTest ? woodSrc ?? "/bottle/table2.jpg" : null} onFail={pixiFail} /> : null}
         {centerNote ? <div role="status" className="pointer-events-none absolute inset-0 z-[45] flex items-center justify-center"><span className="max-w-[80%] animate-[bottle-pop_0.25s_ease-out] rounded-xl bg-black/75 px-4 py-2 text-center text-[max(13px,3.2cqmin)] font-bold text-white shadow-lg">{centerNote}</span></div> : null}
         <div className={cn("absolute flex items-center", menuOpen ? "z-[44]" : "z-10", wide ? "inset-y-0 left-0 w-[13%] flex-col gap-[2.2cqmin] py-[2.2cqmin]" : "inset-x-0 top-0 h-[10%] gap-[1.3cqmin] px-[2cqmin]")} onClick={(event) => event.stopPropagation()}>
           <button ref={balanceRef} key={balancePulse} type="button" onClick={() => { setPayNote(false); setPanel("shop"); }} aria-label={`${t("bottle.shop")}: ${hearts}`} className={cn("flex items-center text-white hover:brightness-110", balancePulse > 0 && "motion-safe:animate-[balance-pulse_0.45s_ease-out]", wide ? "flex-col" : "gap-1.5")} title={t("bottle.shop")}>
