@@ -70,6 +70,8 @@ export async function refreshMessages() {
     byUser.set(otherId, chat);
   });
   const users = await fetchUsers([...byUser.keys()]);
+  // A chat opened while this list was loading must not be lost.
+  opened.forEach((id) => { if (!byUser.has(id)) byUser.set(id, { userId: id, unread: 0, messages: [] }); });
   set([...byUser.values()].flatMap((chat) => {
     const person = users.get(chat.userId);
     return person ? [{ ...chat, person }] : [];
@@ -90,6 +92,11 @@ export async function openRemoteChat(otherId: string) {
   const userId = await sessionUserId();
   if (!supabase || !userId || otherId === userId) return;
   opened.add(otherId);
+  // Someone I have no chat with yet: the empty chat is on screen at once, it does not wait for the whole list (which can be slow or fail).
+  if (!state.some((chat) => chat.userId === otherId)) {
+    const person = (await fetchUsers([otherId])).get(otherId);
+    if (person && opened.has(otherId) && !state.some((chat) => chat.userId === otherId)) set([...state, { userId: otherId, unread: 0, messages: [], person }]);
+  }
   await supabase.from("messages").update({ read_at: new Date().toISOString() }).eq("sender_id", otherId).eq("recipient_id", userId).is("read_at", null);
   await refreshMessages();
 }
