@@ -45,6 +45,9 @@ export const state2 = (id: string) => call<State2>("admin2_state", { target: id 
 export type Grant2Kind = "hearts" | "crystals" | "vip" | "top" | "plus" | "price" | "influence" | "admire_block" | "dj" | "kisses" | "smiles" | "chances" | "kiss_fire" | "refuse_slap";
 // Adds (or with a minus takes away) an amount; for vip / plus / top the amount is days, 0 takes it away.
 export const grant2 = (id: string, kind: Grant2Kind, amount: number) => call<State2>("admin2_grant", { target: id, p_kind: kind, amount });
+// "Paket ver" (paket-TT): crystals, hearts, songs, admire price and VIP in one tap, once per player. false = this player had it already.
+export const pack2 = (id: string) => call<boolean>("admin2_pack", { target: id });
+export const packs2 = (ids: string[]) => call<string[]>("admin2_packs", { ids });
 export const freeze2 = (id: string, kind: Stat2, on: boolean) => call<boolean>("admin2_stat_freeze", { target: id, p_kind: kind, p_on: on });
 export const cherry2 = (id: string, on: boolean) => call<boolean>("admin2_gift_allow", { target: id, p_gift: "c:cherry", p_on: on });
 export const gestures2 = (id: string, on: boolean) => call<boolean>("admin2_gestures_user", { target: id, p_on: on });

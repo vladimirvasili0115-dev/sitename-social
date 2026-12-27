@@ -1,0 +1,5 @@
+1256 — Admin panel 2: "Paket ver" düyməsi (yalnız V2)
+Əvvəl Supabase-də paket-TT.sql, SONRA deploy.
+Bir toxunuş: +30 000 kristal, +30 000 ürək, +100 000 mahnı, +100 məftun, +30 gün VIP. Hər oyunçuya bir dəfə.
+Yoxlanıb: tiplər. Yoxlanmayıb: canlı baza, brauzer, telefon.
+Geri qaytarma: 1257, sonra paket-TT-geri.sql.

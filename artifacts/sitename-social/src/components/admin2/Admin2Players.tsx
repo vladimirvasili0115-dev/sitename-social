@@ -1,12 +1,12 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Crown, Gamepad2, HeartOff, Palette, Smile, Snowflake, Wine } from "lucide-react";
+import { Crown, Gamepad2, Gift, HeartOff, Palette, Smile, Snowflake, Wine } from "lucide-react";
 import { VerifiedMark } from "@/components/ui/VerifiedMark";
 import { Card } from "@/components/ui/Card";
 import { SearchInput } from "@/components/ui/SearchInput";
 import { NAME_COLORS, nameColorClass, refreshNameColors, useNameColors } from "@/components/bottle2/nameColors";
-import { cherry2, fetchPlayers2, fetchNewPlayers2, flags2, freeze2, gestures2, grant2, nameColor2, state2, type Flags2, type Grant2Kind, type Player2, type Stat2, type State2 } from "@/lib/admin2Sync";
+import { cherry2, fetchPlayers2, fetchNewPlayers2, flags2, freeze2, gestures2, grant2, nameColor2, pack2, packs2, state2, type Flags2, type Grant2Kind, type Player2, type Stat2, type State2 } from "@/lib/admin2Sync";
 import { initialsAvatar } from "@/lib/avatar";
 import { userHref } from "@/lib/links";
 import { cn } from "@/lib/utils";
@@ -86,6 +86,7 @@ export function Admin2Players() {
   const list = usePlayers2(fresh);
   const nameColors = useNameColors();
   const [flags, setFlags] = useState<Record<string, Flags2>>({});
+  const [packs, setPacks] = useState<Record<string, boolean>>({}); // paket-TT: who has had the pack; no entry = not known yet, no button
   const [open, setOpen] = useState<string | null>(null);
   const [panel, setPanel] = useState<"game" | "color" | "freeze" | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -98,6 +99,21 @@ export function Admin2Players() {
     const fresh = (list.rows ?? []).map((row) => row.id).filter((id) => !flags[id]);
     if (fresh.length) loadFlags(fresh);
   }, [list.rows, flags, loadFlags]);
+  const askedPacks = useRef(new Set<string>());
+  useEffect(() => {
+    const ids = (list.rows ?? []).map((row) => row.id).filter((id) => !askedPacks.current.has(id));
+    if (!ids.length) return;
+    ids.forEach((id) => askedPacks.current.add(id));
+    void packs2(ids).then((had) => {
+      if (Array.isArray(had)) setPacks((cur) => ({ ...cur, ...Object.fromEntries(ids.map((id) => [id, had.includes(id)])) }));
+      else ids.forEach((id) => askedPacks.current.delete(id));
+    });
+  }, [list.rows]);
+  async function givePack(id: string) {
+    const done = await pack2(id);
+    if (done !== null) setPacks((cur) => ({ ...cur, [id]: true })); // false: somebody gave it a moment ago
+    return done !== null;
+  }
   async function run(id: string, work: () => Promise<boolean>) {
     setBusy(id);
     setBad(false);
@@ -139,6 +155,7 @@ export function Admin2Players() {
                   <div className="mt-3 flex flex-wrap gap-2">
                     <button disabled={locked} onClick={() => { setOpen(isOpen ? null : row.id); setPanel(null); }} aria-expanded={isOpen} className={cn(action, isOpen ? "border-accent text-accent" : "")}><Gamepad2 size={14} />İdarə et</button>
                     <button disabled={locked} onClick={() => void run(row.id, async () => (await grant2(row.id, "vip", flag?.vip ? 0 : 30)) !== null)} className={cn(action, flag?.vip ? "border-[#D97706] text-[#D97706]" : "")}><Crown size={14} />{flag?.vip ? "VIP-i götür" : "VIP ver (30 gün)"}</button>
+                    {packs[row.id] === undefined ? null : <button disabled={locked || packs[row.id]} title="30 000 kristal, 30 000 ürək, 100 000 mahnı, 100 məftun, VIP 30 gün" onClick={() => void run(row.id, () => givePack(row.id))} className={cn(action, packs[row.id] ? "" : "border-[#16A34A] text-[#16A34A]")}><Gift size={14} />{packs[row.id] ? "Paket verilib ✓" : "Paket ver"}</button>}
                   </div>
                   {isOpen ? (
                     <div className="mt-3 border-t border-border pt-3">
@@ -150,7 +167,7 @@ export function Admin2Players() {
                         <button disabled={locked} onClick={() => void run(row.id, async () => (await cherry2(row.id, !flag?.cherry)) !== null)} className={cn(action, flag?.cherry ? "border-accent text-accent" : "")}><Wine size={14} />{flag?.cherry ? "Kokteyl icazəli (al)" : "Kokteyl icazə ver"}</button>
                         <button disabled={locked} onClick={() => void run(row.id, async () => (await gestures2(row.id, !flag?.ges)) !== null)} className={cn(action, flag?.ges ? "border-accent text-accent" : "")}><Smile size={14} />{flag?.ges ? "Jestlər açıq (bağla)" : "Bütün jestləri aç"}</button>
                       </div>
-                      {panel === "game" ? <GamePanel2 id={row.id} onDone={() => loadFlags([row.id])} /> : null}
+                      {panel === "game" ? <GamePanel2 key={packs[row.id] ? "pack" : "none"} id={row.id} onDone={() => loadFlags([row.id])} /> : null}
                       {panel === "freeze" ? (
                         <div className="mt-3 rounded-xl border border-border bg-surface-2/40 p-3">
                           <p className="text-xs font-semibold">Dondurulan reytinq artmır (oyunçu yenə oynayır, sadəcə sayğac dayanır).</p>
