@@ -1,0 +1,3 @@
+1286 - Butulka Global (V2): PK masaları, yalnız sahib və onun əlavə etdiyi sınaqçılar üçün.
+Əvvəl Supabase SQL Editor-da paket-TX.sql (Ctrl+A, Run). Nəticə: 8 | 14 | 0.
+Geri qaytarmaq: əvvəl 1287, sonra istəsəniz paket-TX-geri.sql (PK tarixçəsini silir).

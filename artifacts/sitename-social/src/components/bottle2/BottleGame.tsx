@@ -91,6 +91,7 @@ const PREMIUM_RANK = new Map(PREMIUM_ORDER_V2.map((id, index) => [id, index]));
 // The premium tab in the owner's order (sira.json); a video gift not in that list goes last, by price.
 const VIDEO_GIFT_ORDER = [...VIDEO_GIFT_KINDS].sort((x, y) => (PREMIUM_RANK.get(x) ?? 1e6) - (PREMIUM_RANK.get(y) ?? 1e6));
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
+import { PkGate } from "./PkGate";
 import { FilmStage, FilmTablesTab, filmWords } from "./FilmStage";
 import { bottleFilmGet, bottleFilmDelete, bottleFilmSwapAsk, type BottleFilm } from "@/lib/bottle2Sync";
 
@@ -1280,6 +1281,12 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // The table background (/bottle/table8s.jpg, plain wood, kept shuffled: see scrambled.tsx) and the carved pattern under the bottle, for everybody.
   const woodSrc = "/bottle/table8s.jpg";
   // Test (owner only): the names under the photos in Arial, to compare.
+  // PK tables (paket-TX): the menu entry is there only for the owner and his testers; while the PK window is open this table is silent.
+  const [pkCan, setPkCan] = useState(false);
+  const [pkAsk, setPkAsk] = useState(0);
+  const [pkOpen, setPkOpen] = useState(false);
+  const pkOpenRef = useRef(false);
+  pkOpenRef.current = pkOpen;
   const [ownerTest, setOwnerTest] = useState(false);
   useEffect(() => { if (iAmAdmin) void fetchIsOwner().then(setOwnerTest); }, [iAmAdmin]);
   // The cherry cocktail is hidden for accounts the admin did not allow (the server refuses it too).
@@ -1929,7 +1936,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const stop = (why: "idle" | "tab") => { if (stopped.current) return; stopped.current = true; setGone(why); if (why === "idle") void bottleLeave(); };
     stopGame.current = stop;
     void bottleClaim(session.current.token).then(() => { session.current.claimed = true; });
-    const timer = window.setInterval(() => { if (!stopped.current && Date.now() - lastTouch.current > 10 * 60 * 1000) stop("idle"); }, 20000);
+    const timer = window.setInterval(() => { if (!stopped.current && !pkOpenRef.current && Date.now() - lastTouch.current > 10 * 60 * 1000) stop("idle"); }, 20000);
     const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
     events.forEach((name) => window.addEventListener(name, touch, { passive: true }));
     let channel: BroadcastChannel | null = null;
@@ -2340,7 +2347,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     return () => { gone = true; };
   }, [voiceRoom, voiceIce]);
   useEffect(() => { if (!voiceRoom) setVoiceIce(undefined); }, [voiceRoom]); // fresh credentials (they expire after an hour) for the next room
-  const voice = useMafiaVoice({ active: Boolean(voiceRoom) && voiceIce !== undefined, roomKey: voiceRoom, myId: net?.me ?? "", canSend: !voiceMuted, hear: () => true, ice: voiceIce });
+  const voice = useMafiaVoice({ active: Boolean(voiceRoom) && voiceIce !== undefined, roomKey: voiceRoom, myId: net?.me ?? "", canSend: !voiceMuted && !pkOpen, hear: () => !pkOpen, ice: voiceIce });
   const voiceRelease = voice.release;
   useEffect(() => { if (!voiceRoom) voiceRelease(); }, [voiceRoom, voiceRelease]); // left the room: the microphone goes fully off
   // While my microphone is on or someone is speaking, the song plays at a quarter of its volume.
@@ -2359,7 +2366,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // (paket-SN) The film table has no bottle game sounds (spin, turn, chosen, kiss, decline) for anybody; the film, the voice chat
   // and the gift sounds stay.
   filmOnRef.current = filmOn;
-  const musicOut = voiceDuck ? Math.round(music / 4) : music;
+  const musicOut = pkOpen ? 0 : voiceDuck ? Math.round(music / 4) : music;
   const ytCall = useCallback((func: string, args: unknown[] = []) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args }), "*"), []);
   const pushMusic = useCallback(() => {
     ytCall("setVolume", [musicOut]);
@@ -3215,6 +3222,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   useEffect(() => { if (!online || myLv < 60) { setVipDaily(null); return; } let live = true; void bottleVipDaily(false).then((result) => { if (live) setVipDaily(result?.can ? "can" : null); }); return () => { live = false; }; }, [online, myLv]);
   // The game menu opens as a small list next to its button, with coloured icons.
   const menuItems = [
+    ...(pkCan ? [{ key: "pk", label: "PK masaları", go: () => setPkAsk((n) => n + 1), icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(105deg,#E3243B_50%,#1C63F2_50%)] text-[11px] font-black text-white">PK</span> }] : []),
     { key: "messages", label: t("nav.messages"), go: () => { window.location.href = "/messages"; }, icon: <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[linear-gradient(180deg,#5AA8FF,#2F7FF0)]"><MessageSquare size={15} className="text-white" fill="#FFFFFF" /></span> },
     { key: "pass", label: t("bottle.passPremium"), go: openPass, icon: <img src={emojiSrc("🎟️")} alt="" className="h-6 w-6" /> },
     { key: "ach", label: t("bottle.achievements"), dot: !(kisses.me ?? 0), go: () => setPanel("achievements"), icon: <span className="block h-6 w-6 bg-center bg-no-repeat" style={{ backgroundImage: "url(/custom/orig/misc_menu_achievements.svg)", backgroundSize: "21px 21px" }} /> },
@@ -3695,7 +3703,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   // No connection screen up: the live gift channel is closed too (no sounds or flying gifts from the table in the background).
   const liveTableId = gone || offline ? undefined : net?.table;
   const silentRef = useRef(false);
-  silentRef.current = Boolean(gone || offline);
+  silentRef.current = Boolean(gone || offline || pkOpen);
   // What is on the photos right now, for the newcomer's "snapshot" (see the effect below).
   const spotsNow = useRef(spots);
   spotsNow.current = spots;
@@ -6208,6 +6216,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           <button onClick={() => setDmToast(null)} aria-label={t("photos.close")} title={t("photos.close")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:text-text"><X size={16} /></button>
         </div>
       ) : null}
+      <PkGate online={online} ask={pkAsk} muted={voiceMuted} onCan={setPkCan} onOpen={setPkOpen} />
       <WarningPopup locale={locale} demo={!online} enabled={!online || (Boolean(net?.me) && !iAmAdmin)} onSound={() => { if (prefsRef.current.chatSound) playPing(); }} />
       {peek ? <ProfilePeek url={peek.url} title={peek.name} onClose={() => setPeek(null)} /> : null}
       {deskFor ? (() => { const self = players.find((item) => item.me); return <AdminDesk locale={locale} demo={!online} me={{ id: online ? net?.me ?? "" : "me", name: self?.name ?? "", avatar: self?.avatar ?? null }} isAdmin={iAmAdmin} onDm={deskFor.me ? null : () => { const target = deskFor; setDeskFor(null); openDm(target); }} onClose={() => setDeskFor(null)} />; })() : null}

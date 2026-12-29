@@ -21,7 +21,7 @@ type Peer = {
   pending: RTCIceCandidateInit[];
 };
 
-type Options = { active: boolean; roomKey: string | null; myId: string; canSend: boolean; hear: (id: string) => boolean; ice?: RTCIceServer[] | null };
+type Options = { active: boolean; roomKey: string | null; myId: string; canSend: boolean; hear: (id: string) => boolean; ice?: RTCIceServer[] | null; link?: (id: string) => boolean }; // link: connect only to these players (PK: listeners connect to the fighters only); none = everybody
 
 const ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
 
@@ -33,14 +33,14 @@ function level(analyser: AnalyserNode): number {
   return peak / 128;
 }
 
-export function useMafiaVoice({ active, roomKey, myId, canSend, hear, ice }: Options) {
+export function useMafiaVoice({ active, roomKey, myId, canSend, hear, ice, link }: Options) {
   const [micOn, setMicOn] = useState(false);
   const [speaking, setSpeaking] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [supported, setSupported] = useState(false);
 
-  const live = useRef({ canSend, hear, micOn, ice });
-  live.current = { canSend, hear, micOn, ice };
+  const live = useRef({ canSend, hear, micOn, ice, link });
+  live.current = { canSend, hear, micOn, ice, link };
   const peers = useRef(new Map<string, Peer>());
   const early = useRef(new Map<string, RTCIceCandidateInit[]>());
   const mic = useRef<MediaStreamTrack | null>(null);
@@ -149,6 +149,7 @@ export function useMafiaVoice({ active, roomKey, myId, canSend, hear, ice }: Opt
     const onSig = async (m: Sig) => {
       if (m.from === myId) return;
       try {
+        if ((m.t === "hello" || m.t === "offer") && live.current.link && !live.current.link(m.from)) return;
         if (m.t === "hello") {
           if (!m.re) send({ t: "hello", from: myId, re: true });
           if (myId < m.from && !peers.current.has(m.from)) await startOffer(m.from);
