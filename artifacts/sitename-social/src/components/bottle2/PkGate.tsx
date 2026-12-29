@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { pkAnswer, pkState, type PkInvite, type PkState } from "@/lib/bottle2Pk";
 import { cartoonAvatar } from "./avatarArt";
@@ -11,7 +11,8 @@ const MODE = { duel: "1 × 1", team: "3 × 3 komanda", king: "Kral masası" } as
 
 // Asks once whether PK is open for this account (the owner and his testers); only then it keeps looking for invitations.
 // `ask` grows by one each time the menu entry is pressed.
-export function PkGate({ online, ask, muted, onCan, onOpen }: { online: boolean; ask: number; muted: boolean; onCan: (can: boolean) => void; onOpen: (open: boolean) => void }) {
+// `onAway`: the first PK table entered takes the player off the ordinary table; closing the PK window brings them back.
+export function PkGate({ online, ask, muted, home, hidden, onCan, onOpen, onAway }: { online: boolean; ask: number; muted: boolean; home?: number | null; hidden?: (id: string) => boolean; onCan: (can: boolean) => void; onOpen: (open: boolean) => void; onAway?: (away: boolean) => void }) {
   const [state, setState] = useState<PkState | null>(null);
   const [invite, setInvite] = useState<(PkInvite & { until: number }) | null>(null);
   const [open, setOpen] = useState<{ pk: string | null; key: number } | null>(null);
@@ -38,6 +39,10 @@ export function PkGate({ online, ask, muted, onCan, onOpen }: { online: boolean;
   }, [online, can]);
   useEffect(() => { onCan(can); }, [can, onCan]);
   useEffect(() => { onOpen(Boolean(open)); }, [open, onOpen]);
+  const away = useRef(onAway); away.current = onAway;
+  const isOpen = Boolean(open);
+  useEffect(() => { if (isOpen) return () => away.current?.(false); }, [isOpen]);
+  const entered = useCallback(() => away.current?.(true), []);
   const lastAsk = useRef(ask);
   useEffect(() => { if (ask === lastAsk.current) return; lastAsk.current = ask; if (can) setOpen({ pk: mine.current, key: Date.now() }); }, [ask, can]);
   useEffect(() => {
@@ -63,7 +68,7 @@ export function PkGate({ online, ask, muted, onCan, onOpen }: { online: boolean;
   if (!can || typeof document === "undefined") return null;
   return createPortal(
     <>
-      {open ? <PkArena key={open.key} start={open.pk} owner={Boolean(state?.owner)} muted={muted} onClose={() => { mine.current = null; setOpen(null); }} /> : null}
+      {open ? <PkArena key={open.key} start={open.pk} owner={Boolean(state?.owner)} muted={muted} home={home ?? null} hidden={hidden} onEnter={entered} onClose={() => { mine.current = null; setOpen(null); }} /> : null}
       {invite ? (
         <div role="alertdialog" aria-label="PK dəvəti" className="fixed inset-x-3 top-[max(12px,env(safe-area-inset-top))] z-[210] mx-auto max-w-[400px] rounded-2xl border-2 border-[#F6C445] bg-[#2B170C] p-4 text-[#FFF1DC] shadow-2xl">
           <div className="flex items-center gap-3">

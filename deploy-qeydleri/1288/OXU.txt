@@ -1,0 +1,4 @@
+1288 - PK (yalniz sahib ve sinaqcilar). EVVEL paket-TY.sql (netice 9 | 16 | 0), SONRA bu zip.
+Her terefin oz cati, teref duymeleri masada, kicik tac ve papaqlar kartin ust xettinde, kloun papagi legv (telxek, rasta),
+PK masasina girende adi masadan cixir, PK baglananda qayidir. Masalar lentinde PK, Film ise "Ozel otaqlar" pencerindedir (yalniz PK gorenlerde).
+Geri: 1289, sonra paket-TY-geri.sql.

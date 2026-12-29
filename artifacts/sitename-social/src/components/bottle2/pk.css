@@ -301,3 +301,41 @@
 @container (max-height:690px) and (max-width:799px){.pkx .squad{top:51%;width:min(24cqw,24cqh)}.pkx .team .squad{top:53%;width:min(13cqw,12cqh);gap:8px}.pkx .team .squad .nm{display:none}}
 @media(prefers-reduced-motion:reduce){.pkx .talk .ph:before,.pkx .talk .ph:after{animation:none;inset:-6px}.pkx .vs .h,.pkx .vs .v{animation:none}}
 @container (max-height:690px){.pkx .team .film p{display:none}}
+/* ---------- paket-TY: a chat for each side, side buttons on the table, hats that sit on the top edge of the card ---------- */
+.pkx .chats{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 8px 4px;min-height:0}
+.pkx .chats .chat{flex:none;height:136px;min-height:0;min-width:0;margin:0;padding:6px 8px;border-radius:12px;gap:3px;font-size:13px;justify-content:flex-start;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior:contain;outline-offset:-2px}
+.pkx .chats .chat::-webkit-scrollbar{display:none}.pkx .chats .chat>:first-child{margin-top:auto}
+.pkx .chats .rs{background:linear-gradient(#7A152A66,#4A101C66)}.pkx .chats .bs{background:linear-gradient(#16409866,#0F285E66)}
+.pkx .chats .sel{box-shadow:inset 0 0 0 1.5px #FFF1DC59}
+.pkx .chats .chat div{line-height:22px}
+.pkx .chats .chat div>span,.pkx .chats .chat div>b{overflow:hidden;text-overflow:ellipsis;min-width:0}.pkx .chats .chat div>b{min-width:32px}
+.pkx .chats .chat i{flex:none;font:400 15px "Lilita One";color:#FFD34D}
+.pkx .chats .chat div.m{display:block;white-space:normal;line-height:1.32;padding:2px 0;overflow-wrap:anywhere;user-select:text}
+.pkx .chats .m b{color:var(--dim)}.pkx .chats .m b.r{color:#FF8F7E}.pkx .chats .m b.b{color:#7FC0FF}.pkx .chats .m.mine{color:#FFE9B0}.pkx .chats .m.mine b{color:var(--gold)}
+.pkx .chats .m u{text-decoration:none;font-size:11px;font-weight:700;border-radius:6px;padding:1px 6px;margin-right:5px;color:#fff}.pkx .chats .m u.r{background:#BE1530}.pkx .chats .m u.b{background:#1C63F2}
+.pkx .say{flex:1;min-width:0;display:flex;align-items:center;gap:6px}
+.pkx .say input{flex:1;min-width:0;height:44px;border-radius:22px;border:1px solid #6B4326;background:#1C0E06;color:var(--cream);font:500 16px Inter,"Segoe UI",sans-serif;padding:0 14px;outline:none}
+.pkx .say input:focus{border-color:var(--gold)}.pkx .say input::placeholder{color:#A98A6A;opacity:1}
+.pkx .say button{flex:none;width:44px;height:44px;border-radius:50%;background:var(--gold);display:grid;place-items:center}.pkx .say button:disabled{background:#4A2C18}.pkx .say button svg{width:20px;height:20px}
+.pkx .isf .wallet{display:flex}.pkx .isf .fighter{padding-bottom:8px}
+.pkx .wallet span{white-space:nowrap}
+.pkx .arena .sides{position:absolute;z-index:19;left:0;right:0;bottom:0;gap:12px;padding:0 10px 9px}
+.pkx .arena .sides button{height:44px;opacity:1;color:#FFFFFFC4;box-shadow:0 3px 8px #0006}.pkx .arena .sides [aria-pressed=true]{color:#fff;box-shadow:0 0 0 2.5px var(--cream),0 3px 10px #0008}
+.pkx .team .arena .sides{gap:8px;padding:0 6px 7px}.pkx .team .arena .sides>div{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.pkx .team .arena .sides button{height:44px;padding:0 4px;font-size:12px;border-radius:10px}
+.pkx .fight:not(.isf) .sup{bottom:60px}
+.pkx .fight:not(.isf) .film p{bottom:calc(94px + min(13.4cqw,17cqh))}
+.pkx .fight:not(.isf) .combo{top:auto;bottom:calc(136px + min(13.4cqw,17cqh))}
+.pkx .cap .crown,.pkx .cap .hat{top:auto;bottom:calc(100% - 3px);width:42%;height:auto;max-width:none;transform-origin:50% 100%}
+.pkx .squad.lead .hat{display:none}
+.pkx .team .squad.lead .hat{display:block}
+.pkx .wtop .crn{top:auto;bottom:calc(100% - 3px);width:42%}
+.pkx .loser .f .hat{top:auto;bottom:calc(100% - 3px);width:46%;height:auto}
+.pkx .jz{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}
+@container (min-width:800px){.pkx .dock{width:400px}.pkx .chats{flex:1 1 60px}.pkx .chats .chat{height:auto}}
+@container (max-height:690px) and (max-width:799px){
+ .pkx .chats .chat{height:92px}.pkx .fight:not(.isf) .film p,.pkx .fight:not(.isf) .share{display:none}
+ .pkx .fight:not(.isf) .squad,.pkx .fight:not(.isf) .bottle{top:50%}.pkx .fight:not(.isf) .sup div.p{width:min(26%,13cqh)}.pkx .fight:not(.isf) .combo{bottom:calc(88px + 13cqh)}
+ .pkx .squad.l.mini{transform:translate(-50%,-50%) translate(-5cqw,-6cqh) scale(.6)}.pkx .squad.ri.mini{transform:translate(-50%,-50%) translate(5cqw,-6cqh) scale(.6)}
+ .pkx .fight:not(.isf) .film.sq video{width:min(74%,36cqh)}
+ .pkx .fight.isf:not(.team) .squad,.pkx .fight.isf:not(.team) .bottle{top:58%}
+}

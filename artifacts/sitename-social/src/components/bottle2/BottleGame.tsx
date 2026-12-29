@@ -1287,6 +1287,20 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [pkOpen, setPkOpen] = useState(false);
   const pkOpenRef = useRef(false);
   pkOpenRef.current = pkOpen;
+  // (paket-TY) In a PK table I do not sit at the ordinary table: the seat is given up on entering and asked back when the PK window closes.
+  const [pkAway, setPkAway] = useState(false);
+  const pkAwayRef = useRef(false);
+  const pkBack = useRef(false);
+  const goPkAway = useCallback((away: boolean) => {
+    if (pkAwayRef.current === away) return;
+    pkAwayRef.current = away;
+    setPkAway(away);
+    if (away) { setWaitFor(null); void bottleQueueLeave(); void bottleLeave(); return; }
+    lastTouch.current = Date.now();
+    pkBack.current = true; // my old table first; when it is full, another one
+    primed.current = false; // coming back starts clean, like entering
+    pullRef.current();
+  }, []);
   const [ownerTest, setOwnerTest] = useState(false);
   useEffect(() => { if (iAmAdmin) void fetchIsOwner().then(setOwnerTest); }, [iAmAdmin]);
   // The cherry cocktail is hidden for accounts the admin did not allow (the server refuses it too).
@@ -1476,7 +1490,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
   const [roomPass, setRoomPass] = useState("");
   const [roomForm, setRoomForm] = useState({ name: "", pass: "", size: 4 });
   const [roomError, setRoomError] = useState<string | null>(null);
-  const [roomTab, setRoomTab] = useState<"list" | "create">("list");
+  const [roomTab, setRoomTab] = useState<"list" | "create" | "film">("list");
   const [showPass, setShowPass] = useState(false);
   const [rooms, setRooms] = useState<BottleTables | null>(null);
   // Empty tables where I sat at least 3 minutes stay in my table list for 6 hours (table id -> time it expires), kept on this device.
@@ -1936,7 +1950,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     const stop = (why: "idle" | "tab") => { if (stopped.current) return; stopped.current = true; setGone(why); if (why === "idle") void bottleLeave(); };
     stopGame.current = stop;
     void bottleClaim(session.current.token).then(() => { session.current.claimed = true; });
-    const timer = window.setInterval(() => { if (!stopped.current && !pkOpenRef.current && Date.now() - lastTouch.current > 10 * 60 * 1000) stop("idle"); }, 20000);
+    const timer = window.setInterval(() => { if (!stopped.current && !pkAwayRef.current && Date.now() - lastTouch.current > 10 * 60 * 1000) stop("idle"); }, 20000);
     const events = ["pointerdown", "keydown", "wheel", "touchstart"] as const;
     events.forEach((name) => window.addEventListener(name, touch, { passive: true }));
     let channel: BroadcastChannel | null = null;
@@ -1955,25 +1969,29 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     let alive = true;
     let busy = false;
     const pull = async () => {
-      if (busy || stopped.current) return;
+      if (!alive || busy || stopped.current || pkAwayRef.current) return;
       busy = true;
       try {
         let data = await bottleSync(lastChat.current);
         let rejoined = false;
+        if (!alive || pkAwayRef.current) return;
         if (!data && queueing.current) return; // waiting in the queue of another table: no seat is expected
         if (!data) {
           rejoined = true;
           // Lost the seat (weak internet, reload): first try the same table again, waiting in its queue when it is full.
-          const back = Date.now() - backCancel.current < 8000 ? null : await bottleRejoin();
+          let back = Date.now() - backCancel.current < 8000 ? null : await bottleRejoin();
           if (!alive) return;
+          if (back?.full && pkBack.current) { back = null; await bottleQueueLeave(); }
           if (back?.full && back.table) { backWait.current = true; setWaitFor((value) => (value && value.table === back.table && value.position === (back.position ?? 1) && value.back ? value : { table: back.table!, position: back.position ?? 1, back: true })); setPanel((value) => value ?? "tables"); return; }
           if (!back?.table) await bottleJoin();
+          if (pkAwayRef.current) { void bottleLeave(); return; } // went into PK while the seat was being asked for
           if (backWait.current) { backWait.current = false; setWaitFor(null); setPanel((value) => (value === "tables" ? null : value)); }
           data = await bottleSync(lastChat.current);
         }
         if (!alive) return;
         if (!data) { failedPulls.current += 1; if (failedPulls.current >= 4) setOffline(true); return; }
         failedPulls.current = 0;
+        pkBack.current = false;
         setOffline(false);
         if (session.current.claimed && data.session && data.session !== session.current.token) { stopGame.current("tab"); return; }
         // Coming (back) into a room — first load, another table, a re-join or a long pause — starts clean:
@@ -2347,14 +2365,14 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
     return () => { gone = true; };
   }, [voiceRoom, voiceIce]);
   useEffect(() => { if (!voiceRoom) setVoiceIce(undefined); }, [voiceRoom]); // fresh credentials (they expire after an hour) for the next room
-  const voice = useMafiaVoice({ active: Boolean(voiceRoom) && voiceIce !== undefined, roomKey: voiceRoom, myId: net?.me ?? "", canSend: !voiceMuted && !pkOpen, hear: () => !pkOpen, ice: voiceIce });
+  const voice = useMafiaVoice({ active: Boolean(voiceRoom) && !pkAway && voiceIce !== undefined, roomKey: voiceRoom, myId: net?.me ?? "", canSend: !voiceMuted && !pkOpen, hear: () => !pkOpen, ice: voiceIce });
   const voiceRelease = voice.release;
   useEffect(() => { if (!voiceRoom) voiceRelease(); }, [voiceRoom, voiceRelease]); // left the room: the microphone goes fully off
   // While my microphone is on or someone is speaking, the song plays at a quarter of its volume.
   const voiceDuck = Boolean(voiceRoom) && ((voice.micOn && !voiceMuted) || voice.speaking.length > 0);
   // Film table (paket-SN): while I sit in a room, its film state is asked every 2 seconds (null = an ordinary room).
   const [film, setFilm] = useState<{ data: BottleFilm; at: number } | null>(null);
-  const filmRoom = online && net?.room?.id ? net.room.id : null;
+  const filmRoom = online && !pkAway && net?.room?.id ? net.room.id : null;
   const pullFilm = useCallback(() => { void bottleFilmGet().then((data) => setFilm(data && data.id === filmRoom ? { data, at: Date.now() } : null)); }, [filmRoom]);
   useEffect(() => {
     if (!filmRoom) { setFilm(null); return undefined; }
@@ -4464,7 +4482,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
         {!wide || lite || filmOn ? null : <SnowFall wide />}
         {/* Pixi test (owner and moderators): the wood (wide table) and the photos are painted by a WebGL layer under the seats. */}
         {pixiOn ? <PixiTable wood={null} onFail={pixiFail} /> : null}
-        {filmOn && film ? <FilmStage locale={locale} film={film.data} filmAt={film.at} wide={wide} meId={net?.me ?? ""} speaking={voice.speaking} micOn={voice.micOn && !voiceMuted} volume={music} touched={touched}
+        {filmOn && film ? <FilmStage locale={locale} film={film.data} filmAt={film.at} wide={wide} meId={net?.me ?? ""} speaking={voice.speaking} micOn={voice.micOn && !voiceMuted} volume={pkOpen ? 0 : music} touched={touched}
           seats={players.map((player) => ({ id: player.me ? net?.me ?? "me" : player.id, gid: player.id, name: player.name, avatar: !player.me && muted.includes(player.id) ? "/bottle/blocked.png" : player.avatar, me: player.me, empty: player.empty }))}
           onPick={(index) => { setCardOut(null); setPicked(index); setCard(true); void loadProfile(players[index]); }} onRefresh={() => { pullFilm(); pullRef.current(); }}
           onHearts={(value) => { heartsRef.current = value; setHearts(value); }} onDelete={() => void deleteRoom()} /> : null}
@@ -4742,11 +4760,13 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                 );
                 return (
                   <div className="text-white">
-                    <div role="tablist" className="mb-3 grid grid-cols-2 gap-1 rounded-xl bg-black/25 p-1">
-                      {(["list", "create"] as const).map((tab) => <button key={tab} role="tab" aria-selected={roomTab === tab} onClick={() => { setRoomTab(tab); setRoomError(null); }} className={cn("flex h-9 items-center justify-center gap-1.5 rounded-lg text-sm font-bold transition-colors", roomTab === tab ? "bg-[linear-gradient(180deg,#F8D271,#E8A92B)] text-[#3A2400] shadow" : "text-[#D8CCF2] hover:text-white")}>{tab === "list" ? <><DoorOpen size={15} />{t("bottle.roomTabList")}</> : <><Crown size={15} />{t("bottle.roomCreate")}</>}</button>)}
+                    <div role="tablist" className={cn("mb-3 grid gap-1 rounded-xl bg-black/25 p-1", pkCan ? "grid-cols-3" : "grid-cols-2")}>
+                      {(pkCan ? (["list", "create", "film"] as const) : (["list", "create"] as const)).map((tab) => <button key={tab} role="tab" aria-selected={roomTab === tab} onClick={() => { setRoomTab(tab); setRoomError(null); }} className={cn("flex h-9 items-center justify-center gap-1.5 rounded-lg text-sm font-bold transition-colors", roomTab === tab ? "bg-[linear-gradient(180deg,#F8D271,#E8A92B)] text-[#3A2400] shadow" : "text-[#D8CCF2] hover:text-white")}>{tab === "list" ? <><DoorOpen size={15} />{t("bottle.roomTabList")}</> : tab === "film" ? <>🎬 {locale === "ru" ? "Кино" : locale === "ka" ? "ფილმი" : "Film"}</> : <><Crown size={15} />{t("bottle.roomCreate")}</>}</button>)}
                     </div>
                     {roomError ? <p role="alert" className="mb-2 rounded-xl bg-[#FF4D6D]/20 px-3 py-2 text-center text-xs font-semibold text-[#FFC2CE]">{roomError}</p> : null}
-                    {roomTab === "list" ? (
+                    {roomTab === "film" ? (
+                      <div className="max-h-[80cqmin] overflow-y-auto rounded-xl bg-white p-2.5 text-[#1F2937]"><FilmTablesTab locale={locale} current={net?.table} onEntered={() => { bumpStat("roomsJoined"); enteredRoom(); }} /></div>
+                    ) : roomTab === "list" ? (
                       <>
                         <form onSubmit={(event) => { event.preventDefault(); void bottleRoomsList(roomSearch).then(setRoomsData); }} className="relative mb-2">
                           <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#C9B6F2]" />
@@ -4813,8 +4833,8 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
                         </div>
                       </form>
                     ) : null}
-                    <div role="tablist" className="mb-2 grid grid-cols-3 gap-1 rounded-xl bg-[#F3F4F6] p-1">{(["normal", "plus", "film"] as const).map((tab) => <button key={tab} type="button" role="tab" aria-selected={tableTab === tab} onClick={() => setTableTab(tab)} className={cn("h-9 rounded-lg text-[13px] font-extrabold", tableTab === tab ? cn("bg-white shadow", tab === "plus" ? "text-[#7C3AED]" : tab === "film" ? "text-[#6D28D9]" : "text-[#EE8A2B]") : "text-[#6B7280]")}>{tab === "plus" ? <>👑 <span className="prem-gold">Premium</span></> : tab === "film" ? <>🎬 {locale === "ru" ? "Кино" : locale === "ka" ? "ფილმი" : "Film"}</> : t("bottle.roomList")}</button>)}</div>
-                    {tableTab === "film" ? <FilmTablesTab locale={locale} current={net?.table} onEntered={() => { bumpStat("roomsJoined"); enteredRoom(); }} /> : <>
+                    <div role="tablist" className="mb-2 grid grid-cols-3 gap-1 rounded-xl bg-[#F3F4F6] p-1">{(pkCan ? (["normal", "plus", "pk"] as const) : (["normal", "plus", "film"] as const)).map((tab) => <button key={tab} type="button" role="tab" aria-selected={tableTab === tab} onClick={() => { if (tab === "pk") { closePanel(); setPkAsk((n) => n + 1); } else setTableTab(tab); }} className={cn("h-9 rounded-lg text-[13px] font-extrabold", tableTab === tab ? cn("bg-white shadow", tab === "plus" ? "text-[#7C3AED]" : tab === "film" ? "text-[#6D28D9]" : "text-[#EE8A2B]") : "text-[#6B7280]")}>{tab === "plus" ? <>👑 <span className="prem-gold">Premium</span></> : tab === "pk" ? <span className="flex items-center justify-center gap-1.5"><span aria-hidden="true" className="flex h-5 w-7 items-center justify-center rounded bg-[linear-gradient(105deg,#E3243B_50%,#1C63F2_50%)] text-[10px] font-black text-white">VS</span>PK</span> : tab === "film" ? <>🎬 {locale === "ru" ? "Кино" : locale === "ka" ? "ფილმი" : "Film"}</> : t("bottle.roomList")}</button>)}</div>
+                    {tableTab === "film" && !pkCan ? <FilmTablesTab locale={locale} current={net?.table} onEntered={() => { bumpStat("roomsJoined"); enteredRoom(); }} /> : <>
                     {tableTab === "normal" ? <>
                     <button onClick={randomTable} className="h-11 w-full rounded-xl bg-[#EE8A2B] bg-[url(/custom/ui/table-btn-bg.svg)] bg-cover bg-center text-sm font-bold text-white hover:brightness-110">{t("bottle.roomRandom")}</button>
                     <p className="mb-1 mt-3 font-[Arial,Helvetica,sans-serif] text-xs font-normal text-[#A6A6A6]">{t("bottle.roomFriendsKnown")}</p>
@@ -6216,7 +6236,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
           <button onClick={() => setDmToast(null)} aria-label={t("photos.close")} title={t("photos.close")} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted hover:text-text"><X size={16} /></button>
         </div>
       ) : null}
-      <PkGate online={online} ask={pkAsk} muted={voiceMuted} onCan={setPkCan} onOpen={setPkOpen} />
+      <PkGate online={online} ask={pkAsk} muted={voiceMuted} home={net?.table} hidden={(id) => chatHidden.current.has(id)} onCan={setPkCan} onOpen={setPkOpen} onAway={goPkAway} />
       <WarningPopup locale={locale} demo={!online} enabled={!online || (Boolean(net?.me) && !iAmAdmin)} onSound={() => { if (prefsRef.current.chatSound) playPing(); }} />
       {peek ? <ProfilePeek url={peek.url} title={peek.name} onClose={() => setPeek(null)} /> : null}
       {deskFor ? (() => { const self = players.find((item) => item.me); return <AdminDesk locale={locale} demo={!online} me={{ id: online ? net?.me ?? "" : "me", name: self?.name ?? "", avatar: self?.avatar ?? null }} isAdmin={iAmAdmin} onDm={deskFor.me ? null : () => { const target = deskFor; setDeskFor(null); openDm(target); }} onClose={() => setDeskFor(null)} />; })() : null}

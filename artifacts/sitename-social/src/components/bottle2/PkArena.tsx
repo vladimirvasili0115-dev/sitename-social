@@ -1,13 +1,13 @@
 "use client";
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
-import { pkCreate, pkGift, pkInvite, pkLeave, pkList, pkMic, pkPeople, pkQueue, pkSync, pkTester, pkTop, pkVote, type PkData, type PkFighter, type PkGift, type PkMode, type PkPerson, type PkRow, type PkTopRow, type PkWho } from "@/lib/bottle2Pk";
+import { pkCreate, pkGift, pkInvite, pkLeave, pkList, pkMic, pkPeople, pkQueue, pkSay, pkSync, pkTester, pkTop, pkVote, type PkData, type PkFighter, type PkGift, type PkMode, type PkPerson, type PkRow, type PkSay, type PkTopRow, type PkWho } from "@/lib/bottle2Pk";
 import { supabase } from "@/lib/supabase";
 import { VIDEO_GIFTS, VIDEO_GIFT_KINDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
 import { cartoonAvatar } from "./avatarArt";
 import "./pk.css";
 
-// PK tables (paket-TX): two sides, premium (crystal) gifts are the points, the bottle turns towards the leader.
+// PK tables (paket-TX, paket-TY): two sides, premium (crystal) gifts are the points, the bottle turns towards the leader.
 // This file only shows what bottle2_pk_sync says; points, time, winner and shares are counted by the database.
 const f = (n: number) => Math.round(n).toLocaleString("ru-RU").replace(/\u00a0|\u202f/g, " ");
 const short = (n: number) => (n > 9999 ? `${(n / 1000).toFixed(1)}k` : f(n));
@@ -22,8 +22,10 @@ const MODES: { key: PkMode; name: string; about: string }[] = [
   { key: "team", name: "3 × 3 komanda", about: "Hər tərəfdə 3 nəfər. Xal komandaya yığılır, kristal kimə atılıbsa, ona düşür." },
   { key: "king", name: "Kral masası", about: "Qalib masada qalır, növbədəki rəqib onu taxtdan salmağa çalışır." },
 ];
-const HATS = [{ key: "clownhat", name: "Kloun papağı", src: "/bottle2/gifts/g_clownhat.webp" }, { key: "colander", name: "Süzgəc", src: "/bottle2/gifts/g_colander.webp" }, { key: "horseheadhat", name: "At başı", src: "/bottle2/gifts/g_horseheadhat1.webp" }];
+const HATS = [{ key: "jester", name: "Təlxək papağı", src: "/bottle2/gifts/g_p237_clown_v2.webp" }, { key: "rasta", name: "Rasta papağı", src: "/bottle2/gifts/g_rasta_v2.webp" }, { key: "colander", name: "Süzgəc", src: "/bottle2/gifts/g_colander.webp" }, { key: "horseheadhat", name: "At başı", src: "/bottle2/gifts/g_horseheadhat1.webp" }];
 const hatSrc = (key?: string | null) => HATS.find((hat) => hat.key === key)?.src;
+const crownSrc = (who: { female?: boolean | null }) => (who.female ? "/bottle2/gifts/g_p256_crown2.webp" : "/bottle2/gifts/g_p258_crown4.webp");
+const LINK = /https?:|www\.|[\p{L}\d]\.(com|az|net|org|ru|me|io|tv|info|xyz|link|site|online)([^\p{L}\d]|$)/iu; // the database refuses the same
 const TRAY = [...VIDEO_GIFT_KINDS].reverse(); // cheap to dear
 const BOOST_MS = 20000;
 const boostStart = (data: PkData, side: number) => (data.starts ?? 0) + ((data.ends ?? 0) - (data.starts ?? 0)) * (side === data.boost ? 0.35 : 0.65);
@@ -41,20 +43,23 @@ const Seg = <T extends string | number>({ items, value, onPick, disabled, label 
 );
 
 // ---------------------------------------------------------------- the window
-export function PkArena({ start, owner, muted, onClose }: { start: string | null; owner: boolean; muted: boolean; onClose: () => void }) {
+export function PkArena({ start, owner, muted, home, hidden, onEnter, onClose }: { start: string | null; owner: boolean; muted: boolean; home: number | null; hidden?: (id: string) => boolean; onEnter: () => void; onClose: () => void }) {
   const [view, setView] = useState<"tables" | "lobby" | "rating">("tables");
   const [pk, setPk] = useState<string | null>(start);
   const [note, setNote] = useState<string | null>(null);
+  const [homeTable] = useState(home); // my ordinary table when PK opened: "Bu masada" keeps meaning it after I left the seat
+  const inside = Boolean(pk);
+  useEffect(() => { if (inside) onEnter(); }, [inside, onEnter]);
   useEffect(() => { try { soundOn = window.localStorage.getItem(SOUND_KEY) !== "0"; } catch { /* private window */ } }, []);
   useEffect(() => { if (!note) return; const timer = window.setTimeout(() => setNote(null), 3500); return () => window.clearTimeout(timer); }, [note]);
   const back = useCallback((text?: string) => { setPk(null); setView("tables"); if (text) setNote(text); }, []);
   return (
     <div className="pkx" role="dialog" aria-modal="true" aria-label="PK masaları">
-      {pk ? <Room key={pk} pk={pk} muted={muted} onPk={setPk} onBack={back} onNote={setNote} /> : (
+      {pk ? <Room key={pk} pk={pk} muted={muted} home={homeTable} hidden={hidden} onPk={setPk} onBack={back} onNote={setNote} /> : (
         <>
           <Head title={view === "lobby" ? "Rəqibini çağır" : view === "rating" ? "PK reytinqi" : "PK masaları"} onBack={view === "tables" ? undefined : () => setView("tables")} onClose={onClose} />
           {view === "tables" ? <Tables owner={owner} onOpen={setPk} onNew={() => setView("lobby")} onRating={() => setView("rating")} onNote={setNote} />
-            : view === "rating" ? <Rating /> : <Lobby data={null} onPk={setPk} onNote={setNote} refresh={() => undefined} />}
+            : view === "rating" ? <Rating /> : <Lobby data={null} home={homeTable} onPk={setPk} onNote={setNote} refresh={() => undefined} />}
         </>
       )}
       {note ? <p className="note" role="status">{note}</p> : null}
@@ -84,7 +89,7 @@ function Tables({ owner, onOpen, onNew, onRating, onNote }: { owner: boolean; on
   }, []);
   return (
     <div className="page">
-      <p className="sub">Canlı döyüşə toxun: dinlə, tərəf seç, premium hədiyyə ilə dəstək ol.</p>
+      <p className="sub">Canlı döyüşə toxun: dinlə, tərəf seç, premium hədiyyə ilə dəstək ol. PK masasına girəndə adi masadan çıxırsan, PK-nı bağlayanda qayıdırsan.</p>
       <div className="two"><button type="button" className="main" onClick={onNew}>PK masası yarat</button><button type="button" className="main alt" onClick={onRating}>Reytinq</button></div>
       {rows === null ? <p className="empty">Yüklənir…</p> : rows.length === 0 ? <p className="empty">Hazırda döyüş yoxdur. İlk masanı sən yarat.</p> : (
         <div className="cards">{rows.map((row) => {
@@ -127,7 +132,7 @@ function Testers({ onNote }: { onNote: (text: string) => void }) {
 }
 
 // ---------------------------------------------------------------- creating a table and inviting
-function Lobby({ data, onPk, onNote, refresh }: { data: PkData | null; onPk: (pk: string) => void; onNote: (text: string) => void; refresh: () => void }) {
+function Lobby({ data, home, onPk, onNote, refresh }: { data: PkData | null; home: number | null; onPk: (pk: string) => void; onNote: (text: string) => void; refresh: () => void }) {
   const [mode, setMode] = useState<PkMode>(data?.mode ?? "duel");
   const [mins, setMins] = useState(data?.mins ?? 5);
   const [tab, setTab] = useState<"all" | "friend" | "same">("all");
@@ -159,8 +164,9 @@ function Lobby({ data, onPk, onNote, refresh }: { data: PkData | null; onPk: (pk
     if (!result?.ok) onNote(result?.error === "busy" ? `${who.name} başqa PK-dadır` : result?.error === "off" ? `${who.name} indi oyunda deyil` : result?.error === "full" ? "Bu tərəf doludur" : "Dəvət getmədi, yenidən yoxla");
     if (pk && !data) onPk(pk); else refresh();
   };
+  const here = (who: PkPerson) => who.same || (home !== null && who.table === home);
   const free = (people ?? []).filter((who) => who.on && !who.busy);
-  const shown = (people ?? []).filter((who) => who.on && (tab === "all" || (tab === "friend" ? who.friend : who.same)));
+  const shown = (people ?? []).filter((who) => who.on && (tab === "all" || (tab === "friend" ? who.friend : here(who))));
   const slots = kind === "team" ? 3 : 1;
   const need = data ? slots * 2 - data.fighters.filter((item) => item.state === "in").length : 0;
   return (
@@ -189,7 +195,7 @@ function Lobby({ data, onPk, onNote, refresh }: { data: PkData | null; onPk: (pk
           <Seg label="Oyunçular" items={[{ key: "all", name: "Oyunda" }, { key: "friend", name: "Dostlar" }, { key: "same", name: "Bu masada" }]} value={tab} onPick={setTab} />
           <div>{people === null ? <p className="empty">Yüklənir…</p> : shown.length === 0 ? <p className="empty">Burada hazırda heç kim yoxdur. Sınaq vaxtı yalnız sınaqçılar görünür.</p> : shown.map((who) => {
             const sent = data?.fighters.find((item) => item.id === who.id);
-            return <div className="row" key={who.id}><span className="on1"><Ava who={who} /></span><div className="t"><b>{who.name}</b><span>{who.busy ? "PK döyüşündədir" : who.same ? "Bu masadadır" : who.table ? `Masa ${who.table}` : "Oyundadır"} · {who.wins} qələbə</span></div>
+            return <div className="row" key={who.id}><span className="on1"><Ava who={who} /></span><div className="t"><b>{who.name}</b><span>{who.busy ? "PK döyüşündədir" : here(who) ? "Bu masadadır" : who.table ? `Masa ${who.table}` : "Oyundadır"} · {who.wins} qələbə</span></div>
               <button type="button" className={`inv ${sent?.state === "in" ? "ok" : ""}`} disabled={busy || who.busy || Boolean(sent)} onClick={() => void invite(who)}>{sent?.state === "in" ? "Qəbul etdi" : sent ? `Gözləyir ${sent.left}` : who.busy ? "Məşğuldur" : "Dəvət et"}</button></div>;
           })}</div>
           {free.length > 1 && !data?.fighters.some((item) => item.state === "invited") ? <button type="button" className="main" disabled={busy} onClick={() => void invite(free[Math.floor(Math.random() * free.length)])}>Təsadüfi rəqib tap</button> : null}
@@ -201,9 +207,12 @@ function Lobby({ data, onPk, onNote, refresh }: { data: PkData | null; onPk: (pk
 }
 
 // ---------------------------------------------------------------- one table: asks the server, keeps the voices
-function Room({ pk, muted, onPk, onBack, onNote }: { pk: string; muted: boolean; onPk: (pk: string) => void; onBack: (text?: string) => void; onNote: (text: string) => void }) {
+function Room({ pk, muted: gameMuted, home, hidden, onPk, onBack, onNote }: { pk: string; muted: boolean; home: number | null; hidden?: (id: string) => boolean; onPk: (pk: string) => void; onBack: (text?: string) => void; onNote: (text: string) => void }) {
   const [data, setData] = useState<PkData | null>(null);
-  const [feed, setFeed] = useState<PkGift[]>([]);
+  const muted = data ? data.banned : gameMuted; // muted in the game by the owner / a moderator; the mute of one table stays at that table
+  const [feed, setFeed] = useState<PkLine[]>([]);
+  const lastSay = useRef(0);
+  const hide = useRef(hidden); hide.current = hidden;
   const [fresh, setFresh] = useState<PkGift[]>([]); // gifts of the last answer that must be played (none on the first answer)
   const [result, setResult] = useState(false);
   const [asking, setAsking] = useState(false);
@@ -216,7 +225,7 @@ function Room({ pk, muted, onPk, onBack, onNote }: { pk: string; muted: boolean;
       window.clearTimeout(timer);
       if (busy) { again = true; return; }
       busy = true;
-      const got = await pkSync(pk, Math.max(0, after.current));
+      const got = await pkSync(pk, Math.max(0, after.current), lastSay.current);
       busy = false;
       if (!live) return;
       if (!got) { fails += 1; if (fails > 8) { onBack("Əlaqə kəsildi, masaya qayıtmaq üçün yenidən aç."); return; } timer = window.setTimeout(run, 1500); return; }
@@ -226,7 +235,11 @@ function Room({ pk, muted, onPk, onBack, onNote }: { pk: string; muted: boolean;
       const first = after.current < 0;
       after.current = Math.max(after.current, 0, ...news.map((gift) => gift.id));
       setData(got);
-      if (news.length) { setFeed((old) => [...old, ...news].slice(-30)); if (!first) setFresh(news); }
+      const says = (got.chat ?? []).filter((line) => line.id > lastSay.current);
+      lastSay.current = Math.max(lastSay.current, ...says.map((line) => line.id));
+      const seen = says.filter((line) => line.from === got.me || !hide.current?.(line.from)); // people I blocked in the game stay hidden here too
+      if (news.length || seen.length) setFeed((old) => addLines(old, news, seen));
+      if (news.length && !first) setFresh(news);
       timer = window.setTimeout(run, again ? 50 : got.status === "live" ? 1000 : 2000);
       again = false;
     };
@@ -275,7 +288,7 @@ function Room({ pk, muted, onPk, onBack, onNote }: { pk: string; muted: boolean;
   const title = status === "lobby" ? (data?.mode === "king" ? "Kral masası" : "Rəqibini çağır") : "Döyüşün nəticəsi";
   let body: ReactNode;
   if (!data) body = <p className="empty big">Masa açılır…</p>;
-  else if (status === "lobby") body = <Lobby data={data} onPk={onPk} onNote={onNote} refresh={refresh} />;
+  else if (status === "lobby") body = <Lobby data={data} home={home} onPk={onPk} onNote={onNote} refresh={refresh} />;
   else if (status === "done" && result) body = <Result data={data} onPk={onPk} onNote={onNote} refresh={refresh} />;
   else if (status === "live" || status === "done") body = <Fight data={data} skew={skew} feed={feed} fresh={fresh} mine={mine ?? null} speaking={voice.speaking} micOn={micOn && !muted} micCan={voice.supported && !muted} onMic={() => void voice.toggle()} refresh={refresh} onLeave={leave} onNote={onNote} />;
   return (
@@ -287,9 +300,58 @@ function Room({ pk, muted, onPk, onBack, onNote }: { pk: string; muted: boolean;
   );
 }
 
+// ---------------------------------------------------------------- the two chats
+// One chat per side: what people write there and the gifts of that side. The same gift again from the same person is one row with a count.
+type PkLine = { key: string; side: 0 | 1; gift?: PkGift; n?: number; say?: PkSay };
+function addLines(old: PkLine[], gifts: PkGift[], says: PkSay[]): PkLine[] {
+  const list = [...old];
+  for (const gift of gifts) {
+    const at = list.map((line) => line.side).lastIndexOf(gift.side);
+    const last = at < 0 ? null : list[at];
+    if (last?.gift && last.gift.from === gift.from && last.gift.gift === gift.gift && last.gift.to === gift.to) list[at] = { ...last, n: (last.n ?? 1) + 1 };
+    else list.push({ key: `g${gift.id}`, side: gift.side, gift, n: 1 });
+  }
+  for (const say of says) list.push({ key: `s${say.id}`, side: say.side, say });
+  return ([0, 1] as const).flatMap((sd) => list.filter((line) => line.side === sd).slice(-40));
+}
+const SideChat = memo(function SideChat({ lines, side, me, on, label, toName }: { lines: PkLine[]; side: 0 | 1; me: string; on: boolean; label: string; toName: ((id: string) => string) | null }) {
+  const box = useRef<HTMLDivElement>(null);
+  const low = useRef(true); // reading older rows: a new one does not pull the chat down
+  const last = lines[lines.length - 1];
+  const mine = last?.say?.from === me ? last.key : "";
+  useLayoutEffect(() => { if (box.current && (low.current || mine)) box.current.scrollTop = box.current.scrollHeight; }, [lines, mine]);
+  return (
+    <div className={`chat ${side ? "bs" : "rs"} ${on ? "sel" : ""}`} ref={box} role="log" aria-label={label} tabIndex={0} onScroll={(event) => { const el = event.currentTarget; low.current = el.scrollHeight - el.scrollTop - el.clientHeight < 40; }}>
+      {lines.map(({ key, gift, n, say }) => say
+        ? <div key={key} className={`m ${say.from === me ? "mine" : ""}`}>{say.fighter ? <u className={side ? "b" : "r"}>Döyüşçü</u> : null}<b className={say.fighter ? (side ? "b" : "r") : ""}>{say.from === me ? "Sən" : say.name}:</b> {say.text}</div>
+        : gift && isVideoGift(gift.gift) ? <div key={key}><b className={side ? "b" : "r"}>{gift.name}</b><img src={VIDEO_GIFTS[gift.gift].thumb} alt="" /><span>{toName ? `${toName(gift.to)}: ` : ""}{VIDEO_GIFTS[gift.gift].name}</span>{(n ?? 1) > 1 ? <i>×{n}</i> : null}</div> : null)}
+    </div>
+  );
+});
+function SayBox({ to, muted, onSend }: { to: string; muted: boolean; onSend: (text: string) => Promise<string | null> }) {
+  const [text, setText] = useState("");
+  const [wait, setWait] = useState(false);
+  const timer = useRef(0);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  const go = async () => {
+    const line = text.trim();
+    if (!line || wait || muted) return;
+    setWait(true);
+    const left = await onSend(line); // the text to keep in the box when it was refused
+    setText((now) => (now.trim() === line ? left ?? "" : now));
+    timer.current = window.setTimeout(() => setWait(false), left === null ? 2000 : 600);
+  };
+  return (
+    <form className="say" onSubmit={(event) => { event.preventDefault(); void go(); }}>
+      <input value={text} onChange={(event) => setText(event.target.value)} maxLength={150} disabled={muted} placeholder={muted ? "Yazışman bağlanıb" : to} aria-label={to} autoComplete="off" enterKeyHint="send" />
+      <button type="submit" disabled={!text.trim() || wait || muted} aria-label="Göndər"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l17 8-17 8 3-8z" fill="#4A2600" /></svg></button>
+    </form>
+  );
+}
+
 // ---------------------------------------------------------------- the fight
 type Film = { id: number; gift: PkGift };
-function Fight({ data, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, refresh, onLeave, onNote }: { data: PkData; skew: { current: number }; feed: PkGift[]; fresh: PkGift[]; mine: PkFighter | null; speaking: string[]; micOn: boolean; micCan: boolean; onMic: () => void; refresh: () => void; onLeave: () => void; onNote: (text: string) => void }) {
+function Fight({ data, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, refresh, onLeave, onNote }: { data: PkData; skew: { current: number }; feed: PkLine[]; fresh: PkGift[]; mine: PkFighter | null; speaking: string[]; micOn: boolean; micCan: boolean; onMic: () => void; refresh: () => void; onLeave: () => void; onNote: (text: string) => void }) {
   const [, tick] = useState(0);
   useEffect(() => { const timer = window.setInterval(() => tick((n) => n + 1), 250); return () => window.clearInterval(timer); }, []);
   const now = Date.now() + skew.current;
@@ -393,6 +455,19 @@ function Fight({ data, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, 
     });
   };
   const sendGift = useCallback((kind: VideoGiftKind) => send.current(kind), []);
+  const chats = useMemo(() => ([0, 1] as const).map((sd) => feed.filter((line) => line.side === sd)), [feed]);
+  const chatSide: 0 | 1 = mine?.side ?? target?.side ?? 0;
+  const names = useRef<Record<string, string>>({});
+  for (const who of data.fighters) names.current[who.id] = who.name;
+  const nameOf = useCallback((id: string) => names.current[id] ?? "?", []);
+  const say = async (text: string): Promise<string | null> => {
+    if (LINK.test(text)) { onNote("Sayt ünvanı yazmaq olmaz"); return text; }
+    const result = await pkSay(data.id, chatSide, text);
+    if (result?.ok) { refresh(); return null; }
+    onNote(result?.error === "muted" ? "Oyunda yazışman bağlanıb" : result?.error === "link" ? "Sayt ünvanı yazmaq olmaz" : result?.error === "wait" ? "Bir az gözlə, sonra yaz" : result?.error === "over" ? "Döyüş bitdi" : "Mesaj getmədi, yenidən yoxla");
+    return text;
+  };
+  const sayTo = mine ? (data.mode === "team" ? "Komandanın çatına yaz" : "Öz çatına yaz") : `${sideName(chatSide)} çatına yaz`;
   const queued = data.queue.some((who) => who.id === data.me);
   const talking = speaking.length > 0;
   return (
@@ -413,7 +488,7 @@ function Fight({ data, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, 
           <div key={sd} className={`squad ${sd ? "ri" : "l"} ${lead === sd ? "lead" : ""} ${films[sd] ? "mini" : ""} ${boost[sd] ? "boost" : ""}`}>
             {sides[sd].map((who) => <div key={who.id} className={`cap ${speaking.includes(who.id) ? "talk" : ""} ${who.state === "gone" ? "gone" : ""}`}>
               <div className="ph" ref={(node) => { if (node) caps.current.set(who.id, node); else caps.current.delete(who.id); }}>
-                {data.mode === "team" ? null : <img className="crown" src="/bottle2/gifts/g_vipcrown.webp" alt="" />}{who.hat ? <img className="hat" src={hatSrc(who.hat)} alt="" /> : null}<Ava who={who} /><span className="x2 num">×2</span>
+                {data.mode === "team" ? null : <img className="crown" src={crownSrc(who)} alt="" />}{hatSrc(who.hat) ? <img className="hat" src={hatSrc(who.hat)} alt="" /> : null}<Ava who={who} /><span className="x2 num">×2</span>
                 {who.id === data.me ? <button type="button" className={`mic ${micOn ? "" : "off"}`} onClick={onMic} disabled={!micCan} aria-label={micOn ? "Mikrofonu bağla" : "Mikrofonu aç"}><Mic on={micOn} /></button> : <span className={`mic ${who.mic ? "" : "off"}`} role="img" aria-label={who.mic ? "Mikrofonu açıqdır" : "Mikrofonu bağlıdır"}><Mic on={who.mic} /></span>}
               </div>
               <div className="nm">{who.name}</div>
@@ -425,11 +500,12 @@ function Fight({ data, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, 
         <div className="bottle" style={{ "--turn": `${turn}deg` } as CSSProperties}><img src="/bottle2/pk/bottle.webp" alt="" /></div>
         {([0, 1] as const).map((sd) => { const item = combo[sd]; const on = Boolean(item && item.n > 1 && Date.now() - item.at < 3500); return <div key={sd} className={`combo ${sd ? "ri" : "l"} ${on ? "on" : ""}`}>{item ? <><Ava who={{ id: item.gift.from, avatar: item.gift.avatar }} /><span>{item.gift.name}</span><span className="num">×{item.n}</span></> : null}</div>; })}
         {([0, 1] as const).map((sd) => <div key={sd} className={`sup ${sd ? "ri" : "l"}`}>{(data.sup[sd] ?? []).map((who, i) => <div className="p" key={who.id} title={who.name}><Ava who={who} /><i>{i + 1}</i><b className="num">{short(who.sum)}</b></div>)}</div>)}
+        {mine ? null : <div className="sides">{([0, 1] as const).map((sd) => <div key={sd}>{targets.filter((item) => item.side === sd).map((item) => <button type="button" key={item.id} className={sd ? "b" : "r"} aria-pressed={target?.id === item.id} onClick={() => setPick(item.id)}>{data.mode === "team" ? item.name : `${item.name} tərəfi`}</button>)}</div>)}</div>}
         <div className="fx" ref={fx} aria-hidden="true" />
         <div className={`call ${call ? "on" : ""}`} role="status">{call?.text}{call?.small ? <small>{call.small}</small> : null}</div>
       </div>
       <div className="dock">
-        <div className="chat">{feed.map((gift) => <div key={gift.id}><b className={gift.side ? "b" : "r"}>{gift.name}</b> → {data.fighters.find((item) => item.id === gift.to)?.name ?? ""} {isVideoGift(gift.gift) ? <><img src={VIDEO_GIFTS[gift.gift].thumb} alt="" /> {VIDEO_GIFTS[gift.gift].name}</> : null}</div>)}</div>
+        <div className="chats">{([0, 1] as const).map((sd) => <SideChat key={sd} side={sd} lines={chats[sd]} me={data.me} on={chatSide === sd} label={`${sideName(sd)} çatı`} toName={data.mode === "team" ? nameOf : null} />)}</div>
         {data.mode === "king" ? <div className="qline"><span>{data.queue.length ? `Növbə: ${data.queue.map((who) => who.name).join(", ")}` : "Növbədə rəqib yoxdur"}</span>{mine ? null : <button type="button" className="inv" onClick={() => void pkQueue(data.id, !queued).then(refresh)}>{queued ? "Növbədən çıx" : "Növbəyə yazıl"}</button>}</div> : null}
         {mine ? (
           <div className="fighter">
@@ -438,11 +514,10 @@ function Fight({ data, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, 
           </div>
         ) : (
           <>
-            <div className="sides">{([0, 1] as const).map((sd) => <div key={sd}>{targets.filter((item) => item.side === sd).map((item) => <button type="button" key={item.id} className={sd ? "b" : "r"} aria-pressed={target?.id === item.id} onClick={() => setPick(item.id)}>{data.mode === "team" ? item.name : `${item.name} tərəfi`}</button>)}</div>)}</div>
             <Tray onSend={sendGift} off={intro || over} />
-            <div className="wallet"><span>Yalnız premium hədiyyələr</span><span>Balans <b className="num"><Gem /> {f(data.crystals)}</b></span></div>
           </>
         )}
+        <div className="wallet"><SayBox to={sayTo} muted={data.banned} onSend={say} />{mine ? null : <span aria-label="Balans"><b className="num"><Gem /> {f(data.crystals)}</b></span>}</div>
       </div>
       {intro ? (
         <div className="vs on">{([0, 1] as const).map((sd) => <div key={sd} className={`h ${sd ? "ri" : "l"}`}><div className="in">{sides[sd].slice(0, 3).map((who) => <Ava key={who.id} who={who} />)}<div className="tx"><h2>{sideName(sd)}</h2>{data.mode === "team" ? <p>{sides[sd].map((who) => who.name).join(", ")}</p> : <p>{sides[sd][0]?.wins ?? 0} qələbə</p>}</div></div></div>)}<div className="v num">VS</div></div>
@@ -511,7 +586,7 @@ function Result({ data, onPk, onNote, refresh }: { data: PkData; onPk: (pk: stri
   return (
     <section className="win">
       <div className="wtop"><div className="w">
-        {won === null ? <div className="pair">{data.fighters.slice(0, 2).map((who) => <Ava key={who.id} who={who} />)}</div> : best ? <div className="big"><Ava who={best} /><img className="crn" src="/bottle2/gifts/g_vipcrown.webp" alt="" /></div> : null}
+        {won === null ? <div className="pair">{data.fighters.slice(0, 2).map((who) => <Ava key={who.id} who={who} />)}</div> : best ? <div className="big"><Ava who={best} /><img className="crn" src={crownSrc(best)} alt="" /></div> : null}
         <h2>{won === null ? "Heç-heçə" : data.mode === "team" ? `${won ? "Göy" : "Qırmızı"} komanda qalib gəldi` : `${best?.name} qalib gəldi`}</h2>
         <div className="score num"><span><Gem /> {f(points(won ?? 0))}</span><em>qarşı</em><span className="dim">{f(points(lost ?? 1))}</span></div>
       </div></div>
