@@ -223,6 +223,10 @@ export const bottleWeekClaim = () => call<{ got: number; hearts: number }>("bott
 export type VipWheelState = { plus: boolean; evening: boolean; secs: number; need: number; spun: boolean; prize: number | null };
 export const bottleVipWheelState = () => call<VipWheelState>("bottle2_vipwheel_state");
 export const bottleVipWheelSpin = () => call<{ sector?: number; prize?: number; hearts?: number; error?: string; secs?: number }>("bottle2_vipwheel_spin");
+// Daily wheel for everybody (paket-TZ): 2.5 hours at a v2 table between 13:00 and 18:00 (Baku) opens one spin, valid until midnight.
+export type DayWheelState = { open: boolean; secs: number; need: number; spun: boolean; prize: number | null; kind: "hearts" | "crystals" | null; next: number };
+export const bottleDayWheelState = () => call<DayWheelState>("bottle2_day_wheel_state");
+export const bottleDayWheelSpin = () => call<{ sector?: number; prize?: number; kind?: "hearts" | "crystals"; hearts?: number; crystals?: number; error?: string }>("bottle2_day_wheel_spin");
 // VIP+ table mute (paket-OY): 15 minutes after being muted the player can pay 100 crystals to speak again.
 export const bottleMuteInfo = () => call<{ left: number; price: number } | null>("bottle2_mute_info");
 // paket-RF: the muted player pays 100 hearts (burnt) to speak again at once; the mute ends by itself after 10 minutes.

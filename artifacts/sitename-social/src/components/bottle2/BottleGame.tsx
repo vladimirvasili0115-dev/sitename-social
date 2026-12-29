@@ -56,6 +56,7 @@ import { PerfMeter } from "./PerfMeter";
 import { DeviceList } from "@/components/admin/DeviceList";
 import { PromoPopup } from "./PromoPopup";
 import { TABLE_FLAGS, TableFlag, TableFlagCss, isTableFlag, tableFlagName } from "./TableFlag";
+import { VipWheel } from "./VipWheel";
 import { ActivePanel, ComplimentPill, ComplimentsPanel, InvitePanel, PremiumGem, ShopPanel, SpinGem, emojiSrc } from "./ShopPanels";
 import { bumpStat, markVisit, readStats, syncStats } from "./achievements";
 import { BottleSvg, WaterBottleSvg, WoodTable } from "./BottleArt";
@@ -4493,6 +4494,7 @@ export function BottleGame({ wide, full, onToggleFull, onLeave, dedicate, onDedi
             <img src="/custom/orig/btn_gold_add_heart_up.svg" alt="" aria-hidden="true" draggable={false} className={cn("drop-shadow-[0_2px_3px_rgba(90,30,0,0.35)]", wide ? "h-[min(56px,10cqmin)] w-[min(62px,11cqmin)]" : "h-[8cqmin] max-h-10 w-[8.8cqmin] max-w-11")} />
             <span className={cn("font-bold tabular-nums leading-tight [text-shadow:0_1px_2px_rgba(0,0,0,0.45)]", wide ? "text-[min(20px,3.4cqmin)]" : "text-[max(12px,2.6cqmin)]")}>{online && !net ? "…" : hearts}</span>
           </button>
+          <VipWheel online={online && Boolean(net)} wide={wide} onHearts={(value) => { heartsRef.current = value; setHearts(value); }} onCrystals={setShopCrystals} />
           {wide ? <span className="flex-1" /> : null}
           {/* Top row (phones / narrow window): these buttons share the room between the balance and the table number in equal gaps. */}
           <div className={wide ? "contents" : "flex min-w-0 flex-1 items-center justify-evenly"}>
