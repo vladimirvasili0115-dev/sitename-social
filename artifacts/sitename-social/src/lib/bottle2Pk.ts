@@ -11,6 +11,7 @@ export type PkData = {
   starts: number | null; ends: number | null; done: number | null; winner: 0 | 1 | null; boost: 0 | 1; next: string | null; crystals: number; views: number;
   fighters: PkFighter[]; sup: (PkWho & { sum: number })[][]; gifts: PkGift[]; votes: Record<string, number>; myvote: string | null; queue: PkWho[]; chat: PkSay[]; banned: boolean;
   voices: Record<string, number>; calls: Record<string, "new" | "yes" | "no" | "late">; // paket-UB: voice server streams of this table; supporters I have called
+  again?: string | null; // paket-UD: the other fighter wants a rematch and waits at this table
 };
 export type PkInvite = { pk: string; mode: PkMode; mins: number; left: number; by: PkWho; side: 0 | 1 };
 export type PkState = { can: boolean; all?: boolean; owner?: boolean; invite?: PkInvite | null; call?: PkInvite | null; mine?: string | null };
@@ -31,6 +32,8 @@ export const pkList = () => call<PkRow[]>("list");
 export const pkCreate = (mode: PkMode, mins: number) => call<Err>("create", { p_mode: mode, p_mins: mins });
 export const pkInvite = (pk: string, to: string, side: 0 | 1) => call<Err>("invite", { p_pk: pk, p_to: to, p_side: side });
 export const pkAnswer = (pk: string, yes: boolean) => call<Err>("answer", { p_pk: pk, p_yes: yes });
+// paket-UD: both fighters who ask for a rematch land at the same table and the fight begins
+export const pkRematch = (pk: string) => call<Err & { asked?: boolean }>("rematch", { p_pk: pk });
 export const pkLeave = (pk: string) => call<null>("leave", { p_pk: pk });
 export const pkMic = (pk: string, on: boolean) => call<null>("mic", { p_pk: pk, p_on: on });
 export const pkQueue = (pk: string, on: boolean) => call<Err>("queue", { p_pk: pk, p_on: on });

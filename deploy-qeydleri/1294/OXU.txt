@@ -1,0 +1,1 @@
+1294 - PK revans duzelisi: her iki doyuscu revans isteyende eyni masaya dusur. EVVEL paket-UD.sql (netice true | 22 | 0), SONRA bu zip. Geri: 1295, sonra paket-UD-geri.sql.

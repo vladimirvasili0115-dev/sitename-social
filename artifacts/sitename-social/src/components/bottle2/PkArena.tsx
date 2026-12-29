@@ -2,7 +2,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
 import { usePkVoice, usePkVoiceServer } from "./usePkVoice";
-import { pkCall, pkCreate, pkGift, pkInvite, pkLeave, pkList, pkMic, pkPeople, pkQueue, pkSay, pkSync, pkTester, pkTop, pkVote, type PkData, type PkFighter, type PkGift, type PkMode, type PkPerson, type PkRow, type PkSay, type PkTopRow, type PkWho } from "@/lib/bottle2Pk";
+import { pkCall, pkCreate, pkGift, pkInvite, pkLeave, pkList, pkMic, pkPeople, pkQueue, pkRematch, pkSay, pkSync, pkTester, pkTop, pkVote, type PkData, type PkFighter, type PkGift, type PkMode, type PkPerson, type PkRow, type PkSay, type PkTopRow, type PkWho } from "@/lib/bottle2Pk";
 import { supabase } from "@/lib/supabase";
 import { VIDEO_GIFTS, VIDEO_GIFT_KINDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
 import { cartoonAvatar } from "./avatarArt";
@@ -44,13 +44,14 @@ const Seg = <T extends string | number>({ items, value, onPick, disabled, label 
 );
 
 // ---------------------------------------------------------------- the window
-export function PkArena({ start, side, all, owner, muted, home, hidden, onEnter, onClose }: { start: string | null; side?: 0 | 1; all: boolean; owner: boolean; muted: boolean; home: number | null; hidden?: (id: string) => boolean; onEnter: () => void; onClose: () => void }) {
+export function PkArena({ start, side, all, owner, muted, home, hidden, onRoom, onEnter, onClose }: { onRoom?: (pk: string) => void; start: string | null; side?: 0 | 1; all: boolean; owner: boolean; muted: boolean; home: number | null; hidden?: (id: string) => boolean; onEnter: () => void; onClose: () => void }) {
   const [view, setView] = useState<"tables" | "lobby" | "rating">("tables");
   const [pk, setPk] = useState<string | null>(start);
   const [note, setNote] = useState<string | null>(null);
   const [homeTable] = useState(home); // my ordinary table when PK opened: "Bu masada" keeps meaning it after I left the seat
   const inside = Boolean(pk);
   useEffect(() => { if (inside) onEnter(); }, [inside, onEnter]);
+  useEffect(() => { if (pk) onRoom?.(pk); }, [pk, onRoom]);
   useEffect(() => { try { soundOn = window.localStorage.getItem(SOUND_KEY) !== "0"; } catch { /* private window */ } }, []);
   useEffect(() => { if (!note) return; const timer = window.setTimeout(() => setNote(null), 3500); return () => window.clearTimeout(timer); }, [note]);
   const back = useCallback((text?: string) => { setPk(null); setView("tables"); if (text) setNote(text); }, []);
@@ -624,11 +625,11 @@ function Result({ data, onPk, onNote, refresh }: { data: PkData; onPk: (pk: stri
   const again = async () => {
     if (!rival || busy) return;
     setBusy(true);
-    const made = await pkCreate("duel", data.mins);
-    const asked = made?.pk ? await pkInvite(made.pk, rival.id, 1) : null;
+    const made = await pkRematch(data.id);
     setBusy(false);
-    if (!asked?.ok) onNote(`${rival.name} dəvəti ala bilmədi`);
-    if (made?.pk) onPk(made.pk);
+    if (!made?.pk) { onNote(made?.error === "over" ? "Revanşın vaxtı keçib" : made?.error === "busy" ? "Sən artıq başqa PK masasındasan" : "Revanş alınmadı, yenidən yoxla"); return; }
+    if (!made.asked) onNote(`${rival.name} dəvəti ala bilmədi`);
+    onPk(made.pk);
   };
   return (
     <section className="win">
@@ -638,6 +639,7 @@ function Result({ data, onPk, onNote, refresh }: { data: PkData; onPk: (pk: stri
         <div className="score num"><span><Gem /> {f(points(won ?? 0))}</span><em>qarşı</em><span className="dim">{f(points(lost ?? 1))}</span></div>
       </div></div>
       <div className="page">
+        {data.again && rival ? <button type="button" className="main again" disabled={busy} onClick={() => void again()}><small>{rival.name} revanş istəyir</small>Revanşı qəbul et</button> : null}
         {data.next ? <p className="sub mid">Kral masası davam edir, növbəti döyüşə keçirik…</p> : null}
         {sup.length ? <><h3>Qələbəni gətirən dəstəkçilər</h3><Podium items={podium.map((who) => (who ? { who, value: <><Gem /> {f(who.sum)}</> } : null))} /></> : null}
         <h3>Kristal bölgüsü</h3>
@@ -649,7 +651,7 @@ function Result({ data, onPk, onNote, refresh }: { data: PkData; onPk: (pk: stri
           <div className="loser"><div className="f">{votes ? <img className="hat" src={topHat.src} alt="" /> : null}<Ava who={loser} /></div><p className="sub">{open ? "Səs ver. Ən çox səs alan papaq 5 dəqiqə PK masalarında uduzanın başında qalır." : votes ? `Seçildi: ${topHat.name}.` : "Heç kim səs vermədi."}</p></div>
           <div className="jz">{HATS.map((hat) => { const pct = votes ? Math.round(((data.votes[hat.key] ?? 0) / votes) * 100) : 0; return <button type="button" key={hat.key} disabled={!open} aria-pressed={sent === hat.key} onClick={() => { setSent(hat.key); void pkVote(data.id, hat.key).then(refresh); }}><img src={hat.src} alt="" />{hat.name}<br /><span className="num">{pct}%</span><i style={{ width: `${pct}%` }} /></button>; })}</div>
         </> : null}
-        {data.mode === "duel" && data.fighters.some((item) => item.id === data.me) ? <button type="button" className="main" disabled={busy} onClick={() => void again()}>Revanş istə</button> : null}
+        {data.mode === "duel" && !data.again && data.fighters.some((item) => item.id === data.me) ? <button type="button" className="main" disabled={busy} onClick={() => void again()}>Revanş istə</button> : null}
       </div>
     </section>
   );

@@ -46,6 +46,7 @@ export function PkGate({ online, ask, muted, home, hidden, onCan, onOpen, onAway
   const away = useRef(onAway); away.current = onAway;
   const isOpen = Boolean(open);
   useEffect(() => { if (isOpen) return () => away.current?.(false); }, [isOpen]);
+  const inRoom = useCallback((pk: string) => setInvite((old) => (old?.pk === pk ? null : old)), []); // already at that table (a rematch accepted on the result screen)
   const entered = useCallback(() => away.current?.(true), []);
   const lastAsk = useRef(ask);
   useEffect(() => { if (ask === lastAsk.current) return; lastAsk.current = ask; if (can) setOpen({ pk: mine.current, key: Date.now() }); }, [ask, can]);
@@ -73,7 +74,7 @@ export function PkGate({ online, ask, muted, home, hidden, onCan, onOpen, onAway
   if (!can || typeof document === "undefined") return null;
   return createPortal(
     <>
-      {open ? <PkArena key={open.key} start={open.pk} side={open.side} owner={Boolean(state?.owner)} all={Boolean(state?.all)} muted={muted} home={home ?? null} hidden={hidden} onEnter={entered} onClose={() => { mine.current = null; setOpen(null); }} /> : null}
+      {open ? <PkArena key={open.key} start={open.pk} side={open.side} owner={Boolean(state?.owner)} all={Boolean(state?.all)} muted={muted} home={home ?? null} hidden={hidden} onRoom={inRoom} onEnter={entered} onClose={() => { mine.current = null; setOpen(null); }} /> : null}
       {invite ? (
         <div role="alertdialog" aria-label={invite.help ? "PK dəstək dəvəti" : "PK dəvəti"} className="fixed inset-x-3 top-[max(12px,env(safe-area-inset-top))] z-[210] mx-auto max-w-[400px] rounded-2xl border-2 border-[#F6C445] bg-[#2B170C] p-4 text-[#FFF1DC] shadow-2xl">
           <div className="flex items-center gap-3">
