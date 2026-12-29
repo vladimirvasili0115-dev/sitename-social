@@ -1,0 +1,1 @@
+1292 - PK: ses serveri (Cloudflare), desdekci deveti. EVVEL paket-UB.sql (netice 13 | 21 | 0 | false), SONRA bu zip. Hamiya acmaq: paket-UC.sql. Geri: 1293, sonra paket-UB-geri.sql.

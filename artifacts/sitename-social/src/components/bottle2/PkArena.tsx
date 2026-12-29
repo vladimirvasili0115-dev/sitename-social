@@ -1,7 +1,8 @@
 "use client";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useMafiaVoice } from "@/components/mafia/useMafiaVoice";
-import { pkCreate, pkGift, pkInvite, pkLeave, pkList, pkMic, pkPeople, pkQueue, pkSay, pkSync, pkTester, pkTop, pkVote, type PkData, type PkFighter, type PkGift, type PkMode, type PkPerson, type PkRow, type PkSay, type PkTopRow, type PkWho } from "@/lib/bottle2Pk";
+import { usePkVoice, usePkVoiceServer } from "./usePkVoice";
+import { pkCall, pkCreate, pkGift, pkInvite, pkLeave, pkList, pkMic, pkPeople, pkQueue, pkSay, pkSync, pkTester, pkTop, pkVote, type PkData, type PkFighter, type PkGift, type PkMode, type PkPerson, type PkRow, type PkSay, type PkTopRow, type PkWho } from "@/lib/bottle2Pk";
 import { supabase } from "@/lib/supabase";
 import { VIDEO_GIFTS, VIDEO_GIFT_KINDS, isVideoGift, type VideoGiftKind } from "./ArkanaVideo";
 import { cartoonAvatar } from "./avatarArt";
@@ -43,7 +44,7 @@ const Seg = <T extends string | number>({ items, value, onPick, disabled, label 
 );
 
 // ---------------------------------------------------------------- the window
-export function PkArena({ start, owner, muted, home, hidden, onEnter, onClose }: { start: string | null; owner: boolean; muted: boolean; home: number | null; hidden?: (id: string) => boolean; onEnter: () => void; onClose: () => void }) {
+export function PkArena({ start, side, all, owner, muted, home, hidden, onEnter, onClose }: { start: string | null; side?: 0 | 1; all: boolean; owner: boolean; muted: boolean; home: number | null; hidden?: (id: string) => boolean; onEnter: () => void; onClose: () => void }) {
   const [view, setView] = useState<"tables" | "lobby" | "rating">("tables");
   const [pk, setPk] = useState<string | null>(start);
   const [note, setNote] = useState<string | null>(null);
@@ -55,11 +56,11 @@ export function PkArena({ start, owner, muted, home, hidden, onEnter, onClose }:
   const back = useCallback((text?: string) => { setPk(null); setView("tables"); if (text) setNote(text); }, []);
   return (
     <div className="pkx" role="dialog" aria-modal="true" aria-label="PK masaları">
-      {pk ? <Room key={pk} pk={pk} muted={muted} home={homeTable} hidden={hidden} onPk={setPk} onBack={back} onNote={setNote} /> : (
+      {pk ? <Room key={pk} pk={pk} side={pk === start ? side : undefined} all={all} muted={muted} home={homeTable} hidden={hidden} onPk={setPk} onBack={back} onNote={setNote} /> : (
         <>
           <Head title={view === "lobby" ? "Rəqibini çağır" : view === "rating" ? "PK reytinqi" : "PK masaları"} onBack={view === "tables" ? undefined : () => setView("tables")} onClose={onClose} />
-          {view === "tables" ? <Tables owner={owner} onOpen={setPk} onNew={() => setView("lobby")} onRating={() => setView("rating")} onNote={setNote} />
-            : view === "rating" ? <Rating /> : <Lobby data={null} home={homeTable} onPk={setPk} onNote={setNote} refresh={() => undefined} />}
+          {view === "tables" ? <Tables owner={owner && !all} onOpen={setPk} onNew={() => setView("lobby")} onRating={() => setView("rating")} onNote={setNote} />
+            : view === "rating" ? <Rating /> : <Lobby data={null} all={all} hidden={hidden} home={homeTable} onPk={setPk} onNote={setNote} refresh={() => undefined} />}
         </>
       )}
       {note ? <p className="note" role="status">{note}</p> : null}
@@ -132,7 +133,7 @@ function Testers({ onNote }: { onNote: (text: string) => void }) {
 }
 
 // ---------------------------------------------------------------- creating a table and inviting
-function Lobby({ data, home, onPk, onNote, refresh }: { data: PkData | null; home: number | null; onPk: (pk: string) => void; onNote: (text: string) => void; refresh: () => void }) {
+function Lobby({ data, all, hidden, home, onPk, onNote, refresh }: { data: PkData | null; all: boolean; hidden?: (id: string) => boolean; home: number | null; onPk: (pk: string) => void; onNote: (text: string) => void; refresh: () => void }) {
   const [mode, setMode] = useState<PkMode>(data?.mode ?? "duel");
   const [mins, setMins] = useState(data?.mins ?? 5);
   const [tab, setTab] = useState<"all" | "friend" | "same">("all");
@@ -165,8 +166,9 @@ function Lobby({ data, home, onPk, onNote, refresh }: { data: PkData | null; hom
     if (pk && !data) onPk(pk); else refresh();
   };
   const here = (who: PkPerson) => who.same || (home !== null && who.table === home);
-  const free = (people ?? []).filter((who) => who.on && !who.busy);
-  const shown = (people ?? []).filter((who) => who.on && (tab === "all" || (tab === "friend" ? who.friend : here(who))));
+  const near = (people ?? []).filter((who) => who.on && !hidden?.(who.id));
+  const free = near.filter((who) => !who.busy);
+  const shown = near.filter((who) => (tab === "all" || (tab === "friend" ? who.friend : here(who))));
   const slots = kind === "team" ? 3 : 1;
   const need = data ? slots * 2 - data.fighters.filter((item) => item.state === "in").length : 0;
   return (
@@ -193,7 +195,7 @@ function Lobby({ data, home, onPk, onNote, refresh }: { data: PkData | null; hom
           {kind === "team" ? <><h3>Hansı tərəfə çağırırsan?</h3><Seg label="Tərəf" items={[{ key: 0, name: "Mənim komandam" }, { key: 1, name: "Rəqib komanda" }]} value={side} onPick={(value) => setSide(value as 0 | 1)} /></> : null}
           <h3>Kimi çağırırsan?</h3>
           <Seg label="Oyunçular" items={[{ key: "all", name: "Oyunda" }, { key: "friend", name: "Dostlar" }, { key: "same", name: "Bu masada" }]} value={tab} onPick={setTab} />
-          <div>{people === null ? <p className="empty">Yüklənir…</p> : shown.length === 0 ? <p className="empty">Burada hazırda heç kim yoxdur. Sınaq vaxtı yalnız sınaqçılar görünür.</p> : shown.map((who) => {
+          <div>{people === null ? <p className="empty">Yüklənir…</p> : shown.length === 0 ? <p className="empty">Burada hazırda heç kim yoxdur.{all ? "" : " Sınaq vaxtı yalnız sınaqçılar görünür."}</p> : shown.map((who) => {
             const sent = data?.fighters.find((item) => item.id === who.id);
             return <div className="row" key={who.id}><span className="on1"><Ava who={who} /></span><div className="t"><b>{who.name}</b><span>{who.busy ? "PK döyüşündədir" : here(who) ? "Bu masadadır" : who.table ? `Masa ${who.table}` : "Oyundadır"} · {who.wins} qələbə</span></div>
               <button type="button" className={`inv ${sent?.state === "in" ? "ok" : ""}`} disabled={busy || who.busy || Boolean(sent)} onClick={() => void invite(who)}>{sent?.state === "in" ? "Qəbul etdi" : sent ? `Gözləyir ${sent.left}` : who.busy ? "Məşğuldur" : "Dəvət et"}</button></div>;
@@ -207,7 +209,7 @@ function Lobby({ data, home, onPk, onNote, refresh }: { data: PkData | null; hom
 }
 
 // ---------------------------------------------------------------- one table: asks the server, keeps the voices
-function Room({ pk, muted: gameMuted, home, hidden, onPk, onBack, onNote }: { pk: string; muted: boolean; home: number | null; hidden?: (id: string) => boolean; onPk: (pk: string) => void; onBack: (text?: string) => void; onNote: (text: string) => void }) {
+function Room({ pk, side, all, muted: gameMuted, home, hidden, onPk, onBack, onNote }: { pk: string; side?: 0 | 1; all: boolean; muted: boolean; home: number | null; hidden?: (id: string) => boolean; onPk: (pk: string) => void; onBack: (text?: string) => void; onNote: (text: string) => void }) {
   const [data, setData] = useState<PkData | null>(null);
   const muted = data ? data.banned : gameMuted; // muted in the game by the owner / a moderator; the mute of one table stays at that table
   const [feed, setFeed] = useState<PkLine[]>([]);
@@ -274,11 +276,17 @@ function Room({ pk, muted: gameMuted, home, hidden, onPk, onBack, onNote }: { pk
     return () => { live = false; };
   }, []);
   const fighting = Boolean(mine);
-  const voice = useMafiaVoice({
-    active: (status === "live" || status === "done") && ice !== undefined, roomKey: `pk-${pk}`, myId: data?.me ?? "", canSend: fighting && !muted, ice,
+  // The voice server carries the voices; only where it is not set up the old direct connections are used. Never both.
+  const server = usePkVoiceServer();
+  const talkTime = (status === "live" || status === "done") && ice !== undefined;
+  const served = usePkVoice({ active: talkTime && server === true, pk, myId: data?.me ?? "", canSend: fighting && !muted, voices: data?.voices ?? NO_VOICES, hear: (id) => speaks.current.has(id), ice });
+  const direct = useMafiaVoice({
+    active: talkTime && server === false, roomKey: `pk-${pk}`, myId: data?.me ?? "", canSend: fighting && !muted, ice,
     hear: (id) => speaks.current.has(id), link: (id) => fighting || fighterIds.has(id), // listeners connect to the fighters only, not to each other
   });
+  const voice = server === false ? direct : served;
   const { micOn, release } = voice;
+  const [calling, setCalling] = useState(false);
   const micSaid = mine?.mic;
   useEffect(() => { if (micSaid !== undefined && micSaid !== (micOn && !muted)) void pkMic(pk, micOn && !muted); }, [pk, micOn, micSaid, muted]);
   useEffect(() => { if (data && !fighting) release(); }, [data, fighting, release]);
@@ -288,15 +296,54 @@ function Room({ pk, muted: gameMuted, home, hidden, onPk, onBack, onNote }: { pk
   const title = status === "lobby" ? (data?.mode === "king" ? "Kral masası" : "Rəqibini çağır") : "Döyüşün nəticəsi";
   let body: ReactNode;
   if (!data) body = <p className="empty big">Masa açılır…</p>;
-  else if (status === "lobby") body = <Lobby data={data} home={home} onPk={onPk} onNote={onNote} refresh={refresh} />;
+  else if (status === "lobby") body = <Lobby data={data} all={all} hidden={hidden} home={home} onPk={onPk} onNote={onNote} refresh={refresh} />;
   else if (status === "done" && result) body = <Result data={data} onPk={onPk} onNote={onNote} refresh={refresh} />;
-  else if (status === "live" || status === "done") body = <Fight data={data} skew={skew} feed={feed} fresh={fresh} mine={mine ?? null} speaking={voice.speaking} micOn={micOn && !muted} micCan={voice.supported && !muted} onMic={() => void voice.toggle()} refresh={refresh} onLeave={leave} onNote={onNote} />;
+  else if (status === "live" || status === "done") body = <Fight data={data} startSide={side} onCall={() => setCalling(true)} skew={skew} feed={feed} fresh={fresh} mine={mine ?? null} speaking={voice.speaking} micOn={micOn && !muted} micCan={voice.supported && !muted} onMic={() => void voice.toggle()} refresh={refresh} onLeave={leave} onNote={onNote} />;
   return (
     <>
       {data && (status === "lobby" || result) ? <Head title={title} onClose={leave} /> : null}
       {body}
+      {data && status === "lobby" && mine ? <button type="button" className="main callbtn" onClick={() => setCalling(true)}>Dəstəkçi çağır</button> : null}
+      {calling && data && mine && (status === "lobby" || status === "live") ? <CallSheet data={data} home={home} hidden={hidden} onNote={onNote} refresh={refresh} onClose={() => setCalling(false)} /> : null}
       {asking ? <div className="ask" role="alertdialog" aria-label="Döyüşdən çıxmaq"><div><h2>Döyüşdən çıxırsan?</h2><p>{data?.mode === "team" ? "Xalın komandada qalır, sən isə bu döyüşə qayıda bilməyəcəksən." : "Çıxsan, uduzmuş sayılırsan və sənə atılan hədiyyələrin 30%-ni alırsan."}</p><div className="two"><button type="button" className="main" onClick={() => setAsking(false)}>Qalıram</button><button type="button" className="main alt" onClick={() => { setAsking(false); void pkLeave(pk).then(refresh); }}>Çıx</button></div></div></div> : null}
     </>
+  );
+}
+
+const NO_VOICES: Record<string, number> = {};
+// ---------------------------------------------------------------- calling supporters to my side
+const CALL_MAX = 10;
+const CALL_STATE = { new: "Gözləyir", yes: "Gəldi", no: "Gəlmir", late: "Cavab yoxdur" } as const;
+function CallSheet({ data, home, hidden, onNote, refresh, onClose }: { data: PkData; home: number | null; hidden?: (id: string) => boolean; onNote: (text: string) => void; refresh: () => void; onClose: () => void }) {
+  const [people, setPeople] = useState<PkPerson[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    let live = true;
+    const load = () => void pkPeople().then((list) => { if (live && list) setPeople(list); });
+    load();
+    const timer = window.setInterval(load, 6000);
+    return () => { live = false; window.clearInterval(timer); };
+  }, []);
+  const left = CALL_MAX - Object.keys(data.calls ?? {}).length;
+  const shown = (people ?? []).filter((who) => !hidden?.(who.id) && !data.fighters.some((item) => item.id === who.id));
+  const ring = async (who: PkPerson) => {
+    if (busy) return;
+    setBusy(true);
+    const result = await pkCall(data.id, who.id);
+    setBusy(false);
+    if (result?.ok) { refresh(); return; }
+    onNote(result?.error === "twice" ? `${who.name} bu döyüşə artıq çağırılıb` : result?.error === "limit" ? `Bir döyüşə ən çox ${CALL_MAX} nəfər çağırmaq olur` : result?.error === "here" ? `${who.name} artıq buradadır` : result?.error === "busy" ? `${who.name} başqa PK-dadır` : result?.error === "off" ? `${who.name} indi oyunda deyil` : result?.error === "over" ? "Döyüş bitdi" : "Dəvət getmədi, yenidən yoxla");
+  };
+  return (
+    <div className="ask callsheet" role="dialog" aria-modal="true" aria-label="Dəstəkçi çağır" onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}><div>
+      <div className="chead"><h2>Dəstəkçi çağır</h2><button type="button" className="ico" onClick={onClose} aria-label="Bağla"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" /></svg></button></div>
+      <p>Gələn birbaşa sənin tərəfinə düşür. {left > 0 ? `Daha ${left} nəfər çağıra bilərsən.` : "Bu döyüş üçün limit dolub."}</p>
+      <div className="clist">{people === null ? <p className="empty">Yüklənir…</p> : shown.length === 0 ? <p className="empty">Hazırda çağırmağa heç kim yoxdur.</p> : shown.map((who) => {
+        const sent = data.calls?.[who.id];
+        return <div className="row" key={who.id}><span className="on1"><Ava who={who} /></span><div className="t"><b>{who.name}</b><span>{[who.friend ? "Dost" : "", who.busy ? "PK döyüşündədir" : who.same || (home !== null && who.table === home) ? "Bu masadadır" : who.table ? `Masa ${who.table}` : "Oyundadır"].filter(Boolean).join(" · ")}</span></div>
+          <button type="button" className={`inv ${sent === "yes" ? "ok" : ""}`} disabled={busy || who.busy || Boolean(sent) || left <= 0} onClick={() => void ring(who)}>{sent ? CALL_STATE[sent] : who.busy ? "Məşğuldur" : "Çağır"}</button></div>;
+      })}</div>
+    </div></div>
   );
 }
 
@@ -351,7 +398,7 @@ function SayBox({ to, muted, onSend }: { to: string; muted: boolean; onSend: (te
 
 // ---------------------------------------------------------------- the fight
 type Film = { id: number; gift: PkGift };
-function Fight({ data, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, refresh, onLeave, onNote }: { data: PkData; skew: { current: number }; feed: PkLine[]; fresh: PkGift[]; mine: PkFighter | null; speaking: string[]; micOn: boolean; micCan: boolean; onMic: () => void; refresh: () => void; onLeave: () => void; onNote: (text: string) => void }) {
+function Fight({ data, startSide, onCall, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, refresh, onLeave, onNote }: { data: PkData; startSide?: 0 | 1; onCall: () => void; skew: { current: number }; feed: PkLine[]; fresh: PkGift[]; mine: PkFighter | null; speaking: string[]; micOn: boolean; micCan: boolean; onMic: () => void; refresh: () => void; onLeave: () => void; onNote: (text: string) => void }) {
   const [, tick] = useState(0);
   useEffect(() => { const timer = window.setInterval(() => tick((n) => n + 1), 250); return () => window.clearInterval(timer); }, []);
   const now = Date.now() + skew.current;
@@ -442,7 +489,7 @@ function Fight({ data, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, 
 
   // ---- my gift
   const targets = data.fighters.filter((item) => item.state === "in");
-  const [pick, setPick] = useState<string | null>(null);
+  const [pick, setPick] = useState<string | null>(() => (startSide === undefined ? null : targets.find((item) => item.side === startSide)?.id ?? null)); // called by a fighter: their side
   const target = targets.find((item) => item.id === pick) ?? targets[0];
   const [mute, setMute] = useState(!soundOn);
   const send = useRef<(kind: VideoGiftKind) => void>(() => undefined);
@@ -510,7 +557,7 @@ function Fight({ data, skew, feed, fresh, mine, speaking, micOn, micCan, onMic, 
         {mine ? (
           <div className="fighter">
             <button type="button" className={`bigmic ${micOn ? "" : "off"}`} onClick={onMic} disabled={!micCan}><Mic on={micOn} />{micOn ? <>Mikrofon açıqdır<small>Masadakı hər kəs səni eşidir</small></> : <>Mikrofon bağlıdır<small>{micCan ? "Danışmaq üçün toxun" : "Səninlə bağlı susdurma var və ya brauzer dəstəkləmir"}</small></>}</button>
-            <div className="fcol"><div>Hazırkı payın<b className="num"><Gem /> {f(Math.floor(mine.base * (lead === mine.side ? 0.5 : 0.3)))}</b></div><div>Sənə atılan<b className="num"><Gem /> {f(mine.raw)}</b></div></div>
+            <div className="fcol">{over ? null : <button type="button" className="callin" onClick={onCall}>Dəstəkçi çağır</button>}<div>Hazırkı payın<b className="num"><Gem /> {f(Math.floor(mine.base * (lead === mine.side ? 0.5 : 0.3)))}</b></div><div>Sənə atılan<b className="num"><Gem /> {f(mine.raw)}</b></div></div>
           </div>
         ) : (
           <>
