@@ -1,0 +1,1 @@
+1298 - V1 ve V2: Masalar siyahisinda 666 nomreli masanin yaninda (bayragin yerinde) kiras isaresi. SQL lazim deyil. Geri: 1299.
