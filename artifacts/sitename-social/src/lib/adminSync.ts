@@ -1,10 +1,11 @@
 import { removeAllMyFiles, removeFiles } from "./media";
+import { refreshStories } from "./storiesSync";
 import { supabase } from "./supabase";
 
 export type AdminStats = Record<"profiles" | "posts" | "comments" | "messages" | "groups" | "videos" | "tracks" | "photos" | "stories" | "gifts" | "newDay" | "newWeek" | "banned" | "online" | "openReports" | "coins", number>;
 export type AdminUser = { id: string; name: string; handle: string; avatar: string | null; email: string; joined: number; lastSeen: number | null; banned: boolean; moderator: boolean; owner: boolean; balance: number };
-export type ContentKind = "post" | "comment" | "video" | "track" | "group";
-export type AdminContent = { id: string; ownerId: string; ownerName: string; body: string; mediaUrl: string | null; at: number };
+export type ContentKind = "post" | "comment" | "video" | "track" | "group" | "story";
+export type AdminContent = { id: string; ownerId: string; ownerName: string; body: string; mediaUrl: string | null; at: number; isVideo?: boolean };
 type UserRow = { id: string; name: string | null; handle: string | null; avatar_url: string | null; email: string | null; created_at: string; last_seen: string | null; banned: boolean; moderator: boolean; owner: boolean; balance: number };
 type ContentRow = { id: string; owner_id: string; owner_name: string | null; body: string | null; media_url: string | null; created_at: string };
 
@@ -109,12 +110,28 @@ export async function deleteUser(id: string): Promise<boolean> {
   }
   return (await call("admin_delete_user", { target: id })) !== null;
 }
+// Stories that are on the site now (last 24 hours), newest first. Needs paket-UF.sql.
+type StoryRow = { id: string; owner_id: string; owner_name: string | null; image_url: string | null; video_url: string | null; created_at: string };
+async function fetchAdminStories(): Promise<AdminContent[] | null> {
+  const rows = await call<StoryRow[]>("admin_stories", { p_lim: 200 });
+  if (!Array.isArray(rows)) return null;
+  return rows.map((row) => ({ id: row.id, ownerId: row.owner_id, ownerName: row.owner_name ?? "", body: "", mediaUrl: row.video_url || row.image_url, isVideo: Boolean(row.video_url), at: Date.parse(row.created_at) }));
+}
 export async function fetchContent(kind: ContentKind): Promise<AdminContent[] | null> {
+  if (kind === "story") return fetchAdminStories();
   const rows = await call<ContentRow[]>("admin_content", { kind, lim: 80 });
   if (!Array.isArray(rows)) return null;
   return rows.map((row) => ({ id: row.id, ownerId: row.owner_id, ownerName: row.owner_name ?? "", body: row.body ?? "", mediaUrl: row.media_url, at: Date.parse(row.created_at) }));
 }
 export async function deleteContent(kind: ContentKind, item: AdminContent): Promise<boolean> {
+  if (kind === "story") {
+    // false = the story is already gone (its author removed it): nothing left to delete.
+    const done = await call<boolean>("admin_story_delete", { p_story: item.id });
+    if (done === null) return false;
+    if (done) await removeFiles([item.mediaUrl]);
+    void refreshStories();
+    return true;
+  }
   if ((await call("admin_delete_content", { kind, target: item.id })) === null) return false;
   await removeFiles([item.mediaUrl]);
   return true;

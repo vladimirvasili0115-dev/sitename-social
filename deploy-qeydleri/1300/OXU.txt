@@ -1,0 +1,1 @@
+1300 - Admin panel, Mezmun: "Story" bolmesi, sahib ve moderator tesdiq penceresi ile silir. EVVEL paket-UF.sql (hamisi true), SONRA bu zip. Geri: 1301, sonra paket-UF-geri.sql.
